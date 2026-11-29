@@ -52,6 +52,9 @@ slurm-*.out
 *.npz
 # ...but keep small test fixtures
 !tests/data/**
+# ...except MDAnalysis' XTC/TRR offset caches, written next to any XTC it reads
+.*_offsets.npz
+.*_offsets.lock
 
 # ---------------------------------------------------------------- Data / output folders
 examples/data/*

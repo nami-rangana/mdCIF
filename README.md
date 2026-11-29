@@ -1,6 +1,6 @@
 # mdcif — a shareable mmCIF object for MD trajectories
 
-> Status: **pre-alpha**. The core pipeline (`mdcif build | info | validate | landscape`) works
+> Status: **pre-alpha**. The core pipeline (`mdcif provenance | fetch | build | info | validate | landscape`) works
 > end to end (format draft v0.4); the PyMOL plugin and the ChimeraX bundle work and are
 > tested in their host applications (commands and windows).
 
@@ -29,8 +29,9 @@ model's own modes (or the global PCs), and draw porcupine plots; in a Jupyter no
 `mdcif.view.MdcifViewer` does the same with py3Dmol.
 
 Worked example: GB1 folded with MELD × Amber, written as an edited copy of PDB 3GB1 —
-[examples/create/](examples/create/README.md) (three tutorials: the basics, your own
-clustering, the command line).
+[examples/create/](examples/create/README.md) (five tutorials: the basics, your own
+clustering, the command line, heavy atoms with mass-weighted modes, and a published simulation
+from the MDDB with its provenance drafted from the entry's metadata).
 
 See [docs/proposal.md](docs/proposal.md) for goals and milestones and
 [docs/spec/mdcif_spec.md](docs/spec/mdcif_spec.md) for the draft format.
@@ -98,12 +99,24 @@ puts another Python's site-packages on it, and run trajectory analyses on a comp
 ### Quick run
 
 ```bash
-python scripts/fetch_mdposit.py MD-A000GI --out examples/data/mdposit
-mdcif build examples/data/mdposit/MD-A000GI/structure.pdb examples/data/mdposit/MD-A000GI/replica_1.xtc --provenance examples/data/mdposit/MD-A000GI/provenance.yaml --reference 2GB1 --output gb1.cif
+mdcif fetch MD-A000GI --out examples/data/mddb   # an MDDB simulation + its provenance YAML
+D=examples/data/mddb/MD-A000GI
+mdcif build $D/md1.pdb $D/md1.xtc --provenance $D/md1_provenance.yaml --reference 2GB1 --output gb1.cif
 mdcif info gb1.cif
 mdcif validate gb1.cif
 mdcif landscape gb1.cif
 ```
+
+**Provenance from your own run.** `mdcif provenance RUN_DIR -o provenance.yaml` drafts the
+`simulation:` block from the files an AMBER, GROMACS, NAMD, OpenMM or MELD run wrote (engine and
+version, force field, water model, ensemble, temperature, pressure, timestep, length, replicas,
+enhanced sampling, frame interval), with a report giving each value's source and confidence.
+Unknown values stay empty; nothing is guessed, executed or unpickled. It needs mddbmeta's
+parsers (`pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb"`).
+Add `--pdb 3GB1` to fill `system:` from the PDB entry (after checking the simulated sequence)
+and list MDDB simulations and PDB-IHM models of the same protein; `--mddb MD-...` fills
+`dataset:` when the trajectory is in the MDDB. Values are printed as they are found.
+See [docs/runprov.md](docs/runprov.md) for which files each engine needs.
 
 Useful `mdcif build` options: `--start/--stop/--step` (frame range, e.g. skip equilibration),
 `--min-cluster-size`, `--cluster-selection eom|leaf` (HDBSCAN), `--max-models`, `--reference

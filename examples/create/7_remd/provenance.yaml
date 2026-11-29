@@ -1,0 +1,48 @@
+# Villin headpiece T-REMD (examples/data/2f4k/trem), for 7_remd.
+# Drafted by `mdcif provenance ../../data/2f4k/trem --pdb 2F4K` (sources in its report);
+# completed by hand: dataset.title. force_field stays empty: the prmtop does not record it.
+# temperature_K stays empty: a T-REMD ladder has no single temperature; the weighted build
+# writes the reweighting target into _mdcif_simulation.temperature.
+dataset:
+  title: 'Villin headpiece HP35 (PDB 2F4K): Amber T-REMD, 6 replicas, 300-345 K, reweighted to 300 K (short test run)'
+  authors: []
+  trajectory_doi: ''
+  trajectory_database: ''
+  trajectory_accession: ''
+system:
+  name: Villin-1, residues 792-826
+  source_structure: ''
+  reference_PDB_id: 2F4K
+  composition: Villin-1, residues 792-826 (35 residues, UniProt P02640); implicit solvent
+simulation:
+  engine: AMBER
+  engine_version: 26 (sander.MPI, multisander)
+  force_field: null
+  water_model: 'implicit: GB-OBC(II) (igb=5, mbondi2 radii)'
+  ensemble: NVT
+  temperature_K: null          # set from the reweighting target (300 K)
+  pressure_bar: null
+  timestep_fs: 2.0
+  length_ns: 0.292
+  n_replicas: 6
+  enhanced_sampling: T-REMD
+  save_interval_ps: 0.5
+  details: Langevin thermostat (ntt=3, gamma_ln=1 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized
+    Born, no cutoff; exchange attempts every 1 ps; temperature ladder 300.00-345.00 K over 6 rungs
+analysis:
+  frames_used: null
+  alignment_selection: null
+clustering:
+  software: null
+  method: null
+  feature: null
+  selection: null
+  n_clusters: null
+  cutoff_angstrom: null
+  n_models_deposited: null
+modes:
+  method: null
+  selection: null
+  mass_weighted: null
+  n_modes: null
+  per_cluster: null

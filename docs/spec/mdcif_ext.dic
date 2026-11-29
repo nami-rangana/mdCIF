@@ -11,7 +11,7 @@ _datablock.description
 
 _dictionary.title             mdcif_ext.dic
 _dictionary.datablock_id      mdcif_ext.dic
-_dictionary.version           0.0.4
+_dictionary.version           0.0.5
 
 loop_
 _dictionary_history.version
@@ -33,6 +33,10 @@ _dictionary_history.revision
     total_variance), cartesian_variance (eigenvalue and element masses);
     mdcif_projection.id and mode_set_id (always the global set; the key is
     now frame).
+;
+0.0.5 2026-11-28
+;   Reweighted replica-exchange frames (MBAR): new mdcif_reweighting and
+    mdcif_ensemble_population; new mdcif_projection.weight.
 ;
 
 ##############################################################################
@@ -511,6 +515,216 @@ save__mdcif_projection.proj_3
     _item_description.description  'Coordinate along mode 3, in angstroms.'
     _item.name                     '_mdcif_projection.proj_3'
     _item.category_id              mdcif_projection
+    _item.mandatory_code           no
+    _item_type.code                float
+    save_
+
+save__mdcif_projection.weight
+    _item_description.description
+;   Weight of the frame at the target state of a reweighting (mdcif_reweighting),
+    renormalized to sum to 1 over the stored rows. When the frames were
+    subsampled, the stored rows were drawn with probability proportional to
+    their weight. Absent when all frames count equally.
+;
+    _item.name                     '_mdcif_projection.weight'
+    _item.category_id              mdcif_projection
+    _item.mandatory_code           no
+    _item_type.code                float
+    save_
+
+##############################################################################
+#                           MDCIF_REWEIGHTING                                #
+##############################################################################
+
+save_mdcif_reweighting
+    _category.description
+;   How frames drawn from several thermodynamic states (the replicas of a
+    T-REMD, H-REMD or MELD run) were given weights at one target state before
+    the analysis, normally by MBAR. With a reweighting, the global PCA, the
+    cluster modes, the medoids and the cluster populations are weighted, and
+    the models are ordered by weighted population.
+;
+    _category.id                  mdcif_reweighting
+    _category.mandatory_code      no
+    _category_key.name            '_mdcif_reweighting.id'
+    loop_
+    _category_group.id            'inclusive_group'
+    save_
+
+save__mdcif_reweighting.id
+    _item_description.description  'Unique identifier for this reweighting.'
+    _item.name                     '_mdcif_reweighting.id'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           yes
+    _item_type.code                int
+    save_
+
+save__mdcif_reweighting.post_process_id
+    _item_description.description  'The IHM post-process (rescore) step of the reweighting.'
+    _item.name                     '_mdcif_reweighting.post_process_id'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    _item_linked.child_name        '_mdcif_reweighting.post_process_id'
+    _item_linked.parent_name       '_ihm_modeling_post_process.id'
+    save_
+
+save__mdcif_reweighting.method
+    _item_description.description  'How the weights were obtained, e.g. MBAR.'
+    _item.name                     '_mdcif_reweighting.method'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           yes
+    _item_type.code                line
+    save_
+
+save__mdcif_reweighting.software_id
+    _item_description.description  'The software that computed the weights (e.g. pymbar).'
+    _item.name                     '_mdcif_reweighting.software_id'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    _item_linked.child_name        '_mdcif_reweighting.software_id'
+    _item_linked.parent_name       '_software.pdbx_ordinal'
+    save_
+
+save__mdcif_reweighting.remd_type
+    _item_description.description  'Kind of replica-exchange run.'
+    _item.name                     '_mdcif_reweighting.remd_type'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                line
+    loop_
+    _item_enumeration.value
+        T-REMD
+        H-REMD
+        MELD
+    save_
+
+save__mdcif_reweighting.engine
+    _item_description.description  'The program whose output was read, e.g. amber, meld.'
+    _item.name                     '_mdcif_reweighting.engine'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                line
+    save_
+
+save__mdcif_reweighting.energy_source
+    _item_description.description  'Where the energies came from, e.g. rem.log Eptot.'
+    _item.name                     '_mdcif_reweighting.energy_source'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdcif_reweighting.target
+    _item_description.description
+;   The target state in words, e.g. "300 K" (T-REMD) or "alpha 0 (restrained
+    ensemble), 300 K" (MELD).
+;
+    _item.name                     '_mdcif_reweighting.target'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdcif_reweighting.target_temperature
+    _item_description.description  'Temperature of the target state in kelvin.'
+    _item.name                     '_mdcif_reweighting.target_temperature'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                float
+    save_
+
+save__mdcif_reweighting.num_states
+    _item_description.description  'Number of thermodynamic states the frames were drawn from.'
+    _item.name                     '_mdcif_reweighting.num_states'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    save_
+
+save__mdcif_reweighting.num_sections
+    _item_description.description
+;   Number of separately fitted stretches of the run (e.g. the constant-alpha
+    sections of a MELD run whose ladder adapts); 1 for an ordinary run.
+;
+    _item.name                     '_mdcif_reweighting.num_sections'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    save_
+
+save__mdcif_reweighting.num_frames_read
+    _item_description.description  'Number of energy samples the reweighting was fitted on.'
+    _item.name                     '_mdcif_reweighting.num_frames_read'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    save_
+
+save__mdcif_reweighting.num_frames_used
+    _item_description.description  'Number of weighted frames analysed.'
+    _item.name                     '_mdcif_reweighting.num_frames_used'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    save_
+
+save__mdcif_reweighting.effective_sample_size
+    _item_description.description  'Kish effective sample size of the analysed frame weights.'
+    _item.name                     '_mdcif_reweighting.effective_sample_size'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                float
+    save_
+
+save__mdcif_reweighting.details
+    _item_description.description  'Free text: sections, burn-in, restraint ramp, clustering subset.'
+    _item.name                     '_mdcif_reweighting.details'
+    _item.category_id              mdcif_reweighting
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+##############################################################################
+#                       MDCIF_ENSEMBLE_POPULATION                            #
+##############################################################################
+
+save_mdcif_ensemble_population
+    _category.description
+;   Weighted population of each deposited cluster (ensemble) at the target
+    state of the reweighting: the summed weight of its frames.
+    ihm_ensemble_info.num_ensemble_models stays the number of frames.
+;
+    _category.id                  mdcif_ensemble_population
+    _category.mandatory_code      no
+    _category_key.name            '_mdcif_ensemble_population.ensemble_id'
+    loop_
+    _category_group.id            'inclusive_group'
+    save_
+
+save__mdcif_ensemble_population.ensemble_id
+    _item_description.description  'The cluster (ensemble).'
+    _item.name                     '_mdcif_ensemble_population.ensemble_id'
+    _item.category_id              mdcif_ensemble_population
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdcif_ensemble_population.ensemble_id'
+    _item_linked.parent_name       '_ihm_ensemble_info.ensemble_id'
+    save_
+
+save__mdcif_ensemble_population.population
+    _item_description.description  'Fraction of the total weight held by the cluster (0-1).'
+    _item.name                     '_mdcif_ensemble_population.population'
+    _item.category_id              mdcif_ensemble_population
+    _item.mandatory_code           yes
+    _item_type.code                float
+    save_
+
+save__mdcif_ensemble_population.effective_frames
+    _item_description.description  'Kish effective number of frames in the cluster.'
+    _item.name                     '_mdcif_ensemble_population.effective_frames'
+    _item.category_id              mdcif_ensemble_population
     _item.mandatory_code           no
     _item_type.code                float
     save_

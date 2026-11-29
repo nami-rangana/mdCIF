@@ -1,0 +1,168 @@
+"""Weighted builds: frame weights (MBAR, mdcif.remd) through PCA, clustering and the file."""
+
+import numpy as np
+import pytest
+
+from mdcif.clustering import medoid, weighted_medoid
+from mdcif.modes import cluster_modes, weighted_modes
+from mdcif.provenance import Provenance
+
+
+def test_equal_weights_reproduce_unweighted_modes(adk_universe):
+    coords = np.array([adk_universe.select_atoms("name CA").positions
+                       for _ in adk_universe.trajectory[:40]], dtype=np.float64)
+    a = cluster_modes(coords, n_modes=3, reference=coords[0])
+    b = weighted_modes(coords, np.ones(len(coords)), n_modes=3, reference=coords[0])
+    assert np.allclose(a.eigenvalues, b.eigenvalues, rtol=1e-10)
+    assert np.allclose(a.eigenvectors, b.eigenvectors, atol=1e-10)
+    assert np.isclose(a.total_variance, b.total_variance, rtol=1e-10)
+    assert np.allclose(a.origin, b.origin, atol=1e-10)
+
+
+def test_equal_weights_reproduce_unweighted_medoid():
+    rng = np.random.default_rng(2)
+    X = rng.normal(size=(300, 30))
+    assert weighted_medoid(X, 10, np.ones(300)) == medoid(X, 10)
+
+
+def test_weighted_medoid_ignores_frames_without_weight():
+    X = np.zeros((5, 3))
+    X[4] = 0.01                         # the true medoid of the bulk...
+    w = np.array([1.0, 1.0, 1.0, 1.0, 1e-9])
+    X[:4] = [[0, 0, 0], [0.02, 0, 0], [0, 0.02, 0], [0.02, 0.02, 0]]
+    assert weighted_medoid(X, 1, w) != 4    # ...but it carries no weight
+
+
+def _weights(n, seed=0):
+    rng = np.random.default_rng(seed)
+    w = rng.gamma(0.7, size=n)
+    w[: n // 5] *= 1e-6                 # frames that barely count at the target
+    return w / w.sum()
+
+
+def test_weighted_build_round_trip(adk_files, tmp_path):
+    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
+    from mdcif.reader import read_mdcif
+    from mdcif.validate import check_modes
+
+    w = _weights(98)
+    traj = load_trajectory(*adk_files, weights=w)
+    assert traj.weighted and np.isclose(traj.weights.sum(), 1)
+    clusters = cluster(traj, min_cluster_size=5)
+    assert clusters.weighted
+    assert np.all(np.diff(clusters.weighted_population) <= 1e-12)   # ordered by weight
+    out = tmp_path / "adk_weighted.cif"
+    summary = save_mdcif(out, traj, clusters, Provenance(name="AdK weighted"),
+                         min_population=0.0)
+    assert "at the target" in summary.report()
+    data = read_mdcif(out)
+    assert data.reweighting["method"] == "user-supplied weights"
+    pops = [data.populations[int(m._id)][0] for _, m in data.system._all_models()]
+    assert np.allclose(pops, clusters.weighted_population[:len(pops)], atol=1e-5)
+    assert np.isclose(data.projection["weight"].sum(), 1, atol=1e-4)
+    assert check_modes(out) == []
+
+
+def test_min_population_drops_small_clusters(adk_files, tmp_path):
+    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
+
+    traj = load_trajectory(*adk_files, weights=_weights(98, seed=4))
+    clusters = cluster(traj, min_cluster_size=5)
+    big = int(np.sum(clusters.weighted_population >= 0.3))
+    summary = save_mdcif(tmp_path / "a.cif", traj, clusters, Provenance(name="x"),
+                         min_population=0.3)
+    assert summary.n_models == big
+
+
+def test_subset_clustering_labels_every_frame(adk_files):
+    from mdcif.pipeline import cluster, load_trajectory
+
+    traj = load_trajectory(*adk_files, weights=_weights(98, seed=7))
+    clusters = cluster(traj, min_cluster_size=5, subset=60, seed=1)
+    assert clusters.params["subset"] == 60 and clusters.params["seed"] == 1
+    assert len(clusters.labels) == 98
+    assert np.isclose(clusters.weighted_population.sum() + clusters.noise_fraction, 1.0)
+
+
+def _generic_run(adk_files):
+    """A T-REMD-shaped run over the AdK frames: two 'temperatures', fake energies."""
+    from mdcif.remd import generic
+
+    n = 98
+    rng = np.random.default_rng(11)
+    state = (np.arange(n) >= 49).astype(int)
+    energy = rng.normal(-1000.0, 5.0, n) + 15.0 * state
+    return generic.from_arrays(kind="T-REMD", state=state, temperatures=(300.0, 320.0),
+                               potential=energy, energy_unit="kJ/mol",
+                               file=np.zeros(n, dtype=int), frame=np.arange(n),
+                               step=np.arange(n) % 49, trajectories=[adk_files[1]],
+                               topology=adk_files[0])
+
+
+def test_reweight_then_build(adk_files, tmp_path):
+    pytest.importorskip("pymbar")
+    from mdcif import remd
+    from mdcif.pipeline import build_mdcif
+    from mdcif.reader import read_mdcif
+    from mdcif.validate import check_modes
+
+    rw = remd.reweight(_generic_run(adk_files), temperature=300.0, verbose=False)
+    path = rw.save(tmp_path / "w.npz")
+    out = tmp_path / "adk_remd.cif"
+    summary = build_mdcif(None, None, Provenance(name="AdK REMD"), out,
+                          reweighting=path, min_cluster_size=5, min_population=0.0)
+    assert summary.n_frames == 98
+    data = read_mdcif(out)
+    assert data.reweighting["method"] == "MBAR"
+    assert data.reweighting["remd_type"] == "T-REMD"
+    assert data.reweighting["target_temperature"] == 300.0
+    assert data.simulation["temperature_K"] == 300.0
+    assert data.simulation["n_replicas"] == 2
+    assert check_modes(out) == []
+    assert "MBAR reweighting of 98 frames from 2 states to 300 K" in out.read_text()
+
+
+def test_cli_reweight_and_build(adk_files, tmp_path):
+    pytest.importorskip("pymbar")
+    from typer.testing import CliRunner
+
+    from mdcif.cli import app
+
+    run = _generic_run(adk_files)
+    e = run.energies
+    table = tmp_path / "energies.csv"
+    with open(table, "w") as fh:
+        fh.write("file,frame,state,energy,step\n")
+        for i in range(len(e)):
+            fh.write(f"1,{i},{e.state[i] + 1},{float(e.potential[i])!r},{e.step[i]}\n")
+    w = tmp_path / "w.npz"
+    runner = CliRunner()
+    res = runner.invoke(app, ["reweight", str(adk_files[1]), "--energies", str(table),
+                              "--temperatures", "300,320", "--topology", str(adk_files[0]),
+                              "--temperature", "300", "--yes", "-o", str(w)])
+    assert res.exit_code == 0, res.output
+    assert "pymbar |" in res.output and w.exists() and w.with_suffix(".log").exists()
+    # no temperature, no terminal: refuse, naming the flag
+    res = runner.invoke(app, ["reweight", str(adk_files[1]), "--energies", str(table),
+                              "--temperatures", "300,320", "--topology", str(adk_files[0]),
+                              "-o", str(tmp_path / "x.npz")])
+    assert res.exit_code == 2 and "--temperature" in res.output
+    out = tmp_path / "remd.cif"
+    res = runner.invoke(app, ["build", "--weights", str(w), "--output", str(out),
+                              "--min-cluster-size", "5", "--min-population", "0"])
+    assert res.exit_code == 0, res.output
+    res = runner.invoke(app, ["info", str(out)])
+    assert "reweighting: MBAR (T-REMD) to 300 K" in res.output and "% weighted" in res.output
+    res = runner.invoke(app, ["reweight", "--report", str(w)])
+    assert res.exit_code == 0 and "MBAR reweighting" in res.output
+
+
+def test_unweighted_build_has_no_reweighting(adk_mdcif):
+    from mdcif.reader import read_mdcif
+
+    out, _ = adk_mdcif
+    text = out.read_text()
+    assert "_mdcif_reweighting" not in text and "_mdcif_projection.weight" not in text
+    data = read_mdcif(out)
+    assert data.reweighting is None and data.populations == {}
+    assert "weight" not in data.projection

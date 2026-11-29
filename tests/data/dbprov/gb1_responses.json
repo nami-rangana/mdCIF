@@ -1,0 +1,402 @@
+{
+ "graphql_3GB1": {
+  "url": "https://data.rcsb.org/graphql",
+  "body": {
+   "query": "query($ids: [String!]!) { entries(entry_ids: $ids) {\n  rcsb_id  struct { title }  exptl { method }\n  rcsb_entry_info { structure_determination_methodology }\n  rcsb_primary_citation { title year pdbx_database_id_DOI rcsb_journal_abbrev }\n  polymer_entities {\n    rcsb_polymer_entity_container_identifiers { entity_id uniprot_ids auth_asym_ids }\n    entity_poly { pdbx_seq_one_letter_code_can rcsb_entity_polymer_type }\n    rcsb_polymer_entity { pdbx_description pdbx_fragment pdbx_number_of_molecules\n                          rcsb_polymer_name_combined { names } }\n    rcsb_entity_source_organism { scientific_name } }\n  nonpolymer_entities {\n    rcsb_nonpolymer_entity { pdbx_description pdbx_number_of_molecules }\n    nonpolymer_comp { chem_comp { id name } } }\n} }",
+   "variables": {
+    "ids": [
+     "3GB1"
+    ]
+   }
+  },
+  "params": null,
+  "answer": {
+   "data": {
+    "entries": [
+     {
+      "rcsb_id": "3GB1",
+      "struct": {
+       "title": "STRUCTURES OF B1 DOMAIN OF STREPTOCOCCAL PROTEIN G"
+      },
+      "exptl": [
+       {
+        "method": "SOLUTION NMR"
+       }
+      ],
+      "rcsb_entry_info": {
+       "structure_determination_methodology": "experimental"
+      },
+      "rcsb_primary_citation": {
+       "title": "Improving the Packing and Accuracy of NMR Structures with a Pseudopotential for the Radius of Gyration",
+       "year": 1999,
+       "pdbx_database_id_DOI": "10.1021/ja9843730",
+       "rcsb_journal_abbrev": "J Am Chem Soc"
+      },
+      "polymer_entities": [
+       {
+        "rcsb_polymer_entity_container_identifiers": {
+         "entity_id": "1",
+         "uniprot_ids": [
+          "P06654"
+         ],
+         "auth_asym_ids": [
+          "A"
+         ]
+        },
+        "entity_poly": {
+         "pdbx_seq_one_letter_code_can": "MTYKLILNGKTLKGETTTEAVDAATAEKVFKQYANDNGVDGEWTYDDATKTFTVTE",
+         "rcsb_entity_polymer_type": "Protein"
+        },
+        "rcsb_polymer_entity": {
+         "pdbx_description": "PROTEIN (B1 DOMAIN OF STREPTOCOCCAL PROTEIN G)",
+         "pdbx_fragment": "B1 DOMAIN",
+         "pdbx_number_of_molecules": 1,
+         "rcsb_polymer_name_combined": {
+          "names": [
+           "Immunoglobulin G-binding protein G"
+          ]
+         }
+        },
+        "rcsb_entity_source_organism": [
+         {
+          "scientific_name": "Streptococcus sp. 'group G'"
+         }
+        ]
+       }
+      ],
+      "nonpolymer_entities": null
+     }
+    ]
+   }
+  }
+ },
+ "mddb_search": {
+  "url": "https://mdposit.mddbr.eu/api/rest/v1/projects",
+  "body": null,
+  "params": {
+   "filter": "uniprotId=eq='P06654';pdbId=eq='3GB1'",
+   "limit": 25
+  },
+  "answer": {
+   "filteredCount": 6,
+   "totalMdsCount": null,
+   "projects": [
+    {
+     "accession": "MD-A000CW",
+     "metadata": {
+      "PDBIDS": [
+       "1EM7"
+      ],
+      "NAME": "MoDEL 1EM7",
+      "AUTHORS": [
+       "Tim Meyer",
+       "Marco D'Abramo"
+      ],
+      "PROGRAM": "Amber",
+      "VERSION": "8",
+      "METHOD": "Classical MD",
+      "LENGTH": 10,
+      "FF": [
+       "Amber Parm99"
+      ],
+      "TEMP": 300,
+      "WAT": "TIP3P",
+      "mdTime": 10
+     },
+     "mdcount": 1
+    },
+    {
+     "accession": "MD-A000GI",
+     "metadata": {
+      "PDBIDS": [
+       "2GB1"
+      ],
+      "NAME": "MoDEL 2GB1",
+      "AUTHORS": [
+       "Tim Meyer",
+       "Marco D'Abramo"
+      ],
+      "PROGRAM": "Amber",
+      "VERSION": "8",
+      "METHOD": "Classical MD",
+      "LENGTH": 10,
+      "FF": [
+       "Amber Parm99"
+      ],
+      "TEMP": 300,
+      "WAT": "TIP3P",
+      "mdTime": 1000
+     },
+     "mdcount": 1
+    },
+    {
+     "accession": "MD-A000KJ",
+     "metadata": {
+      "PDBIDS": [
+       "2IGD"
+      ],
+      "NAME": "MoDEL 2IGD",
+      "AUTHORS": [
+       "Tim Meyer",
+       "Marco D'Abramo"
+      ],
+      "PROGRAM": "Amber",
+      "VERSION": "8",
+      "METHOD": "Classical MD",
+      "LENGTH": 10,
+      "FF": [
+       "Amber Parm99"
+      ],
+      "TEMP": 300,
+      "WAT": "TIP3P",
+      "mdTime": 10
+     },
+     "mdcount": 1
+    },
+    {
+     "accession": "MD-A000U5",
+     "metadata": {
+      "PDBIDS": [
+       "1PGX"
+      ],
+      "NAME": "MoDEL 1PGX",
+      "AUTHORS": [
+       "Tim Meyer",
+       "Marco D'Abramo"
+      ],
+      "PROGRAM": "Amber",
+      "VERSION": "8",
+      "METHOD": "Classical MD",
+      "LENGTH": 10,
+      "FF": [
+       "Amber Parm99"
+      ],
+      "TEMP": 300,
+      "WAT": "TIP3P",
+      "mdTime": 10
+     },
+     "mdcount": 1
+    },
+    {
+     "accession": "MD-A000VK",
+     "metadata": {
+      "PDBIDS": [
+       "1PGB"
+      ],
+      "NAME": "MoDEL 1PGB",
+      "AUTHORS": [
+       "Tim Meyer",
+       "Marco D'Abramo"
+      ],
+      "PROGRAM": "Amber",
+      "VERSION": "8",
+      "METHOD": "Classical MD",
+      "LENGTH": 10,
+      "FF": [
+       "Amber Parm99"
+      ],
+      "TEMP": 300,
+      "WAT": "TIP3P",
+      "mdTime": 10
+     },
+     "mdcount": 1
+    },
+    {
+     "accession": "MD-A008VZ",
+     "metadata": {
+      "NAME": "mdCATH 1em7A00",
+      "AUTHORS": [
+       "Antonio Mirarchi",
+       "Toni Giorgino"
+      ],
+      "PROGRAM": "ACEMD",
+      "VERSION": null,
+      "METHOD": "Classical MD",
+      "PDBIDS": [
+       "1EM7"
+      ],
+      "TEMP": 320,
+      "FF": [
+       "CHARMM22*"
+      ],
+      "WAT": "TIP3P",
+      "mdTime": 440
+     },
+     "mdcount": 25
+    }
+   ]
+  }
+ },
+ "search_ihm": {
+  "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+  "body": {
+   "query": {
+    "type": "group",
+    "logical_operator": "and",
+    "nodes": [
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_entry_info.structure_determination_methodology",
+       "operator": "exact_match",
+       "value": "integrative"
+      }
+     },
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_polymer_entity_container_identifiers.reference_sequence_identifiers.database_accession",
+       "operator": "in",
+       "value": [
+        "P06654"
+       ]
+      }
+     }
+    ]
+   },
+   "return_type": "entry",
+   "request_options": {
+    "return_all_hits": true,
+    "results_content_type": [
+     "experimental",
+     "computational"
+    ]
+   }
+  },
+  "params": null,
+  "answer": {
+   "query_id": "d6e533f5-39c6-481a-b025-13ecb356c289",
+   "result_type": "entry",
+   "total_count": 2,
+   "result_set": [
+    {
+     "identifier": "9A1C",
+     "score": 1.0
+    },
+    {
+     "identifier": "9A1D",
+     "score": 1.0
+    }
+   ]
+  }
+ },
+ "graphql_9A1C_9A1D": {
+  "url": "https://data.rcsb.org/graphql",
+  "body": {
+   "query": "query($ids: [String!]!) { entries(entry_ids: $ids) {\n  rcsb_id  struct { title }  exptl { method }\n  rcsb_entry_info { structure_determination_methodology }\n  rcsb_primary_citation { title year pdbx_database_id_DOI rcsb_journal_abbrev }\n  polymer_entities {\n    rcsb_polymer_entity_container_identifiers { entity_id uniprot_ids auth_asym_ids }\n    entity_poly { pdbx_seq_one_letter_code_can rcsb_entity_polymer_type }\n    rcsb_polymer_entity { pdbx_description pdbx_fragment pdbx_number_of_molecules\n                          rcsb_polymer_name_combined { names } }\n    rcsb_entity_source_organism { scientific_name } }\n  nonpolymer_entities {\n    rcsb_nonpolymer_entity { pdbx_description pdbx_number_of_molecules }\n    nonpolymer_comp { chem_comp { id name } } }\n} }",
+   "variables": {
+    "ids": [
+     "9A1C",
+     "9A1D"
+    ]
+   }
+  },
+  "params": null,
+  "answer": {
+   "data": {
+    "entries": [
+     {
+      "rcsb_id": "9A1D",
+      "struct": {
+       "title": "CS-Rosetta structure of engineered IgG-binding domain of protein G (GB) - model B4"
+      },
+      "exptl": null,
+      "rcsb_entry_info": {
+       "structure_determination_methodology": "integrative"
+      },
+      "rcsb_primary_citation": {
+       "title": "Design and characterization of a protein fold switching network",
+       "year": 2023,
+       "pdbx_database_id_DOI": "10.1038/s41467-023-36065-3",
+       "rcsb_journal_abbrev": "Nat Commun"
+      },
+      "polymer_entities": [
+       {
+        "rcsb_polymer_entity_container_identifiers": {
+         "entity_id": "1",
+         "uniprot_ids": [
+          "P06654"
+         ],
+         "auth_asym_ids": [
+          "A"
+         ]
+        },
+        "entity_poly": {
+         "pdbx_seq_one_letter_code_can": "TTYKLILNLKFAFGDTNSEAVDAAEAEKKFKQYANDHGVDGEWTYDDATKTFTVTA",
+         "rcsb_entity_polymer_type": "Protein"
+        },
+        "rcsb_polymer_entity": {
+         "pdbx_description": "Immunoglobulin G-binding protein G",
+         "pdbx_fragment": null,
+         "pdbx_number_of_molecules": 1,
+         "rcsb_polymer_name_combined": {
+          "names": [
+           "Immunoglobulin G-binding protein G"
+          ]
+         }
+        },
+        "rcsb_entity_source_organism": [
+         {
+          "scientific_name": null
+         }
+        ]
+       }
+      ],
+      "nonpolymer_entities": null
+     },
+     {
+      "rcsb_id": "9A1C",
+      "struct": {
+       "title": "CS-Rosetta structure of engineered IgG-binding domain of protein G (GB) - model B1"
+      },
+      "exptl": null,
+      "rcsb_entry_info": {
+       "structure_determination_methodology": "integrative"
+      },
+      "rcsb_primary_citation": {
+       "title": "Design and characterization of a protein fold switching network",
+       "year": 2023,
+       "pdbx_database_id_DOI": "10.1038/s41467-023-36065-3",
+       "rcsb_journal_abbrev": "Nat Commun"
+      },
+      "polymer_entities": [
+       {
+        "rcsb_polymer_entity_container_identifiers": {
+         "entity_id": "1",
+         "uniprot_ids": [
+          "P06654"
+         ],
+         "auth_asym_ids": [
+          "A"
+         ]
+        },
+        "entity_poly": {
+         "pdbx_seq_one_letter_code_can": "ATFKLVLNGKTLKGETTTEAVDAATALKNFGAYAQDVGVDGAWTYDDATKTFTVGE",
+         "rcsb_entity_polymer_type": "Protein"
+        },
+        "rcsb_polymer_entity": {
+         "pdbx_description": "Immunoglobulin G-binding protein G",
+         "pdbx_fragment": null,
+         "pdbx_number_of_molecules": 1,
+         "rcsb_polymer_name_combined": {
+          "names": [
+           "Immunoglobulin G-binding protein G"
+          ]
+         }
+        },
+        "rcsb_entity_source_organism": [
+         {
+          "scientific_name": null
+         }
+        ]
+       }
+      ],
+      "nonpolymer_entities": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -80,22 +80,32 @@ def load_universe(topology, trajectory, format=None):
     return mda.Universe(str(topology), files)
 
 
-def read_frames(universe, selection, start=0, stop=None, step=1):
-    """Coordinates of ``selection`` for frames ``start:stop:step``.
+def read_frames(universe, selection, start=0, stop=None, step=1, frames=None):
+    """Coordinates of ``selection`` for frames ``start:stop:step`` (or the listed ``frames``).
 
     Returns ``(coords, frames, times)``: ``(n, n_atoms, 3)`` coordinates, the
     0-based index of each frame in the (chained) trajectory and its time in ps
     (NaN if the trajectory stores the same time for every frame, e.g. 0).
+    ``frames``: explicit 0-based indices (e.g. the reweighted frames of a
+    replica-exchange run), read in the order given.
     """
     atoms = universe.select_atoms(selection)
     if len(atoms) == 0:
         raise ValueError(f"selection {selection!r} matched no atoms")
-    frames = np.arange(universe.trajectory.n_frames)[start:stop:step]
-    if len(frames) == 0:
-        raise ValueError(f"no frames in range start={start} stop={stop} step={step}")
+    if frames is not None:
+        frames = np.asarray(frames, dtype=np.int64)
+        n = universe.trajectory.n_frames
+        if len(frames) == 0 or frames.min() < 0 or frames.max() >= n:
+            raise ValueError(f"frame indices must be within the {n} frames of the trajectory")
+        iterator = universe.trajectory[frames]
+    else:
+        frames = np.arange(universe.trajectory.n_frames)[start:stop:step]
+        if len(frames) == 0:
+            raise ValueError(f"no frames in range start={start} stop={stop} step={step}")
+        iterator = universe.trajectory[start:stop:step]
     out = np.empty((len(frames), len(atoms), 3), dtype=np.float64)
     times = np.empty(len(frames))
-    for i, ts in enumerate(universe.trajectory[start:stop:step]):
+    for i, ts in enumerate(iterator):
         out[i] = atoms.positions
         times[i] = ts.time
     if len(times) > 1 and np.ptp(times) == 0:

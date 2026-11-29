@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<System openmmVersion="7.7" type="System" version="1">
+	<PeriodicBoxVectors>
+		<A x="2.9804000000000004" y="0" z="0"/>
+		<B x="0" y="2.9804000000000004" z="0"/>
+		<C x="0" y="0" z="2.9804000000000004"/>
+	</PeriodicBoxVectors>
+	<Forces>
+		<Force forceGroup="0" frequency="25" name="MonteCarloBarostat" pressure="1.01325" randomSeed="0" temperature="300" type="MonteCarloBarostat" version="1"/>
+	</Forces>
+</System>

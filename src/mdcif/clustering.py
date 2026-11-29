@@ -42,13 +42,25 @@ class ClusterResult:
     software: tuple | None = None  # (name, version, url) of the clustering software
     details: str = ""
     params: dict = field(default_factory=dict)  # algorithm parameters actually used
+    # reweighted frames (mdcif.remd): summed weight and Kish effective frames per cluster;
+    # clusters are then ordered by weighted population
+    weighted_population: np.ndarray | None = None
+    effective_frames: np.ndarray | None = None
+    noise_weight: float | None = None
 
     @property
     def n_clusters(self):
         return len(self.representatives)
 
     @property
+    def weighted(self):
+        return self.weighted_population is not None
+
+    @property
     def noise_fraction(self):
+        """Fraction of frames (of the weight, if weighted) in no cluster."""
+        if self.noise_weight is not None:
+            return float(self.noise_weight)
         return float(np.mean(self.labels < 0))
 
     def members(self, cluster):
@@ -79,6 +91,70 @@ def hdbscan_labels(features, min_cluster_size=None, min_samples=None, cluster_se
               "min_samples": min_samples if min_samples is not None else min_cluster_size,
               "cluster_selection": cluster_selection}
     return labels, params
+
+
+def hdbscan_subset(features, weights, max_points=25000, seed=0, min_cluster_size=None,
+                   min_samples=None, cluster_selection="eom"):
+    """HDBSCAN for weighted frames: find the clusters on a subset, label every frame.
+
+    Up to ``max_points`` frames are drawn without replacement with probability proportional to
+    their weight (seeded), HDBSCAN runs on them, and every frame takes the label of its nearest
+    drawn frame in feature space (noise if that one is noise). sklearn's HDBSCAN needs O(n^2)
+    work and a k-nearest-neighbour table of min_samples per point, so it cannot run on the
+    hundreds of thousands of frames of a pooled replica-exchange run; populations are then
+    summed over all frames, which is consistent for a fixed partition. Returns
+    ``(labels, params)``.
+    """
+    from scipy.spatial import cKDTree
+
+    features = np.asarray(features, dtype=np.float64)
+    w = np.asarray(weights, dtype=np.float64)
+    pool = np.flatnonzero(w > 0)
+    size = min(int(max_points), len(pool))
+    if size == len(pool):
+        drawn = pool
+    else:
+        rng = np.random.default_rng(seed)
+        drawn = np.sort(rng.choice(pool, size=size, replace=False, p=w[pool] / w[pool].sum()))
+    sub, params = hdbscan_labels(features[drawn], min_cluster_size, min_samples,
+                                 cluster_selection)
+    if size == len(features):
+        labels = sub
+    else:
+        _, nearest = cKDTree(features[drawn]).query(features, k=1)
+        labels = sub[nearest]
+    params = {**params, "subset": size, "seed": int(seed)} if size < len(features) else params
+    return labels, params
+
+
+def _summed_rmsd(X, cand, w, n_atoms, chunk=1000, block=20000):
+    """sum_j w_j RMSD(cand_i, j) for every candidate (rows of X are already superposed)."""
+    sq = (X ** 2).sum(axis=1)
+    total = np.zeros(len(cand))
+    for a in range(0, len(cand), chunk):
+        c = cand[a:a + chunk]
+        for b in range(0, len(X), block):
+            d2 = sq[c, None] + sq[None, b:b + block] - 2.0 * X[c] @ X[b:b + block].T
+            total[a:a + chunk] += np.sqrt(np.maximum(d2, 0.0) / n_atoms) @ w[b:b + block]
+    return total
+
+
+def weighted_medoid(X, n_atoms, weights, exact_max=2000, n_candidates=256, min_share=1e-3):
+    """Index of the frame minimizing sum_j w_j RMSD(i, j), among frames that carry weight.
+
+    Candidates are frames with at least ``min_share`` of the cluster's largest weight, so a
+    frame from a state that barely contributes at the target (a 550 K replica, say) cannot
+    represent the cluster. Up to ``exact_max`` candidates are all scored; beyond that, the
+    ``n_candidates`` nearest the weighted mean.
+    """
+    X = np.asarray(X, dtype=np.float64)
+    w = np.asarray(weights, dtype=np.float64)
+    cand = np.flatnonzero(w >= min_share * w.max())
+    if len(cand) > exact_max:
+        g = w @ X / w.sum()
+        dist = np.linalg.norm(X[cand] - g, axis=1)
+        cand = cand[np.argpartition(dist, n_candidates - 1)[:n_candidates]]
+    return int(cand[np.argmin(_summed_rmsd(X, cand, w, n_atoms))])
 
 
 def medoid(X, n_atoms, exact_max=2000, n_candidates=256):
@@ -113,13 +189,18 @@ def medoid(X, n_atoms, exact_max=2000, n_candidates=256):
 
 def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
                          ihm_feature="other", software=None, details="",
-                         params=None) -> ClusterResult:
+                         params=None, weights=None) -> ClusterResult:
     """Clusters, medoids and precision from per-frame ``labels`` (-1 = noise).
 
     ``coords`` are the aligned analysis-atom coordinates ``(n_frames, n_atoms, 3)``
     used for medoids and precision whatever was clustered. Clusters are
-    renumbered by decreasing population.
+    renumbered by decreasing population. With frame ``weights`` (MBAR), see
+    :func:`_weighted_clusters`.
     """
+    if weights is not None:
+        return _weighted_clusters(coords, labels, weights, method=method, feature=feature,
+                                  ihm_method=ihm_method, ihm_feature=ihm_feature,
+                                  software=software, details=details, params=params)
     coords = np.asarray(coords, dtype=np.float64)
     labels = np.asarray(labels).astype(int)
     n_frames, n_atoms, _ = coords.shape
@@ -146,3 +227,43 @@ def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
                          ihm_method=ihm_method or IHM_METHODS.get(method, "Other"),
                          ihm_feature=ihm_feature, software=software, details=details,
                          params=dict(params or {}))
+
+
+def _weighted_clusters(coords, labels, weights, *, method, feature, ihm_method, ihm_feature,
+                       software, details, params) -> ClusterResult:
+    """Clusters of weighted frames: ordered by summed weight (cluster 0 = most populated at the
+    target), weighted medoid, precision = weighted mean RMSD to the medoid; ``populations``
+    stays the number of frames."""
+    coords = np.asarray(coords, dtype=np.float64)
+    labels = np.asarray(labels).astype(int)
+    w = np.asarray(weights, dtype=np.float64)
+    n_frames, n_atoms, _ = coords.shape
+    if labels.shape != (n_frames,) or w.shape != (n_frames,):
+        raise ValueError(f"need one label and one weight per analysed frame ({n_frames})")
+    w = w / w.sum()
+    found = [c for c in np.unique(labels) if c >= 0]
+    if not found:
+        raise ValueError("no clusters: every frame is labelled as noise (-1)")
+    order = sorted(found, key=lambda c: (-w[labels == c].sum(), -np.sum(labels == c)))
+    remap = {old: new for new, old in enumerate(order)}
+    labels = np.array([remap.get(c, -1) for c in labels])
+    X = coords.reshape(n_frames, -1)
+    reps, pops, prec, wpop, eff = [], [], [], [], []
+    for c in range(len(order)):
+        idx = np.flatnonzero(labels == c)
+        wc = w[idx]
+        rep = idx[weighted_medoid(X[idx], n_atoms, wc)] if wc.sum() > 0 else idx[0]
+        reps.append(rep)
+        pops.append(len(idx))
+        wpop.append(float(wc.sum()))
+        eff.append(float(wc.sum() ** 2 / np.dot(wc, wc)) if wc.sum() > 0 else 0.0)
+        r = rmsd_to(coords[idx], coords[rep])
+        prec.append(float(np.dot(wc, r) / wc.sum()) if wc.sum() > 0 else float(r.mean()))
+    return ClusterResult(labels=labels, representatives=np.array(reps),
+                         populations=np.array(pops), precision=np.array(prec),
+                         method=method, feature=feature,
+                         ihm_method=ihm_method or IHM_METHODS.get(method, "Other"),
+                         ihm_feature=ihm_feature, software=software, details=details,
+                         params=dict(params or {}), weighted_population=np.array(wpop),
+                         effective_frames=np.array(eff),
+                         noise_weight=float(w[labels < 0].sum()))

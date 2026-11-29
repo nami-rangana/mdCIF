@@ -1,0 +1,16 @@
+Replica Exchange MELD continuation (403.65 -> 500 ns)
+ &cntrl
+   irest=1, ntx=5,                          ! continue: coords + velocities + time from restart
+   nstlim=12500, dt=0.004, numexchg=1927,    ! 50ps blocks, the exchanges left to reach 500 ns
+   ntt=3, gamma_ln=2.0,                     ! Langevin, 2.0/ps (implicit solvent)
+   temp0=550.00, ig=325225,
+   ntc=2, ntf=2,                            ! SHAKE on H
+   ntb=0, igb=8,                            ! implicit solvent
+   cut=999.0, rgbmax=999.0,
+   ntpr=500, ntwx=500, ntwr=12500,
+   nmropt=1, meld=1, indxf='restraints_cont.indxf',   ! MELD flags (warm-up ramp off)
+ /
+ &wt TYPE='END'
+ /
+DISANG=restraints.disang
+

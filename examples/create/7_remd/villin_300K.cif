@@ -1,0 +1,3241 @@
+data_Villin-1__residues_792-826
+_entry.id Villin-1__residues_792-826
+_struct.entry_id Villin-1__residues_792-826
+_struct.pdbx_model_details .
+_struct.pdbx_structure_determination_methodology integrative
+_struct.title 'Villin headpiece HP35 (PDB 2F4K): Amber T-REMD, 6 replicas, 300-345 K, reweighted to 300 K (short test run)'
+_audit_conform.dict_location https://raw.githubusercontent.com/ihmwg/IHMCIF/44ed2c3/dist/mmcif_ihm.dic
+_audit_conform.dict_name mmcif_ihm.dic
+_audit_conform.dict_version 1.28
+#
+loop_
+_citation.id
+_citation.title
+_citation.journal_abbrev
+_citation.journal_volume
+_citation.page_first
+_citation.page_last
+_citation.year
+_citation.journal_id_ASTM
+_citation.journal_id_CSD
+_citation.journal_id_ISSN
+_citation.pdbx_database_id_PubMed
+_citation.pdbx_database_id_DOI
+1 'Sub-microsecond Protein Folding.' J.Mol.Biol. 359 546 553 2006 JMOBAK 0070
+0022-2836 16643946 10.1016/j.jmb.2006.03.034
+#
+#
+loop_
+_citation_author.citation_id
+_citation_author.name
+_citation_author.ordinal
+1 'Kubelka, J.' 1
+1 'Chiu, T.K.' 2
+1 'Davies, D.R.' 3
+1 'Eaton, W.A.' 4
+1 'Hofrichter, J.' 5
+#
+#
+loop_
+_software.pdbx_ordinal
+_software.name
+_software.classification
+_software.description
+_software.version
+_software.type
+_software.location
+_software.citation_id
+1 AMBER 'molecular dynamics' 'MD engine used for the simulation'
+'26 (sander.MPI, multisander)' program . .
+2 mdcif 'data processing'
+'PCA, clustering, essential-mode analysis and mmCIF output' 0.0.1 program . .
+3 scikit-learn 'data processing' 'HDBSCAN clustering' 1.9.1 program
+https://scikit-learn.org .
+4 MDAnalysis 'data processing' 'Trajectory reading' 2.10.0 program
+https://www.mdanalysis.org .
+5 pymbar 'data processing' 'MBAR reweighting of replica exchange frames' 4.2.0
+program https://github.com/choderalab/pymbar .
+#
+#
+loop_
+_audit_author.name
+_audit_author.pdbx_ordinal
+'Kubelka, J.' 1
+'Chiu, T.K.' 2
+'Davies, D.R.' 3
+'Eaton, W.A.' 4
+'Hofrichter, J.' 5
+#
+#
+loop_
+_chem_comp.id
+_chem_comp.type
+_chem_comp.name
+_chem_comp.formula
+_chem_comp.formula_weight
+ALA 'L-peptide linking' ALANINE 'C3 H7 N O2' 89.093
+ARG 'L-peptide linking' ARGININE 'C6 H15 N4 O2 1' 175.209
+ASN 'L-peptide linking' ASPARAGINE 'C4 H8 N2 O3' 132.118
+ASP 'L-peptide linking' 'ASPARTIC ACID' 'C4 H7 N O4' 133.103
+GLN 'L-peptide linking' GLUTAMINE 'C5 H10 N2 O3' 146.144
+GLU 'L-peptide linking' 'GLUTAMIC ACID' 'C5 H9 N O4' 147.129
+GLY 'peptide linking' GLYCINE 'C2 H5 N O2' 75.067
+HIS 'L-peptide linking' HISTIDINE 'C6 H10 N3 O2 1' 156.162
+LEU 'L-peptide linking' LEUCINE 'C6 H13 N O2' 131.173
+LYS 'L-peptide linking' LYSINE 'C6 H15 N2 O2 1' 147.195
+MET 'L-peptide linking' METHIONINE 'C5 H11 N O2 S' 149.211
+NLE 'L-peptide linking' NORLEUCINE 'C6 H13 N O2' 131.173
+PHE 'L-peptide linking' PHENYLALANINE 'C9 H11 N O2' 165.189
+PRO 'L-peptide linking' PROLINE 'C5 H9 N O2' 115.130
+SER 'L-peptide linking' SERINE 'C3 H7 N O3' 105.093
+THR 'L-peptide linking' THREONINE 'C4 H9 N O3' 119.119
+TRP 'L-peptide linking' TRYPTOPHAN 'C11 H12 N2 O2' 204.225
+VAL 'L-peptide linking' VALINE 'C5 H11 N O2' 117.146
+#
+#
+loop_
+_entity.id
+_entity.type
+_entity.src_method
+_entity.pdbx_description
+_entity.formula_weight
+_entity.pdbx_number_of_molecules
+_entity.details
+1 polymer syn Villin-1 4056.707 1 ?
+#
+#
+loop_
+_pdbx_entity_src_syn.entity_id
+_pdbx_entity_src_syn.pdbx_src_id
+_pdbx_entity_src_syn.ncbi_taxonomy_id
+_pdbx_entity_src_syn.organism_scientific
+_pdbx_entity_src_syn.organism_common_name
+1 1 ? ? ?
+#
+#
+loop_
+_struct_ref.id
+_struct_ref.entity_id
+_struct_ref.db_name
+_struct_ref.db_code
+_struct_ref.pdbx_db_accession
+_struct_ref.pdbx_align_begin
+_struct_ref.pdbx_seq_one_letter_code
+_struct_ref.details
+1 1 UNP VILI_CHICK P02640 792 LSDEDFKAVFGMTRSAFANLPLWKQQNLKKEKGLF .
+#
+#
+loop_
+_struct_ref_seq.align_id
+_struct_ref_seq.ref_id
+_struct_ref_seq.seq_align_beg
+_struct_ref_seq.seq_align_end
+_struct_ref_seq.db_align_beg
+_struct_ref_seq.db_align_end
+1 1 1 35 792 826
+#
+#
+loop_
+_struct_ref_seq_dif.pdbx_ordinal
+_struct_ref_seq_dif.align_id
+_struct_ref_seq_dif.db_mon_id
+_struct_ref_seq_dif.pdbx_seq_db_seq_num
+_struct_ref_seq_dif.mon_id
+_struct_ref_seq_dif.seq_num
+_struct_ref_seq_dif.details
+1 1 LYS 815 NLE 24 'modified residue'
+2 1 ASN 818 HIS 27 'engineered mutation'
+3 1 LYS 820 NLE 29 'modified residue'
+#
+#
+loop_
+_entity_poly.entity_id
+_entity_poly.type
+_entity_poly.nstd_linkage
+_entity_poly.nstd_monomer
+_entity_poly.pdbx_strand_id
+_entity_poly.pdbx_seq_one_letter_code
+_entity_poly.pdbx_seq_one_letter_code_can
+1 polypeptide(L) no no A LSDEDFKAVFGMTRSAFANLPLW(NLE)QQHL(NLE)KEKGLF
+LSDEDFKAVFGMTRSAFANLPLWLQQHLLKEKGLF
+#
+#
+loop_
+_entity_poly_seq.entity_id
+_entity_poly_seq.num
+_entity_poly_seq.mon_id
+_entity_poly_seq.hetero
+1 1 LEU .
+1 2 SER .
+1 3 ASP .
+1 4 GLU .
+1 5 ASP .
+1 6 PHE .
+1 7 LYS .
+1 8 ALA .
+1 9 VAL .
+1 10 PHE .
+1 11 GLY .
+1 12 MET .
+1 13 THR .
+1 14 ARG .
+1 15 SER .
+1 16 ALA .
+1 17 PHE .
+1 18 ALA .
+1 19 ASN .
+1 20 LEU .
+1 21 PRO .
+1 22 LEU .
+1 23 TRP .
+1 24 NLE .
+1 25 GLN .
+1 26 GLN .
+1 27 HIS .
+1 28 LEU .
+1 29 NLE .
+1 30 LYS .
+1 31 GLU .
+1 32 LYS .
+1 33 GLY .
+1 34 LEU .
+1 35 PHE .
+#
+#
+loop_
+_ihm_entity_poly_segment.id
+_ihm_entity_poly_segment.entity_id
+_ihm_entity_poly_segment.seq_id_begin
+_ihm_entity_poly_segment.seq_id_end
+_ihm_entity_poly_segment.comp_id_begin
+_ihm_entity_poly_segment.comp_id_end
+1 1 1 35 LEU PHE
+#
+#
+loop_
+_struct_asym.id
+_struct_asym.entity_id
+_struct_asym.pdbx_PDB_id
+_struct_asym.pdbx_alt_id
+_struct_asym.pdbx_blank_PDB_chainid_flag
+_struct_asym.pdbx_type
+_struct_asym.pdbx_order
+_struct_asym.pdbx_modified
+_struct_asym.details
+A 1 . . N . . N ?
+#
+#
+loop_
+_pdbx_poly_seq_scheme.asym_id
+_pdbx_poly_seq_scheme.entity_id
+_pdbx_poly_seq_scheme.seq_id
+_pdbx_poly_seq_scheme.mon_id
+_pdbx_poly_seq_scheme.pdb_seq_num
+_pdbx_poly_seq_scheme.auth_seq_num
+_pdbx_poly_seq_scheme.pdb_mon_id
+_pdbx_poly_seq_scheme.auth_mon_id
+_pdbx_poly_seq_scheme.pdb_strand_id
+_pdbx_poly_seq_scheme.pdb_ins_code
+A 1 1 LEU 42 42 LEU LEU A .
+A 1 2 SER 43 43 SER SER A .
+A 1 3 ASP 44 44 ASP ASP A .
+A 1 4 GLU 45 45 GLU GLU A .
+A 1 5 ASP 46 46 ASP ASP A .
+A 1 6 PHE 47 47 PHE PHE A .
+A 1 7 LYS 48 48 LYS LYS A .
+A 1 8 ALA 49 49 ALA ALA A .
+A 1 9 VAL 50 50 VAL VAL A .
+A 1 10 PHE 51 51 PHE PHE A .
+A 1 11 GLY 52 52 GLY GLY A .
+A 1 12 MET 53 53 MET MET A .
+A 1 13 THR 54 54 THR THR A .
+A 1 14 ARG 55 55 ARG ARG A .
+A 1 15 SER 56 56 SER SER A .
+A 1 16 ALA 57 57 ALA ALA A .
+A 1 17 PHE 58 58 PHE PHE A .
+A 1 18 ALA 59 59 ALA ALA A .
+A 1 19 ASN 60 60 ASN ASN A .
+A 1 20 LEU 61 61 LEU LEU A .
+A 1 21 PRO 62 62 PRO PRO A .
+A 1 22 LEU 63 63 LEU LEU A .
+A 1 23 TRP 64 64 TRP TRP A .
+A 1 24 NLE 65 65 NLE NLE A .
+A 1 25 GLN 66 66 GLN GLN A .
+A 1 26 GLN 67 67 GLN GLN A .
+A 1 27 HIS 68 68 HIS HIS A .
+A 1 28 LEU 69 69 LEU LEU A .
+A 1 29 NLE 70 70 NLE NLE A .
+A 1 30 LYS 71 71 LYS LYS A .
+A 1 31 GLU 72 72 GLU GLU A .
+A 1 32 LYS 73 73 LYS LYS A .
+A 1 33 GLY 74 74 GLY GLY A .
+A 1 34 LEU 75 75 LEU LEU A .
+A 1 35 PHE 76 76 PHE PHE A .
+#
+#
+loop_
+_ihm_struct_assembly.id
+_ihm_struct_assembly.name
+_ihm_struct_assembly.description
+1 'Complete assembly' 'All known components'
+#
+#
+loop_
+_ihm_struct_assembly_details.id
+_ihm_struct_assembly_details.assembly_id
+_ihm_struct_assembly_details.parent_assembly_id
+_ihm_struct_assembly_details.entity_description
+_ihm_struct_assembly_details.entity_id
+_ihm_struct_assembly_details.asym_id
+_ihm_struct_assembly_details.entity_poly_segment_id
+1 1 1 Villin-1 1 A 1
+#
+#
+loop_
+_ihm_dataset_list.id
+_ihm_dataset_list.data_type
+_ihm_dataset_list.database_hosted
+_ihm_dataset_list.details
+1 'Experimental model' YES
+'Experimental reference structure (X-RAY DIFFRACTION)'
+#
+#
+loop_
+_ihm_dataset_group.id
+_ihm_dataset_group.name
+_ihm_dataset_group.application
+_ihm_dataset_group.details
+1 'Reference structure' . .
+#
+#
+loop_
+_ihm_dataset_group_link.group_id
+_ihm_dataset_group_link.dataset_list_id
+1 1
+#
+#
+loop_
+_ihm_dataset_related_db_reference.id
+_ihm_dataset_related_db_reference.dataset_list_id
+_ihm_dataset_related_db_reference.db_name
+_ihm_dataset_related_db_reference.accession_code
+_ihm_dataset_related_db_reference.version
+_ihm_dataset_related_db_reference.details
+1 1 PDB 2F4K . .
+#
+#
+loop_
+_ihm_model_representation.id
+_ihm_model_representation.name
+_ihm_model_representation.details
+1 All-atom .
+#
+#
+loop_
+_ihm_model_representation_details.id
+_ihm_model_representation_details.representation_id
+_ihm_model_representation_details.entity_id
+_ihm_model_representation_details.entity_description
+_ihm_model_representation_details.entity_asym_id
+_ihm_model_representation_details.entity_poly_segment_id
+_ihm_model_representation_details.model_object_primitive
+_ihm_model_representation_details.starting_model_id
+_ihm_model_representation_details.model_mode
+_ihm_model_representation_details.model_granularity
+_ihm_model_representation_details.model_object_count
+_ihm_model_representation_details.description
+1 1 1 Villin-1 A 1 atomistic . flexible by-atom . .
+#
+#
+loop_
+_ihm_modeling_protocol.id
+_ihm_modeling_protocol.protocol_name
+_ihm_modeling_protocol.num_steps
+_ihm_modeling_protocol.details
+1 'Molecular dynamics' 1 .
+#
+#
+loop_
+_ihm_modeling_protocol_details.id
+_ihm_modeling_protocol_details.protocol_id
+_ihm_modeling_protocol_details.step_id
+_ihm_modeling_protocol_details.struct_assembly_id
+_ihm_modeling_protocol_details.dataset_group_id
+_ihm_modeling_protocol_details.step_name
+_ihm_modeling_protocol_details.step_method
+_ihm_modeling_protocol_details.num_models_begin
+_ihm_modeling_protocol_details.num_models_end
+_ihm_modeling_protocol_details.multi_scale_flag
+_ihm_modeling_protocol_details.multi_state_flag
+_ihm_modeling_protocol_details.ordered_flag
+_ihm_modeling_protocol_details.ensemble_flag
+_ihm_modeling_protocol_details.software_id
+_ihm_modeling_protocol_details.script_file_id
+_ihm_modeling_protocol_details.description
+1 1 1 1 . 'Production MD' 'Molecular dynamics' 0 1725 NO NO NO YES 1 .
+'Langevin thermostat (ntt=3, gamma_ln=1 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized Born, no cutoff; exchange attempts every 1 ps; temperature ladder 300.00-345.00 K over 6 rungs'
+#
+#
+loop_
+_ihm_modeling_post_process.id
+_ihm_modeling_post_process.protocol_id
+_ihm_modeling_post_process.analysis_id
+_ihm_modeling_post_process.step_id
+_ihm_modeling_post_process.type
+_ihm_modeling_post_process.feature
+_ihm_modeling_post_process.num_models_begin
+_ihm_modeling_post_process.num_models_end
+_ihm_modeling_post_process.struct_assembly_id
+_ihm_modeling_post_process.dataset_group_id
+_ihm_modeling_post_process.software_id
+_ihm_modeling_post_process.script_file_id
+_ihm_modeling_post_process.details
+1 1 1 1 rescore energy/score 1725 1725 1 . 5 .
+'MBAR reweighting of 1725 frames from 6 states to 300 K'
+2 1 1 2 cluster other 1725 2 1 . 3 .
+'HDBSCAN on PCA projection (global PCs 1-3), min_cluster_size 25, min_samples 25, cluster_selection eom; 30.2% of the weight in no cluster (noise)'
+3 1 1 3 validation RMSD 2 2 1 1 2 .
+'CA RMSD of each deposited model to PDB 2F4K model 1 (X-RAY DIFFRACTION), after superposition: model 1 20.52 A, model 2 16.57 A'
+#
+#
+loop_
+_ihm_model_list.model_id
+_ihm_model_list.model_name
+_ihm_model_list.assembly_id
+_ihm_model_list.protocol_id
+_ihm_model_list.representation_id
+1
+'Cluster 1 medoid (replica 3 frame 145 (300.00 K, end of block 73, exchange 74))'
+1 1 1
+2
+'Cluster 2 medoid (replica 5 frame 429 (300.00 K, end of block 215, exchange 216))'
+1 1 1
+#
+#
+loop_
+_ihm_model_group.id
+_ihm_model_group.name
+_ihm_model_group.details
+1 'Cluster 1'
+'58.2% at 300 K (MBAR), 1226 of 1725 frames; medoid CA RMSD to PDB 2F4K model 1 20.52 A'
+2 'Cluster 2'
+'11.6% at 300 K (MBAR), 110 of 1725 frames; medoid CA RMSD to PDB 2F4K model 1 16.57 A'
+#
+#
+loop_
+_ihm_model_group_link.group_id
+_ihm_model_group_link.model_id
+1 1
+2 2
+#
+#
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_alt_id
+_atom_site.label_comp_id
+_atom_site.label_seq_id
+_atom_site.auth_seq_id
+_atom_site.pdbx_PDB_ins_code
+_atom_site.label_asym_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.label_entity_id
+_atom_site.auth_asym_id
+_atom_site.auth_comp_id
+_atom_site.B_iso_or_equiv
+_atom_site.pdbx_PDB_model_num
+_atom_site.ihm_model_id
+ATOM 1 N N . LEU 1 42 ? A 21.757 -34.202 43.795 . 1 A LEU . 1 1
+ATOM 2 C CA . LEU 1 42 ? A 20.287 -34.210 44.148 . 1 A LEU . 1 1
+ATOM 3 C CB . LEU 1 42 ? A 19.655 -35.580 43.983 . 1 A LEU . 1 1
+ATOM 4 C CG . LEU 1 42 ? A 19.342 -35.953 42.514 . 1 A LEU . 1 1
+ATOM 5 C CD1 . LEU 1 42 ? A 19.254 -37.496 42.287 . 1 A LEU . 1 1
+ATOM 6 C CD2 . LEU 1 42 ? A 18.058 -35.353 42.033 . 1 A LEU . 1 1
+ATOM 7 C C . LEU 1 42 ? A 20.033 -33.858 45.659 . 1 A LEU . 1 1
+ATOM 8 O O . LEU 1 42 ? A 19.184 -33.067 45.902 . 1 A LEU . 1 1
+ATOM 9 N N . SER 2 43 ? A 20.714 -34.442 46.609 . 1 A SER . 1 1
+ATOM 10 C CA . SER 2 43 ? A 20.338 -34.483 48.035 . 1 A SER . 1 1
+ATOM 11 C CB . SER 2 43 ? A 21.082 -35.661 48.751 . 1 A SER . 1 1
+ATOM 12 O OG . SER 2 43 ? A 20.914 -36.823 47.985 . 1 A SER . 1 1
+ATOM 13 C C . SER 2 43 ? A 20.473 -33.116 48.814 . 1 A SER . 1 1
+ATOM 14 O O . SER 2 43 ? A 19.812 -32.908 49.856 . 1 A SER . 1 1
+ATOM 15 N N . ASP 3 44 ? A 21.382 -32.246 48.299 . 1 A ASP . 1 1
+ATOM 16 C CA . ASP 3 44 ? A 21.897 -31.129 49.066 . 1 A ASP . 1 1
+ATOM 17 C CB . ASP 3 44 ? A 23.227 -30.639 48.348 . 1 A ASP . 1 1
+ATOM 18 C CG . ASP 3 44 ? A 24.389 -31.703 48.490 . 1 A ASP . 1 1
+ATOM 19 O OD1 . ASP 3 44 ? A 25.512 -31.321 48.001 . 1 A ASP . 1 1
+ATOM 20 O OD2 . ASP 3 44 ? A 24.263 -32.875 48.924 . 1 A ASP . 1 1
+ATOM 21 C C . ASP 3 44 ? A 20.965 -29.931 49.369 . 1 A ASP . 1 1
+ATOM 22 O O . ASP 3 44 ? A 21.071 -29.288 50.388 . 1 A ASP . 1 1
+ATOM 23 N N . GLU 4 45 ? A 20.127 -29.562 48.423 . 1 A GLU . 1 1
+ATOM 24 C CA . GLU 4 45 ? A 19.255 -28.368 48.414 . 1 A GLU . 1 1
+ATOM 25 C CB . GLU 4 45 ? A 19.674 -27.782 47.018 . 1 A GLU . 1 1
+ATOM 26 C CG . GLU 4 45 ? A 19.001 -26.447 46.620 . 1 A GLU . 1 1
+ATOM 27 C CD . GLU 4 45 ? A 19.861 -25.545 45.712 . 1 A GLU . 1 1
+ATOM 28 O OE1 . GLU 4 45 ? A 20.658 -26.087 44.926 . 1 A GLU . 1 1
+ATOM 29 O OE2 . GLU 4 45 ? A 19.811 -24.282 45.765 . 1 A GLU . 1 1
+ATOM 30 C C . GLU 4 45 ? A 17.778 -28.662 48.430 . 1 A GLU . 1 1
+ATOM 31 O O . GLU 4 45 ? A 16.915 -27.872 47.989 . 1 A GLU . 1 1
+ATOM 32 N N . ASP 5 46 ? A 17.469 -29.906 48.791 . 1 A ASP . 1 1
+ATOM 33 C CA . ASP 5 46 ? A 16.092 -30.494 48.888 . 1 A ASP . 1 1
+ATOM 34 C CB . ASP 5 46 ? A 16.227 -31.905 49.541 . 1 A ASP . 1 1
+ATOM 35 C CG . ASP 5 46 ? A 15.009 -32.872 49.630 . 1 A ASP . 1 1
+ATOM 36 O OD1 . ASP 5 46 ? A 15.195 -34.045 50.042 . 1 A ASP . 1 1
+ATOM 37 O OD2 . ASP 5 46 ? A 13.952 -32.575 49.022 . 1 A ASP . 1 1
+ATOM 38 C C . ASP 5 46 ? A 15.152 -29.694 49.729 . 1 A ASP . 1 1
+ATOM 39 O O . ASP 5 46 ? A 13.983 -29.621 49.393 . 1 A ASP . 1 1
+ATOM 40 N N . PHE 6 47 ? A 15.614 -29.229 50.912 . 1 A PHE . 1 1
+ATOM 41 C CA . PHE 6 47 ? A 14.798 -28.422 51.872 . 1 A PHE . 1 1
+ATOM 42 C CB . PHE 6 47 ? A 13.987 -29.370 52.838 . 1 A PHE . 1 1
+ATOM 43 C CG . PHE 6 47 ? A 13.578 -28.599 54.088 . 1 A PHE . 1 1
+ATOM 44 C CD1 . PHE 6 47 ? A 14.495 -28.583 55.167 . 1 A PHE . 1 1
+ATOM 45 C CE1 . PHE 6 47 ? A 14.062 -27.933 56.341 . 1 A PHE . 1 1
+ATOM 46 C CZ . PHE 6 47 ? A 12.789 -27.248 56.420 . 1 A PHE . 1 1
+ATOM 47 C CE2 . PHE 6 47 ? A 11.989 -27.285 55.314 . 1 A PHE . 1 1
+ATOM 48 C CD2 . PHE 6 47 ? A 12.280 -28.047 54.205 . 1 A PHE . 1 1
+ATOM 49 C C . PHE 6 47 ? A 15.713 -27.324 52.550 . 1 A PHE . 1 1
+ATOM 50 O O . PHE 6 47 ? A 16.821 -27.677 52.998 . 1 A PHE . 1 1
+ATOM 51 N N . LYS 7 48 ? A 15.271 -26.056 52.794 . 1 A LYS . 1 1
+ATOM 52 C CA . LYS 7 48 ? A 15.842 -24.977 53.603 . 1 A LYS . 1 1
+ATOM 53 C CB . LYS 7 48 ? A 16.670 -24.132 52.594 . 1 A LYS . 1 1
+ATOM 54 C CG . LYS 7 48 ? A 17.325 -22.950 53.321 . 1 A LYS . 1 1
+ATOM 55 C CD . LYS 7 48 ? A 18.192 -23.300 54.547 . 1 A LYS . 1 1
+ATOM 56 C CE . LYS 7 48 ? A 19.109 -22.108 54.901 . 1 A LYS . 1 1
+ATOM 57 N NZ . LYS 7 48 ? A 19.884 -22.241 56.137 . 1 A LYS . 1 1
+ATOM 58 C C . LYS 7 48 ? A 14.771 -24.239 54.314 . 1 A LYS . 1 1
+ATOM 59 O O . LYS 7 48 ? A 13.841 -23.614 53.758 . 1 A LYS . 1 1
+ATOM 60 N N . ALA 8 49 ? A 14.845 -24.266 55.636 . 1 A ALA . 1 1
+ATOM 61 C CA . ALA 8 49 ? A 13.867 -23.640 56.582 . 1 A ALA . 1 1
+ATOM 62 C CB . ALA 8 49 ? A 14.106 -24.043 58.009 . 1 A ALA . 1 1
+ATOM 63 C C . ALA 8 49 ? A 13.811 -22.057 56.438 . 1 A ALA . 1 1
+ATOM 64 O O . ALA 8 49 ? A 14.867 -21.458 56.169 . 1 A ALA . 1 1
+ATOM 65 N N . VAL 9 50 ? A 12.627 -21.474 56.578 . 1 A VAL . 1 1
+ATOM 66 C CA . VAL 9 50 ? A 12.366 -20.051 56.426 . 1 A VAL . 1 1
+ATOM 67 C CB . VAL 9 50 ? A 12.378 -19.496 54.950 . 1 A VAL . 1 1
+ATOM 68 C CG1 . VAL 9 50 ? A 11.384 -20.279 54.030 . 1 A VAL . 1 1
+ATOM 69 C CG2 . VAL 9 50 ? A 12.159 -17.977 54.875 . 1 A VAL . 1 1
+ATOM 70 C C . VAL 9 50 ? A 11.060 -19.607 57.224 . 1 A VAL . 1 1
+ATOM 71 O O . VAL 9 50 ? A 10.034 -20.278 57.136 . 1 A VAL . 1 1
+ATOM 72 N N . PHE 10 51 ? A 11.093 -18.426 57.939 . 1 A PHE . 1 1
+ATOM 73 C CA . PHE 10 51 ? A 10.053 -18.163 58.974 . 1 A PHE . 1 1
+ATOM 74 C CB . PHE 10 51 ? A 10.206 -19.141 60.173 . 1 A PHE . 1 1
+ATOM 75 C CG . PHE 10 51 ? A 8.892 -19.497 60.809 . 1 A PHE . 1 1
+ATOM 76 C CD1 . PHE 10 51 ? A 8.337 -18.568 61.726 . 1 A PHE . 1 1
+ATOM 77 C CE1 . PHE 10 51 ? A 7.120 -18.880 62.321 . 1 A PHE . 1 1
+ATOM 78 C CZ . PHE 10 51 ? A 6.374 -19.942 61.878 . 1 A PHE . 1 1
+ATOM 79 C CE2 . PHE 10 51 ? A 6.879 -20.871 60.930 . 1 A PHE . 1 1
+ATOM 80 C CD2 . PHE 10 51 ? A 8.171 -20.673 60.495 . 1 A PHE . 1 1
+ATOM 81 C C . PHE 10 51 ? A 10.000 -16.655 59.418 . 1 A PHE . 1 1
+ATOM 82 O O . PHE 10 51 ? A 10.956 -15.937 59.548 . 1 A PHE . 1 1
+ATOM 83 N N . GLY 11 52 ? A 8.791 -16.160 59.824 . 1 A GLY . 1 1
+ATOM 84 C CA . GLY 11 52 ? A 8.482 -14.825 60.333 . 1 A GLY . 1 1
+ATOM 85 C C . GLY 11 52 ? A 7.066 -14.286 60.063 . 1 A GLY . 1 1
+ATOM 86 O O . GLY 11 52 ? A 6.423 -14.523 59.091 . 1 A GLY . 1 1
+ATOM 87 N N . MET 12 53 ? A 6.551 -13.558 61.062 . 1 A MET . 1 1
+ATOM 88 C CA . MET 12 53 ? A 5.282 -12.842 60.924 . 1 A MET . 1 1
+ATOM 89 C CB . MET 12 53 ? A 4.592 -12.539 62.268 . 1 A MET . 1 1
+ATOM 90 C CG . MET 12 53 ? A 4.238 -13.771 63.097 . 1 A MET . 1 1
+ATOM 91 S SD . MET 12 53 ? A 3.299 -13.462 64.595 . 1 A MET . 1 1
+ATOM 92 C CE . MET 12 53 ? A 1.904 -12.455 64.036 . 1 A MET . 1 1
+ATOM 93 C C . MET 12 53 ? A 5.473 -11.539 60.104 . 1 A MET . 1 1
+ATOM 94 O O . MET 12 53 ? A 6.409 -10.786 60.358 . 1 A MET . 1 1
+ATOM 95 N N . THR 13 54 ? A 4.556 -11.201 59.139 . 1 A THR . 1 1
+ATOM 96 C CA . THR 13 54 ? A 4.557 -9.992 58.283 . 1 A THR . 1 1
+ATOM 97 C CB . THR 13 54 ? A 3.822 -10.268 56.920 . 1 A THR . 1 1
+ATOM 98 C CG2 . THR 13 54 ? A 4.194 -11.552 56.204 . 1 A THR . 1 1
+ATOM 99 O OG1 . THR 13 54 ? A 2.437 -10.326 57.096 . 1 A THR . 1 1
+ATOM 100 C C . THR 13 54 ? A 4.009 -8.581 58.910 . 1 A THR . 1 1
+ATOM 101 O O . THR 13 54 ? A 4.055 -7.482 58.205 . 1 A THR . 1 1
+ATOM 102 N N . ARG 14 55 ? A 3.501 -8.558 60.164 . 1 A ARG . 1 1
+ATOM 103 C CA . ARG 14 55 ? A 3.004 -7.398 60.965 . 1 A ARG . 1 1
+ATOM 104 C CB . ARG 14 55 ? A 1.702 -6.745 60.388 . 1 A ARG . 1 1
+ATOM 105 C CG . ARG 14 55 ? A 1.423 -5.343 60.929 . 1 A ARG . 1 1
+ATOM 106 C CD . ARG 14 55 ? A 0.237 -4.697 60.217 . 1 A ARG . 1 1
+ATOM 107 N NE . ARG 14 55 ? A 0.304 -3.177 60.228 . 1 A ARG . 1 1
+ATOM 108 C CZ . ARG 14 55 ? A -0.100 -2.375 61.172 . 1 A ARG . 1 1
+ATOM 109 N NH1 . ARG 14 55 ? A -0.437 -2.802 62.325 . 1 A ARG . 1 1
+ATOM 110 N NH2 . ARG 14 55 ? A -0.089 -1.089 60.972 . 1 A ARG . 1 1
+ATOM 111 C C . ARG 14 55 ? A 3.175 -7.726 62.423 . 1 A ARG . 1 1
+ATOM 112 O O . ARG 14 55 ? A 3.119 -8.911 62.815 . 1 A ARG . 1 1
+ATOM 113 N N . SER 15 56 ? A 3.389 -6.720 63.256 . 1 A SER . 1 1
+ATOM 114 C CA . SER 15 56 ? A 3.704 -6.876 64.726 . 1 A SER . 1 1
+ATOM 115 C CB . SER 15 56 ? A 3.978 -5.452 65.353 . 1 A SER . 1 1
+ATOM 116 O OG . SER 15 56 ? A 4.531 -5.572 66.681 . 1 A SER . 1 1
+ATOM 117 C C . SER 15 56 ? A 2.690 -7.583 65.645 . 1 A SER . 1 1
+ATOM 118 O O . SER 15 56 ? A 1.445 -7.536 65.500 . 1 A SER . 1 1
+ATOM 119 N N . ALA 16 57 ? A 3.303 -8.306 66.564 . 1 A ALA . 1 1
+ATOM 120 C CA . ALA 16 57 ? A 2.500 -9.139 67.456 . 1 A ALA . 1 1
+ATOM 121 C CB . ALA 16 57 ? A 3.536 -10.101 68.074 . 1 A ALA . 1 1
+ATOM 122 C C . ALA 16 57 ? A 1.680 -8.304 68.464 . 1 A ALA . 1 1
+ATOM 123 O O . ALA 16 57 ? A 0.547 -8.680 68.850 . 1 A ALA . 1 1
+ATOM 124 N N . PHE 17 58 ? A 2.204 -7.174 68.861 . 1 A PHE . 1 1
+ATOM 125 C CA . PHE 17 58 ? A 1.476 -6.226 69.799 . 1 A PHE . 1 1
+ATOM 126 C CB . PHE 17 58 ? A 1.769 -6.656 71.277 . 1 A PHE . 1 1
+ATOM 127 C CG . PHE 17 58 ? A 1.137 -5.704 72.301 . 1 A PHE . 1 1
+ATOM 128 C CD1 . PHE 17 58 ? A 1.874 -4.953 73.244 . 1 A PHE . 1 1
+ATOM 129 C CE1 . PHE 17 58 ? A 1.277 -4.203 74.268 . 1 A PHE . 1 1
+ATOM 130 C CZ . PHE 17 58 ? A -0.104 -4.306 74.402 . 1 A PHE . 1 1
+ATOM 131 C CE2 . PHE 17 58 ? A -0.868 -5.219 73.568 . 1 A PHE . 1 1
+ATOM 132 C CD2 . PHE 17 58 ? A -0.334 -5.857 72.446 . 1 A PHE . 1 1
+ATOM 133 C C . PHE 17 58 ? A 1.843 -4.761 69.456 . 1 A PHE . 1 1
+ATOM 134 O O . PHE 17 58 ? A 2.973 -4.530 69.138 . 1 A PHE . 1 1
+ATOM 135 N N . ALA 18 59 ? A 0.817 -3.852 69.394 . 1 A ALA . 1 1
+ATOM 136 C CA . ALA 18 59 ? A 1.066 -2.419 69.065 . 1 A ALA . 1 1
+ATOM 137 C CB . ALA 18 59 ? A 0.751 -2.147 67.573 . 1 A ALA . 1 1
+ATOM 138 C C . ALA 18 59 ? A 0.095 -1.517 69.854 . 1 A ALA . 1 1
+ATOM 139 O O . ALA 18 59 ? A -1.125 -1.566 69.825 . 1 A ALA . 1 1
+ATOM 140 N N . ASN 19 60 ? A 0.648 -0.603 70.630 . 1 A ASN . 1 1
+ATOM 141 C CA . ASN 19 60 ? A -0.016 0.311 71.649 . 1 A ASN . 1 1
+ATOM 142 C CB . ASN 19 60 ? A 0.123 -0.350 73.076 . 1 A ASN . 1 1
+ATOM 143 C CG . ASN 19 60 ? A -1.123 -0.117 73.972 . 1 A ASN . 1 1
+ATOM 144 O OD1 . ASN 19 60 ? A -2.274 -0.295 73.450 . 1 A ASN . 1 1
+ATOM 145 N ND2 . ASN 19 60 ? A -1.166 0.243 75.235 . 1 A ASN . 1 1
+ATOM 146 C C . ASN 19 60 ? A 0.557 1.758 71.574 . 1 A ASN . 1 1
+ATOM 147 O O . ASN 19 60 ? A 1.419 2.114 70.768 . 1 A ASN . 1 1
+ATOM 148 N N . LEU 20 61 ? A 0.089 2.486 72.580 . 1 A LEU . 1 1
+ATOM 149 C CA . LEU 20 61 ? A 0.413 3.843 72.945 . 1 A LEU . 1 1
+ATOM 150 C CB . LEU 20 61 ? A -0.613 4.328 73.958 . 1 A LEU . 1 1
+ATOM 151 C CG . LEU 20 61 ? A -0.406 5.826 74.422 . 1 A LEU . 1 1
+ATOM 152 C CD1 . LEU 20 61 ? A -1.036 6.800 73.387 . 1 A LEU . 1 1
+ATOM 153 C CD2 . LEU 20 61 ? A -1.198 6.034 75.658 . 1 A LEU . 1 1
+ATOM 154 C C . LEU 20 61 ? A 1.904 3.893 73.376 . 1 A LEU . 1 1
+ATOM 155 O O . LEU 20 61 ? A 2.233 3.067 74.242 . 1 A LEU . 1 1
+ATOM 156 N N . PRO 21 62 ? A 2.825 4.744 72.769 . 1 A PRO . 1 1
+ATOM 157 C CD . PRO 21 62 ? A 2.579 5.469 71.502 . 1 A PRO . 1 1
+ATOM 158 C CG . PRO 21 62 ? A 3.660 6.543 71.423 . 1 A PRO . 1 1
+ATOM 159 C CB . PRO 21 62 ? A 4.870 5.796 72.015 . 1 A PRO . 1 1
+ATOM 160 C CA . PRO 21 62 ? A 4.290 4.932 73.102 . 1 A PRO . 1 1
+ATOM 161 C C . PRO 21 62 ? A 4.463 5.556 74.539 . 1 A PRO . 1 1
+ATOM 162 O O . PRO 21 62 ? A 3.593 6.293 75.063 . 1 A PRO . 1 1
+ATOM 163 N N . LEU 22 63 ? A 5.632 5.309 75.166 . 1 A LEU . 1 1
+ATOM 164 C CA . LEU 22 63 ? A 5.963 6.041 76.406 . 1 A LEU . 1 1
+ATOM 165 C CB . LEU 22 63 ? A 7.303 5.564 76.947 . 1 A LEU . 1 1
+ATOM 166 C CG . LEU 22 63 ? A 8.006 6.467 77.980 . 1 A LEU . 1 1
+ATOM 167 C CD1 . LEU 22 63 ? A 7.096 6.591 79.241 . 1 A LEU . 1 1
+ATOM 168 C CD2 . LEU 22 63 ? A 9.326 5.899 78.418 . 1 A LEU . 1 1
+ATOM 169 C C . LEU 22 63 ? A 6.101 7.512 76.027 . 1 A LEU . 1 1
+ATOM 170 O O . LEU 22 63 ? A 6.695 7.954 75.081 . 1 A LEU . 1 1
+ATOM 171 N N . TRP 23 64 ? A 5.497 8.329 76.875 . 1 A TRP . 1 1
+ATOM 172 C CA . TRP 23 64 ? A 5.581 9.765 76.643 . 1 A TRP . 1 1
+ATOM 173 C CB . TRP 23 64 ? A 4.227 10.424 77.012 . 1 A TRP . 1 1
+ATOM 174 C CG . TRP 23 64 ? A 4.134 11.904 76.678 . 1 A TRP . 1 1
+ATOM 175 C CD1 . TRP 23 64 ? A 3.949 12.799 77.663 . 1 A TRP . 1 1
+ATOM 176 N NE1 . TRP 23 64 ? A 4.023 14.088 77.151 . 1 A TRP . 1 1
+ATOM 177 C CE2 . TRP 23 64 ? A 4.176 14.103 75.832 . 1 A TRP . 1 1
+ATOM 178 C CZ2 . TRP 23 64 ? A 4.182 15.178 74.854 . 1 A TRP . 1 1
+ATOM 179 C CH2 . TRP 23 64 ? A 4.275 14.776 73.529 . 1 A TRP . 1 1
+ATOM 180 C CZ3 . TRP 23 64 ? A 4.404 13.407 73.250 . 1 A TRP . 1 1
+ATOM 181 C CE3 . TRP 23 64 ? A 4.378 12.370 74.161 . 1 A TRP . 1 1
+ATOM 182 C CD2 . TRP 23 64 ? A 4.270 12.698 75.483 . 1 A TRP . 1 1
+ATOM 183 C C . TRP 23 64 ? A 6.769 10.377 77.396 . 1 A TRP . 1 1
+ATOM 184 O O . TRP 23 64 ? A 7.186 10.010 78.487 . 1 A TRP . 1 1
+ATOM 185 N N . NLE 24 65 ? A 7.280 11.465 76.774 . 1 A NLE . 1 1
+ATOM 186 C CA . NLE 24 65 ? A 8.588 12.098 76.956 . 1 A NLE . 1 1
+ATOM 187 C CB . NLE 24 65 ? A 9.753 11.041 76.750 . 1 A NLE . 1 1
+ATOM 188 C CG . NLE 24 65 ? A 11.190 11.592 76.815 . 1 A NLE . 1 1
+ATOM 189 C CD1 . NLE 24 65 ? A 11.652 12.051 78.236 . 1 A NLE . 1 1
+ATOM 190 C CD2 . NLE 24 65 ? A 12.126 10.445 76.358 . 1 A NLE . 1 1
+ATOM 191 C C . NLE 24 65 ? A 8.820 13.393 76.041 . 1 A NLE . 1 1
+ATOM 192 O O . NLE 24 65 ? A 8.777 13.283 74.820 . 1 A NLE . 1 1
+ATOM 193 N N . GLN 25 66 ? A 8.813 14.650 76.644 . 1 A GLN . 1 1
+ATOM 194 C CA . GLN 25 66 ? A 9.064 15.994 76.071 . 1 A GLN . 1 1
+ATOM 195 C CB . GLN 25 66 ? A 9.383 16.968 77.228 . 1 A GLN . 1 1
+ATOM 196 C CG . GLN 25 66 ? A 9.607 18.467 76.808 . 1 A GLN . 1 1
+ATOM 197 C CD . GLN 25 66 ? A 9.790 19.436 77.994 . 1 A GLN . 1 1
+ATOM 198 O OE1 . GLN 25 66 ? A 9.577 19.065 79.143 . 1 A GLN . 1 1
+ATOM 199 N NE2 . GLN 25 66 ? A 10.276 20.617 77.805 . 1 A GLN . 1 1
+ATOM 200 C C . GLN 25 66 ? A 10.238 15.862 75.059 . 1 A GLN . 1 1
+ATOM 201 O O . GLN 25 66 ? A 11.298 15.226 75.287 . 1 A GLN . 1 1
+ATOM 202 N N . GLN 26 67 ? A 10.027 16.534 73.925 . 1 A GLN . 1 1
+ATOM 203 C CA . GLN 26 67 ? A 10.886 16.461 72.746 . 1 A GLN . 1 1
+ATOM 204 C CB . GLN 26 67 ? A 9.914 16.262 71.546 . 1 A GLN . 1 1
+ATOM 205 C CG . GLN 26 67 ? A 9.366 14.885 71.555 . 1 A GLN . 1 1
+ATOM 206 C CD . GLN 26 67 ? A 10.348 13.738 71.581 . 1 A GLN . 1 1
+ATOM 207 O OE1 . GLN 26 67 ? A 11.194 13.664 70.695 . 1 A GLN . 1 1
+ATOM 208 N NE2 . GLN 26 67 ? A 10.363 12.882 72.578 . 1 A GLN . 1 1
+ATOM 209 C C . GLN 26 67 ? A 11.784 17.630 72.524 . 1 A GLN . 1 1
+ATOM 210 O O . GLN 26 67 ? A 12.450 17.704 71.554 . 1 A GLN . 1 1
+ATOM 211 N N . HIS 27 68 ? A 11.747 18.620 73.422 . 1 A HIS . 1 1
+ATOM 212 C CA . HIS 27 68 ? A 12.380 19.913 73.230 . 1 A HIS . 1 1
+ATOM 213 C CB . HIS 27 68 ? A 11.485 20.648 72.208 . 1 A HIS . 1 1
+ATOM 214 C CG . HIS 27 68 ? A 11.716 22.146 72.060 . 1 A HIS . 1 1
+ATOM 215 N ND1 . HIS 27 68 ? A 10.811 23.007 71.600 . 1 A HIS . 1 1
+ATOM 216 C CE1 . HIS 27 68 ? A 11.412 24.228 71.518 . 1 A HIS . 1 1
+ATOM 217 N NE2 . HIS 27 68 ? A 12.611 24.169 72.008 . 1 A HIS . 1 1
+ATOM 218 C CD2 . HIS 27 68 ? A 12.928 22.877 72.316 . 1 A HIS . 1 1
+ATOM 219 C C . HIS 27 68 ? A 12.472 20.658 74.579 . 1 A HIS . 1 1
+ATOM 220 O O . HIS 27 68 ? A 11.443 20.961 75.202 . 1 A HIS . 1 1
+ATOM 221 N N . LEU 28 69 ? A 13.731 20.962 74.965 . 1 A LEU . 1 1
+ATOM 222 C CA . LEU 28 69 ? A 14.120 21.695 76.111 . 1 A LEU . 1 1
+ATOM 223 C CB . LEU 28 69 ? A 15.716 21.480 76.315 . 1 A LEU . 1 1
+ATOM 224 C CG . LEU 28 69 ? A 16.188 21.605 77.780 . 1 A LEU . 1 1
+ATOM 225 C CD1 . LEU 28 69 ? A 15.758 20.472 78.666 . 1 A LEU . 1 1
+ATOM 226 C CD2 . LEU 28 69 ? A 17.707 21.728 77.915 . 1 A LEU . 1 1
+ATOM 227 C C . LEU 28 69 ? A 13.843 23.223 76.035 . 1 A LEU . 1 1
+ATOM 228 O O . LEU 28 69 ? A 13.870 23.833 74.977 . 1 A LEU . 1 1
+ATOM 229 N N . NLE 29 70 ? A 13.578 23.816 77.229 . 1 A NLE . 1 1
+ATOM 230 C CA . NLE 29 70 ? A 13.035 25.118 77.521 . 1 A NLE . 1 1
+ATOM 231 C CB . NLE 29 70 ? A 11.524 24.940 77.921 . 1 A NLE . 1 1
+ATOM 232 C CG . NLE 29 70 ? A 10.609 26.216 77.855 . 1 A NLE . 1 1
+ATOM 233 C CD1 . NLE 29 70 ? A 10.624 27.111 76.596 . 1 A NLE . 1 1
+ATOM 234 C CD2 . NLE 29 70 ? A 9.170 25.767 78.024 . 1 A NLE . 1 1
+ATOM 235 C C . NLE 29 70 ? A 13.847 25.855 78.526 . 1 A NLE . 1 1
+ATOM 236 O O . NLE 29 70 ? A 13.887 25.394 79.695 . 1 A NLE . 1 1
+ATOM 237 N N . LYS 30 71 ? A 14.392 27.020 78.127 . 1 A LYS . 1 1
+ATOM 238 C CA . LYS 30 71 ? A 14.891 28.062 79.022 . 1 A LYS . 1 1
+ATOM 239 C CB . LYS 30 71 ? A 16.097 28.862 78.558 . 1 A LYS . 1 1
+ATOM 240 C CG . LYS 30 71 ? A 17.447 28.153 78.843 . 1 A LYS . 1 1
+ATOM 241 C CD . LYS 30 71 ? A 18.614 29.156 78.742 . 1 A LYS . 1 1
+ATOM 242 C CE . LYS 30 71 ? A 20.017 28.575 78.684 . 1 A LYS . 1 1
+ATOM 243 N NZ . LYS 30 71 ? A 20.987 29.602 78.397 . 1 A LYS . 1 1
+ATOM 244 C C . LYS 30 71 ? A 13.836 29.040 79.391 . 1 A LYS . 1 1
+ATOM 245 O O . LYS 30 71 ? A 12.875 29.264 78.665 . 1 A LYS . 1 1
+ATOM 246 N N . GLU 31 72 ? A 14.115 29.755 80.510 . 1 A GLU . 1 1
+ATOM 247 C CA . GLU 31 72 ? A 13.225 30.810 81.013 . 1 A GLU . 1 1
+ATOM 248 C CB . GLU 31 72 ? A 13.510 31.169 82.514 . 1 A GLU . 1 1
+ATOM 249 C CG . GLU 31 72 ? A 12.447 32.007 83.233 . 1 A GLU . 1 1
+ATOM 250 C CD . GLU 31 72 ? A 10.980 31.569 83.400 . 1 A GLU . 1 1
+ATOM 251 O OE1 . GLU 31 72 ? A 10.287 31.606 82.308 . 1 A GLU . 1 1
+ATOM 252 O OE2 . GLU 31 72 ? A 10.617 31.222 84.560 . 1 A GLU . 1 1
+ATOM 253 C C . GLU 31 72 ? A 13.256 32.047 80.184 . 1 A GLU . 1 1
+ATOM 254 O O . GLU 31 72 ? A 14.067 32.910 80.263 . 1 A GLU . 1 1
+ATOM 255 N N . LYS 32 73 ? A 12.372 32.126 79.213 . 1 A LYS . 1 1
+ATOM 256 C CA . LYS 32 73 ? A 12.210 33.334 78.349 . 1 A LYS . 1 1
+ATOM 257 C CB . LYS 32 73 ? A 11.743 32.906 76.914 . 1 A LYS . 1 1
+ATOM 258 C CG . LYS 32 73 ? A 10.413 32.179 76.802 . 1 A LYS . 1 1
+ATOM 259 C CD . LYS 32 73 ? A 9.948 31.989 75.375 . 1 A LYS . 1 1
+ATOM 260 C CE . LYS 32 73 ? A 9.475 33.297 74.736 . 1 A LYS . 1 1
+ATOM 261 N NZ . LYS 32 73 ? A 8.988 32.938 73.382 . 1 A LYS . 1 1
+ATOM 262 C C . LYS 32 73 ? A 11.334 34.420 78.967 . 1 A LYS . 1 1
+ATOM 263 O O . LYS 32 73 ? A 11.020 35.412 78.300 . 1 A LYS . 1 1
+ATOM 264 N N . GLY 33 74 ? A 10.864 34.224 80.227 . 1 A GLY . 1 1
+ATOM 265 C CA . GLY 33 74 ? A 10.386 35.343 81.105 . 1 A GLY . 1 1
+ATOM 266 C C . GLY 33 74 ? A 11.154 36.682 81.153 . 1 A GLY . 1 1
+ATOM 267 O O . GLY 33 74 ? A 12.359 36.821 81.061 . 1 A GLY . 1 1
+ATOM 268 N N . LEU 34 75 ? A 10.405 37.738 81.435 . 1 A LEU . 1 1
+ATOM 269 C CA . LEU 34 75 ? A 10.707 39.161 81.400 . 1 A LEU . 1 1
+ATOM 270 C CB . LEU 34 75 ? A 9.480 39.986 80.993 . 1 A LEU . 1 1
+ATOM 271 C CG . LEU 34 75 ? A 8.766 39.561 79.690 . 1 A LEU . 1 1
+ATOM 272 C CD1 . LEU 34 75 ? A 7.441 40.345 79.420 . 1 A LEU . 1 1
+ATOM 273 C CD2 . LEU 34 75 ? A 9.655 39.626 78.436 . 1 A LEU . 1 1
+ATOM 274 C C . LEU 34 75 ? A 11.345 39.609 82.757 . 1 A LEU . 1 1
+ATOM 275 O O . LEU 34 75 ? A 10.861 39.202 83.842 . 1 A LEU . 1 1
+ATOM 276 N N . PHE 35 76 ? A 12.462 40.272 82.644 . 1 A PHE . 1 1
+ATOM 277 C CA . PHE 35 76 ? A 13.437 40.520 83.734 . 1 A PHE . 1 1
+ATOM 278 C CB . PHE 35 76 ? A 14.717 41.072 83.182 . 1 A PHE . 1 1
+ATOM 279 C CG . PHE 35 76 ? A 15.728 41.596 84.160 . 1 A PHE . 1 1
+ATOM 280 C CD1 . PHE 35 76 ? A 16.312 42.824 83.922 . 1 A PHE . 1 1
+ATOM 281 C CE1 . PHE 35 76 ? A 17.329 43.311 84.700 . 1 A PHE . 1 1
+ATOM 282 C CZ . PHE 35 76 ? A 17.701 42.576 85.820 . 1 A PHE . 1 1
+ATOM 283 C CE2 . PHE 35 76 ? A 17.214 41.326 86.046 . 1 A PHE . 1 1
+ATOM 284 C CD2 . PHE 35 76 ? A 16.231 40.823 85.193 . 1 A PHE . 1 1
+ATOM 285 C C . PHE 35 76 ? A 12.949 41.499 84.757 . 1 A PHE . 1 1
+ATOM 286 O O . PHE 35 76 ? A 12.576 42.668 84.482 . 1 A PHE . 1 1
+ATOM 287 N N . LEU 1 42 ? A 14.151 -35.114 44.083 . 1 A LEU . 2 2
+ATOM 288 C CA . LEU 1 42 ? A 14.876 -35.821 45.097 . 1 A LEU . 2 2
+ATOM 289 C CB . LEU 1 42 ? A 16.205 -36.384 44.514 . 1 A LEU . 2 2
+ATOM 290 C CG . LEU 1 42 ? A 16.967 -37.318 45.556 . 1 A LEU . 2 2
+ATOM 291 C CD1 . LEU 1 42 ? A 16.195 -38.582 45.983 . 1 A LEU . 2 2
+ATOM 292 C CD2 . LEU 1 42 ? A 18.245 -37.846 44.807 . 1 A LEU . 2 2
+ATOM 293 C C . LEU 1 42 ? A 15.053 -34.776 46.258 . 1 A LEU . 2 2
+ATOM 294 O O . LEU 1 42 ? A 15.933 -33.900 46.147 . 1 A LEU . 2 2
+ATOM 295 N N . SER 2 43 ? A 14.146 -34.878 47.217 . 1 A SER . 2 2
+ATOM 296 C CA . SER 2 43 ? A 13.946 -33.873 48.303 . 1 A SER . 2 2
+ATOM 297 C CB . SER 2 43 ? A 12.804 -34.258 49.201 . 1 A SER . 2 2
+ATOM 298 O OG . SER 2 43 ? A 12.475 -33.326 50.190 . 1 A SER . 2 2
+ATOM 299 C C . SER 2 43 ? A 15.255 -33.638 49.087 . 1 A SER . 2 2
+ATOM 300 O O . SER 2 43 ? A 15.558 -34.322 50.074 . 1 A SER . 2 2
+ATOM 301 N N . ASP 3 44 ? A 16.062 -32.669 48.634 . 1 A ASP . 2 2
+ATOM 302 C CA . ASP 3 44 ? A 17.400 -32.155 49.057 . 1 A ASP . 2 2
+ATOM 303 C CB . ASP 3 44 ? A 18.527 -33.002 48.469 . 1 A ASP . 2 2
+ATOM 304 C CG . ASP 3 44 ? A 19.952 -32.511 48.787 . 1 A ASP . 2 2
+ATOM 305 O OD1 . ASP 3 44 ? A 20.945 -33.070 48.311 . 1 A ASP . 2 2
+ATOM 306 O OD2 . ASP 3 44 ? A 20.115 -31.539 49.599 . 1 A ASP . 2 2
+ATOM 307 C C . ASP 3 44 ? A 17.460 -30.653 48.540 . 1 A ASP . 2 2
+ATOM 308 O O . ASP 3 44 ? A 17.361 -30.424 47.345 . 1 A ASP . 2 2
+ATOM 309 N N . GLU 4 45 ? A 17.330 -29.654 49.422 . 1 A GLU . 2 2
+ATOM 310 C CA . GLU 4 45 ? A 17.101 -28.204 49.108 . 1 A GLU . 2 2
+ATOM 311 C CB . GLU 4 45 ? A 15.639 -27.836 48.870 . 1 A GLU . 2 2
+ATOM 312 C CG . GLU 4 45 ? A 15.406 -26.399 48.262 . 1 A GLU . 2 2
+ATOM 313 C CD . GLU 4 45 ? A 13.882 -26.160 47.843 . 1 A GLU . 2 2
+ATOM 314 O OE1 . GLU 4 45 ? A 12.937 -26.127 48.682 . 1 A GLU . 2 2
+ATOM 315 O OE2 . GLU 4 45 ? A 13.665 -26.141 46.580 . 1 A GLU . 2 2
+ATOM 316 C C . GLU 4 45 ? A 17.702 -27.397 50.243 . 1 A GLU . 2 2
+ATOM 317 O O . GLU 4 45 ? A 17.991 -27.869 51.334 . 1 A GLU . 2 2
+ATOM 318 N N . ASP 5 46 ? A 17.974 -26.082 50.008 . 1 A ASP . 2 2
+ATOM 319 C CA . ASP 5 46 ? A 18.321 -25.082 51.031 . 1 A ASP . 2 2
+ATOM 320 C CB . ASP 5 46 ? A 19.482 -24.288 50.407 . 1 A ASP . 2 2
+ATOM 321 C CG . ASP 5 46 ? A 19.839 -23.090 51.316 . 1 A ASP . 2 2
+ATOM 322 O OD1 . ASP 5 46 ? A 19.797 -22.031 50.677 . 1 A ASP . 2 2
+ATOM 323 O OD2 . ASP 5 46 ? A 20.401 -23.345 52.388 . 1 A ASP . 2 2
+ATOM 324 C C . ASP 5 46 ? A 17.076 -24.298 51.528 . 1 A ASP . 2 2
+ATOM 325 O O . ASP 5 46 ? A 16.258 -23.815 50.734 . 1 A ASP . 2 2
+ATOM 326 N N . PHE 6 47 ? A 17.058 -24.145 52.874 . 1 A PHE . 2 2
+ATOM 327 C CA . PHE 6 47 ? A 15.983 -23.380 53.542 . 1 A PHE . 2 2
+ATOM 328 C CB . PHE 6 47 ? A 15.044 -24.350 54.293 . 1 A PHE . 2 2
+ATOM 329 C CG . PHE 6 47 ? A 14.033 -23.588 55.171 . 1 A PHE . 2 2
+ATOM 330 C CD1 . PHE 6 47 ? A 14.127 -23.593 56.596 . 1 A PHE . 2 2
+ATOM 331 C CE1 . PHE 6 47 ? A 13.116 -22.859 57.308 . 1 A PHE . 2 2
+ATOM 332 C CZ . PHE 6 47 ? A 12.167 -22.030 56.660 . 1 A PHE . 2 2
+ATOM 333 C CE2 . PHE 6 47 ? A 12.071 -22.023 55.232 . 1 A PHE . 2 2
+ATOM 334 C CD2 . PHE 6 47 ? A 13.005 -22.790 54.529 . 1 A PHE . 2 2
+ATOM 335 C C . PHE 6 47 ? A 16.457 -22.332 54.515 . 1 A PHE . 2 2
+ATOM 336 O O . PHE 6 47 ? A 17.126 -22.669 55.510 . 1 A PHE . 2 2
+ATOM 337 N N . LYS 7 48 ? A 16.246 -21.051 54.227 . 1 A LYS . 2 2
+ATOM 338 C CA . LYS 7 48 ? A 16.435 -19.890 55.132 . 1 A LYS . 2 2
+ATOM 339 C CB . LYS 7 48 ? A 17.834 -19.219 54.884 . 1 A LYS . 2 2
+ATOM 340 C CG . LYS 7 48 ? A 19.090 -20.099 55.049 . 1 A LYS . 2 2
+ATOM 341 C CD . LYS 7 48 ? A 20.495 -19.472 54.750 . 1 A LYS . 2 2
+ATOM 342 C CE . LYS 7 48 ? A 20.632 -18.714 53.435 . 1 A LYS . 2 2
+ATOM 343 N NZ . LYS 7 48 ? A 21.692 -17.677 53.532 . 1 A LYS . 2 2
+ATOM 344 C C . LYS 7 48 ? A 15.216 -18.872 55.065 . 1 A LYS . 2 2
+ATOM 345 O O . LYS 7 48 ? A 14.617 -18.634 54.034 . 1 A LYS . 2 2
+ATOM 346 N N . ALA 8 49 ? A 14.925 -18.289 56.169 . 1 A ALA . 2 2
+ATOM 347 C CA . ALA 8 49 ? A 13.825 -17.292 56.412 . 1 A ALA . 2 2
+ATOM 348 C CB . ALA 8 49 ? A 12.442 -17.989 56.298 . 1 A ALA . 2 2
+ATOM 349 C C . ALA 8 49 ? A 13.916 -16.602 57.862 . 1 A ALA . 2 2
+ATOM 350 O O . ALA 8 49 ? A 14.441 -17.184 58.819 . 1 A ALA . 2 2
+ATOM 351 N N . VAL 9 50 ? A 13.421 -15.387 58.013 . 1 A VAL . 2 2
+ATOM 352 C CA . VAL 9 50 ? A 13.443 -14.517 59.246 . 1 A VAL . 2 2
+ATOM 353 C CB . VAL 9 50 ? A 14.843 -13.816 59.444 . 1 A VAL . 2 2
+ATOM 354 C CG1 . VAL 9 50 ? A 15.274 -12.801 58.378 . 1 A VAL . 2 2
+ATOM 355 C CG2 . VAL 9 50 ? A 14.884 -13.232 60.834 . 1 A VAL . 2 2
+ATOM 356 C C . VAL 9 50 ? A 12.236 -13.603 59.289 . 1 A VAL . 2 2
+ATOM 357 O O . VAL 9 50 ? A 11.991 -12.833 58.344 . 1 A VAL . 2 2
+ATOM 358 N N . PHE 10 51 ? A 11.413 -13.907 60.244 . 1 A PHE . 2 2
+ATOM 359 C CA . PHE 10 51 ? A 10.202 -13.142 60.607 . 1 A PHE . 2 2
+ATOM 360 C CB . PHE 10 51 ? A 9.222 -13.924 61.453 . 1 A PHE . 2 2
+ATOM 361 C CG . PHE 10 51 ? A 7.941 -13.236 61.791 . 1 A PHE . 2 2
+ATOM 362 C CD1 . PHE 10 51 ? A 7.452 -13.224 63.146 . 1 A PHE . 2 2
+ATOM 363 C CE1 . PHE 10 51 ? A 6.193 -12.761 63.413 . 1 A PHE . 2 2
+ATOM 364 C CZ . PHE 10 51 ? A 5.391 -12.160 62.429 . 1 A PHE . 2 2
+ATOM 365 C CE2 . PHE 10 51 ? A 5.766 -12.206 61.064 . 1 A PHE . 2 2
+ATOM 366 C CD2 . PHE 10 51 ? A 7.085 -12.706 60.793 . 1 A PHE . 2 2
+ATOM 367 C C . PHE 10 51 ? A 10.611 -11.734 61.107 . 1 A PHE . 2 2
+ATOM 368 O O . PHE 10 51 ? A 11.590 -11.589 61.853 . 1 A PHE . 2 2
+ATOM 369 N N . GLY 11 52 ? A 9.970 -10.673 60.648 . 1 A GLY . 2 2
+ATOM 370 C CA . GLY 11 52 ? A 10.117 -9.311 61.136 . 1 A GLY . 2 2
+ATOM 371 C C . GLY 11 52 ? A 9.804 -9.134 62.646 . 1 A GLY . 2 2
+ATOM 372 O O . GLY 11 52 ? A 8.832 -9.715 63.179 . 1 A GLY . 2 2
+ATOM 373 N N . MET 12 53 ? A 10.567 -8.273 63.313 . 1 A MET . 2 2
+ATOM 374 C CA . MET 12 53 ? A 10.712 -8.209 64.828 . 1 A MET . 2 2
+ATOM 375 C CB . MET 12 53 ? A 11.794 -7.175 65.367 . 1 A MET . 2 2
+ATOM 376 C CG . MET 12 53 ? A 13.222 -7.470 64.690 . 1 A MET . 2 2
+ATOM 377 S SD . MET 12 53 ? A 14.171 -8.994 65.208 . 1 A MET . 2 2
+ATOM 378 C CE . MET 12 53 ? A 14.447 -8.587 66.985 . 1 A MET . 2 2
+ATOM 379 C C . MET 12 53 ? A 9.380 -7.772 65.461 . 1 A MET . 2 2
+ATOM 380 O O . MET 12 53 ? A 8.791 -6.761 65.044 . 1 A MET . 2 2
+ATOM 381 N N . THR 13 54 ? A 9.121 -8.382 66.613 . 1 A THR . 2 2
+ATOM 382 C CA . THR 13 54 ? A 7.820 -8.250 67.248 . 1 A THR . 2 2
+ATOM 383 C CB . THR 13 54 ? A 7.438 -9.505 67.942 . 1 A THR . 2 2
+ATOM 384 C CG2 . THR 13 54 ? A 7.361 -10.821 67.144 . 1 A THR . 2 2
+ATOM 385 O OG1 . THR 13 54 ? A 8.369 -9.838 68.980 . 1 A THR . 2 2
+ATOM 386 C C . THR 13 54 ? A 7.685 -7.122 68.214 . 1 A THR . 2 2
+ATOM 387 O O . THR 13 54 ? A 6.541 -6.872 68.658 . 1 A THR . 2 2
+ATOM 388 N N . ARG 14 55 ? A 8.733 -6.366 68.612 . 1 A ARG . 2 2
+ATOM 389 C CA . ARG 14 55 ? A 8.524 -5.271 69.640 . 1 A ARG . 2 2
+ATOM 390 C CB . ARG 14 55 ? A 9.839 -4.615 69.991 . 1 A ARG . 2 2
+ATOM 391 C CG . ARG 14 55 ? A 9.608 -3.700 71.234 . 1 A ARG . 2 2
+ATOM 392 C CD . ARG 14 55 ? A 10.907 -2.802 71.529 . 1 A ARG . 2 2
+ATOM 393 N NE . ARG 14 55 ? A 10.626 -2.149 72.842 . 1 A ARG . 2 2
+ATOM 394 C CZ . ARG 14 55 ? A 11.373 -1.250 73.458 . 1 A ARG . 2 2
+ATOM 395 N NH1 . ARG 14 55 ? A 12.469 -0.679 72.978 . 1 A ARG . 2 2
+ATOM 396 N NH2 . ARG 14 55 ? A 10.968 -0.714 74.547 . 1 A ARG . 2 2
+ATOM 397 C C . ARG 14 55 ? A 7.468 -4.203 69.122 . 1 A ARG . 2 2
+ATOM 398 O O . ARG 14 55 ? A 7.641 -3.704 68.035 . 1 A ARG . 2 2
+ATOM 399 N N . SER 15 56 ? A 6.355 -3.970 69.853 . 1 A SER . 2 2
+ATOM 400 C CA . SER 15 56 ? A 5.218 -3.140 69.494 . 1 A SER . 2 2
+ATOM 401 C CB . SER 15 56 ? A 4.163 -3.250 70.608 . 1 A SER . 2 2
+ATOM 402 O OG . SER 15 56 ? A 2.849 -2.958 70.017 . 1 A SER . 2 2
+ATOM 403 C C . SER 15 56 ? A 5.574 -1.589 69.176 . 1 A SER . 2 2
+ATOM 404 O O . SER 15 56 ? A 6.743 -1.248 69.076 . 1 A SER . 2 2
+ATOM 405 N N . ALA 16 57 ? A 4.518 -0.802 68.917 . 1 A ALA . 2 2
+ATOM 406 C CA . ALA 16 57 ? A 4.564 0.648 68.835 . 1 A ALA . 2 2
+ATOM 407 C CB . ALA 16 57 ? A 3.278 1.098 68.065 . 1 A ALA . 2 2
+ATOM 408 C C . ALA 16 57 ? A 4.779 1.327 70.246 . 1 A ALA . 2 2
+ATOM 409 O O . ALA 16 57 ? A 4.330 0.835 71.229 . 1 A ALA . 2 2
+ATOM 410 N N . PHE 17 58 ? A 5.609 2.366 70.258 . 1 A PHE . 2 2
+ATOM 411 C CA . PHE 17 58 ? A 6.129 2.734 71.597 . 1 A PHE . 2 2
+ATOM 412 C CB . PHE 17 58 ? A 7.218 1.753 72.071 . 1 A PHE . 2 2
+ATOM 413 C CG . PHE 17 58 ? A 7.515 1.827 73.574 . 1 A PHE . 2 2
+ATOM 414 C CD1 . PHE 17 58 ? A 6.599 1.201 74.437 . 1 A PHE . 2 2
+ATOM 415 C CE1 . PHE 17 58 ? A 6.794 1.256 75.865 . 1 A PHE . 2 2
+ATOM 416 C CZ . PHE 17 58 ? A 7.973 1.916 76.400 . 1 A PHE . 2 2
+ATOM 417 C CE2 . PHE 17 58 ? A 8.885 2.479 75.527 . 1 A PHE . 2 2
+ATOM 418 C CD2 . PHE 17 58 ? A 8.651 2.401 74.139 . 1 A PHE . 2 2
+ATOM 419 C C . PHE 17 58 ? A 6.688 4.208 71.782 . 1 A PHE . 2 2
+ATOM 420 O O . PHE 17 58 ? A 7.196 4.795 70.799 . 1 A PHE . 2 2
+ATOM 421 N N . ALA 18 59 ? A 6.671 4.690 73.059 . 1 A ALA . 2 2
+ATOM 422 C CA . ALA 18 59 ? A 6.999 6.090 73.393 . 1 A ALA . 2 2
+ATOM 423 C CB . ALA 18 59 ? A 7.325 6.133 74.883 . 1 A ALA . 2 2
+ATOM 424 C C . ALA 18 59 ? A 8.095 6.802 72.626 . 1 A ALA . 2 2
+ATOM 425 O O . ALA 18 59 ? A 7.846 7.965 72.333 . 1 A ALA . 2 2
+ATOM 426 N N . ASN 19 60 ? A 9.249 6.158 72.383 . 1 A ASN . 2 2
+ATOM 427 C CA . ASN 19 60 ? A 10.407 6.867 71.817 . 1 A ASN . 2 2
+ATOM 428 C CB . ASN 19 60 ? A 11.612 5.914 71.804 . 1 A ASN . 2 2
+ATOM 429 C CG . ASN 19 60 ? A 12.848 6.658 71.315 . 1 A ASN . 2 2
+ATOM 430 O OD1 . ASN 19 60 ? A 13.270 7.662 71.947 . 1 A ASN . 2 2
+ATOM 431 N ND2 . ASN 19 60 ? A 13.469 6.281 70.212 . 1 A ASN . 2 2
+ATOM 432 C C . ASN 19 60 ? A 10.072 7.373 70.396 . 1 A ASN . 2 2
+ATOM 433 O O . ASN 19 60 ? A 10.513 8.443 69.939 . 1 A ASN . 2 2
+ATOM 434 N N . LEU 20 61 ? A 9.336 6.591 69.602 . 1 A LEU . 2 2
+ATOM 435 C CA . LEU 20 61 ? A 9.073 7.048 68.239 . 1 A LEU . 2 2
+ATOM 436 C CB . LEU 20 61 ? A 8.377 5.912 67.465 . 1 A LEU . 2 2
+ATOM 437 C CG . LEU 20 61 ? A 9.276 4.677 67.253 . 1 A LEU . 2 2
+ATOM 438 C CD1 . LEU 20 61 ? A 8.418 3.523 66.805 . 1 A LEU . 2 2
+ATOM 439 C CD2 . LEU 20 61 ? A 10.261 4.956 66.137 . 1 A LEU . 2 2
+ATOM 440 C C . LEU 20 61 ? A 8.182 8.322 68.161 . 1 A LEU . 2 2
+ATOM 441 O O . LEU 20 61 ? A 7.530 8.622 69.194 . 1 A LEU . 2 2
+ATOM 442 N N . PRO 21 62 ? A 8.129 9.038 67.001 . 1 A PRO . 2 2
+ATOM 443 C CD . PRO 21 62 ? A 9.095 8.948 65.898 . 1 A PRO . 2 2
+ATOM 444 C CG . PRO 21 62 ? A 8.399 9.791 64.766 . 1 A PRO . 2 2
+ATOM 445 C CB . PRO 21 62 ? A 7.786 10.854 65.610 . 1 A PRO . 2 2
+ATOM 446 C CA . PRO 21 62 ? A 7.122 10.064 66.727 . 1 A PRO . 2 2
+ATOM 447 C C . PRO 21 62 ? A 5.758 9.537 66.405 . 1 A PRO . 2 2
+ATOM 448 O O . PRO 21 62 ? A 4.859 10.369 66.350 . 1 A PRO . 2 2
+ATOM 449 N N . LEU 22 63 ? A 5.570 8.251 65.985 . 1 A LEU . 2 2
+ATOM 450 C CA . LEU 22 63 ? A 4.235 7.577 65.806 . 1 A LEU . 2 2
+ATOM 451 C CB . LEU 22 63 ? A 4.312 6.266 64.968 . 1 A LEU . 2 2
+ATOM 452 C CG . LEU 22 63 ? A 5.206 6.439 63.690 . 1 A LEU . 2 2
+ATOM 453 C CD1 . LEU 22 63 ? A 5.129 5.281 62.737 . 1 A LEU . 2 2
+ATOM 454 C CD2 . LEU 22 63 ? A 4.754 7.667 62.875 . 1 A LEU . 2 2
+ATOM 455 C C . LEU 22 63 ? A 3.407 7.332 67.080 . 1 A LEU . 2 2
+ATOM 456 O O . LEU 22 63 ? A 2.216 7.115 66.917 . 1 A LEU . 2 2
+ATOM 457 N N . TRP 23 64 ? A 3.962 7.352 68.288 . 1 A TRP . 2 2
+ATOM 458 C CA . TRP 23 64 ? A 3.290 7.158 69.580 . 1 A TRP . 2 2
+ATOM 459 C CB . TRP 23 64 ? A 4.006 6.133 70.406 . 1 A TRP . 2 2
+ATOM 460 C CG . TRP 23 64 ? A 3.253 5.304 71.410 . 1 A TRP . 2 2
+ATOM 461 C CD1 . TRP 23 64 ? A 3.345 5.204 72.749 . 1 A TRP . 2 2
+ATOM 462 N NE1 . TRP 23 64 ? A 2.709 4.091 73.200 . 1 A TRP . 2 2
+ATOM 463 C CE2 . TRP 23 64 ? A 1.914 3.481 72.243 . 1 A TRP . 2 2
+ATOM 464 C CZ2 . TRP 23 64 ? A 0.919 2.535 72.280 . 1 A TRP . 2 2
+ATOM 465 C CH2 . TRP 23 64 ? A 0.240 2.264 71.064 . 1 A TRP . 2 2
+ATOM 466 C CZ3 . TRP 23 64 ? A 0.602 2.897 69.915 . 1 A TRP . 2 2
+ATOM 467 C CE3 . TRP 23 64 ? A 1.617 3.890 69.883 . 1 A TRP . 2 2
+ATOM 468 C CD2 . TRP 23 64 ? A 2.273 4.200 71.082 . 1 A TRP . 2 2
+ATOM 469 C C . TRP 23 64 ? A 3.086 8.408 70.338 . 1 A TRP . 2 2
+ATOM 470 O O . TRP 23 64 ? A 3.687 9.485 70.066 . 1 A TRP . 2 2
+ATOM 471 N N . NLE 24 65 ? A 2.264 8.267 71.372 . 1 A NLE . 2 2
+ATOM 472 C CA . NLE 24 65 ? A 2.152 9.233 72.497 . 1 A NLE . 2 2
+ATOM 473 C CB . NLE 24 65 ? A 0.945 8.682 73.306 . 1 A NLE . 2 2
+ATOM 474 C CG . NLE 24 65 ? A 0.565 9.595 74.499 . 1 A NLE . 2 2
+ATOM 475 C CD1 . NLE 24 65 ? A 0.300 11.110 74.073 . 1 A NLE . 2 2
+ATOM 476 C CD2 . NLE 24 65 ? A -0.645 9.003 75.106 . 1 A NLE . 2 2
+ATOM 477 C C . NLE 24 65 ? A 3.496 9.467 73.331 . 1 A NLE . 2 2
+ATOM 478 O O . NLE 24 65 ? A 4.269 8.551 73.386 . 1 A NLE . 2 2
+ATOM 479 N N . GLN 25 66 ? A 3.686 10.717 73.868 . 1 A GLN . 2 2
+ATOM 480 C CA . GLN 25 66 ? A 4.821 11.293 74.565 . 1 A GLN . 2 2
+ATOM 481 C CB . GLN 25 66 ? A 5.791 12.157 73.703 . 1 A GLN . 2 2
+ATOM 482 C CG . GLN 25 66 ? A 6.350 11.241 72.606 . 1 A GLN . 2 2
+ATOM 483 C CD . GLN 25 66 ? A 7.436 11.812 71.701 . 1 A GLN . 2 2
+ATOM 484 O OE1 . GLN 25 66 ? A 7.324 12.993 71.337 . 1 A GLN . 2 2
+ATOM 485 N NE2 . GLN 25 66 ? A 8.292 11.004 71.150 . 1 A GLN . 2 2
+ATOM 486 C C . GLN 25 66 ? A 4.461 11.948 75.917 . 1 A GLN . 2 2
+ATOM 487 O O . GLN 25 66 ? A 3.534 12.773 75.867 . 1 A GLN . 2 2
+ATOM 488 N N . GLN 26 67 ? A 4.932 11.473 77.075 . 1 A GLN . 2 2
+ATOM 489 C CA . GLN 26 67 ? A 4.685 12.071 78.392 . 1 A GLN . 2 2
+ATOM 490 C CB . GLN 26 67 ? A 5.079 11.087 79.556 . 1 A GLN . 2 2
+ATOM 491 C CG . GLN 26 67 ? A 4.020 10.079 79.881 . 1 A GLN . 2 2
+ATOM 492 C CD . GLN 26 67 ? A 4.601 8.745 80.289 . 1 A GLN . 2 2
+ATOM 493 O OE1 . GLN 26 67 ? A 5.034 7.919 79.554 . 1 A GLN . 2 2
+ATOM 494 N NE2 . GLN 26 67 ? A 4.645 8.368 81.521 . 1 A GLN . 2 2
+ATOM 495 C C . GLN 26 67 ? A 5.385 13.477 78.552 . 1 A GLN . 2 2
+ATOM 496 O O . GLN 26 67 ? A 6.066 14.006 77.618 . 1 A GLN . 2 2
+ATOM 497 N N . HIS 27 68 ? A 5.101 14.128 79.717 . 1 A HIS . 2 2
+ATOM 498 C CA . HIS 27 68 ? A 5.455 15.509 79.898 . 1 A HIS . 2 2
+ATOM 499 C CB . HIS 27 68 ? A 4.780 16.037 81.183 . 1 A HIS . 2 2
+ATOM 500 C CG . HIS 27 68 ? A 5.120 17.481 81.493 . 1 A HIS . 2 2
+ATOM 501 N ND1 . HIS 27 68 ? A 4.481 18.633 81.044 . 1 A HIS . 2 2
+ATOM 502 C CE1 . HIS 27 68 ? A 5.278 19.659 81.399 . 1 A HIS . 2 2
+ATOM 503 N NE2 . HIS 27 68 ? A 6.390 19.175 82.042 . 1 A HIS . 2 2
+ATOM 504 C CD2 . HIS 27 68 ? A 6.362 17.835 82.003 . 1 A HIS . 2 2
+ATOM 505 C C . HIS 27 68 ? A 6.975 15.605 79.932 . 1 A HIS . 2 2
+ATOM 506 O O . HIS 27 68 ? A 7.639 14.987 80.813 . 1 A HIS . 2 2
+ATOM 507 N N . LEU 28 69 ? A 7.641 16.382 79.006 . 1 A LEU . 2 2
+ATOM 508 C CA . LEU 28 69 ? A 9.085 16.597 78.865 . 1 A LEU . 2 2
+ATOM 509 C CB . LEU 28 69 ? A 9.568 15.547 77.740 . 1 A LEU . 2 2
+ATOM 510 C CG . LEU 28 69 ? A 9.890 14.121 78.258 . 1 A LEU . 2 2
+ATOM 511 C CD1 . LEU 28 69 ? A 10.278 13.251 77.010 . 1 A LEU . 2 2
+ATOM 512 C CD2 . LEU 28 69 ? A 11.117 14.074 79.239 . 1 A LEU . 2 2
+ATOM 513 C C . LEU 28 69 ? A 9.379 17.988 78.318 . 1 A LEU . 2 2
+ATOM 514 O O . LEU 28 69 ? A 8.471 18.680 77.839 . 1 A LEU . 2 2
+ATOM 515 N N . NLE 29 70 ? A 10.696 18.336 78.230 . 1 A NLE . 2 2
+ATOM 516 C CA . NLE 29 70 ? A 11.211 19.602 77.634 . 1 A NLE . 2 2
+ATOM 517 C CB . NLE 29 70 ? A 12.470 19.946 78.409 . 1 A NLE . 2 2
+ATOM 518 C CG . NLE 29 70 ? A 12.468 20.512 79.849 . 1 A NLE . 2 2
+ATOM 519 C CD1 . NLE 29 70 ? A 13.810 20.406 80.592 . 1 A NLE . 2 2
+ATOM 520 C CD2 . NLE 29 70 ? A 11.969 22.026 79.720 . 1 A NLE . 2 2
+ATOM 521 C C . NLE 29 70 ? A 11.354 19.608 76.122 . 1 A NLE . 2 2
+ATOM 522 O O . NLE 29 70 ? A 12.400 19.165 75.577 . 1 A NLE . 2 2
+ATOM 523 N N . LYS 30 71 ? A 10.215 19.819 75.395 . 1 A LYS . 2 2
+ATOM 524 C CA . LYS 30 71 ? A 10.292 19.830 73.885 . 1 A LYS . 2 2
+ATOM 525 C CB . LYS 30 71 ? A 8.883 19.832 73.208 . 1 A LYS . 2 2
+ATOM 526 C CG . LYS 30 71 ? A 7.890 18.696 73.634 . 1 A LYS . 2 2
+ATOM 527 C CD . LYS 30 71 ? A 8.528 17.317 73.465 . 1 A LYS . 2 2
+ATOM 528 C CE . LYS 30 71 ? A 8.789 16.925 71.973 . 1 A LYS . 2 2
+ATOM 529 N NZ . LYS 30 71 ? A 9.127 15.480 71.788 . 1 A LYS . 2 2
+ATOM 530 C C . LYS 30 71 ? A 11.151 20.992 73.274 . 1 A LYS . 2 2
+ATOM 531 O O . LYS 30 71 ? A 11.603 20.954 72.128 . 1 A LYS . 2 2
+ATOM 532 N N . GLU 31 72 ? A 11.161 22.174 73.994 . 1 A GLU . 2 2
+ATOM 533 C CA . GLU 31 72 ? A 12.051 23.337 73.690 . 1 A GLU . 2 2
+ATOM 534 C CB . GLU 31 72 ? A 11.216 24.479 73.237 . 1 A GLU . 2 2
+ATOM 535 C CG . GLU 31 72 ? A 12.087 25.829 73.095 . 1 A GLU . 2 2
+ATOM 536 C CD . GLU 31 72 ? A 12.701 25.956 71.705 . 1 A GLU . 2 2
+ATOM 537 O OE1 . GLU 31 72 ? A 13.336 25.020 71.157 . 1 A GLU . 2 2
+ATOM 538 O OE2 . GLU 31 72 ? A 12.651 27.091 71.160 . 1 A GLU . 2 2
+ATOM 539 C C . GLU 31 72 ? A 12.811 23.608 75.010 . 1 A GLU . 2 2
+ATOM 540 O O . GLU 31 72 ? A 12.236 23.985 76.022 . 1 A GLU . 2 2
+ATOM 541 N N . LYS 32 73 ? A 14.099 23.357 75.099 . 1 A LYS . 2 2
+ATOM 542 C CA . LYS 32 73 ? A 14.836 23.448 76.382 . 1 A LYS . 2 2
+ATOM 543 C CB . LYS 32 73 ? A 16.165 22.746 76.242 . 1 A LYS . 2 2
+ATOM 544 C CG . LYS 32 73 ? A 16.885 22.745 77.606 . 1 A LYS . 2 2
+ATOM 545 C CD . LYS 32 73 ? A 18.107 21.864 77.699 . 1 A LYS . 2 2
+ATOM 546 C CE . LYS 32 73 ? A 18.994 22.326 78.937 . 1 A LYS . 2 2
+ATOM 547 N NZ . LYS 32 73 ? A 20.325 21.756 79.048 . 1 A LYS . 2 2
+ATOM 548 C C . LYS 32 73 ? A 14.850 24.893 76.908 . 1 A LYS . 2 2
+ATOM 549 O O . LYS 32 73 ? A 15.361 25.757 76.182 . 1 A LYS . 2 2
+ATOM 550 N N . GLY 33 74 ? A 14.419 25.077 78.155 . 1 A GLY . 2 2
+ATOM 551 C CA . GLY 33 74 ? A 14.325 26.384 78.923 . 1 A GLY . 2 2
+ATOM 552 C C . GLY 33 74 ? A 13.017 27.180 78.700 . 1 A GLY . 2 2
+ATOM 553 O O . GLY 33 74 ? A 12.887 28.276 79.294 . 1 A GLY . 2 2
+ATOM 554 N N . LEU 34 75 ? A 12.151 26.596 77.836 . 1 A LEU . 2 2
+ATOM 555 C CA . LEU 34 75 ? A 10.949 27.289 77.335 . 1 A LEU . 2 2
+ATOM 556 C CB . LEU 34 75 ? A 11.419 28.204 76.157 . 1 A LEU . 2 2
+ATOM 557 C CG . LEU 34 75 ? A 10.639 29.529 76.002 . 1 A LEU . 2 2
+ATOM 558 C CD1 . LEU 34 75 ? A 10.791 30.660 77.072 . 1 A LEU . 2 2
+ATOM 559 C CD2 . LEU 34 75 ? A 11.068 30.086 74.659 . 1 A LEU . 2 2
+ATOM 560 C C . LEU 34 75 ? A 9.807 26.346 76.878 . 1 A LEU . 2 2
+ATOM 561 O O . LEU 34 75 ? A 9.155 26.561 75.849 . 1 A LEU . 2 2
+ATOM 562 N N . PHE 35 76 ? A 9.618 25.296 77.680 . 1 A PHE . 2 2
+ATOM 563 C CA . PHE 35 76 ? A 8.421 24.505 77.620 . 1 A PHE . 2 2
+ATOM 564 C CB . PHE 35 76 ? A 8.680 23.148 76.892 . 1 A PHE . 2 2
+ATOM 565 C CG . PHE 35 76 ? A 7.300 22.543 76.558 . 1 A PHE . 2 2
+ATOM 566 C CD1 . PHE 35 76 ? A 6.513 23.112 75.554 . 1 A PHE . 2 2
+ATOM 567 C CE1 . PHE 35 76 ? A 5.257 22.574 75.179 . 1 A PHE . 2 2
+ATOM 568 C CZ . PHE 35 76 ? A 4.838 21.406 75.791 . 1 A PHE . 2 2
+ATOM 569 C CE2 . PHE 35 76 ? A 5.634 20.829 76.812 . 1 A PHE . 2 2
+ATOM 570 C CD2 . PHE 35 76 ? A 6.825 21.388 77.242 . 1 A PHE . 2 2
+ATOM 571 C C . PHE 35 76 ? A 7.946 24.175 79.047 . 1 A PHE . 2 2
+ATOM 572 O O . PHE 35 76 ? A 8.704 23.650 79.858 . 1 A PHE . 2 2
+#
+#
+loop_
+_atom_type.symbol
+C
+N
+O
+S
+#
+#
+loop_
+_ihm_model_representative.id
+_ihm_model_representative.model_group_id
+_ihm_model_representative.model_id
+_ihm_model_representative.selection_criteria
+1 1 1 medoid
+2 2 2 medoid
+#
+#
+loop_
+_ihm_ensemble_info.ensemble_id
+_ihm_ensemble_info.ensemble_name
+_ihm_ensemble_info.post_process_id
+_ihm_ensemble_info.model_group_id
+_ihm_ensemble_info.ensemble_clustering_method
+_ihm_ensemble_info.ensemble_clustering_feature
+_ihm_ensemble_info.num_ensemble_models
+_ihm_ensemble_info.num_ensemble_models_deposited
+_ihm_ensemble_info.ensemble_precision_value
+_ihm_ensemble_info.ensemble_file_id
+_ihm_ensemble_info.details
+_ihm_ensemble_info.model_group_superimposed_flag
+_ihm_ensemble_info.sub_sample_flag
+_ihm_ensemble_info.sub_sampling_type
+1 'Cluster 1' 2 1 'Density based threshold-clustering' other 1226 1 6.686 .
+'precision = mean RMSD of cluster frames to the medoid (angstrom)' YES NO .
+2 'Cluster 2' 2 2 'Density based threshold-clustering' other 110 1 3.728 .
+'precision = mean RMSD of cluster frames to the medoid (angstrom)' YES NO .
+#
+#
+loop_
+_mdcif_simulation.id
+_mdcif_simulation.protocol_id
+_mdcif_simulation.software_id
+_mdcif_simulation.force_field
+_mdcif_simulation.water_model
+_mdcif_simulation.ensemble
+_mdcif_simulation.temperature
+_mdcif_simulation.pressure
+_mdcif_simulation.timestep
+_mdcif_simulation.length
+_mdcif_simulation.num_replicas
+_mdcif_simulation.frame_interval
+_mdcif_simulation.enhanced_sampling
+_mdcif_simulation.details
+1 1 1 . 'implicit: GB-OBC(II) (igb=5, mbondi2 radii)' NVT 300.000 . 2.000 0.292
+6 0.500 T-REMD
+'Langevin thermostat (ntt=3, gamma_ln=1 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized Born, no cutoff; exchange attempts every 1 ps; temperature ladder 300.00-345.00 K over 6 rungs'
+#
+#
+loop_
+_mdcif_mode_set.id
+_mdcif_mode_set.model_id
+_mdcif_mode_set.ensemble_id
+_mdcif_mode_set.method
+_mdcif_mode_set.atom_selection
+_mdcif_mode_set.num_frames
+_mdcif_mode_set.total_variance
+1 1 . PCA 'name CA' 1725 1348.75
+2 1 1 PCA 'name CA' 1226 1197.51
+3 2 2 PCA 'name CA' 110 366.683
+#
+#
+loop_
+_mdcif_mode.id
+_mdcif_mode.mode_set_id
+_mdcif_mode.eigenvalue
+1 1 507.69
+2 1 197.829
+3 1 153.148
+4 2 446.373
+5 2 209.972
+6 2 110.254
+7 3 161.942
+8 3 63.4691
+9 3 37.9945
+#
+#
+loop_
+_mdcif_mode_vector.mode_id
+_mdcif_mode_vector.atom_id
+_mdcif_mode_vector.dx
+_mdcif_mode_vector.dy
+_mdcif_mode_vector.dz
+1 2 -0.0130073 -0.239989 -0.153027
+1 10 -0.0117071 -0.232319 -0.146277
+1 16 -0.0124465 -0.211689 -0.137751
+1 24 0.00111831 -0.205181 -0.123229
+1 33 -0.0166407 -0.198079 -0.120017
+1 41 -0.0175236 -0.181441 -0.080208
+1 52 -0.00811217 -0.164351 -0.0535622
+1 61 -0.00547697 -0.156126 -0.0320634
+1 66 0.0181479 -0.137009 -0.022504
+1 73 0.0345968 -0.127437 -0.00954219
+1 84 0.055134 -0.10343 -0.00429019
+1 88 0.0718102 -0.0960163 0.000146442
+1 96 0.0764279 -0.0899984 -0.000476777
+1 103 0.0817997 -0.0670188 -0.00502711
+1 114 0.0421639 -0.0425161 -0.0183234
+1 120 0.0238691 -0.0141553 -0.0270806
+1 125 -0.0037396 -0.000641876 -0.0355415
+1 136 0.0104154 0.01134 -0.0239316
+1 141 0.00104978 0.0451489 -0.0281443
+1 149 0.001444 0.0384571 -0.00983671
+1 160 -0.0176753 0.0660453 -0.0128195
+1 164 0.00210099 0.0921547 -0.0160427
+1 172 -0.0227143 0.103859 -0.00953087
+1 186 -0.0176758 0.104004 0.0130532
+1 194 -0.043058 0.12647 0.0427606
+1 203 -0.0296564 0.126658 0.0633215
+1 212 -0.0401524 0.135375 0.0918679
+1 222 -0.0388826 0.136099 0.0845598
+1 230 -0.0244297 0.146352 0.0971494
+1 238 -0.0349328 0.148872 0.109211
+1 247 -0.0159785 0.154656 0.119965
+1 256 -0.00255142 0.156804 0.106968
+1 265 0.00788526 0.181546 0.0953878
+1 269 -0.00444542 0.228796 0.112803
+1 277 -0.0471565 0.264761 0.132032
+2 2 0.0418094 0.0908564 0.15193
+2 10 0.0516665 0.0618766 0.125018
+2 16 0.0402242 0.0214962 0.0900984
+2 24 0.0565735 0.0418963 0.0743657
+2 33 0.00949816 0.0469322 0.0135616
+2 41 -0.000535291 0.0340739 0.00299814
+2 52 -0.0411707 0.00771245 -0.00283304
+2 61 -0.0818573 -0.0440348 -0.0116554
+2 66 -0.0953534 -0.0373954 -0.0443992
+2 73 -0.106402 -0.0479139 -0.0379129
+2 84 -0.128364 -0.0501273 -0.0878053
+2 88 -0.146083 -0.0482981 -0.107849
+2 96 -0.125941 -0.0215362 -0.175311
+2 103 -0.120259 -0.0451096 -0.157549
+2 114 -0.0534902 -0.0756383 -0.133472
+2 120 -0.0479839 -0.135018 -0.0859986
+2 125 -0.0130846 -0.134276 -0.0845784
+2 136 -0.0493292 -0.126975 -0.0747354
+2 141 -0.0477121 -0.0901669 0.00848997
+2 149 -0.0339592 -0.0531738 0.0516312
+2 160 0.0686436 -0.0821627 0.049951
+2 164 0.137868 -0.0716595 0.131394
+2 172 0.180677 -0.0513872 0.0968287
+2 186 0.208999 -0.0583097 0.0998313
+2 194 0.202221 -0.0509291 0.0295094
+2 203 0.244506 -0.0755334 -0.0245595
+2 212 0.209378 -0.0622168 -0.0667223
+2 222 0.113177 0.0109667 -0.0388893
+2 230 0.0472135 0.0430315 -0.0915921
+2 238 -0.0276326 0.115281 -0.0314839
+2 247 -0.0856819 0.114919 0.00146171
+2 256 -0.11752 0.178134 0.0191455
+2 265 -0.122398 0.20365 0.0797845
+2 269 -0.117705 0.187297 0.130672
+2 277 -0.0499923 0.203737 0.100675
+3 2 0.209765 0.167467 -0.146423
+3 10 0.148317 0.113862 -0.110836
+3 16 0.144684 0.123969 -0.0571481
+3 24 0.16107 0.106494 -0.0682826
+3 33 0.100598 0.0642497 -0.0623869
+3 41 0.0578849 -0.0237383 -0.0314759
+3 52 0.0691906 -0.0674483 0.0214826
+3 61 0.0277626 -0.110441 0.0392861
+3 66 0.0193422 -0.113036 0.0552116
+3 73 0.0102061 -0.126135 0.0706392
+3 84 -0.00999939 -0.123898 0.0921919
+3 88 -0.0861917 -0.140362 0.057705
+3 96 -0.116678 -0.0890118 -0.00874658
+3 103 -0.15018 -0.0913335 0.00424166
+3 114 -0.1257 -0.0160454 0.0175002
+3 120 -0.124122 -0.0509885 0.0393899
+3 125 -0.186606 -0.0262132 0.0385861
+3 136 -0.236864 -0.0624284 0.0223782
+3 141 -0.269604 -0.0242669 0.0168881
+3 149 -0.22557 0.02041 0.0680313
+3 160 -0.209099 0.0055753 0.0824125
+3 164 -0.133909 0.0337569 0.105451
+3 172 -0.104331 0.085285 0.04968
+3 186 0.000631899 0.0501643 0.0167088
+3 194 -0.023898 0.080732 0.00201314
+3 203 0.0190411 0.0652196 -0.0771633
+3 212 0.039507 0.0568532 -0.0454598
+3 222 0.0788397 0.0267947 -0.00332036
+3 230 0.0511374 0.0123084 0.0489181
+3 238 0.0842089 0.0111465 0.0536793
+3 247 0.0974453 0.00822625 0.0436975
+3 256 0.107218 -0.00917201 -0.0392989
+3 265 0.156126 -0.0315689 -0.0676975
+3 269 0.196873 0.0182668 -0.106328
+3 277 0.222904 0.055307 -0.121525
+4 2 0.0418056 0.281464 0.11956
+4 10 0.0183687 0.251674 0.121433
+4 16 0.0364864 0.225804 0.145596
+4 24 0.0317847 0.230455 0.111478
+4 33 0.038339 0.21391 0.101595
+4 41 0.0250653 0.174227 0.0649889
+4 52 0.0161137 0.140445 0.058013
+4 61 -0.00166424 0.116712 0.0391024
+4 66 -0.0252559 0.0951944 0.0490139
+4 73 -0.0347413 0.0889851 0.0374033
+4 84 -0.0524052 0.0637342 0.0450174
+4 88 -0.0696331 0.0601275 0.0293474
+4 96 -0.0807197 0.0560377 0.012217
+4 103 -0.0880592 0.0548597 0.0116206
+4 114 -0.0626344 0.0504455 0.0271524
+4 120 -0.0463778 0.0360559 0.0284492
+4 125 -0.0436225 0.0296988 0.0426675
+4 136 -0.0624233 -0.0026497 0.0330959
+4 141 -0.0367527 -0.0332249 0.0276394
+4 149 -0.0160795 -0.022177 0.00347816
+4 160 0.00421856 -0.0554125 0.00271496
+4 164 -0.000234772 -0.0691133 -0.00821909
+4 172 0.0246659 -0.0782435 -0.0231012
+4 186 0.0338765 -0.0862569 -0.0447322
+4 194 0.0438446 -0.0964028 -0.0648799
+4 203 0.0193344 -0.105272 -0.105242
+4 212 0.0399786 -0.113617 -0.109615
+4 222 0.0481579 -0.134077 -0.0899538
+4 230 0.0303132 -0.157472 -0.0694186
+4 238 0.0329566 -0.167025 -0.0808049
+4 247 0.02494 -0.176992 -0.0898821
+4 256 -0.000147154 -0.193502 -0.0938061
+4 265 0.0158693 -0.205415 -0.088274
+4 269 0.0319473 -0.220433 -0.111157
+4 277 0.0626846 -0.252545 -0.132497
+5 2 -0.053097 0.0144822 0.145576
+5 10 -0.0370121 -0.0119585 0.136145
+5 16 0.000217372 -0.0237934 0.114713
+5 24 0.0558907 0.0411721 0.0740461
+5 33 0.0150217 0.0723142 -0.00925612
+5 41 -0.00928638 0.0776309 -0.0106735
+5 52 -0.0403 0.0616153 0.00474283
+5 61 -0.0775369 -0.00988415 0.00901324
+5 66 -0.0789816 0.000737386 -0.00118679
+5 73 -0.106237 -0.0267901 -0.00131831
+5 84 -0.126822 -0.0137579 -0.0524039
+5 88 -0.110266 -0.0124328 -0.0601165
+5 96 -0.0961879 -0.023709 -0.111502
+5 103 -0.0767804 -0.0139408 -0.115231
+5 114 -0.0494342 -0.0412442 -0.0926623
+5 120 -0.0449395 -0.0572931 -0.0803398
+5 125 0.00445948 -0.0632322 -0.0693108
+5 136 -0.0226197 -0.0289116 -0.0527885
+5 141 0.0239513 -0.00651653 0.00937763
+5 149 0.0334318 -0.0149848 9.5596e-05
+5 160 0.140543 -0.0521179 -0.0447681
+5 164 0.197671 -0.0795933 0.0189245
+5 172 0.223709 -0.102849 -0.000909548
+5 186 0.216722 -0.110805 0.0325728
+5 194 0.224568 -0.108114 -0.0278971
+5 203 0.254178 -0.14017 -0.0353596
+5 212 0.203791 -0.110539 -0.0800562
+5 222 0.115975 -0.0389126 -0.0534347
+5 230 0.0534267 0.00835238 -0.11111
+5 238 -0.0361138 0.0829283 -0.070572
+5 247 -0.0939841 0.0694142 0.0020749
+5 256 -0.169709 0.124306 0.0723851
+5 265 -0.179594 0.181932 0.142647
+5 269 -0.196535 0.184214 0.182966
+5 277 -0.158121 0.17245 0.135618
+6 2 0.0142166 -0.140739 0.242092
+6 10 0.0306456 -0.0625461 0.155494
+6 16 -0.00603402 -0.112297 0.112381
+6 24 -0.0637456 -0.0895911 0.112064
+6 33 -0.0430314 -0.0313964 0.124152
+6 41 0.0323444 0.0330713 0.0276859
+6 52 -0.0561852 0.0834308 -0.116119
+6 61 -0.0437023 0.121072 -0.1443
+6 66 -0.0947799 0.103384 -0.183979
+6 73 -0.0623442 0.140726 -0.190121
+6 84 -0.0501008 0.0880776 -0.150724
+6 88 -0.00180678 0.114623 -0.150397
+6 96 -0.0185503 0.0663831 -0.0823439
+6 103 -0.00386584 0.0766943 -0.0812238
+6 114 0.0393601 0.0354411 -0.0201138
+6 120 0.0228413 0.019625 0.00906262
+6 125 0.0862294 0.0103763 0.0425951
+6 136 0.150116 -0.0332508 0.111857
+6 141 0.246467 -0.109296 0.0645273
+6 149 0.219929 -0.118908 0.0328617
+6 160 0.169008 -0.0934217 0.0271842
+6 164 0.145187 -0.0604295 -0.0181291
+6 172 0.0633224 -0.0703086 1.8540e-05
+6 186 -0.0259588 -0.00116572 0.00887634
+6 194 -0.119686 0.00766241 0.011005
+6 203 -0.194282 0.0528036 0.0402981
+6 212 -0.20529 0.0536843 0.0391205
+6 222 -0.185324 0.0493547 -0.0282748
+6 230 -0.14952 0.0277909 -0.0269229
+6 238 -0.139942 -0.0218431 -0.0297364
+6 247 -0.103219 -0.0233643 -0.086489
+6 256 -0.00193941 -0.0181009 -0.0715639
+6 265 0.0426001 0.00396129 0.00152059
+6 269 0.12735 -0.0317618 0.0807682
+6 277 0.179691 -0.0697433 0.136873
+7 288 0.0921098 -0.0259287 0.132794
+7 296 0.0808841 -0.0485583 0.13198
+7 302 0.0508907 -0.0161872 0.086005
+7 310 -0.0469999 -0.0317717 0.0597244
+7 319 -0.0237652 0.00565051 -0.0400656
+7 327 -0.0592672 0.0048744 -0.0206152
+7 338 -0.0382782 0.0401815 -0.0624038
+7 347 0.0941447 -0.00483617 -0.0202705
+7 352 0.0264769 -0.00388502 -0.0606672
+7 359 -0.00603896 -0.0520127 -0.113342
+7 370 -0.0538718 -0.0763468 -0.0981162
+7 374 -0.027685 -0.0765389 -0.0811242
+7 382 -0.0566619 -0.0805796 -0.0358926
+7 389 -0.0380766 -0.0399105 -0.0941983
+7 400 0.0288871 -0.0566718 0.000874892
+7 406 0.0638109 -0.0649888 0.0246616
+7 411 0.0636881 -0.0305034 -0.155938
+7 422 0.0737186 -0.0205255 -0.21623
+7 427 -0.127095 -0.0107242 -0.259105
+7 435 -0.209096 -0.0479655 -0.107629
+7 446 -0.274021 -0.101466 -0.0770649
+7 450 -0.201163 0.0116011 0.0791104
+7 458 -0.0575623 0.100557 0.00116297
+7 472 0.0206099 0.126724 0.0106335
+7 480 0.0247014 0.135353 -0.0282365
+7 489 0.0948219 0.0606338 0.00915043
+7 498 0.134334 0.0499416 0.0872123
+7 508 0.127798 0.0293319 0.146967
+7 516 0.126372 0.010105 0.204736
+7 524 0.177237 0.00121831 0.258493
+7 533 0.104569 0.0597758 0.226874
+7 542 -0.000539079 0.147261 0.171344
+7 551 -0.0698692 0.117108 0.0295114
+7 555 -0.0103912 -0.0102821 -0.071399
+7 563 -0.0846734 -0.100635 -0.118939
+8 288 0.0550934 -0.0646435 -0.014797
+8 296 0.130122 -0.0690127 0.0566332
+8 302 0.0343829 -0.00122214 -0.0210881
+8 310 0.0192935 -0.0471679 0.0607194
+8 319 -0.145115 -0.0433398 0.0277952
+8 327 -0.0429303 -0.0211226 0.0100321
+8 338 -0.116912 0.0276572 -0.0720775
+8 347 0.0571862 0.161338 -0.088843
+8 352 0.0424155 0.156809 -0.105785
+8 359 0.0274308 0.155137 -0.154137
+8 370 0.0299729 0.0786052 -0.0154911
+8 374 -8.5978e-05 0.0593837 0.00870318
+8 382 0.138759 0.0317305 -0.00317902
+8 389 0.0216347 -0.0142927 0.0635788
+8 400 0.0133239 -0.0857799 0.102967
+8 406 0.00334124 -0.0989103 0.130975
+8 411 -0.0293394 -0.0856843 0.0685675
+8 422 -0.081395 -0.0770601 0.0395162
+8 427 -0.150544 -0.0469852 0.0840246
+8 435 -0.1033 -0.111413 0.125377
+8 446 -0.111471 -0.174086 0.0618686
+8 450 -0.0535127 -0.165949 0.115219
+8 458 -0.0563222 -0.0457907 0.0597963
+8 472 -0.0555046 0.00642275 -0.0346712
+8 480 -0.0685572 0.0680441 -0.0976565
+8 489 -0.0699077 0.14304 -0.197133
+8 498 -0.00805736 0.110295 -0.280945
+8 508 0.00796921 0.053359 -0.255619
+8 516 0.0207493 0.0247805 -0.144023
+8 524 0.142639 0.0545929 -0.0271043
+8 533 0.0616904 0.011774 0.0716553
+8 542 -0.0909345 -0.0503862 0.063513
+8 551 -0.0536275 -0.057903 0.0150093
+8 555 0.10878 0.00836667 0.144066
+8 563 0.322731 0.109413 0.202532
+9 288 -0.0275704 0.0438851 -0.271071
+9 296 -0.0605816 -0.0902914 -0.0263153
+9 302 0.0446468 -0.152282 -0.00200308
+9 310 0.130274 -0.121529 -0.00235217
+9 319 0.171692 -0.129172 0.140957
+9 327 0.0609652 -0.127965 0.0808734
+9 338 0.0659774 -0.0696245 0.0535578
+9 347 0.0140516 0.045906 0.0271031
+9 352 0.0688872 0.0959491 0.00646495
+9 359 0.0563333 0.205407 -0.0726507
+9 370 0.160274 0.247211 -0.0279828
+9 374 0.0820308 0.147661 0.0456834
+9 382 -0.0397157 0.091295 -0.0412454
+9 389 -0.0741533 0.0597347 0.0482931
+9 400 -0.0843768 0.0331859 0.0446953
+9 406 -0.0786453 0.0348065 0.0262624
+9 411 -0.058127 0.0495171 -0.0288287
+9 422 -0.0461808 0.0564602 -0.0487304
+9 427 -0.110442 0.0716755 -0.082556
+9 435 -0.17386 0.0519167 -0.031282
+9 446 -0.242444 0.0331566 0.00967958
+9 450 -0.218943 0.0264097 0.0593608
+9 458 -0.158374 0.0261975 0.0474498
+9 472 -0.10724 0.0105172 0.123757
+9 480 -0.0685143 0.0213245 0.0759784
+9 489 0.0238625 -0.0191588 0.114197
+9 498 0.0346476 -0.0158582 0.133864
+9 508 0.0778204 -0.0451145 0.0139815
+9 516 0.121664 -0.060463 0.00583348
+9 524 0.00850628 -0.0251987 -0.111605
+9 533 0.0612399 -0.0300916 -0.162907
+9 542 0.216785 -0.107815 -0.137423
+9 551 0.197604 -0.163728 -0.00636946
+9 555 0.0166986 -0.104981 0.0169399
+9 563 -0.0647932 -0.0889423 -0.0216106
+#
+#
+loop_
+_mdcif_mode_origin.mode_set_id
+_mdcif_mode_origin.atom_id
+_mdcif_mode_origin.x
+_mdcif_mode_origin.y
+_mdcif_mode_origin.z
+1 2 20.572 -30.309 48.273
+1 10 19.417 -29.758 48.793
+1 16 18.637 -28.803 49.975
+1 24 17.396 -27.170 50.986
+1 33 16.530 -25.712 51.741
+1 41 15.412 -24.260 53.119
+1 52 14.260 -22.473 54.423
+1 61 12.960 -20.830 55.604
+1 66 11.235 -18.694 57.146
+1 73 9.238 -16.754 58.556
+1 84 7.866 -14.796 60.048
+1 88 6.457 -12.428 61.482
+1 96 6.007 -10.548 62.308
+1 103 4.730 -8.583 64.252
+1 114 4.534 -7.244 65.620
+1 120 4.020 -5.745 67.822
+1 125 4.369 -3.265 68.870
+1 136 4.081 -0.911 69.694
+1 141 4.259 0.982 70.556
+1 149 4.271 3.304 71.018
+1 160 4.917 5.380 71.806
+1 164 4.594 6.898 73.176
+1 172 5.310 9.277 74.251
+1 186 6.411 11.808 75.096
+1 194 7.551 14.354 75.329
+1 203 8.833 16.067 75.156
+1 212 9.837 18.988 75.382
+1 222 10.944 20.840 76.278
+1 230 11.326 23.273 76.956
+1 238 12.622 25.100 76.952
+1 247 12.602 27.690 77.961
+1 256 13.059 29.077 78.366
+1 265 12.934 30.879 79.332
+1 269 13.332 31.730 79.501
+1 277 13.503 32.384 79.735
+#
+#
+loop_
+_mdcif_projection.frame
+_mdcif_projection.time
+_mdcif_projection.model_id
+_mdcif_projection.proj_1
+_mdcif_projection.proj_2
+_mdcif_projection.proj_3
+_mdcif_projection.weight
+1 1.000 1 56.763 5.884 12.607 0.00272614
+3 2.000 1 54.491 4.374 10.983 0.000353848
+5 3.000 1 51.716 3.458 11.433 6.0106e-09
+7 4.000 1 49.412 2.907 11.486 2.4164e-05
+9 5.000 1 48.563 3.809 10.255 3.5237e-06
+11 6.000 1 48.637 4.750 8.873 1.4393e-09
+13 7.000 1 47.250 3.350 6.182 2.4874e-06
+15 8.000 1 43.865 1.473 3.302 3.7711e-07
+17 9.000 1 42.435 0.652 0.945 1.0459e-07
+19 10.000 1 42.884 -0.456 -0.220 2.2746e-08
+21 11.000 1 42.559 -1.250 -0.464 1.4058e-08
+23 12.000 . 40.442 -2.780 -2.565 1.4760e-05
+25 13.000 . 38.116 -3.121 -2.661 4.3326e-07
+27 14.000 . 37.479 -2.854 -2.340 4.0745e-08
+29 15.000 1 37.046 -1.984 -0.768 3.0340e-10
+31 16.000 1 36.005 1.765 -0.876 3.0804e-08
+33 17.000 1 35.013 4.987 -0.216 5.3680e-09
+35 18.000 1 35.967 6.732 -0.284 2.1741e-09
+37 19.000 1 36.057 5.679 0.987 3.5419e-05
+39 20.000 1 36.027 6.106 -0.262 2.7714e-07
+41 21.000 1 35.106 7.443 0.752 6.3147e-06
+43 22.000 1 34.362 6.507 2.977 8.5103e-05
+45 23.000 1 34.665 3.833 4.405 2.8555e-05
+47 24.000 1 35.420 5.080 3.351 0.00050692
+49 25.000 1 35.841 3.312 4.319 0.000312604
+51 26.000 1 36.367 1.189 6.075 0.00050151
+53 27.000 1 36.046 -0.345 6.272 0.000387968
+55 28.000 1 35.217 -0.876 5.621 9.9934e-05
+57 29.000 1 34.282 -1.032 4.621 0.000637385
+59 30.000 1 32.941 -0.425 2.969 0.000271956
+61 31.000 1 29.172 -3.124 2.584 0.000804202
+63 32.000 1 26.620 -6.767 0.263 5.0494e-05
+65 33.000 . 24.566 -9.747 -1.932 0.000726478
+67 34.000 . 24.622 -10.817 -2.589 0.000404283
+69 35.000 . 24.529 -9.965 -3.029 0.00107082
+71 36.000 . 25.047 -9.107 -5.550 0.0015536
+73 37.000 . 26.029 -6.503 -8.681 0.00203168
+75 38.000 . 25.976 -6.288 -8.059 0.00191949
+77 39.000 . 25.374 -5.590 -8.870 0.00158126
+79 40.000 . 26.147 -4.194 -12.783 0.000901545
+81 41.000 . 25.652 -4.962 -15.111 0.000755334
+83 42.000 . 26.423 -6.277 -14.913 0.00166092
+85 43.000 . 26.552 -8.311 -15.533 0.00231241
+87 44.000 . 26.715 -7.253 -17.436 0.00115801
+89 45.000 . 27.226 -7.473 -18.933 0.00170174
+91 46.000 . 28.461 -6.915 -19.820 0.000959579
+93 47.000 . 28.819 -2.912 -21.476 0.00149639
+95 48.000 . 29.791 -0.856 -22.898 0.000387311
+97 49.000 . 28.952 -0.063 -24.403 0.000365412
+99 50.000 . 30.195 -0.566 -23.756 0.000532083
+101 51.000 . 32.549 -4.752 -21.687 7.5573e-05
+103 52.000 . 34.207 -1.986 -20.439 0.000356949
+105 53.000 . 34.226 5.872 -20.805 3.5779e-06
+107 54.000 1 33.123 10.541 -21.016 1.1768e-05
+109 55.000 1 31.071 11.942 -21.091 6.7898e-05
+111 56.000 1 31.127 14.227 -22.489 0.000217405
+113 57.000 1 35.195 15.157 -21.819 0.000545331
+115 58.000 1 37.433 17.033 -20.114 0.00125865
+117 59.000 . 38.006 17.450 -18.688 0.00149695
+119 60.000 . 39.187 17.311 -19.050 0.000815019
+121 61.000 1 37.108 15.871 -19.649 0.00219806
+123 62.000 1 34.459 14.182 -19.613 0.00154085
+125 63.000 1 33.834 14.915 -19.081 0.000755812
+127 64.000 1 33.071 14.881 -18.861 0.000892847
+129 65.000 1 32.898 12.898 -18.533 0.000797839
+131 66.000 1 32.465 12.984 -15.565 0.00013948
+133 67.000 1 32.773 14.071 -14.944 1.9587e-05
+135 68.000 1 33.067 14.207 -14.984 0.000305553
+137 69.000 . 34.848 13.637 -14.165 0.00225925
+139 70.000 . 36.536 13.775 -13.479 0.00229992
+141 71.000 . 37.078 12.876 -13.008 0.0025232
+143 72.000 . 38.009 13.082 -14.441 0.000391923
+145 73.000 . 37.833 13.244 -14.376 0.00254516
+147 74.000 . 39.105 13.374 -13.766 0.00286446
+149 75.000 1 38.555 12.987 -16.229 0.00077791
+151 76.000 1 36.919 12.629 -18.288 0.00144006
+153 77.000 1 36.408 12.913 -21.236 0.00077791
+155 78.000 . 37.064 10.361 -22.910 0.00114375
+157 79.000 . 37.626 8.284 -20.962 0.00172608
+159 80.000 . 36.294 8.954 -21.087 0.000841819
+161 81.000 . 36.379 10.577 -21.850 0.000582813
+163 82.000 1 37.031 11.321 -21.397 0.00105088
+165 83.000 . 35.934 11.033 -21.898 0.00238494
+167 84.000 1 34.478 10.184 -19.693 0.00236599
+169 85.000 1 32.360 8.872 -17.434 0.000707838
+171 86.000 1 30.198 8.976 -16.300 0.00048662
+173 87.000 1 28.954 8.265 -17.464 0.000243689
+175 88.000 1 29.315 6.356 -18.858 1.9587e-05
+177 89.000 1 29.028 5.711 -17.862 3.9801e-06
+179 90.000 1 28.986 7.029 -19.339 2.7395e-05
+181 91.000 . 27.258 10.062 -21.764 0.000211337
+183 92.000 . 24.735 11.191 -21.809 0.000173648
+185 93.000 . 27.106 11.142 -21.756 0.000703676
+187 94.000 . 27.274 10.265 -21.828 0.000343742
+189 95.000 . 27.792 10.023 -22.895 0.00151697
+191 96.000 1 28.166 13.612 -20.425 0.00126755
+193 97.000 1 25.954 13.403 -18.324 0.000617754
+195 98.000 1 23.512 13.771 -17.102 0.00241012
+197 99.000 1 21.406 13.881 -16.541 0.000994326
+199 100.000 . 20.173 16.161 -17.307 0.00231412
+201 101.000 . 20.296 16.775 -17.322 0.000848322
+203 102.000 . 20.157 16.966 -17.365 0.000412774
+205 103.000 . 19.086 16.566 -20.910 0.000435023
+207 104.000 . 19.772 15.145 -22.402 0.000325577
+209 105.000 . 19.457 15.010 -21.558 0.000527311
+211 106.000 . 16.389 13.562 -19.711 0.0027096
+213 107.000 1 15.721 11.230 -19.023 0.00166475
+215 108.000 . 14.442 11.276 -19.558 0.00211119
+217 109.000 . 13.347 9.527 -18.646 0.00134116
+219 110.000 1 13.677 11.768 -16.664 0.000429041
+221 111.000 1 12.822 12.553 -16.743 0.00198944
+223 112.000 1 13.289 11.419 -16.879 0.00237302
+225 113.000 1 12.859 12.909 -15.508 0.00272856
+227 114.000 1 10.432 14.519 -15.159 0.000509249
+229 115.000 . 7.816 15.156 -16.127 0.00103907
+231 116.000 . 7.624 15.667 -14.984 0.00113553
+233 117.000 1 8.954 14.320 -13.851 0.00160168
+235 118.000 1 10.651 11.903 -12.936 0.000718529
+237 119.000 1 12.416 11.262 -12.320 0.00213866
+239 120.000 1 14.642 10.305 -11.109 0.000625132
+241 121.000 1 16.289 10.449 -13.157 0.000465705
+243 122.000 1 17.947 9.507 -13.290 0.00163959
+245 123.000 1 18.671 8.692 -12.013 0.000415858
+247 124.000 1 20.268 7.750 -11.706 0.00125476
+249 125.000 1 23.002 9.643 -11.901 0.0016811
+251 126.000 1 23.561 7.318 -10.792 0.00138587
+253 127.000 1 24.429 5.110 -10.257 0.000984284
+255 128.000 1 26.348 4.817 -12.071 0.0027065
+257 129.000 . 28.364 5.297 -13.586 0.00224191
+259 130.000 . 30.092 5.649 -13.655 0.00178665
+261 131.000 . 28.940 5.932 -14.943 0.00249026
+263 132.000 . 27.956 5.979 -14.992 0.000731644
+265 133.000 1 26.164 6.971 -15.347 0.000239899
+267 134.000 1 24.522 7.954 -15.046 0.000105409
+269 135.000 1 25.492 7.828 -13.911 3.1136e-05
+271 136.000 1 26.886 6.703 -12.116 6.8418e-05
+273 137.000 1 25.116 7.013 -12.789 0.000474601
+275 138.000 1 24.553 5.687 -13.260 0.000617754
+277 139.000 1 23.258 3.482 -11.508 0.00108651
+279 140.000 . 22.436 1.225 -11.666 0.000396571
+281 141.000 . 20.654 2.228 -13.512 0.000146141
+283 142.000 . 20.797 3.230 -12.385 0.000362576
+285 143.000 1 17.367 4.665 -11.478 0.00015105
+287 144.000 . 15.306 5.535 -11.363 6.7732e-06
+289 145.000 1 13.035 8.650 -12.642 3.6516e-05
+291 146.000 1 11.761 9.854 -15.097 7.4889e-06
+293 147.000 1 10.951 9.601 -16.138 9.7128e-07
+295 148.000 1 8.829 10.633 -15.702 1.7907e-06
+297 149.000 1 9.294 11.367 -15.160 5.7965e-05
+299 150.000 1 8.298 12.150 -14.777 5.2817e-05
+301 151.000 1 8.736 11.609 -14.216 0.000913876
+303 152.000 1 8.299 10.154 -12.912 7.1741e-07
+305 153.000 1 8.802 8.602 -12.311 9.7577e-05
+307 154.000 . 8.897 5.840 -13.490 1.2776e-05
+309 155.000 1 10.793 7.140 -13.955 3.7644e-06
+311 156.000 1 12.279 10.031 -14.300 1.5783e-07
+313 157.000 1 13.898 9.759 -13.232 1.9909e-05
+315 158.000 1 17.221 10.699 -11.362 1.3170e-06
+317 159.000 1 17.742 11.421 -11.468 1.5875e-07
+319 160.000 1 19.436 10.671 -11.718 1.8591e-07
+321 161.000 1 20.287 8.354 -9.987 1.0382e-08
+323 162.000 1 20.780 8.643 -10.602 8.8817e-05
+325 163.000 1 21.025 10.303 -10.945 5.1616e-08
+327 164.000 1 21.259 10.889 -10.303 0.000105658
+329 165.000 1 22.673 9.490 -10.955 1.1989e-05
+331 166.000 1 23.822 9.382 -10.813 1.5601e-07
+333 167.000 1 22.802 10.075 -9.738 8.4840e-08
+335 168.000 1 24.306 10.874 -9.737 7.0777e-10
+337 169.000 1 25.023 12.141 -11.099 8.6859e-08
+339 170.000 1 24.881 12.068 -10.740 4.9104e-05
+341 171.000 1 24.344 13.778 -10.009 0.000393911
+343 172.000 1 24.686 13.711 -9.300 0.000109192
+345 173.000 1 22.712 15.200 -10.474 2.5274e-05
+347 174.000 1 20.666 15.440 -9.950 4.2927e-05
+349 175.000 1 19.157 14.815 -11.262 3.4820e-06
+351 176.000 1 18.838 16.478 -10.882 9.5495e-05
+353 177.000 . 19.058 18.261 -13.001 9.0190e-06
+355 178.000 . 21.506 17.443 -13.024 9.3845e-06
+357 179.000 1 21.333 15.416 -10.334 3.3484e-06
+359 180.000 1 19.288 15.313 -8.904 0.000641349
+361 181.000 1 19.244 15.450 -6.063 2.5440e-06
+363 182.000 1 17.201 14.841 -6.331 0.00119436
+365 183.000 1 16.590 15.276 -6.983 0.000258288
+367 184.000 1 15.924 13.563 -7.642 5.4019e-06
+369 185.000 1 15.768 12.059 -7.835 0.000107919
+371 186.000 1 14.617 11.956 -7.286 2.7661e-07
+373 187.000 1 13.409 11.961 -6.428 9.4520e-07
+375 188.000 1 13.745 10.605 -5.537 0.000150554
+377 189.000 1 13.002 9.732 -4.162 0.000623827
+379 190.000 1 11.906 8.457 -1.738 0.000365412
+381 191.000 1 12.227 7.805 2.668 0.000609561
+383 192.000 1 10.837 8.042 5.053 2.0538e-05
+385 193.000 1 9.836 7.501 4.766 0.000356327
+387 194.000 1 9.895 7.093 4.947 3.4687e-05
+389 195.000 . 10.897 5.512 5.633 0.000166378
+391 196.000 1 9.760 5.785 4.758 3.7581e-06
+393 197.000 1 7.473 7.243 3.202 6.6530e-07
+395 198.000 1 5.216 10.649 1.123 1.5108e-06
+397 199.000 . 5.555 12.910 -0.817 3.0830e-05
+399 200.000 . 5.687 13.228 -1.318 1.9024e-07
+401 201.000 1 4.918 11.808 -2.979 3.8351e-06
+403 202.000 1 4.772 10.470 -1.110 4.6688e-07
+405 203.000 1 3.784 9.533 -1.304 1.5239e-05
+407 204.000 1 4.068 8.023 -0.937 2.0206e-05
+409 205.000 1 4.921 7.103 -2.355 0.000222263
+411 206.000 1 5.335 5.757 -0.522 0.000225396
+413 207.000 1 5.564 4.581 -1.125 0.00107676
+415 208.000 1 5.974 6.244 -4.179 0.0019784
+417 209.000 1 6.842 6.036 -4.808 0.00203611
+419 210.000 1 5.951 5.444 -3.518 0.00149917
+421 211.000 1 6.069 6.444 -3.225 0.000967967
+423 212.000 1 6.942 6.589 -1.662 0.000434669
+425 213.000 1 8.109 5.849 -0.881 0.000302486
+427 214.000 1 8.244 5.238 -0.879 0.000122326
+429 215.000 1 8.238 4.654 -1.927 3.1136e-05
+431 216.000 1 8.373 4.852 -1.367 1.7134e-06
+433 217.000 1 10.510 4.963 -2.366 9.7658e-07
+435 218.000 1 10.844 5.017 -2.823 1.1741e-06
+437 219.000 1 10.097 4.718 -3.602 4.2064e-08
+439 220.000 1 7.701 3.522 -4.890 5.0209e-07
+441 221.000 1 4.839 3.311 -5.604 8.5103e-05
+443 222.000 1 4.301 3.831 -5.710 6.5687e-05
+445 223.000 1 3.777 4.352 -5.588 3.0011e-05
+447 224.000 1 4.140 2.815 -5.276 0.00118995
+449 225.000 1 3.443 2.133 -5.269 5.3447e-05
+451 226.000 1 3.300 1.758 -5.514 2.1498e-08
+453 227.000 1 4.688 0.357 -6.366 3.5935e-11
+455 228.000 . 5.153 -0.833 -8.564 7.0480e-10
+457 229.000 . 6.614 -1.829 -8.704 2.0151e-07
+459 230.000 . 9.017 -3.909 -8.289 0.000258785
+461 231.000 . 8.919 -3.904 -8.712 0.00012833
+463 232.000 . 8.866 -2.575 -9.299 0.000111906
+465 233.000 . 8.143 -1.693 -9.598 1.0671e-06
+467 234.000 . 6.199 -2.364 -11.201 0.000566168
+469 235.000 . 4.456 -1.428 -11.009 0.000584073
+471 236.000 . 5.237 0.227 -8.925 0.000307797
+473 237.000 1 4.940 0.387 -5.908 0.000139168
+475 238.000 1 4.905 -2.199 -2.064 0.000224274
+477 239.000 1 4.969 -4.682 0.506 2.8677e-05
+479 240.000 1 3.966 -5.094 1.036 3.7708e-06
+481 241.000 1 2.866 -4.199 0.657 1.1762e-06
+483 242.000 1 3.470 -4.548 1.138 1.0163e-06
+485 243.000 1 4.553 -1.858 1.319 6.0220e-07
+487 244.000 1 5.339 -2.149 1.430 1.4228e-05
+489 245.000 . 7.099 -1.375 1.099 2.8150e-05
+491 246.000 1 6.662 -0.927 0.368 8.8817e-05
+493 247.000 1 6.066 -1.577 1.355 0.000153385
+495 248.000 1 3.578 -1.574 1.538 0.00149639
+497 249.000 1 1.586 -1.342 2.007 0.000617321
+499 250.000 1 0.255 -0.214 4.787 0.000157625
+501 251.000 1 -0.094 -1.258 6.812 0.000476093
+503 252.000 1 -1.133 -1.710 7.973 0.000115341
+505 253.000 1 -0.800 -3.221 8.140 0.000544523
+507 254.000 1 -0.785 -5.683 7.792 0.000250668
+509 255.000 1 -1.610 -4.971 8.370 0.00161159
+511 256.000 1 -2.979 -3.661 10.170 0.00279656
+513 257.000 1 -3.926 -3.731 7.829 0.000227428
+515 258.000 1 -3.853 -3.095 6.493 0.00154196
+517 259.000 1 -3.490 -3.820 6.443 5.4297e-05
+519 260.000 1 -2.041 -4.736 8.185 0.000207081
+521 261.000 1 -0.588 -5.565 9.769 0.000250912
+523 262.000 1 0.206 -5.349 11.147 0.000115341
+525 263.000 1 0.108 -7.630 9.873 0.000111515
+527 264.000 1 0.933 -9.675 10.016 0.000355396
+529 265.000 1 0.516 -11.251 8.591 0.00160278
+531 266.000 1 -0.250 -10.434 8.224 0.0022334
+533 267.000 1 -1.316 -10.910 7.550 0.0013272
+535 268.000 1 -1.743 -9.390 7.323 0.00123588
+537 269.000 1 -0.325 -8.347 6.894 0.000106532
+539 270.000 1 0.536 -8.198 6.883 0.000719929
+541 271.000 1 2.517 -10.471 6.031 0.000113217
+543 272.000 1 2.961 -8.928 5.742 6.8174e-06
+545 273.000 1 2.210 -7.195 5.880 0.00042207
+547 274.000 1 2.825 -8.440 5.929 3.0311e-05
+549 275.000 1 1.860 -6.928 6.491 6.9466e-05
+551 276.000 1 1.678 -5.737 4.974 0.000497283
+553 277.000 1 2.275 -4.795 4.897 5.8648e-05
+555 278.000 1 1.602 -3.122 5.431 2.2725e-06
+557 279.000 1 1.274 -3.896 6.319 0.000271441
+559 280.000 1 1.762 -4.297 7.914 0.00044822
+561 281.000 1 0.374 -2.715 8.565 0.000606986
+563 282.000 1 0.043 -2.246 9.157 0.000295321
+565 283.000 1 -0.217 -2.284 8.403 0.00166693
+567 284.000 1 -1.778 -2.362 7.535 0.00238412
+569 285.000 1 -4.713 -4.821 6.090 0.00203266
+571 286.000 1 -5.589 -5.514 5.243 0.00148803
+573 287.000 1 -2.901 -5.111 4.815 0.00248988
+575 288.000 1 -1.350 -4.716 3.187 0.00287229
+585 1.000 . 60.325 2.678 12.582 0.0030593
+587 2.000 1 58.323 2.047 11.446 0.000123029
+589 3.000 1 58.393 3.426 11.495 0.000157112
+591 4.000 1 56.022 4.227 10.014 2.1028e-05
+593 5.000 1 54.252 5.345 9.733 0.000461296
+595 6.000 1 54.262 5.086 8.411 2.5642e-05
+597 7.000 1 54.275 5.421 8.129 2.8950e-07
+599 8.000 1 54.239 4.611 6.397 0.000176623
+601 9.000 1 53.693 3.794 5.282 7.5740e-06
+603 10.000 1 51.770 3.616 4.762 4.1890e-05
+605 11.000 1 52.510 5.562 3.510 5.2696e-06
+607 12.000 1 52.452 6.134 2.348 3.8009e-05
+609 13.000 1 51.852 6.515 2.713 1.0017e-06
+611 14.000 1 51.811 7.677 3.017 1.8097e-06
+613 15.000 1 50.452 8.893 4.403 0.000161431
+615 16.000 . 50.389 9.994 3.714 1.8872e-05
+617 17.000 . 49.327 9.121 2.082 6.9819e-05
+619 18.000 . 45.647 6.799 -0.700 7.2156e-06
+621 19.000 . 45.135 5.493 -1.225 1.9213e-06
+623 20.000 1 44.337 5.640 -0.787 4.4841e-06
+625 21.000 1 41.438 7.205 -0.548 8.4999e-05
+627 22.000 1 39.373 7.981 -0.608 1.9382e-06
+629 23.000 1 36.353 10.227 -0.666 5.2331e-05
+631 24.000 1 35.616 11.214 -1.549 0.000354157
+633 25.000 1 34.839 9.074 -1.966 0.000164953
+635 26.000 1 35.017 6.457 -0.977 6.5435e-05
+637 27.000 1 35.314 5.191 -0.469 1.4201e-08
+639 28.000 1 36.504 3.998 -0.090 1.1089e-07
+641 29.000 1 36.985 4.541 0.140 2.9337e-07
+643 30.000 1 37.865 8.899 -0.173 1.8399e-05
+645 31.000 1 37.595 10.335 -1.649 5.7135e-06
+647 32.000 1 37.053 9.593 -1.778 5.1781e-05
+649 33.000 1 36.061 9.356 -0.695 6.6314e-06
+651 34.000 1 36.097 9.323 2.197 5.8465e-06
+653 35.000 1 35.551 8.584 3.599 1.1263e-07
+655 36.000 1 35.395 7.630 4.927 4.4841e-06
+657 37.000 1 37.279 6.334 7.146 1.6634e-08
+659 38.000 1 38.381 6.338 6.659 2.3625e-09
+661 39.000 1 36.424 6.581 6.951 3.6869e-07
+663 40.000 1 36.620 6.055 8.227 8.5006e-08
+665 41.000 1 36.559 5.908 10.403 4.7303e-06
+667 42.000 . 36.117 6.402 11.841 7.2359e-08
+669 43.000 . 35.571 4.617 12.888 1.1460e-05
+671 44.000 1 33.513 4.634 13.161 0.000178691
+673 45.000 1 31.551 3.623 13.197 3.2571e-05
+675 46.000 1 30.591 3.870 13.951 0.000414485
+677 47.000 . 30.051 5.097 13.990 0.000664498
+679 48.000 1 29.416 4.356 13.199 0.000478712
+681 49.000 1 29.203 4.105 12.379 0.000587859
+683 50.000 1 27.433 2.687 11.606 0.00123865
+685 51.000 1 27.510 1.308 15.028 0.00126922
+687 52.000 1 27.512 0.305 17.490 0.000788577
+689 53.000 1 26.061 0.430 17.161 0.000356017
+691 54.000 . 25.961 -2.057 18.319 0.000376257
+693 55.000 . 24.237 -2.286 18.114 9.0999e-05
+695 56.000 . 24.156 -3.795 17.918 0.000186954
+697 57.000 . 24.127 -5.378 20.060 0.000813541
+699 58.000 . 23.787 -6.530 22.767 2.3199e-05
+701 59.000 . 23.125 -7.876 22.942 2.1985e-06
+703 60.000 . 23.388 -9.297 23.057 1.9042e-05
+705 61.000 . 24.079 -10.195 23.779 3.4457e-08
+707 62.000 . 21.452 -9.225 21.478 6.4835e-07
+709 63.000 . 18.277 -10.072 20.784 1.5571e-07
+711 64.000 . 15.996 -10.124 22.043 2.4831e-06
+713 65.000 . 12.499 -8.106 21.349 0.000115475
+715 66.000 . 11.235 -7.872 21.017 1.4808e-07
+717 67.000 . 9.010 -9.397 21.864 7.9331e-05
+719 68.000 1 8.567 -9.377 20.925 1.1636e-08
+721 69.000 1 7.616 -10.678 21.655 3.4517e-07
+723 70.000 1 7.601 -10.217 20.801 6.3250e-06
+725 71.000 1 8.093 -11.771 19.343 0.000236153
+727 72.000 1 6.564 -12.139 18.983 2.2963e-05
+729 73.000 1 4.252 -14.087 18.706 0.000135326
+731 74.000 1 2.717 -16.031 16.941 2.4504e-08
+733 75.000 1 1.366 -19.276 16.796 8.2741e-06
+735 76.000 1 0.066 -19.530 15.127 1.4468e-07
+737 77.000 1 1.809 -19.452 13.815 0.000219383
+739 78.000 1 2.779 -19.208 13.112 4.7175e-05
+741 79.000 1 2.840 -20.206 12.159 1.2541e-05
+743 80.000 1 0.535 -20.213 11.264 5.5872e-08
+745 81.000 1 -0.155 -19.503 13.465 7.0530e-08
+747 82.000 1 -2.340 -20.219 14.117 1.7958e-07
+749 83.000 1 -3.833 -21.047 15.116 1.3718e-09
+751 84.000 1 -5.570 -21.712 13.251 4.6283e-09
+753 85.000 1 -5.023 -22.612 14.546 9.7301e-08
+755 86.000 1 -4.634 -25.335 16.097 5.7041e-06
+757 87.000 1 -5.118 -24.986 15.681 1.3006e-07
+759 88.000 1 -5.332 -25.212 14.523 4.6211e-06
+761 89.000 1 -4.586 -23.470 15.376 2.1980e-08
+763 90.000 1 -3.110 -20.868 15.558 1.8519e-07
+765 91.000 1 -1.761 -20.465 14.708 5.0402e-08
+767 92.000 1 -3.355 -18.076 12.539 4.1112e-07
+769 93.000 1 -3.622 -16.335 14.386 2.8150e-05
+771 94.000 1 -2.386 -12.889 16.744 1.2347e-06
+773 95.000 1 -1.030 -10.944 18.127 1.9535e-10
+775 96.000 1 0.047 -9.598 17.664 3.4408e-06
+777 97.000 1 0.005 -9.248 17.857 0.000177373
+779 98.000 1 1.596 -9.848 18.392 0.00100493
+781 99.000 1 2.643 -9.287 16.486 6.8418e-05
+783 100.000 1 4.574 -5.674 17.707 3.6114e-07
+785 101.000 1 5.707 -4.847 18.710 1.1940e-07
+787 102.000 1 6.483 -5.736 18.187 1.8307e-07
+789 103.000 1 4.406 -6.086 16.758 1.0991e-08
+791 104.000 1 2.675 -6.632 16.541 8.8407e-10
+793 105.000 1 2.142 -8.107 15.022 2.5133e-06
+795 106.000 1 0.770 -9.228 14.387 1.3905e-05
+797 107.000 1 -0.211 -7.673 14.454 6.6423e-06
+799 108.000 1 -0.207 -6.809 13.537 0.000244404
+801 109.000 1 -1.029 -6.379 12.266 7.3096e-06
+803 110.000 1 -1.714 -5.640 13.488 0.000167453
+805 111.000 1 -3.172 -6.489 15.458 7.2978e-06
+807 112.000 1 -5.160 -6.463 14.752 3.7569e-07
+809 113.000 1 -6.940 -5.371 14.948 1.3625e-07
+811 114.000 1 -8.309 -4.420 15.993 1.5123e-08
+813 115.000 1 -9.278 -2.627 15.200 2.5200e-07
+815 116.000 1 -7.477 -2.404 13.356 4.1921e-09
+817 117.000 1 -6.566 -1.903 12.728 8.8715e-09
+819 118.000 1 -6.309 0.353 14.149 3.8842e-08
+821 119.000 1 -9.241 1.685 11.595 2.2049e-07
+823 120.000 1 -10.938 1.338 11.684 3.3707e-08
+825 121.000 1 -8.473 1.197 10.722 1.5936e-07
+827 122.000 1 -8.462 2.350 7.867 4.8843e-05
+829 123.000 1 -8.680 3.863 7.856 3.1807e-08
+831 124.000 1 -6.616 5.504 9.103 5.4453e-08
+833 125.000 1 -5.729 6.487 7.313 3.1846e-05
+835 126.000 1 -6.070 6.402 5.756 4.4692e-06
+837 127.000 1 -6.793 8.035 4.478 1.6775e-06
+839 128.000 1 -8.370 10.751 5.090 5.6695e-05
+841 129.000 1 -6.830 12.527 5.505 7.5496e-06
+843 130.000 1 -6.661 13.572 5.624 5.6326e-05
+845 131.000 1 -5.869 15.099 5.996 2.3489e-06
+847 132.000 1 -6.475 13.959 8.706 3.3450e-05
+849 133.000 1 -7.151 13.816 10.660 0.00026709
+851 134.000 1 -8.052 14.239 8.852 4.7048e-05
+853 135.000 1 -7.408 15.380 9.398 5.0293e-05
+855 136.000 1 -6.528 14.896 7.754 9.1928e-06
+857 137.000 1 -6.212 15.697 5.213 5.8754e-06
+859 138.000 1 -7.759 17.882 3.075 0.000984812
+861 139.000 1 -7.209 19.477 3.542 3.4584e-06
+863 140.000 1 -8.434 20.601 3.387 6.6445e-05
+865 141.000 1 -8.848 19.775 3.138 1.0858e-08
+867 142.000 1 -9.908 19.483 4.852 2.4171e-09
+869 143.000 1 -9.623 19.717 6.225 3.0298e-07
+871 144.000 1 -10.067 19.112 7.042 6.9066e-06
+873 145.000 1 -9.081 18.010 7.222 7.2785e-05
+875 146.000 1 -7.071 20.545 6.742 7.9640e-07
+877 147.000 1 -7.515 21.135 6.231 4.3454e-05
+879 148.000 1 -8.069 23.010 5.244 0.00109465
+881 149.000 1 -9.320 24.257 4.772 2.1832e-06
+883 150.000 1 -12.698 22.505 5.843 0.000190498
+885 151.000 1 -15.169 22.444 7.775 5.9923e-06
+887 152.000 1 -16.101 21.569 6.551 8.0916e-09
+889 153.000 1 -16.074 22.152 6.656 2.6100e-09
+891 154.000 1 -15.099 22.199 8.281 1.4180e-10
+893 155.000 1 -14.626 19.230 9.335 1.3573e-07
+895 156.000 1 -13.293 18.227 9.875 2.8514e-07
+897 157.000 1 -11.329 17.708 9.474 2.9071e-09
+899 158.000 1 -10.572 16.998 8.041 1.7991e-05
+901 159.000 1 -7.563 13.588 9.414 5.3398e-06
+903 160.000 1 -5.623 11.912 8.615 1.4723e-07
+905 161.000 1 -4.727 11.133 8.142 3.7708e-06
+907 162.000 1 -3.871 10.825 9.418 5.8032e-07
+909 163.000 1 -3.671 9.487 8.441 2.7354e-06
+911 164.000 1 -2.779 9.840 7.145 0.000349536
+913 165.000 1 -4.457 10.001 7.102 8.2476e-06
+915 166.000 1 -4.714 9.849 6.635 2.1303e-07
+917 167.000 1 -6.900 10.744 6.217 1.3796e-06
+919 168.000 1 -7.512 11.343 5.920 1.9155e-05
+921 169.000 1 -8.308 11.104 7.059 0.000257791
+923 170.000 1 -7.515 11.164 4.927 0.00181952
+925 171.000 1 -6.602 10.429 2.832 0.0013881
+927 172.000 1 -6.978 9.374 1.728 0.000450384
+929 173.000 1 -7.382 9.746 -1.120 4.5826e-06
+931 174.000 1 -6.665 8.147 -2.038 0.000202058
+933 175.000 1 -5.025 6.462 0.162 1.0664e-05
+935 176.000 1 -5.357 6.257 1.291 0.000289083
+937 177.000 1 -4.614 7.924 2.332 0.000415171
+939 178.000 1 -2.563 9.499 2.074 7.2877e-05
+941 179.000 1 -1.458 10.899 3.986 4.0375e-05
+943 180.000 1 -1.687 10.837 5.777 0.000188523
+945 181.000 1 -4.468 9.357 5.281 0.000746292
+947 182.000 1 -4.851 10.783 5.104 9.2552e-05
+949 183.000 1 -4.277 9.463 3.741 0.000820944
+951 184.000 1 -3.242 10.826 3.892 0.000812063
+953 185.000 1 -2.334 11.392 4.335 0.000484352
+955 186.000 1 -1.688 11.237 3.063 1.9348e-06
+957 187.000 1 -1.483 11.500 2.586 3.4584e-06
+959 188.000 1 -2.070 9.618 2.363 5.9523e-08
+961 189.000 1 -2.271 7.301 1.551 7.6096e-09
+963 190.000 1 -2.821 7.786 0.405 0.000571549
+965 191.000 1 -4.475 6.884 2.105 6.6361e-05
+967 192.000 1 -6.002 5.800 3.219 3.3968e-05
+969 193.000 1 -6.185 5.924 4.194 2.4028e-07
+971 194.000 1 -4.608 6.664 5.185 9.4442e-06
+973 195.000 1 -5.125 7.049 6.956 3.7128e-05
+975 196.000 1 -5.730 5.848 7.239 3.4114e-08
+977 197.000 1 -6.650 4.490 6.234 1.1462e-07
+979 198.000 1 -7.154 4.620 5.808 3.4159e-05
+981 199.000 1 -7.191 4.650 3.642 1.5481e-07
+983 200.000 1 -9.046 3.968 2.096 2.9065e-08
+985 201.000 1 -10.014 5.285 1.126 5.2262e-05
+987 202.000 1 -9.105 6.079 -0.614 7.3743e-07
+989 203.000 1 -8.681 6.873 -0.417 4.1379e-05
+991 204.000 1 -6.506 6.919 0.018 1.6466e-08
+993 205.000 1 -4.995 6.543 -0.383 1.3714e-05
+995 206.000 1 -5.299 6.041 -0.468 2.8704e-06
+997 207.000 1 -5.397 8.030 0.308 1.9011e-06
+999 208.000 1 -5.451 10.565 0.446 6.1798e-07
+1001 209.000 1 -5.810 13.355 0.315 1.0603e-07
+1003 210.000 1 -6.800 15.422 -0.033 1.6566e-08
+1005 211.000 1 -7.116 16.942 0.832 4.2500e-06
+1007 212.000 1 -8.977 17.409 1.174 5.1508e-05
+1009 213.000 1 -8.659 17.512 0.321 1.2158e-05
+1011 214.000 1 -7.294 19.476 0.601 0.000745343
+1013 215.000 . -6.297 18.616 -2.258 0.000101612
+1015 216.000 1 -5.693 18.284 -1.318 6.1515e-06
+1017 217.000 1 -5.781 17.006 -1.231 7.4448e-05
+1019 218.000 1 -3.374 13.933 -4.469 0.00023268
+1021 219.000 1 -3.279 10.354 -7.053 0.000748667
+1023 220.000 1 -2.923 9.875 -7.486 0.00101876
+1025 221.000 1 -4.100 10.945 -6.343 0.00116131
+1027 222.000 1 -3.284 11.250 -3.927 0.00272886
+1029 223.000 1 -2.189 11.350 -3.337 0.00303768
+1031 224.000 1 -0.671 11.636 -2.899 0.00249442
+1033 225.000 1 -0.675 13.686 -0.733 0.00129428
+1035 226.000 1 -1.843 16.320 0.230 0.00265616
+1037 227.000 1 -2.991 17.196 1.081 0.00272826
+1039 228.000 . -4.115 18.382 -0.577 0.00227335
+1041 229.000 . -6.652 19.731 -2.056 0.00127033
+1043 230.000 . -7.988 18.300 -3.427 0.0016936
+1045 231.000 1 -8.803 16.146 -5.762 0.000681674
+1047 232.000 . -10.304 13.699 -6.500 0.000834837
+1049 233.000 1 -9.762 13.863 -6.618 0.0026578
+1051 234.000 1 -7.385 14.081 -4.948 0.00232054
+1053 235.000 1 -6.483 12.128 -4.237 0.00237178
+1055 236.000 1 -5.078 10.132 -6.015 0.0023265
+1057 237.000 . -5.864 9.650 -7.365 0.00122202
+1059 238.000 . -6.446 9.899 -7.179 0.00202674
+1061 239.000 . -7.017 10.647 -7.477 0.00238084
+1063 240.000 . -8.528 10.525 -9.766 0.0018989
+1065 241.000 . -10.732 11.662 -10.166 0.00265682
+1067 242.000 . -12.435 12.103 -10.260 0.00298632
+1069 243.000 . -13.707 12.815 -10.813 0.00133167
+1071 244.000 . -12.646 11.396 -10.770 0.000498818
+1073 245.000 . -13.596 12.835 -11.082 0.00155527
+1075 246.000 . -13.233 12.771 -10.578 9.5193e-06
+1077 247.000 . -13.355 12.606 -11.172 8.1164e-06
+1079 248.000 . -14.161 13.687 -12.872 6.7040e-05
+1081 249.000 . -14.531 15.470 -13.270 1.2661e-06
+1083 250.000 . -16.793 14.585 -12.658 7.3336e-05
+1085 251.000 . -17.809 14.471 -11.985 8.2428e-05
+1087 252.000 . -17.989 15.051 -11.203 0.000414143
+1089 253.000 . -17.238 13.978 -11.867 6.2428e-06
+1091 254.000 . -16.787 13.623 -13.632 2.6840e-06
+1093 255.000 . -16.511 14.333 -15.790 9.7811e-05
+1095 256.000 . -17.242 16.402 -15.628 9.1636e-06
+1097 257.000 . -15.423 16.825 -15.944 4.9038e-05
+1099 258.000 . -13.647 16.468 -14.453 4.7835e-07
+1101 259.000 . -14.382 15.537 -15.720 4.3277e-05
+1103 260.000 . -17.960 13.689 -16.541 6.1004e-07
+1105 261.000 . -19.547 12.196 -18.278 1.7481e-07
+1107 262.000 . -19.403 11.547 -19.279 4.6134e-06
+1109 263.000 . -20.827 11.731 -19.379 9.1330e-05
+1111 264.000 . -20.925 12.295 -19.399 3.5237e-06
+1113 265.000 . -18.765 13.169 -18.176 0.000483221
+1115 266.000 . -18.232 12.940 -19.341 8.4616e-06
+1117 267.000 . -20.303 11.141 -20.781 5.9877e-05
+1119 268.000 . -20.007 7.675 -24.301 9.2217e-05
+1121 269.000 . -19.174 8.840 -25.365 4.2290e-05
+1123 270.000 . -17.531 7.112 -26.018 5.5376e-05
+1125 271.000 . -17.170 9.053 -27.161 0.00207128
+1127 272.000 . -18.043 10.187 -29.428 0.0016363
+1129 273.000 . -18.638 9.542 -29.999 0.00102356
+1131 274.000 . -19.549 3.684 -29.313 0.000148907
+1133 275.000 . -20.066 3.610 -30.039 0.00119381
+1135 276.000 . -20.279 3.697 -30.627 0.000123735
+1137 277.000 . -20.990 4.832 -28.917 6.7040e-05
+1139 278.000 . -21.886 12.351 -27.743 3.6668e-05
+1141 279.000 . -22.139 13.503 -27.323 0.000222932
+1143 280.000 . -20.020 11.333 -28.168 1.1282e-05
+1145 281.000 . -19.215 8.419 -27.469 0.000121906
+1147 282.000 . -19.188 5.238 -26.633 9.5798e-06
+1149 283.000 . -18.731 2.283 -26.813 4.6288e-06
+1151 284.000 . -17.887 1.435 -26.775 5.6326e-05
+1153 285.000 . -17.379 1.284 -27.490 0.000199377
+1155 286.000 . -16.304 -3.767 -26.363 3.9936e-06
+1157 287.000 . -15.394 -9.887 -22.866 7.5857e-05
+1159 288.000 . -17.021 -10.434 -21.806 0.000713406
+1169 1.000 1 57.540 3.940 14.155 0.00328388
+1171 2.000 1 54.208 4.389 13.714 0.00181106
+1173 3.000 1 51.676 4.293 11.731 0.00159341
+1175 4.000 1 49.326 3.923 8.878 0.000960103
+1177 5.000 1 49.060 2.994 8.130 2.8433e-05
+1179 6.000 1 48.500 2.326 8.084 0.00110497
+1181 7.000 1 47.185 0.941 7.056 0.000341019
+1183 8.000 1 46.069 0.474 6.337 0.00114375
+1185 9.000 1 45.616 0.536 5.198 0.000417922
+1187 10.000 1 46.000 0.440 5.030 0.000103068
+1189 11.000 1 45.999 -0.834 5.677 0.00051902
+1191 12.000 1 44.212 -1.360 6.897 1.1195e-05
+1193 13.000 1 43.374 -0.410 7.677 0.000100292
+1195 14.000 1 42.140 -0.127 7.562 0.000183461
+1197 15.000 1 41.817 0.571 9.034 0.000698604
+1199 16.000 1 39.303 0.873 9.092 0.000300545
+1201 17.000 1 36.746 1.356 9.921 0.000179637
+1203 18.000 1 35.927 1.264 11.692 4.2216e-06
+1205 19.000 1 34.692 2.561 9.815 2.4376e-05
+1207 20.000 1 33.709 3.321 7.463 0.000231301
+1209 21.000 1 31.865 4.093 6.265 0.00154196
+1211 22.000 1 29.227 6.075 6.497 0.00215134
+1213 23.000 1 28.436 5.172 6.134 0.000723668
+1215 24.000 1 28.438 3.332 6.564 0.000432201
+1217 25.000 1 28.818 3.988 5.840 0.000632557
+1219 26.000 1 27.468 5.339 6.075 0.000632995
+1221 27.000 1 27.537 5.130 5.441 0.00110497
+1223 28.000 1 29.327 4.922 4.171 0.00138698
+1225 29.000 1 32.137 5.543 2.015 0.000289352
+1227 30.000 1 33.061 6.842 0.192 3.0139e-05
+1229 31.000 1 34.820 7.579 -1.139 0.00100812
+1231 32.000 1 35.024 7.304 -1.527 8.5416e-05
+1233 33.000 1 34.488 7.045 -2.157 0.000131568
+1235 34.000 1 34.615 7.369 -3.473 0.000405296
+1237 35.000 1 35.901 6.312 -2.763 0.00178665
+1239 36.000 1 37.962 6.528 -2.894 1.8272e-07
+1241 37.000 1 38.420 4.677 -1.044 8.1818e-06
+1243 38.000 1 36.703 3.303 -2.733 2.2821e-07
+1245 39.000 1 35.395 2.873 -2.972 1.6531e-07
+1247 40.000 1 36.654 4.649 -2.274 2.5458e-05
+1249 41.000 1 35.791 6.120 -2.403 0.000442483
+1251 42.000 1 36.347 5.879 -0.694 0.000425547
+1253 43.000 1 35.079 5.824 0.210 0.000596319
+1255 44.000 1 34.517 6.125 1.934 7.6142e-05
+1257 45.000 1 33.268 6.455 1.572 0.000484352
+1259 46.000 1 33.782 7.500 -0.175 2.4660e-05
+1261 47.000 1 33.466 8.564 -0.360 0.000177749
+1263 48.000 1 32.756 8.819 -0.265 0.000632557
+1265 49.000 1 30.725 9.619 -0.787 0.000917484
+1267 50.000 1 31.132 9.214 -1.695 0.000217844
+1269 51.000 1 30.659 9.706 -1.654 0.000220045
+1271 52.000 1 30.138 8.688 0.020 3.9936e-06
+1273 53.000 1 29.434 9.333 -1.005 8.1720e-05
+1275 54.000 1 28.374 10.022 -2.565 8.1034e-06
+1277 55.000 1 29.219 11.052 -1.227 2.7072e-06
+1279 56.000 . 26.670 13.156 0.371 4.9929e-07
+1281 57.000 . 23.593 11.824 -0.652 4.2047e-07
+1283 58.000 . 21.340 10.758 -1.160 3.4350e-05
+1285 59.000 . 19.727 9.736 -1.423 3.0354e-05
+1287 60.000 1 21.361 10.984 1.161 0.000555491
+1289 61.000 1 22.952 11.447 2.655 0.000335022
+1291 62.000 1 24.905 10.474 3.131 0.000441056
+1293 63.000 1 26.344 10.998 3.878 0.00200044
+1295 64.000 . 27.677 11.918 5.313 0.00162148
+1297 65.000 . 28.093 10.819 5.674 0.00249744
+1299 66.000 1 26.519 8.368 5.725 3.0796e-06
+1301 67.000 1 25.648 7.020 5.565 0.000169076
+1303 68.000 1 23.177 8.448 5.195 0.00162643
+1305 69.000 1 22.547 9.199 3.685 0.000847321
+1307 70.000 1 21.817 10.803 2.704 0.000622523
+1309 71.000 1 19.162 11.170 3.863 0.00124365
+1311 72.000 1 17.019 10.839 5.251 0.00272977
+1313 73.000 1 14.475 11.875 6.278 0.00142219
+1315 74.000 . 14.530 13.612 6.553 0.00149639
+1317 75.000 1 13.662 12.298 5.880 0.00266171
+1319 76.000 1 14.147 13.200 3.388 0.00240326
+1321 77.000 1 13.398 12.659 2.892 0.000852836
+1323 78.000 1 11.870 10.514 2.629 0.00263233
+1325 79.000 1 10.740 9.102 5.068 0.00273279
+1327 80.000 . 7.804 7.818 5.617 0.00124476
+1329 81.000 1 4.898 9.434 4.451 9.3450e-05
+1331 82.000 1 2.052 10.122 3.652 0.000526518
+1333 83.000 1 -2.511 7.513 3.596 0.00152809
+1335 84.000 1 -3.788 6.937 2.256 0.000394907
+1337 85.000 1 -5.908 6.525 2.705 0.000491173
+1339 86.000 1 -7.463 6.708 4.469 0.000633871
+1341 87.000 1 -6.509 6.337 6.096 0.00112788
+1343 88.000 1 -6.324 5.923 7.827 0.00257452
+1345 89.000 1 -5.712 6.328 9.165 0.000761549
+1347 90.000 1 -3.864 4.950 9.776 0.00140319
+1349 91.000 1 -2.864 4.061 10.303 0.000528502
+1351 92.000 1 -3.216 4.081 10.552 0.00253093
+1353 93.000 1 -4.298 2.693 10.817 0.00161379
+1355 94.000 1 -4.059 2.014 11.432 0.00179728
+1357 95.000 1 -4.202 1.863 12.814 0.00132162
+1359 96.000 1 -6.043 2.683 14.471 0.000305273
+1361 97.000 1 -8.418 2.614 14.176 0.00219394
+1363 98.000 1 -10.378 4.883 16.924 0.00200293
+1365 99.000 . -12.445 6.827 17.178 0.00228254
+1367 100.000 . -13.032 6.209 17.840 0.00209492
+1369 101.000 . -13.546 5.358 17.897 0.000705987
+1371 102.000 . -12.742 5.758 16.882 0.00196025
+1373 103.000 . -13.568 3.623 15.285 0.000139947
+1375 104.000 1 -11.882 3.269 14.977 3.0483e-05
+1377 105.000 1 -11.129 2.224 15.482 0.000366361
+1379 106.000 1 -13.000 1.393 14.873 0.000869465
+1381 107.000 1 -13.381 1.803 14.217 0.000679402
+1383 108.000 1 -13.743 2.437 13.711 0.000356949
+1385 109.000 . -14.311 1.225 13.948 0.00120486
+1387 110.000 1 -13.128 1.960 16.285 0.00107514
+1389 111.000 1 -11.940 3.169 16.609 0.00103051
+1391 112.000 1 -11.767 2.593 15.691 0.000247522
+1393 113.000 1 -12.501 3.374 14.611 0.00130599
+1395 114.000 1 -12.912 3.476 13.474 0.00181846
+1397 115.000 1 -13.226 3.810 12.698 0.00172014
+1399 116.000 1 -12.121 6.746 12.961 0.00303674
+1401 117.000 1 -13.043 8.931 14.225 0.00242931
+1403 118.000 1 -14.075 11.430 15.521 0.00270339
+1405 119.000 1 -16.011 12.810 15.746 0.00220491
+1407 120.000 1 -17.555 13.698 13.892 0.00151141
+1409 121.000 1 -17.838 12.907 13.765 0.000650203
+1411 122.000 1 -17.154 14.034 14.383 0.00189787
+1413 123.000 1 -17.459 14.507 13.212 0.00281365
+1415 124.000 1 -18.486 15.106 14.473 0.00259899
+1417 125.000 1 -18.388 14.283 14.676 0.00189684
+1419 126.000 1 -18.730 13.675 15.449 0.00193432
+1421 127.000 1 -17.791 13.740 16.280 0.00213866
+1423 128.000 1 -18.204 13.533 16.346 0.00280322
+1425 129.000 1 -18.742 13.575 15.643 0.0018839
+1427 130.000 1 -17.221 14.901 16.477 0.00140207
+1429 131.000 1 -16.988 16.065 16.005 0.00210594
+1431 132.000 1 -16.536 17.645 15.788 0.00273789
+1433 133.000 1 -16.378 19.350 16.393 0.00241694
+1435 134.000 1 -17.900 19.173 16.142 0.00271668
+1437 135.000 1 -16.821 20.663 17.519 0.00243841
+1439 136.000 . -14.955 22.237 17.839 0.00135513
+1441 137.000 . -16.934 22.916 19.140 0.00256172
+1443 138.000 . -17.441 21.803 21.083 0.00269777
+1445 139.000 . -17.585 20.841 20.066 0.00293452
+1447 140.000 1 -17.337 19.634 18.451 0.00262763
+1449 141.000 1 -16.869 18.447 16.866 0.00229473
+1451 142.000 1 -15.937 17.984 16.117 0.00179356
+1453 143.000 1 -14.019 18.560 16.707 0.0023693
+1455 144.000 1 -14.671 18.784 17.675 0.00195771
+1457 145.000 1 -16.387 18.238 17.297 0.00215274
+1459 146.000 1 -17.192 18.180 17.103 0.00218751
+1461 147.000 1 -17.001 18.699 17.240 0.00289549
+1463 148.000 1 -16.141 18.858 16.127 0.00186257
+1465 149.000 1 -16.080 17.655 16.402 0.00168055
+1467 150.000 1 -16.942 16.899 17.132 0.00179037
+1469 151.000 1 -15.909 17.375 17.531 0.000162657
+1471 152.000 1 -14.494 19.305 15.754 2.8964e-05
+1473 153.000 1 -12.409 20.972 13.626 0.000514708
+1475 154.000 1 -9.942 20.764 12.195 0.00041209
+1477 155.000 1 -8.813 19.306 10.693 0.000909245
+1479 156.000 1 -9.194 18.876 9.692 0.000146788
+1481 157.000 1 -9.371 19.836 8.195 0.000261783
+1483 158.000 1 -9.991 19.598 5.936 2.6655e-06
+1485 159.000 1 -10.578 21.302 4.312 4.2930e-06
+1487 160.000 1 -11.093 22.551 3.487 1.6923e-06
+1489 161.000 1 -12.305 22.576 4.307 6.0500e-05
+1491 162.000 1 -14.166 21.000 4.175 7.3983e-05
+1493 163.000 1 -12.940 21.226 3.950 0.00163795
+1495 164.000 1 -13.462 22.234 3.748 0.000775495
+1497 165.000 1 -15.641 22.759 1.896 0.0010257
+1499 166.000 1 -17.002 21.986 1.423 7.3336e-05
+1501 167.000 1 -17.344 23.019 1.872 0.000224947
+1503 168.000 1 -17.840 22.447 0.408 9.2514e-06
+1505 169.000 1 -16.895 20.939 2.277 8.1425e-06
+1507 170.000 1 -16.791 21.457 2.444 8.9341e-07
+1509 171.000 1 -17.348 21.639 3.608 8.2380e-08
+1511 172.000 1 -21.498 22.484 5.271 2.1688e-05
+1513 173.000 1 -23.968 21.736 6.468 1.6048e-06
+1515 174.000 1 -23.813 18.148 6.173 1.3678e-07
+1517 175.000 1 -23.248 17.057 5.336 2.1985e-06
+1519 176.000 1 -22.662 16.233 6.060 1.8924e-10
+1521 177.000 1 -22.086 15.266 6.218 5.0466e-09
+1523 178.000 1 -20.401 15.236 4.154 1.1342e-09
+1525 179.000 1 -18.237 12.784 5.352 7.7059e-07
+1527 180.000 1 -19.423 12.057 6.441 2.1752e-05
+1529 181.000 1 -19.793 11.924 8.564 3.7904e-05
+1531 182.000 1 -19.937 13.546 9.637 6.2242e-05
+1533 183.000 1 -21.525 16.311 8.664 0.000476467
+1535 184.000 1 -21.509 17.810 6.141 6.1343e-07
+1537 185.000 1 -20.686 18.639 5.115 0.000681674
+1539 186.000 1 -21.207 17.347 5.831 0.000487377
+1541 187.000 1 -22.793 16.820 5.969 0.000487377
+1543 188.000 1 -22.515 16.620 5.573 0.00237178
+1545 189.000 1 -21.502 17.313 5.666 0.0021976
+1547 190.000 1 -21.044 16.144 5.112 0.000646211
+1549 191.000 1 -20.693 15.417 4.566 0.0019774
+1551 192.000 1 -21.352 14.733 4.369 0.00132608
+1553 193.000 1 -23.573 14.107 2.411 0.00235475
+1555 194.000 1 -24.704 14.312 1.647 0.000589968
+1557 195.000 1 -26.852 13.150 2.711 0.000757722
+1559 196.000 . -27.713 11.177 1.622 0.000144213
+1561 197.000 . -28.092 9.886 4.684 1.7625e-06
+1563 198.000 . -28.212 8.543 6.045 0.000655992
+1565 199.000 . -28.161 7.783 5.535 0.000783236
+1567 200.000 . -26.201 8.515 5.450 0.000134416
+1569 201.000 . -25.527 8.532 5.599 0.000126303
+1571 202.000 1 -24.645 9.922 5.469 0.000730704
+1573 203.000 1 -22.202 11.398 5.386 0.00228473
+1575 204.000 1 -20.216 12.387 3.753 0.000381433
+1577 205.000 1 -19.069 11.672 4.137 0.0012187
+1579 206.000 1 -17.569 13.122 4.566 0.00043573
+1581 207.000 1 -16.585 14.621 3.830 0.000489273
+1583 208.000 1 -15.968 15.929 3.491 0.000103557
+1585 209.000 1 -16.623 16.266 2.132 5.9877e-05
+1587 210.000 1 -18.367 17.601 1.741 9.8369e-07
+1589 211.000 1 -20.747 18.458 1.605 2.2450e-06
+1591 212.000 1 -21.239 18.402 1.279 3.4350e-05
+1593 213.000 1 -20.258 16.639 1.031 6.7512e-06
+1595 214.000 1 -19.002 16.904 1.563 3.7782e-07
+1597 215.000 1 -17.199 16.813 0.332 1.4723e-07
+1599 216.000 1 -16.710 17.650 -1.527 5.3485e-07
+1601 217.000 1 -17.909 17.938 -1.778 9.3836e-07
+1603 218.000 1 -18.923 17.757 -0.895 4.5864e-05
+1605 219.000 1 -21.219 17.167 1.638 4.5500e-10
+1607 220.000 1 -23.233 14.733 1.439 4.2205e-07
+1609 221.000 1 -24.902 14.015 0.780 3.9401e-06
+1611 222.000 1 -25.776 13.144 0.929 2.4065e-08
+1613 223.000 1 -26.446 14.278 2.043 6.0329e-10
+1615 224.000 1 -28.030 16.487 0.912 4.9466e-07
+1617 225.000 1 -27.459 17.198 0.733 1.0318e-05
+1619 226.000 1 -24.020 18.414 1.738 0.000239429
+1621 227.000 1 -22.772 19.021 2.216 0.000461296
+1623 228.000 1 -21.686 19.346 3.140 0.000269131
+1625 229.000 1 -23.672 18.199 3.616 0.000308923
+1627 230.000 1 -24.595 17.437 4.874 0.000750569
+1629 231.000 1 -25.718 17.764 5.910 0.000425198
+1631 232.000 1 -25.352 18.327 4.945 0.000689885
+1633 233.000 1 -26.316 16.902 3.354 0.000607415
+1635 234.000 1 -26.832 18.150 2.952 0.00183901
+1637 235.000 1 -27.691 18.725 3.167 2.4151e-06
+1639 236.000 1 -28.710 20.671 3.530 0.000425895
+1641 237.000 1 -29.852 19.931 3.988 6.5349e-06
+1643 238.000 1 -29.509 19.611 4.309 0.000223155
+1645 239.000 1 -28.744 20.466 6.468 0.000113349
+1647 240.000 1 -27.666 22.568 6.351 0.00216067
+1649 241.000 . -29.706 22.351 7.130 0.00194503
+1651 242.000 . -31.403 21.521 6.598 0.000686686
+1653 243.000 . -33.907 21.946 6.224 0.00135736
+1655 244.000 . -32.743 20.763 6.076 0.000727886
+1657 245.000 . -32.709 19.467 4.614 0.00229039
+1659 246.000 . -33.440 18.276 3.154 0.00265812
+1661 247.000 1 -31.991 16.352 1.957 0.00200193
+1663 248.000 1 -31.352 14.116 3.062 0.000271441
+1665 249.000 1 -31.018 13.671 2.555 0.00068623
+1667 250.000 1 -31.328 13.620 2.417 0.00184635
+1669 251.000 . -33.015 13.820 2.288 0.00234385
+1671 252.000 . -35.294 13.307 0.497 0.00254661
+1673 253.000 . -35.140 13.356 -3.344 0.00264531
+1675 254.000 . -37.688 12.618 -7.241 0.00179409
+1677 255.000 . -39.139 12.416 -8.715 0.00168708
+1679 256.000 . -38.595 12.490 -11.035 0.00283009
+1681 257.000 . -36.901 12.990 -11.453 0.00212165
+1683 258.000 . -35.838 12.829 -9.666 0.00198493
+1685 259.000 . -35.616 13.250 -9.125 0.00294266
+1687 260.000 . -33.633 11.820 -8.624 0.0020601
+1689 261.000 . -32.347 10.812 -8.044 0.00194503
+1691 262.000 . -32.739 11.711 -7.240 0.000966393
+1693 263.000 . -33.581 13.067 -8.733 0.00211405
+1695 264.000 . -34.813 15.036 -10.107 0.00176958
+1697 265.000 . -36.557 16.279 -10.044 0.00237343
+1699 266.000 . -39.660 17.160 -8.120 0.00292672
+1701 267.000 . -41.952 18.395 -7.004 0.00110987
+1703 268.000 . -41.951 16.650 -6.121 0.00201437
+1705 269.000 . -41.512 13.626 -8.531 0.00231883
+1707 270.000 . -41.514 11.397 -12.044 0.00198994
+1709 271.000 . -40.925 9.424 -14.454 0.00310967
+1711 272.000 . -39.541 6.626 -16.005 0.00240891
+1713 273.000 . -37.596 4.168 -15.550 0.00227773
+1715 274.000 . -35.008 2.237 -14.113 0.0030429
+1717 275.000 . -34.843 1.019 -13.175 0.00269683
+1719 276.000 . -34.639 0.933 -13.334 0.00258752
+1721 277.000 . -35.188 1.943 -14.571 0.00276673
+1723 278.000 . -36.621 2.138 -14.459 0.00233414
+1725 279.000 . -35.953 2.509 -13.910 0.00170932
+1727 280.000 . -36.134 0.586 -12.349 0.000986924
+1729 281.000 . -33.838 1.488 -12.196 0.0007582
+1731 282.000 . -34.587 0.916 -12.149 0.00156966
+1733 283.000 . -34.523 0.816 -13.250 0.00116186
+1735 284.000 . -35.016 2.448 -13.110 0.00197085
+1737 285.000 . -36.359 4.147 -14.304 0.000659567
+1739 286.000 . -36.159 4.717 -15.435 0.00213206
+1741 287.000 . -36.751 4.054 -16.818 0.000570719
+1743 288.000 . -36.768 4.724 -16.193 0.00247768
+1753 1.000 . 59.534 4.170 12.716 0.00328774
+1755 2.000 1 57.203 4.264 12.017 0.00124532
+1757 3.000 1 55.047 6.208 10.998 7.9615e-06
+1759 4.000 1 52.279 8.519 10.069 1.2391e-06
+1761 5.000 1 49.977 8.859 8.574 1.6340e-05
+1763 6.000 1 49.701 9.510 6.073 1.0459e-07
+1765 7.000 1 49.216 8.089 4.224 2.3216e-07
+1767 8.000 1 50.273 5.340 3.588 9.8876e-06
+1769 9.000 1 48.891 3.648 3.566 3.0354e-05
+1771 10.000 1 48.181 2.506 2.859 0.000414143
+1773 11.000 1 48.226 2.293 3.483 8.5626e-05
+1775 12.000 1 48.704 4.346 3.697 0.000128622
+1777 13.000 1 47.120 4.228 3.586 0.000134114
+1779 14.000 1 44.508 2.787 5.143 3.4350e-05
+1781 15.000 1 42.729 1.167 8.206 0.000665846
+1783 16.000 1 42.414 -0.926 8.992 9.0121e-05
+1785 17.000 1 44.218 -0.931 9.164 0.00111532
+1787 18.000 1 44.887 -1.387 8.389 0.000331163
+1789 19.000 1 44.619 -1.803 7.305 0.00173039
+1791 20.000 1 42.098 -2.493 6.662 0.00196984
+1793 21.000 1 40.350 -2.952 4.003 2.6108e-06
+1795 22.000 1 39.641 -3.333 4.028 8.1686e-06
+1797 23.000 1 40.240 -4.105 6.063 7.3060e-05
+1799 24.000 1 41.423 -4.435 6.886 0.000226523
+1801 25.000 1 40.608 -4.268 6.110 0.00226631
+1803 26.000 1 40.736 -5.894 6.330 0.00280045
+1805 27.000 . 38.625 -7.380 6.035 0.00190045
+1807 28.000 . 37.087 -7.971 6.211 0.00135848
+1809 29.000 . 36.446 -9.237 7.541 0.00172985
+1811 30.000 . 35.878 -9.358 8.715 0.00156468
+1813 31.000 . 35.523 -9.552 8.040 0.00172068
+1815 32.000 . 34.689 -8.627 6.508 0.000610851
+1817 33.000 . 33.665 -9.772 5.822 0.000769711
+1819 34.000 . 32.432 -10.916 5.960 0.000889784
+1821 35.000 . 30.155 -12.359 7.493 0.000903083
+1823 36.000 . 27.579 -10.877 7.686 0.00071713
+1825 37.000 1 28.406 -9.116 6.935 0.0013205
+1827 38.000 1 27.588 -8.965 6.260 0.000432906
+1829 39.000 1 25.975 -10.868 6.972 0.00115472
+1831 40.000 1 21.645 -11.913 7.569 7.5763e-05
+1833 41.000 1 19.647 -12.960 9.433 0.000670801
+1835 42.000 1 19.529 -12.239 10.377 3.0528e-07
+1837 43.000 1 18.512 -12.218 10.634 2.3403e-05
+1839 44.000 1 17.685 -10.679 9.704 1.9795e-06
+1841 45.000 1 16.884 -11.387 10.112 6.9662e-07
+1843 46.000 1 17.406 -11.587 11.783 0.000101251
+1845 47.000 1 14.844 -11.097 11.505 5.0427e-05
+1847 48.000 1 14.966 -9.142 9.366 3.8009e-05
+1849 49.000 1 14.135 -8.336 8.576 0.000113745
+1851 50.000 1 13.127 -7.851 7.472 1.6372e-07
+1853 51.000 1 12.908 -5.831 8.247 0.000609991
+1855 52.000 1 12.617 -5.336 7.723 0.00018872
+1857 53.000 . 13.124 -4.649 6.511 6.5435e-05
+1859 54.000 1 12.954 -2.835 8.568 0.000370171
+1861 55.000 . 14.633 -1.507 8.399 0.00187455
+1863 56.000 . 15.407 -1.214 7.312 0.00125254
+1865 57.000 . 13.065 1.282 6.296 0.00242414
+1867 58.000 . 10.421 4.896 5.186 0.00131046
+1869 59.000 1 8.323 4.930 4.919 0.000445346
+1871 60.000 . 7.334 3.791 6.914 0.000316028
+1873 61.000 . 6.218 4.097 8.989 0.00157463
+1875 62.000 . 4.409 4.698 9.941 1.7071e-05
+1877 63.000 1 0.810 3.308 9.477 0.000275323
+1879 64.000 1 -0.295 1.636 10.476 0.000105782
+1881 65.000 1 0.692 1.979 12.042 0.000708765
+1883 66.000 1 1.342 3.101 13.541 0.000935596
+1885 67.000 . 2.100 3.955 14.979 0.00101556
+1887 68.000 . 3.538 3.343 16.718 0.000415515
+1889 69.000 . 0.838 1.460 19.107 8.8171e-05
+1891 70.000 . -1.052 1.899 20.427 0.000713406
+1893 71.000 . -0.246 0.796 19.774 1.2867e-06
+1895 72.000 . 1.246 1.508 20.112 8.3514e-07
+1897 73.000 1 -1.254 0.556 19.614 5.0965e-05
+1899 74.000 . -1.204 -0.917 20.511 2.0117e-05
+1901 75.000 1 -1.560 -2.710 20.987 2.6928e-05
+1903 76.000 1 -2.579 -3.191 20.612 8.9761e-06
+1905 77.000 1 -3.051 -5.164 18.736 3.6439e-08
+1907 78.000 1 -2.401 -6.194 16.781 6.5920e-07
+1909 79.000 1 -2.621 -7.898 16.811 4.7745e-07
+1911 80.000 1 -2.893 -8.345 14.455 3.0586e-06
+1913 81.000 1 -4.114 -7.250 15.029 3.9229e-07
+1915 82.000 1 -5.954 -7.390 16.097 8.9178e-07
+1917 83.000 1 -5.181 -7.736 15.837 7.1514e-05
+1919 84.000 1 -4.093 -8.105 15.875 2.4819e-07
+1921 85.000 1 -4.307 -9.706 16.423 7.4286e-07
+1923 86.000 1 -3.823 -9.679 17.076 3.7640e-07
+1925 87.000 1 -2.437 -9.117 15.724 2.3286e-06
+1927 88.000 1 -0.411 -9.180 14.872 1.3652e-07
+1929 89.000 1 0.640 -8.355 16.196 0.000839822
+1931 90.000 1 2.575 -7.378 18.364 4.7746e-05
+1933 91.000 1 3.679 -8.073 17.615 0.000141673
+1935 92.000 1 3.358 -10.911 16.913 0.000189509
+1937 93.000 1 4.042 -10.093 16.570 0.000182883
+1939 94.000 1 5.210 -10.434 16.061 3.8114e-05
+1941 95.000 1 6.801 -8.855 17.051 0.000597169
+1943 96.000 1 6.801 -6.897 17.886 0.000394575
+1945 97.000 1 7.871 -4.883 16.449 0.000864413
+1947 98.000 1 8.323 -3.806 15.559 0.000100054
+1949 99.000 . 7.685 -2.518 13.339 0.000146141
+1951 100.000 1 6.199 -1.231 10.717 0.00183533
+1953 101.000 1 3.337 -0.815 9.407 0.000493078
+1955 102.000 1 2.270 -0.967 8.122 0.000185395
+1957 103.000 1 1.585 -2.438 6.545 0.000840321
+1959 104.000 1 2.393 -4.144 6.667 0.0008629
+1961 105.000 1 4.126 -4.116 6.272 0.00131213
+1963 106.000 1 4.076 -2.832 7.155 0.00169143
+1965 107.000 1 5.068 -1.985 9.314 0.00133278
+1967 108.000 1 4.800 -3.299 11.181 0.000669448
+1969 109.000 1 5.285 -4.537 12.370 1.4019e-06
+1971 110.000 1 7.038 -7.235 13.999 0.000218722
+1973 111.000 1 6.331 -8.492 15.995 1.4639e-10
+1975 112.000 1 7.200 -8.525 15.218 1.5209e-10
+1977 113.000 1 8.051 -9.630 16.466 7.2936e-07
+1979 114.000 1 8.376 -11.424 16.683 6.5435e-05
+1981 115.000 1 6.772 -14.366 12.647 3.7128e-05
+1983 116.000 1 6.820 -15.610 10.408 3.6888e-06
+1985 117.000 1 7.295 -15.873 10.099 1.3056e-07
+1987 118.000 1 7.512 -18.381 8.588 6.1557e-08
+1989 119.000 1 8.914 -20.990 8.023 4.3149e-09
+1991 120.000 1 9.104 -21.590 6.925 7.2148e-13
+1993 121.000 1 7.341 -21.299 6.081 4.7619e-06
+1995 122.000 1 5.638 -21.289 6.103 2.3335e-05
+1997 123.000 1 3.971 -18.969 7.368 3.8536e-05
+1999 124.000 1 3.573 -18.592 9.098 3.4350e-06
+2001 125.000 1 3.236 -16.568 10.202 0.000191094
+2003 126.000 1 3.717 -14.951 10.943 1.7750e-05
+2005 127.000 1 5.511 -14.935 10.353 2.7811e-08
+2007 128.000 1 5.531 -14.427 11.523 6.3658e-08
+2009 129.000 1 4.836 -14.826 12.644 4.1442e-06
+2011 130.000 1 1.097 -14.709 12.706 4.7699e-06
+2013 131.000 1 -0.348 -15.703 14.170 1.4297e-06
+2015 132.000 1 -0.272 -17.257 13.762 0.000300268
+2017 133.000 1 -0.529 -17.821 14.566 0.000587016
+2019 134.000 1 0.140 -19.181 16.141 0.00124865
+2021 135.000 1 1.236 -17.822 17.754 0.000315169
+2023 136.000 1 0.230 -18.453 18.064 2.2301e-05
+2025 137.000 1 0.355 -19.332 16.547 0.000283469
+2027 138.000 1 -1.124 -17.637 15.828 9.1345e-06
+2029 139.000 1 -2.498 -16.993 15.825 0.000435023
+2031 140.000 1 -4.322 -17.111 15.008 0.000243451
+2033 141.000 1 -3.079 -15.281 14.868 0.000859876
+2035 142.000 1 -2.319 -15.782 15.304 0.000176062
+2037 143.000 1 -1.221 -16.749 15.710 0.000425547
+2039 144.000 1 -0.100 -17.923 17.351 0.000544119
+2041 145.000 1 1.542 -17.895 16.198 0.000675321
+2043 146.000 1 2.751 -16.899 13.932 3.3968e-05
+2045 147.000 1 2.902 -16.230 14.426 3.7282e-05
+2047 148.000 1 1.358 -15.337 15.236 8.0121e-05
+2049 149.000 1 -0.866 -16.408 14.101 4.7382e-06
+2051 150.000 1 -4.053 -19.570 12.984 6.9428e-08
+2053 151.000 1 -6.549 -21.804 12.602 2.0394e-06
+2055 152.000 1 -7.533 -23.365 12.199 1.2731e-07
+2057 153.000 1 -7.012 -23.130 10.824 2.8964e-05
+2059 154.000 1 -7.767 -26.035 9.693 0.000291513
+2061 155.000 . -9.966 -27.153 10.833 0.000919032
+2063 156.000 1 -11.613 -24.509 10.985 0.000635627
+2065 157.000 1 -10.859 -24.873 9.921 2.0609e-06
+2067 158.000 1 -10.421 -24.796 9.087 5.5159e-05
+2069 159.000 1 -8.835 -22.394 8.870 0.00022093
+2071 160.000 1 -9.710 -20.722 10.203 9.1662e-05
+2073 161.000 1 -12.460 -20.354 9.498 4.9629e-05
+2075 162.000 1 -14.380 -21.591 9.926 3.3427e-06
+2077 163.000 1 -14.195 -21.936 10.885 1.1286e-08
+2079 164.000 1 -13.654 -22.172 11.589 1.3288e-06
+2081 165.000 1 -13.001 -21.263 11.104 1.2458e-06
+2083 166.000 1 -11.677 -20.012 9.874 1.1025e-07
+2085 167.000 1 -11.987 -20.365 9.102 1.2299e-10
+2087 168.000 1 -11.784 -19.827 8.406 3.9309e-08
+2089 169.000 1 -10.288 -18.851 8.494 7.8328e-11
+2091 170.000 1 -9.937 -18.468 8.178 1.3581e-08
+2093 171.000 1 -9.689 -18.859 8.583 7.4820e-08
+2095 172.000 1 -8.288 -18.735 8.975 1.8812e-06
+2097 173.000 1 -9.281 -18.565 11.628 7.6217e-07
+2099 174.000 1 -10.734 -18.360 15.069 1.3504e-06
+2101 175.000 1 -12.011 -17.758 17.917 8.5730e-05
+2103 176.000 . -12.273 -15.861 21.915 0.00023291
+2105 177.000 . -11.207 -14.720 25.040 2.1083e-06
+2107 178.000 . -9.379 -14.553 26.686 0.0010719
+2109 179.000 . -8.942 -14.407 26.250 0.0001295
+2111 180.000 . -8.337 -13.284 25.805 0.00124865
+2113 181.000 1 -9.333 -13.252 24.933 0.000914907
+2115 182.000 1 -8.765 -14.608 22.995 0.00023199
+2117 183.000 1 -11.255 -15.777 22.137 0.000941313
+2119 184.000 1 -12.759 -15.553 21.010 0.00101556
+2121 185.000 1 -14.153 -16.797 17.921 0.000415858
+2123 186.000 1 -12.348 -19.415 16.873 0.000494987
+2125 187.000 1 -11.456 -20.389 15.869 0.000226975
+2127 188.000 1 -10.074 -20.219 16.455 0.000329392
+2129 189.000 1 -7.981 -20.666 17.110 0.00033294
+2131 190.000 1 -7.373 -19.084 17.547 0.000508861
+2133 191.000 1 -8.070 -17.126 15.789 1.2599e-05
+2135 192.000 1 -7.593 -15.176 15.124 1.0292e-06
+2137 193.000 1 -9.289 -14.954 14.119 1.2633e-07
+2139 194.000 1 -9.604 -15.594 13.307 3.8324e-05
+2141 195.000 1 -8.972 -16.135 13.745 0.000106909
+2143 196.000 1 -9.312 -16.248 13.442 0.00220263
+2145 197.000 1 -10.498 -18.024 11.004 1.5682e-06
+2147 198.000 1 -13.384 -18.517 8.370 0.000490032
+2149 199.000 1 -15.799 -18.818 6.770 0.000390602
+2151 200.000 1 -17.117 -17.175 8.853 0.00035913
+2153 201.000 1 -16.504 -17.188 9.882 0.00130488
+2155 202.000 1 -16.902 -19.902 10.232 0.00142331
+2157 203.000 1 -15.298 -18.653 9.991 0.00190097
+2159 204.000 1 -14.741 -15.861 11.007 3.1224e-05
+2161 205.000 1 -16.462 -13.644 11.685 3.6453e-06
+2163 206.000 . -17.645 -13.019 13.621 1.0035e-06
+2165 207.000 . -17.835 -12.409 11.688 8.8171e-05
+2167 208.000 1 -13.903 -12.132 10.615 5.1152e-07
+2169 209.000 1 -10.589 -10.585 10.092 0.000183846
+2171 210.000 1 -9.553 -11.968 11.233 0.00061516
+2173 211.000 1 -10.834 -12.983 11.247 0.00102623
+2175 212.000 1 -11.156 -13.450 10.308 2.5679e-05
+2177 213.000 1 -9.937 -16.105 10.417 4.7492e-05
+2179 214.000 1 -8.434 -16.666 12.267 7.2402e-07
+2181 215.000 1 -7.368 -16.448 13.098 3.0054e-05
+2183 216.000 1 -7.251 -15.906 13.655 0.000266581
+2185 217.000 1 -6.130 -14.795 13.919 0.00149305
+2187 218.000 1 -8.211 -14.436 12.888 0.000157454
+2189 219.000 1 -8.798 -16.542 10.123 0.00081798
+2191 220.000 1 -10.434 -16.361 8.678 0.00144955
+2193 221.000 1 -12.840 -16.341 9.138 0.00123754
+2195 222.000 1 -13.602 -16.055 9.692 0.000263544
+2197 223.000 1 -13.909 -15.423 9.940 0.000410044
+2199 224.000 1 -14.521 -15.203 10.691 0.0010273
+2201 225.000 1 -14.054 -14.023 10.603 0.00118719
+2203 226.000 1 -10.935 -13.566 9.383 0.000141201
+2205 227.000 1 -11.504 -13.661 7.517 0.000199993
+2207 228.000 1 -12.806 -14.580 7.714 0.000593351
+2209 229.000 1 -9.778 -14.296 6.799 5.4109e-06
+2211 230.000 1 -7.152 -14.059 5.736 0.00045837
+2213 231.000 1 -5.924 -12.933 5.876 0.000108173
+2215 232.000 1 -6.510 -11.948 6.571 2.7317e-05
+2217 233.000 1 -7.226 -11.977 9.698 8.9341e-07
+2219 234.000 1 -9.121 -12.802 9.164 2.9152e-06
+2221 235.000 1 -8.987 -12.175 7.957 4.1947e-05
+2223 236.000 1 -8.310 -12.840 7.243 0.000142621
+2225 237.000 1 -9.722 -12.157 5.952 0.000524935
+2227 238.000 1 -9.482 -12.136 3.916 0.000219824
+2229 239.000 1 -10.114 -12.709 2.978 0.000227428
+2231 240.000 . -10.997 -12.857 2.068 0.00109682
+2233 241.000 . -10.504 -11.805 0.749 2.2730e-05
+2235 242.000 . -8.840 -9.221 -0.214 0.00157961
+2237 243.000 . -8.843 -7.727 -0.212 0.000200405
+2239 244.000 . -10.387 -7.984 -1.634 0.000139013
+2241 245.000 . -11.585 -10.441 -2.860 2.3712e-05
+2243 246.000 . -12.907 -9.804 -3.259 1.0214e-08
+2245 247.000 . -15.117 -10.922 -4.774 4.2004e-05
+2247 248.000 1 -16.213 -13.366 -5.566 7.7968e-06
+2249 249.000 . -18.435 -14.397 -6.298 1.1470e-06
+2251 250.000 . -19.908 -15.304 -8.249 1.8648e-05
+2253 251.000 . -20.876 -14.082 -8.954 8.2476e-06
+2255 252.000 . -19.724 -15.090 -8.785 2.2997e-05
+2257 253.000 . -20.799 -15.141 -7.857 1.6866e-05
+2259 254.000 . -22.481 -14.363 -7.995 0.000152381
+2261 255.000 . -21.828 -13.837 -6.143 0.000616456
+2263 256.000 . -19.971 -13.548 -4.793 0.00117561
+2265 257.000 1 -19.121 -14.431 -2.896 0.00116791
+2267 258.000 1 -19.304 -14.318 -1.107 0.000350764
+2269 259.000 1 -19.257 -15.573 -1.803 0.00035726
+2271 260.000 1 -19.222 -15.588 -1.216 0.00169197
+2273 261.000 1 -19.752 -15.697 -0.490 0.000594198
+2275 262.000 1 -20.101 -13.723 -1.057 0.00261238
+2277 263.000 1 -20.832 -11.824 -0.071 0.00202427
+2279 264.000 1 -20.055 -11.426 0.674 0.00270681
+2281 265.000 1 -20.229 -12.938 1.435 0.00282367
+2283 266.000 1 -20.192 -13.827 1.527 0.0026519
+2285 267.000 1 -20.804 -14.856 2.727 0.002796
+2287 268.000 1 -19.773 -14.369 2.402 0.00260037
+2289 269.000 1 -21.097 -13.925 2.473 0.00225348
+2291 270.000 1 -23.034 -13.792 1.450 0.00167347
+2293 271.000 1 -24.381 -15.410 1.622 0.00197639
+2295 272.000 1 -24.787 -16.508 3.936 0.00182321
+2297 273.000 . -26.061 -17.765 5.833 0.000433258
+2299 274.000 . -27.546 -16.718 5.662 0.000480963
+2301 275.000 . -28.377 -15.100 2.547 0.000413116
+2303 276.000 1 -25.502 -13.460 2.456 0.00218061
+2305 277.000 1 -25.408 -13.518 2.312 0.00113882
+2307 278.000 1 -25.424 -13.957 3.563 0.00160993
+2309 279.000 1 -24.497 -13.329 4.945 0.00198393
+2311 280.000 1 -24.254 -12.440 4.840 0.00298922
+2313 281.000 1 -21.760 -11.625 5.709 0.00193126
+2315 282.000 . -22.318 -9.950 6.450 6.2123e-06
+2317 283.000 . -23.610 -10.747 6.528 0.000243927
+2319 284.000 1 -21.930 -12.735 4.988 0.00121205
+2321 285.000 1 -19.746 -14.529 4.141 0.000512754
+2323 286.000 1 -21.867 -15.249 2.775 0.000372726
+2325 287.000 1 -26.417 -14.750 2.624 6.6856e-06
+2336 1.000 1 58.848 2.151 12.834 0.00261953
+2338 2.000 1 54.124 0.872 12.128 0.00144844
+2340 3.000 1 51.289 2.481 13.879 1.8970e-08
+2342 4.000 1 48.049 0.245 13.205 1.1615e-06
+2344 5.000 1 45.391 0.946 13.137 9.1576e-08
+2346 6.000 . 42.929 1.488 15.432 1.3883e-05
+2348 7.000 . 41.100 0.516 16.271 2.5794e-06
+2350 8.000 . 39.482 -2.351 16.449 1.0731e-05
+2352 9.000 . 37.141 -2.815 15.920 0.000393911
+2354 10.000 . 35.225 -2.191 15.740 0.000505371
+2356 11.000 1 33.409 -2.728 14.270 0.000383386
+2358 12.000 1 31.958 -1.854 14.053 0.00140431
+2360 13.000 1 31.102 -2.368 15.382 5.0293e-05
+2362 14.000 1 30.430 -3.516 13.856 1.9645e-05
+2364 15.000 1 29.121 -4.430 13.593 8.8049e-07
+2366 16.000 . 27.419 -7.569 13.975 1.2391e-06
+2368 17.000 . 24.508 -9.330 14.699 0.000160386
+2370 18.000 1 22.542 -9.198 14.077 7.9364e-08
+2372 19.000 1 20.526 -8.355 13.599 5.4738e-06
+2374 20.000 1 19.417 -7.620 13.451 8.6181e-08
+2376 21.000 1 18.052 -7.106 13.373 4.8827e-08
+2378 22.000 1 17.189 -5.474 12.369 3.8678e-09
+2380 23.000 1 17.756 -4.716 11.715 6.1102e-09
+2382 24.000 1 16.327 -4.943 11.337 1.6871e-08
+2384 25.000 1 14.431 -6.862 13.044 1.5955e-11
+2386 26.000 1 12.793 -7.812 13.287 2.7609e-07
+2388 27.000 1 11.353 -7.052 11.495 3.1935e-08
+2390 28.000 1 14.504 -5.906 10.858 5.8401e-09
+2392 29.000 1 16.290 -7.027 10.397 2.6782e-07
+2394 30.000 1 15.630 -6.744 9.639 1.2062e-06
+2396 31.000 1 16.103 -5.756 10.475 6.3299e-07
+2398 32.000 1 16.315 -4.450 10.267 0.000639145
+2400 33.000 1 16.749 -2.969 12.017 4.4144e-07
+2402 34.000 1 16.612 -1.725 13.037 0.000503825
+2404 35.000 1 18.428 -0.472 12.789 0.000578627
+2406 36.000 1 19.823 -0.918 11.341 0.000913876
+2408 37.000 1 22.126 -0.613 10.758 2.4411e-05
+2410 38.000 1 22.543 1.356 13.325 3.2128e-07
+2412 39.000 . 22.006 1.404 15.655 4.6422e-05
+2414 40.000 . 20.907 1.960 15.406 8.4751e-06
+2416 41.000 . 20.314 1.041 15.399 8.1821e-05
+2418 42.000 . 20.782 2.761 15.061 3.8286e-06
+2420 43.000 . 20.953 3.819 14.546 1.8527e-10
+2422 44.000 . 20.569 5.341 12.567 1.2717e-05
+2424 45.000 1 18.675 5.858 11.383 0.000534078
+2426 46.000 . 18.169 7.447 11.254 1.7174e-05
+2428 47.000 . 19.295 8.270 12.332 0.000190102
+2430 48.000 1 19.142 6.367 11.845 4.1662e-05
+2432 49.000 . 17.813 6.014 11.048 4.2930e-06
+2434 50.000 1 16.997 5.713 9.051 8.2003e-07
+2436 51.000 1 19.065 5.520 7.758 3.4319e-08
+2438 52.000 1 19.487 6.818 7.864 1.5323e-09
+2440 53.000 1 19.053 7.352 9.831 1.3972e-08
+2442 54.000 1 18.194 8.334 10.391 6.7074e-06
+2444 55.000 . 16.311 10.197 11.537 6.2950e-07
+2446 56.000 1 14.257 11.269 10.696 1.5263e-05
+2448 57.000 1 15.492 11.214 9.232 7.0685e-09
+2450 58.000 1 16.085 11.462 7.806 3.8282e-07
+2452 59.000 1 17.830 11.503 7.461 1.6439e-05
+2454 60.000 1 17.272 11.282 6.739 5.6233e-07
+2456 61.000 1 18.422 13.029 6.449 0.000909759
+2458 62.000 1 18.347 13.380 5.425 0.000242737
+2460 63.000 1 17.700 13.874 6.272 0.000355706
+2462 64.000 . 18.042 14.628 4.652 0.000446064
+2464 65.000 1 18.371 14.671 2.013 0.00299498
+2466 66.000 . 19.037 14.468 0.213 0.00307025
+2468 67.000 . 19.145 14.760 -0.798 0.00282555
+2470 68.000 1 17.029 14.239 -1.917 3.4016e-05
+2472 69.000 . 15.283 13.600 -2.747 0.00189787
+2474 70.000 . 13.553 13.002 -4.193 0.000874529
+2476 71.000 1 11.115 10.418 -5.600 0.0011916
+2478 72.000 1 7.656 10.650 -5.821 3.0377e-06
+2480 73.000 1 6.730 11.042 -6.705 1.5907e-06
+2482 74.000 1 6.119 9.374 -5.820 2.4874e-06
+2484 75.000 1 6.077 8.457 -4.945 1.3075e-09
+2486 76.000 1 6.227 9.243 -6.406 5.1057e-07
+2488 77.000 1 5.340 10.692 -7.448 0.000166378
+2490 78.000 1 4.168 10.693 -9.284 5.3663e-06
+2492 79.000 1 3.231 9.762 -10.061 2.4518e-05
+2494 80.000 1 3.027 9.337 -9.791 1.0547e-05
+2496 81.000 1 3.644 9.014 -10.773 0.000627311
+2498 82.000 1 3.415 7.816 -10.374 0.000233833
+2500 83.000 1 1.145 9.271 -10.376 0.00068031
+2502 84.000 1 0.453 11.188 -11.589 0.000936634
+2504 85.000 1 0.135 11.297 -12.895 0.00133055
+2506 86.000 1 1.419 10.305 -13.040 0.000701829
+2508 87.000 1 1.046 12.509 -13.240 0.00182638
+2510 88.000 1 2.174 11.868 -13.173 0.00109302
+2512 89.000 1 3.363 11.177 -13.127 0.00172068
+2514 90.000 1 4.119 9.308 -13.118 0.000189114
+2516 91.000 1 3.688 9.686 -12.368 0.00197388
+2518 92.000 1 2.954 10.995 -12.547 0.00153586
+2520 93.000 1 1.580 8.630 -12.220 0.00161379
+2522 94.000 1 1.400 8.161 -10.850 0.00100334
+2524 95.000 1 0.528 6.964 -9.783 0.000277409
+2526 96.000 1 1.646 4.994 -9.431 0.00109682
+2528 97.000 1 1.309 5.819 -11.186 0.000389613
+2530 98.000 1 -0.378 6.695 -10.918 0.000146464
+2532 99.000 1 0.518 5.969 -10.982 3.7076e-05
+2534 100.000 1 1.097 6.477 -13.115 4.1095e-06
+2536 101.000 1 1.003 6.278 -13.729 3.6668e-05
+2538 102.000 1 0.952 4.137 -14.070 4.2290e-05
+2540 103.000 1 -0.046 4.779 -15.242 4.8742e-06
+2542 104.000 1 -0.243 4.426 -16.061 9.5290e-09
+2544 105.000 . -0.805 3.233 -17.007 8.8752e-08
+2546 106.000 . -0.730 3.794 -17.677 1.7225e-06
+2548 107.000 . -0.267 3.551 -18.602 3.4526e-08
+2550 108.000 . 0.055 3.111 -19.683 2.4073e-07
+2552 109.000 . 1.239 0.729 -20.520 4.8572e-11
+2554 110.000 . 3.644 -3.008 -19.195 1.5653e-08
+2556 111.000 . 5.109 -4.491 -19.063 8.2057e-08
+2558 112.000 . 6.935 -8.163 -18.273 3.7333e-05
+2560 113.000 . 6.366 -9.322 -19.037 5.2539e-05
+2562 114.000 . 6.599 -10.891 -17.431 0.000180207
+2564 115.000 . 6.353 -10.673 -14.085 4.6111e-05
+2566 116.000 . 6.594 -9.773 -13.667 0.000160212
+2568 117.000 . 6.661 -9.676 -14.275 3.8483e-05
+2570 118.000 . 6.604 -10.144 -13.829 7.9824e-05
+2572 119.000 . 7.121 -9.806 -13.194 8.3963e-05
+2574 120.000 . 7.680 -10.329 -13.043 4.1933e-06
+2576 121.000 2 6.066 -10.701 -11.974 2.4984e-05
+2578 122.000 2 4.860 -12.721 -9.129 7.0435e-07
+2580 123.000 2 4.219 -10.457 -8.197 3.5271e-05
+2582 124.000 2 3.995 -9.618 -10.060 1.7045e-05
+2584 125.000 2 4.873 -12.122 -10.650 0.000141358
+2586 126.000 2 5.407 -15.355 -10.733 5.4440e-05
+2588 127.000 . 6.778 -16.667 -9.427 0.000218942
+2590 128.000 . 7.987 -16.824 -7.260 0.00101024
+2592 129.000 . 7.742 -17.230 -5.497 0.000316888
+2594 130.000 . 6.202 -17.482 -3.680 1.2215e-05
+2596 131.000 . 4.647 -18.319 -1.754 4.9695e-05
+2598 132.000 . 2.364 -17.307 -0.464 0.000120514
+2600 133.000 . 1.609 -17.627 -0.063 9.3901e-05
+2602 134.000 . 4.102 -17.757 -0.064 1.7844e-06
+2604 135.000 . 5.545 -18.040 -1.251 1.4294e-05
+2606 136.000 . 6.055 -17.745 -1.598 6.8619e-06
+2608 137.000 . 6.507 -17.810 -1.525 6.5185e-05
+2610 138.000 . 5.709 -17.723 -1.941 1.9245e-07
+2612 139.000 . 5.305 -17.110 -1.331 2.6052e-05
+2614 140.000 . 4.413 -17.750 0.118 2.3162e-08
+2616 141.000 . 4.092 -18.479 -1.093 4.2205e-07
+2618 142.000 2 4.415 -16.787 -4.867 0.000104172
+2620 143.000 2 5.533 -15.965 -5.959 0.000120653
+2622 144.000 2 5.632 -14.500 -7.930 0.000355706
+2624 145.000 2 4.570 -13.817 -9.499 4.0045e-05
+2626 146.000 2 3.124 -15.284 -10.876 0.00059887
+2628 147.000 2 1.673 -14.374 -12.133 0.000295595
+2630 148.000 2 1.696 -12.693 -13.124 0.000603134
+2632 149.000 2 1.572 -13.071 -11.545 0.00254588
+2634 150.000 2 -0.433 -12.702 -9.388 0.00237013
+2636 151.000 2 -1.736 -13.131 -7.436 0.00113772
+2638 152.000 2 -1.651 -16.262 -6.581 0.00125698
+2640 153.000 2 -3.736 -17.775 -6.455 0.0010289
+2642 154.000 2 -6.175 -17.623 -7.650 0.00177065
+2644 155.000 2 -5.570 -17.372 -7.580 0.00291812
+2646 156.000 2 -5.800 -16.625 -8.705 0.00213206
+2648 157.000 2 -6.814 -14.164 -9.845 0.00218199
+2650 158.000 2 -5.828 -14.141 -9.682 0.00282929
+2652 159.000 2 -4.194 -15.903 -10.565 0.00278702
+2654 160.000 2 -2.915 -16.487 -12.176 0.00170336
+2656 161.000 2 -3.726 -19.331 -11.526 0.00164507
+2658 162.000 2 -6.099 -19.662 -10.069 0.00125587
+2660 163.000 2 -9.029 -19.783 -8.730 0.00134172
+2662 164.000 2 -8.946 -20.678 -7.553 0.00086896
+2664 165.000 . -9.824 -20.595 -4.246 0.000372406
+2666 166.000 . -11.840 -20.289 -4.216 0.00124365
+2668 167.000 . -14.027 -19.268 -6.136 0.00113225
+2670 168.000 . -14.866 -18.304 -6.275 0.00195011
+2672 169.000 . -14.481 -19.921 -6.349 0.000696764
+2674 170.000 2 -12.050 -18.777 -6.290 0.0020366
+2676 171.000 . -10.195 -17.076 -4.587 0.000350764
+2678 172.000 . -7.461 -19.127 -3.765 0.00150084
+2680 173.000 2 -6.267 -20.101 -7.109 0.000335917
+2682 174.000 2 -5.790 -20.648 -9.620 0.00237467
+2684 175.000 2 -4.522 -17.464 -11.660 0.000477214
+2686 176.000 2 -3.224 -16.637 -14.347 0.000453278
+2688 177.000 2 -2.841 -16.817 -15.327 6.9028e-05
+2690 178.000 2 -2.999 -16.259 -13.614 1.7148e-05
+2692 179.000 2 -1.882 -16.470 -13.119 2.3677e-05
+2694 180.000 2 -1.360 -12.677 -14.161 6.0976e-09
+2696 181.000 2 -1.347 -12.322 -14.198 2.9065e-08
+2698 182.000 2 -1.967 -10.710 -14.141 2.3818e-06
+2700 183.000 2 -3.276 -11.083 -14.846 1.4923e-07
+2702 184.000 2 -4.155 -10.923 -15.941 5.1093e-09
+2704 185.000 2 -2.946 -9.772 -17.681 1.4145e-06
+2706 186.000 2 -1.674 -9.722 -16.969 4.7461e-06
+2708 187.000 2 -0.739 -12.957 -16.755 4.9563e-05
+2710 188.000 2 -1.538 -12.863 -16.773 0.000254335
+2712 189.000 2 -3.022 -13.127 -16.121 6.8619e-06
+2714 190.000 2 -3.555 -11.316 -14.498 4.9395e-06
+2716 191.000 2 -3.085 -11.409 -12.746 1.1532e-06
+2718 192.000 2 -1.446 -11.296 -13.303 0.000176623
+2720 193.000 2 -1.296 -12.754 -13.366 0.0015403
+2722 194.000 2 -0.801 -12.485 -13.403 5.2401e-05
+2724 195.000 2 -0.726 -13.159 -14.085 0.00045764
+2726 196.000 2 -1.269 -12.405 -13.180 0.00024704
+2728 197.000 2 -2.054 -11.355 -12.940 0.000268875
+2730 198.000 2 -2.920 -11.496 -14.724 9.2106e-05
+2732 199.000 2 -3.135 -12.512 -15.957 1.3401e-05
+2734 200.000 2 -4.199 -13.373 -16.155 1.1622e-05
+2736 201.000 2 -3.937 -16.465 -17.951 0.00108163
+2738 202.000 2 -6.437 -16.355 -17.484 0.00148525
+2740 203.000 2 -7.019 -16.709 -17.182 0.00183585
+2742 204.000 2 -6.330 -17.868 -16.703 0.00201586
+2744 205.000 2 -6.039 -18.292 -16.119 0.00221672
+2746 206.000 2 -7.375 -18.893 -15.680 0.00271514
+2748 207.000 2 -9.864 -18.106 -15.657 0.00131436
+2750 208.000 2 -11.441 -19.393 -15.693 0.00119823
+2752 209.000 2 -10.865 -19.781 -16.158 0.00238002
+2754 210.000 2 -10.189 -21.881 -15.297 0.00233541
+2756 211.000 2 -8.580 -24.716 -15.346 0.00190664
+2758 212.000 2 -7.091 -25.819 -14.015 0.00214806
+2760 213.000 2 -6.966 -25.829 -13.803 0.00119878
+2762 214.000 2 -6.810 -25.141 -15.473 0.0023988
+2764 215.000 2 -7.132 -24.979 -16.852 0.00281228
+2766 216.000 2 -7.878 -25.158 -17.658 0.00140878
+2768 217.000 2 -7.856 -25.584 -16.434 0.00136519
+2770 218.000 2 -7.134 -25.058 -14.189 0.0029386
+2772 219.000 2 -5.793 -26.510 -12.994 0.0011421
+2774 220.000 2 -8.231 -27.245 -12.404 0.00199545
+2776 221.000 2 -9.299 -27.674 -12.196 0.00212544
+2778 222.000 2 -10.034 -26.875 -11.467 0.000675774
+2780 223.000 2 -9.379 -25.116 -12.060 0.00268135
+2782 224.000 2 -9.381 -23.226 -10.499 0.00124199
+2784 225.000 2 -9.349 -25.398 -9.401 0.000370809
+2786 226.000 2 -8.347 -24.782 -8.209 0.00151697
+2788 227.000 2 -5.646 -23.762 -8.333 0.000577792
+2790 228.000 2 -3.102 -21.400 -7.583 0.00177171
+2792 229.000 2 -2.458 -20.427 -9.258 0.00265289
+2794 230.000 2 -1.715 -20.841 -11.409 0.000675321
+2796 231.000 2 -2.068 -20.548 -12.792 0.000980065
+2798 232.000 2 -3.898 -22.841 -13.199 0.00049805
+2800 233.000 2 -4.153 -22.004 -14.624 0.000566168
+2802 234.000 2 -5.522 -22.582 -14.719 2.0206e-05
+2804 235.000 2 -7.255 -22.567 -14.359 0.000418612
+2806 236.000 2 -9.841 -20.580 -13.100 0.00201635
+2808 237.000 2 -11.662 -21.081 -11.922 0.00279711
+2810 238.000 2 -12.104 -18.810 -11.482 0.00225703
+2812 239.000 2 -11.737 -18.060 -13.766 0.00147689
+2814 240.000 2 -11.521 -18.974 -13.689 0.000185395
+2816 241.000 2 -10.189 -18.249 -12.807 0.000250425
+2818 242.000 2 -11.101 -20.382 -14.750 0.000696304
+2820 243.000 2 -12.465 -21.261 -14.180 0.00124199
+2822 244.000 2 -12.358 -21.443 -14.141 0.00177865
+2824 245.000 2 -13.016 -21.190 -14.233 0.00142107
+2826 246.000 2 -12.006 -21.463 -13.772 0.000953303
+2828 247.000 2 -10.866 -23.032 -14.357 0.00160663
+2830 248.000 2 -8.486 -22.998 -17.478 0.000266581
+2832 249.000 2 -7.371 -22.236 -19.157 0.00125865
+2834 250.000 . -5.952 -22.609 -20.991 0.00146964
+2836 251.000 2 -4.829 -22.143 -19.431 0.000920064
+2838 252.000 2 -3.588 -22.892 -18.994 0.00087808
+2840 253.000 2 -2.126 -22.199 -18.945 0.000229929
+2842 254.000 . 0.281 -21.435 -19.233 0.00122091
+2844 255.000 . 2.456 -18.209 -19.852 0.00013487
+2846 256.000 . 3.345 -17.552 -22.204 0.000317175
+2848 257.000 . 3.996 -16.712 -24.327 0.000602707
+2850 258.000 . 4.633 -15.020 -25.685 0.00128648
+2852 259.000 . 4.242 -10.164 -25.206 0.000831853
+2854 260.000 . 3.660 -12.069 -26.750 0.00151809
+2856 261.000 . 2.164 -13.993 -29.642 0.00147577
+2858 262.000 . -1.878 -1.936 -26.579 0.00142219
+2860 263.000 . -4.136 4.190 -23.986 0.00129819
+2862 264.000 . -4.947 4.274 -22.028 0.000369852
+2864 265.000 . -4.340 4.660 -22.737 0.000116145
+2866 266.000 . -1.827 5.770 -21.205 2.6430e-05
+2868 267.000 . -2.017 6.327 -19.746 0.000117904
+2870 268.000 . -1.927 6.442 -19.537 3.3598e-06
+2872 269.000 . -2.133 3.956 -21.400 5.2608e-05
+2874 270.000 . -2.497 -3.121 -22.695 5.6967e-07
+2876 271.000 . -1.478 -8.426 -23.541 8.1318e-05
+2878 272.000 . -2.463 -13.429 -22.942 4.6951e-07
+2880 273.000 . -4.540 -11.774 -22.529 2.8952e-06
+2882 274.000 . -7.370 -14.468 -22.411 2.1369e-08
+2884 275.000 . -8.650 -13.748 -21.923 6.8342e-08
+2886 276.000 . -11.365 -12.610 -21.478 0.000201437
+2888 277.000 . -13.714 -13.322 -19.568 3.9302e-07
+2890 278.000 . -14.151 -12.532 -19.418 3.9756e-10
+2892 279.000 . -14.421 -12.412 -20.988 1.8666e-08
+2894 280.000 . -11.608 -12.765 -21.651 3.4064e-07
+2896 281.000 . -11.578 -10.237 -19.676 1.2470e-08
+2898 282.000 . -10.828 -8.810 -19.102 6.9969e-06
+2900 283.000 . -11.192 -7.458 -17.904 1.2153e-09
+2902 284.000 . -14.695 -7.387 -18.143 2.2101e-06
+2904 285.000 . -14.257 -5.907 -18.134 1.2959e-06
+2906 286.000 . -13.798 -7.051 -16.810 1.7781e-06
+2908 287.000 . -12.896 -7.440 -16.744 6.9969e-06
+2919 1.000 . 59.898 4.252 13.079 0.00306745
+2921 2.000 1 58.252 2.652 13.155 0.000916968
+2923 3.000 1 57.998 1.590 12.643 0.00182638
+2925 4.000 1 57.130 -0.348 11.924 0.000559584
+2927 5.000 1 56.691 0.755 11.955 0.000555082
+2929 6.000 1 55.147 0.552 12.040 6.9203e-05
+2931 7.000 1 54.314 1.021 10.401 6.5030e-06
+2933 8.000 1 52.706 -0.186 7.418 3.7748e-05
+2935 9.000 1 51.158 -0.396 5.939 7.1228e-08
+2937 10.000 1 50.417 -1.037 5.601 0.000100651
+2939 11.000 1 49.591 -2.096 5.788 6.2950e-07
+2941 12.000 1 48.208 -3.507 5.670 1.1470e-06
+2943 13.000 1 48.314 -4.531 8.169 8.7921e-06
+2945 14.000 1 47.404 -4.358 7.838 1.7165e-10
+2947 15.000 1 47.439 -5.043 6.114 2.3638e-10
+2949 16.000 1 46.515 -5.376 5.842 2.6630e-07
+2951 17.000 1 44.617 -4.392 3.602 1.8779e-08
+2953 18.000 1 43.097 -3.492 1.474 2.6427e-09
+2955 19.000 . 42.072 -2.790 -0.322 3.1318e-10
+2957 20.000 1 40.967 0.038 -1.444 1.3865e-07
+2959 21.000 1 40.055 1.134 -0.376 3.7953e-10
+2961 22.000 1 39.400 0.614 1.608 1.5717e-12
+2963 23.000 1 35.182 1.315 2.982 8.7715e-08
+2965 24.000 1 33.044 1.800 4.295 3.8919e-08
+2967 25.000 1 32.429 3.084 3.963 4.8905e-06
+2969 26.000 1 31.395 1.993 4.046 1.1678e-06
+2971 27.000 1 29.630 2.085 2.077 2.5047e-06
+2973 28.000 1 27.017 3.056 1.325 2.1231e-06
+2975 29.000 1 26.691 4.672 1.982 5.6202e-06
+2977 30.000 1 29.731 4.122 1.479 0.000178691
+2979 31.000 1 29.750 3.448 -0.996 6.1435e-08
+2981 32.000 1 29.474 4.670 -2.545 4.0071e-06
+2983 33.000 1 29.504 5.896 -2.424 1.2993e-09
+2985 34.000 1 28.597 5.650 -3.391 1.4948e-06
+2987 35.000 . 27.117 4.271 -5.113 3.6250e-07
+2989 36.000 . 24.607 2.532 -5.439 2.0057e-05
+2991 37.000 . 25.140 -0.549 -3.391 5.0160e-05
+2993 38.000 1 24.947 -1.356 -0.205 0.000168173
+2995 39.000 1 24.508 -2.775 3.514 4.0138e-06
+2997 40.000 1 24.727 -3.928 2.540 3.0298e-07
+2999 41.000 1 24.813 -3.770 3.074 2.5308e-06
+3001 42.000 1 25.760 -3.265 3.844 5.4377e-06
+3003 43.000 1 24.642 -3.377 4.196 0.000324992
+3005 44.000 1 24.284 -3.777 2.712 3.0273e-06
+3007 45.000 1 25.947 -3.774 1.154 9.6743e-10
+3009 46.000 1 27.636 -3.545 0.401 4.7678e-08
+3011 47.000 1 28.829 -3.170 1.064 1.5039e-07
+3013 48.000 1 28.376 -2.021 1.990 3.0871e-09
+3015 49.000 1 29.007 -2.032 1.014 8.2057e-08
+3017 50.000 1 29.467 -3.081 1.048 1.8915e-07
+3019 51.000 1 28.385 -4.112 2.377 2.0358e-06
+3021 52.000 1 27.272 -3.895 4.239 9.8548e-07
+3023 53.000 1 26.260 -3.571 5.105 2.8352e-05
+3025 54.000 1 27.529 -2.766 4.004 5.1372e-05
+3027 55.000 1 27.693 -3.817 3.934 7.3690e-06
+3029 56.000 1 28.726 -2.997 5.733 3.9284e-05
+3031 57.000 1 29.270 -2.873 7.457 3.5356e-06
+3033 58.000 1 29.010 -1.034 8.640 2.1466e-05
+3035 59.000 1 30.329 -0.489 9.066 2.3491e-08
+3037 60.000 1 29.123 0.513 9.427 1.2521e-08
+3039 61.000 1 28.292 -0.628 7.621 9.1200e-06
+3041 62.000 1 27.619 -3.082 7.690 5.3188e-07
+3043 63.000 1 30.092 -2.808 9.224 6.6748e-06
+3045 64.000 1 31.440 -1.617 10.711 1.0617e-08
+3047 65.000 1 31.936 -0.109 12.715 5.0628e-05
+3049 66.000 1 31.892 2.227 13.486 7.4915e-05
+3051 67.000 1 30.346 2.454 13.040 1.6372e-07
+3053 68.000 1 28.551 0.450 12.571 1.4155e-09
+3055 69.000 1 28.165 0.548 10.299 1.5511e-07
+3057 70.000 1 29.451 1.466 7.014 2.7318e-09
+3059 71.000 1 31.348 0.307 7.140 1.3212e-09
+3061 72.000 1 31.256 -0.370 5.569 8.8232e-08
+3063 73.000 1 31.993 -2.171 4.377 3.7953e-10
+3065 74.000 1 30.831 -0.860 4.409 1.1756e-07
+3067 75.000 1 29.573 -0.681 2.258 5.2175e-06
+3069 76.000 1 29.415 -1.750 3.838 8.9576e-05
+3071 77.000 1 29.258 -2.552 5.922 4.3043e-05
+3073 78.000 1 29.236 -1.222 9.153 2.5221e-06
+3075 79.000 1 27.907 -1.399 8.584 4.2694e-05
+3077 80.000 1 26.703 -2.113 9.110 1.0061e-05
+3079 81.000 1 25.727 -0.013 8.594 6.9028e-05
+3081 82.000 1 25.901 0.378 6.801 0.00015524
+3083 83.000 1 26.866 0.143 6.673 0.000728355
+3085 84.000 1 26.892 -1.218 7.777 2.1403e-05
+3087 85.000 1 27.558 -1.575 7.330 3.2864e-07
+3089 86.000 1 29.125 -0.429 6.428 9.8632e-05
+3091 87.000 1 31.725 0.133 6.124 8.9793e-05
+3093 88.000 1 33.401 0.125 6.129 0.0002456
+3095 89.000 1 33.892 -1.327 7.054 4.5068e-05
+3097 90.000 1 34.238 -0.758 5.495 6.5243e-06
+3099 91.000 1 33.431 -1.223 4.461 9.7305e-07
+3101 92.000 1 33.293 -1.697 4.293 4.1482e-08
+3103 93.000 1 32.764 -2.447 4.395 1.1332e-08
+3105 94.000 1 33.154 -1.300 3.918 6.8730e-06
+3107 95.000 1 31.912 -0.231 6.014 4.0342e-06
+3109 96.000 1 29.972 -0.333 7.030 1.1485e-07
+3111 97.000 1 28.677 -1.270 7.481 7.6600e-06
+3113 98.000 1 28.011 -1.753 10.623 8.5431e-06
+3115 99.000 1 27.274 -4.025 9.626 1.0992e-09
+3117 100.000 1 25.755 -8.689 6.196 3.8481e-06
+3119 101.000 1 25.697 -10.845 5.123 1.2913e-06
+3121 102.000 1 23.524 -11.417 4.201 5.4377e-06
+3123 103.000 1 22.937 -13.225 4.619 4.9169e-05
+3125 104.000 1 22.913 -15.290 6.784 2.2367e-05
+3127 105.000 1 21.212 -17.197 8.388 8.4791e-05
+3129 106.000 . 21.315 -18.537 9.919 9.3993e-06
+3131 107.000 1 20.236 -16.863 9.948 5.5200e-07
+3133 108.000 1 17.564 -15.863 10.378 2.7699e-08
+3135 109.000 1 14.921 -14.800 10.259 1.0846e-06
+3137 110.000 1 15.076 -12.799 10.090 7.4728e-05
+3139 111.000 1 13.025 -12.833 11.145 2.9884e-05
+3141 112.000 1 10.608 -11.349 11.776 0.000464968
+3143 113.000 1 10.410 -9.782 10.758 6.9819e-05
+3145 114.000 1 11.068 -10.555 10.530 1.0093e-05
+3147 115.000 1 11.950 -11.184 11.892 0.0010941
+3149 116.000 1 12.163 -11.390 12.700 9.3562e-05
+3151 117.000 1 12.396 -12.556 13.817 0.000633871
+3153 118.000 1 14.842 -11.299 15.175 0.000647541
+3155 119.000 1 15.386 -11.051 14.059 0.000131865
+3157 120.000 1 16.721 -8.968 12.408 0.000786633
+3159 121.000 1 19.570 -7.769 10.562 0.00195721
+3161 122.000 1 19.177 -9.018 9.932 0.000280559
+3163 123.000 1 18.706 -9.351 10.929 9.2808e-06
+3165 124.000 1 19.555 -10.511 10.892 2.7660e-09
+3167 125.000 1 20.493 -10.646 9.815 4.8441e-08
+3169 126.000 1 18.978 -11.933 9.805 1.4301e-10
+3171 127.000 1 18.337 -12.188 11.700 7.9674e-11
+3173 128.000 1 19.749 -12.877 12.106 8.1896e-08
+3175 129.000 1 21.527 -13.254 10.731 7.5938e-07
+3177 130.000 1 23.493 -10.949 9.787 1.1004e-05
+3179 131.000 1 24.753 -10.692 9.258 8.4508e-08
+3181 132.000 1 24.796 -12.026 8.978 8.3539e-06
+3183 133.000 1 24.132 -13.820 7.216 5.8332e-10
+3185 134.000 1 25.207 -14.533 5.747 1.9208e-07
+3187 135.000 . 24.465 -15.894 4.070 1.2939e-09
+3189 136.000 . 21.911 -17.582 4.427 2.3439e-07
+3191 137.000 1 19.063 -16.177 6.072 3.7390e-06
+3193 138.000 1 17.279 -14.956 6.626 5.4369e-05
+3195 139.000 . 14.473 -14.296 4.739 5.4648e-06
+3197 140.000 . 12.721 -15.348 4.161 0.00113225
+3199 141.000 1 10.729 -14.982 4.483 0.000128914
+3201 142.000 1 8.699 -15.531 6.535 0.000166378
+3203 143.000 1 8.021 -15.641 8.631 0.000273248
+3205 144.000 1 6.956 -15.028 10.672 0.000679402
+3207 145.000 1 6.863 -14.738 11.221 0.0010289
+3209 146.000 1 6.763 -15.811 10.911 0.000673511
+3211 147.000 1 7.611 -17.466 9.785 0.000134265
+3213 148.000 1 6.601 -18.577 9.358 7.5573e-05
+3215 149.000 1 6.142 -18.826 7.955 6.2082e-05
+3217 150.000 1 6.961 -19.250 7.215 0.00133502
+3219 151.000 1 7.702 -19.258 8.306 0.00210403
+3221 152.000 1 6.288 -20.013 7.828 0.000780329
+3223 153.000 1 6.623 -17.643 8.454 0.00166147
+3225 154.000 1 7.387 -17.409 10.133 0.000669899
+3227 155.000 1 6.985 -19.176 11.166 0.00186152
+3229 156.000 1 4.441 -19.574 11.265 7.4728e-05
+3231 157.000 1 3.469 -19.059 9.349 0.000228335
+3233 158.000 1 3.472 -18.835 7.949 0.00120486
+3235 159.000 1 3.849 -18.272 8.216 0.0019123
+3237 160.000 1 4.635 -18.424 8.573 0.00151531
+3239 161.000 1 3.344 -17.650 8.699 0.00167674
+3241 162.000 1 2.368 -17.935 8.054 0.00134898
+3243 163.000 1 2.222 -19.035 8.921 0.000925749
+3245 164.000 1 3.203 -21.741 9.990 0.000259782
+3247 165.000 1 2.780 -24.362 10.190 0.000230843
+3249 166.000 1 2.744 -23.622 8.796 1.5325e-06
+3251 167.000 1 2.339 -24.567 10.219 0.000411067
+3253 168.000 . 2.344 -27.375 10.913 0.000992738
+3255 169.000 . 3.057 -29.618 12.713 0.00237054
+3257 170.000 . 2.404 -30.084 14.407 0.000991152
+3259 171.000 . 1.046 -29.411 15.096 0.00145011
+3261 172.000 1 -1.784 -28.686 15.857 0.00123311
+3263 173.000 1 -3.358 -27.062 17.632 0.00295621
+3265 174.000 1 -3.055 -25.298 19.473 0.0018369
+3267 175.000 1 -2.250 -24.811 20.233 0.00151864
+3269 176.000 1 -2.133 -24.966 18.452 0.00240931
+3271 177.000 1 -2.112 -23.447 17.036 0.000960103
+3273 178.000 1 -1.396 -23.797 16.080 0.000171076
+3275 179.000 1 -1.252 -23.576 14.774 0.000443556
+3277 180.000 1 0.767 -22.494 14.343 0.00110552
+3279 181.000 1 1.830 -22.180 15.115 0.000523749
+3281 182.000 1 2.650 -21.906 16.100 0.00063431
+3283 183.000 1 1.316 -22.821 17.539 0.000476467
+3285 184.000 1 0.733 -22.589 15.797 0.000301653
+3287 185.000 1 0.870 -23.397 15.594 0.00215881
+3289 186.000 1 0.831 -22.927 16.088 0.00273639
+3291 187.000 1 0.437 -21.483 14.275 0.00299946
+3293 188.000 1 -0.017 -20.505 13.411 0.00133223
+3295 189.000 1 -2.939 -21.559 13.144 0.000240371
+3297 190.000 1 -2.708 -21.441 14.241 0.000443198
+3299 191.000 1 -3.135 -20.745 15.533 0.000335619
+3301 192.000 1 -2.970 -21.897 14.186 0.00142554
+3303 193.000 1 -1.182 -20.186 15.195 0.00126755
+3305 194.000 1 -0.845 -19.571 13.748 0.00112569
+3307 195.000 1 -0.506 -18.842 13.682 0.00132999
+3309 196.000 1 0.191 -19.453 14.134 0.00196025
+3311 197.000 1 -0.410 -19.070 13.818 0.00175887
+3313 198.000 1 -1.908 -18.938 14.098 0.000571134
+3315 199.000 1 -3.397 -18.042 14.060 0.00104927
+3317 200.000 1 -3.874 -16.467 12.490 0.000720863
+3319 201.000 1 -5.070 -15.440 12.720 0.000365728
+3321 202.000 1 -6.095 -14.030 13.172 6.4935e-05
+3323 203.000 1 -7.553 -14.205 13.955 5.2331e-05
+3325 204.000 1 -9.441 -13.271 14.503 4.6297e-05
+3327 205.000 1 -9.961 -11.991 14.953 0.000115608
+3329 206.000 1 -10.184 -9.870 16.159 0.000844818
+3331 207.000 1 -12.083 -8.620 17.555 4.3219e-05
+3333 208.000 1 -12.046 -8.462 14.473 2.6244e-06
+3335 209.000 1 -11.454 -9.416 14.258 6.9742e-06
+3337 210.000 1 -8.064 -10.225 15.480 7.3362e-08
+3339 211.000 1 -4.533 -13.797 14.386 0.00133055
+3341 212.000 1 -2.345 -15.443 11.739 5.8953e-05
+3343 213.000 1 -0.398 -16.390 11.876 5.8851e-06
+3345 214.000 1 2.013 -14.259 8.450 2.8636e-05
+3347 215.000 1 3.740 -13.975 8.553 9.3836e-07
+3349 216.000 1 6.143 -13.196 7.785 2.5975e-08
+3351 217.000 1 6.476 -12.644 9.179 1.3865e-07
+3353 218.000 1 6.237 -12.644 9.756 6.1859e-09
+3355 219.000 1 5.793 -12.074 9.295 6.0472e-08
+3357 220.000 1 5.133 -11.203 8.985 1.5124e-05
+3359 221.000 1 3.619 -11.083 9.214 5.5813e-05
+3361 222.000 1 2.404 -12.143 8.753 0.000663151
+3363 223.000 1 3.852 -11.851 9.649 0.00015105
+3365 224.000 1 3.954 -10.821 10.609 3.3217e-05
+3367 225.000 1 3.342 -10.914 11.050 9.1345e-06
+3369 226.000 1 2.895 -10.327 11.021 0.00046313
+3371 227.000 1 4.374 -11.609 12.111 0.000724604
+3373 228.000 1 5.166 -13.518 13.750 0.000153889
+3375 229.000 1 4.804 -14.075 14.816 4.5679e-05
+3377 230.000 1 4.541 -14.639 14.675 9.4892e-06
+3379 231.000 1 4.438 -14.669 15.778 3.7454e-06
+3381 232.000 1 1.001 -13.564 16.527 2.4852e-08
+3383 233.000 1 -0.490 -13.657 17.776 3.0126e-07
+3385 234.000 1 -2.098 -14.187 18.158 1.5757e-05
+3387 235.000 1 -5.017 -15.420 17.933 1.0500e-07
+3389 236.000 1 -6.292 -15.123 16.706 2.4073e-07
+3391 237.000 1 -6.112 -15.765 16.373 2.3349e-08
+3393 238.000 1 -4.247 -14.418 17.009 3.9598e-07
+3395 239.000 1 -4.299 -13.763 16.898 7.1112e-06
+3397 240.000 1 -5.942 -12.110 16.253 0.000328803
+3399 241.000 1 -6.407 -11.470 19.313 3.8286e-06
+3401 242.000 1 -8.215 -12.337 18.144 4.9477e-06
+3403 243.000 1 -8.687 -11.068 17.835 3.6064e-05
+3405 244.000 1 -10.549 -10.656 18.724 0.000296142
+3407 245.000 1 -11.078 -11.594 19.238 0.000282938
+3409 246.000 1 -9.928 -11.268 19.389 7.8220e-06
+3411 247.000 1 -8.380 -9.559 21.379 0.000167633
+3413 248.000 1 -7.984 -9.030 21.912 0.000643557
+3415 249.000 1 -9.933 -8.000 19.098 6.3665e-06
+3417 250.000 1 -8.652 -8.768 20.325 6.6163e-07
+3419 251.000 1 -9.151 -7.567 21.467 0.000125014
+3421 252.000 1 -7.908 -6.796 22.724 2.2864e-07
+3423 253.000 1 -8.284 -7.245 23.557 8.3366e-10
+3425 254.000 1 -9.708 -7.109 21.539 4.2910e-08
+3427 255.000 1 -9.581 -5.598 20.725 9.8449e-08
+3429 256.000 1 -10.211 -4.624 18.912 2.0463e-07
+3431 257.000 1 -10.505 -6.322 18.539 4.0559e-09
+3433 258.000 1 -11.157 -8.903 20.687 3.3978e-08
+3435 259.000 1 -10.049 -9.465 19.832 9.0177e-09
+3437 260.000 1 -10.422 -8.708 19.563 0.000205187
+3439 261.000 1 -7.332 -5.827 19.762 0.000208351
+3441 262.000 1 -6.148 -4.775 18.861 5.0830e-05
+3443 263.000 1 -5.504 -2.924 18.672 0.000456183
+3445 264.000 1 -2.717 -2.516 17.685 1.1351e-07
+3447 265.000 1 -1.443 -1.587 16.302 2.3709e-07
+3449 266.000 1 -2.687 -2.325 14.875 1.0896e-07
+3451 267.000 1 -3.937 -2.576 14.580 4.4809e-07
+3453 268.000 1 -4.597 -2.893 14.879 1.9451e-06
+3455 269.000 1 -4.977 -5.563 14.550 8.1748e-09
+3457 270.000 1 -3.982 -5.693 13.950 3.9897e-07
+3459 271.000 1 -4.825 -7.525 14.882 1.1104e-06
+3461 272.000 1 -4.500 -9.382 14.007 8.0371e-07
+3463 273.000 1 -4.793 -6.307 14.057 0.000165308
+3465 274.000 1 -3.961 -4.910 15.986 5.6918e-05
+3467 275.000 1 -3.488 -5.379 14.656 0.000309205
+3469 276.000 1 -2.914 -3.953 13.238 9.9975e-06
+3471 277.000 1 -1.558 -3.154 13.316 5.8495e-05
+3473 278.000 1 -2.890 -2.628 14.158 0.000544119
+3475 279.000 1 -5.621 -3.617 14.639 0.000595895
+3477 280.000 1 -6.575 -4.659 15.661 0.000356327
+3479 281.000 1 -7.353 -5.714 13.655 6.1763e-05
+3481 282.000 1 -6.390 -6.204 10.552 0.00186465
+3483 283.000 1 -6.171 -6.254 9.650 3.7644e-05
+3485 284.000 1 -6.407 -6.511 8.449 2.8473e-05
+3487 285.000 1 -5.340 -7.708 6.244 0.000776944
+3489 286.000 1 -6.504 -7.746 5.888 0.000163713
+3491 287.000 1 -7.730 -7.135 6.279 5.9335e-07
+#
+#
+loop_
+_mdcif_reweighting.id
+_mdcif_reweighting.post_process_id
+_mdcif_reweighting.method
+_mdcif_reweighting.software_id
+_mdcif_reweighting.remd_type
+_mdcif_reweighting.engine
+_mdcif_reweighting.energy_source
+_mdcif_reweighting.target
+_mdcif_reweighting.target_temperature
+_mdcif_reweighting.num_states
+_mdcif_reweighting.num_sections
+_mdcif_reweighting.num_frames_read
+_mdcif_reweighting.num_frames_used
+_mdcif_reweighting.effective_sample_size
+_mdcif_reweighting.details
+1 1 MBAR 5 T-REMD amber 'rem.log Eptot (potential energy at each exchange)'
+'300 K' 300.000 6 1 1725 1725 585.835
+'section 1: steps 1-288, 6 states, 1725 samples, ESS 586, g 16.7'
+#
+#
+loop_
+_mdcif_ensemble_population.ensemble_id
+_mdcif_ensemble_population.population
+_mdcif_ensemble_population.effective_frames
+1 0.581633 363.19
+2 0.11604 61.9784
+#

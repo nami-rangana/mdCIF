@@ -99,6 +99,52 @@ def cluster_modes(coords, n_modes=3, masses=None, reference=None, selection="nam
     )
 
 
+def weighted_modes(coords, weights, n_modes=3, masses=None, reference=None,
+                   selection="name CA") -> ModeSet:
+    """:func:`cluster_modes` with frame weights (e.g. MBAR weights of reweighted replicas).
+
+    Weighted mean and covariance, C = sum_f w_f (x_f - m)(x_f - m)^T / (1 - sum_f w_f^2) with
+    normalized w (the reliability-weights estimate; equal weights give 1/(n - 1)). Computed by
+    scaling the centred rows by sqrt(w), so only the top eigenpairs are found, as in
+    :func:`cluster_modes`. Frames with zero weight are left out. ``n_frames`` stays the number
+    of frames with weight; their Kish effective number is not part of the ModeSet.
+    """
+    coords = np.asarray(coords, dtype=np.float64)
+    w = np.asarray(weights, dtype=np.float64)
+    if w.shape != (len(coords),) or np.any(w < 0) or not w.sum() > 0:
+        raise ValueError("weights must be non-negative, one per frame, not all zero")
+    keep = w > 0
+    coords, w = coords[keep], w[keep] / w[keep].sum()
+    if reference is not None:
+        coords = superpose(coords, reference)[0]
+    n_frames, n_atoms, _ = coords.shape
+    norm = 1.0 - float(np.dot(w, w))
+    if n_frames < 2 or norm <= 0:
+        raise ValueError("need at least 2 frames with weight to compute modes")
+    X = coords.reshape(n_frames, -1)
+    mw = None
+    if masses is not None:
+        mw = np.sqrt(np.repeat(np.asarray(masses, dtype=np.float64), 3))
+        X = X * mw
+    mean = w @ X
+    X = (X - mean) * np.sqrt(w)[:, None]
+    total = float(np.vdot(X, X)) / norm
+    evals, vecs = _top_eigenpairs(X, n_modes)
+    evals = np.maximum(evals / norm, 0.0)
+    if mw is not None:
+        vecs = vecs / mw
+    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    cart = evals if mw is None else evals / (vecs ** 2 @ mw ** 2)
+    vecs *= np.sign(vecs[np.arange(len(vecs)), np.abs(vecs).argmax(axis=1)])[:, None]
+    return ModeSet(
+        eigenvalues=evals, eigenvectors=vecs.reshape(len(evals), n_atoms, 3),
+        variance_fraction=evals / total,
+        method="PCA" if masses is None else "quasi-harmonic", mass_weighted=masses is not None,
+        selection=selection, n_frames=n_frames,
+        origin=mean.reshape(n_atoms, 3) / (mw.reshape(n_atoms, 3) if mw is not None else 1.0),
+        total_variance=total, cartesian_variance=cart)
+
+
 def _top_eigenpairs(X, k):
     """Largest ``k`` eigenpairs of ``X^T X`` for centred ``X`` ``(n_frames, 3N)``, largest first.
 

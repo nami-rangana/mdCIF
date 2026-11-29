@@ -1,0 +1,53 @@
+
+          -------------------------------------------------------
+          Amber 24 PMEMD                              2024
+          -------------------------------------------------------
+
+| PMEMD implementation of SANDER, Release 26
+
+|  Compiled date/time: Thu Mar 19 22:48:39 2026
+| Run on 09/29/2026 at 01:12:46
+
+|   Executable path: /opt/amber/bin/pmemd.cuda.MPI
+| Working directory: /home/user/run
+|          Hostname: node01
+
+  [-O]verwriting output
+
+File Assignments:
+|   MDIN: meld.mdin.001                                                         
+|  MDOUT: meld.mdout.001                                                        
+| INPCRD: ../meld.rst.001                                                       
+|   PARM: ../3gb1_HMR..prmtop                                                   
+| RESTRT: meld.rst.001                                                          
+|   REFC: refc                                                                  
+|  MDVEL: mdvel.000                                                             
+|   MDEN: mden.000                                                              
+|  MDCRD: meld.nc.001                                                           
+| MDINFO: meld.mdinfo.001                                                       
+|LOGFILE: logfile.000                                                           
+|  MDFRC: mdfrc.000                                                             
+
+
+ Here is the input file:
+
+Replica Exchange MELD continuation (403.65 -> 500 ns)                          
+ &cntrl                                                                        
+   irest=1, ntx=5,                          ! continue: coords + velocities + t
+   nstlim=12500, dt=0.004, numexchg=1927,    ! 50ps blocks, the exchanges left 
+   ntt=3, gamma_ln=2.0,                     ! Langevin, 2.0/ps (implicit solven
+   temp0=300.00, ig=815175,                                                    
+   ntc=2, ntf=2,                            ! SHAKE on H                       
+   ntb=0, igb=8,                            ! implicit solvent                 
+   cut=999.0, rgbmax=999.0,                                                    
+   ntpr=500, ntwx=500, ntwr=12500,                                             
+   nmropt=1, meld=1, indxf='restraints_cont.indxf',   ! MELD flags (warm-up ram
+ /                                                                             
+ &wt TYPE='END'                                                                
+ /                                                                             
+DISANG=restraints.disang                                                       
+                                                                               
+
+
+| irandom = 1, using AMBER's internal random number generator (default).
+MELD is enabled and using given NMR restraints

@@ -26,5 +26,8 @@ jobs:
       - name: Install mdcif
         run: pip install -e . --no-deps   # editable: validate.py reads docs/spec/mdcif_ext.dic
 
+      - name: Install mddbmeta (run-file parsers for mdcif.runprov / mdcif.remd; pinned, no openmm/parmed)
+        run: pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"
+
       - name: Tests (incl. PDBx + IHM + mdcif_ext validation)
         run: pytest -q

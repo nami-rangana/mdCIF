@@ -1,0 +1,47 @@
+# Drafted by `mdcif provenance ../../data/3gb1/meld --pdb 3GB1` (gb1_drafted_report.md),
+# then title, temperature_K and frames_used set by hand.
+dataset:
+  title: 'Protein G B1 domain (PDB 3GB1) folded with MELD x Amber: 300 K replica ensemble'
+  authors: []
+  trajectory_doi: ''
+  trajectory_database: ''
+  trajectory_accession: ''
+system:
+  name: Immunoglobulin G-binding protein G, B1 domain
+  source_structure: built from sequence by tleap (no starting structure)
+  reference_PDB_id: 3GB1
+  composition: Immunoglobulin G-binding protein G, B1 domain (56 residues, UniProt P06654); implicit solvent
+simulation:
+  engine: AMBER
+  engine_version: 24 (pmemd.cuda.MPI, multipmemd)
+  force_field: ff19SB
+  water_model: 'implicit: GB-Neck2 (igb=8, mbondi3 radii)'
+  ensemble: NVT
+  temperature_K: 300
+  pressure_bar: null
+  timestep_fs: 4.0
+  length_ns: 403.65
+  n_replicas: 30
+  enhanced_sampling: 'MELD: temperature + Hamiltonian replica exchange'
+  save_interval_ps: 2.0
+  details: Langevin thermostat (ntt=3, gamma_ln=2 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized
+    Born, no cutoff; hydrogen mass repartitioning (ParmEd hmassrepartition, HMR.in); exchange attempts
+    every 50 ps; temperature ladder 300.00-550.00 K over 30 rungs (geometric, TSCALE alpha 0-0.3, restraints.indxf);
+    MELD restraints (restraints.indxf, restraints.disang)
+analysis:
+  frames_used: replica 1 (300 K), 50-403.65 ns, every 10th saved frame (20 ps)
+  alignment_selection: name CA
+clustering:
+  software: ''
+  method: ''
+  feature: RMSD
+  selection: name CA
+  n_clusters: null
+  cutoff_angstrom: null
+  n_models_deposited: null
+modes:
+  method: PCA
+  selection: name CA
+  mass_weighted: false
+  n_modes: 3
+  per_cluster: true

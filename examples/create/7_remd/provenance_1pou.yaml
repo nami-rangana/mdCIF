@@ -1,0 +1,49 @@
+# 1POU MELD run of a lab member (read in place on /orange), for 7_remd.
+# Drafted by `mdcif provenance <1POU run folder> --pdb 1POU` (about 4 min there: /orange
+# opens files slowly); completed by hand: dataset.title, water_model (setup_grappa.py:
+# base force field amber14/protein.ff14SB.xml + implicit/gbn2.xml under Grappa).
+# temperature_K stays empty: the weighted build writes the target temperature.
+dataset:
+  title: 'Oct-1 POU-specific domain (PDB 1POU) folded with MELD x Grappa (OpenMM), reweighted to the restrained ensemble at 300 K (test run)'
+  authors: []
+  trajectory_doi: ''
+  trajectory_database: ''
+  trajectory_accession: ''
+system:
+  name: POU domain, class 2, transcription factor 1
+  source_structure: ''
+  reference_PDB_id: 1POU
+  composition: POU domain, class 2, transcription factor 1 (71 residues, UniProt P14859)
+simulation:
+  engine: MELD
+  engine_version: 0.6.1
+  force_field: Grappa (grappa-1.4.0)
+  water_model: 'implicit: GB-Neck2 (OpenMM implicit/gbn2.xml)'
+  ensemble: NVT
+  temperature_K: null          # set from the reweighting target (300 K)
+  pressure_bar: null
+  timestep_fs: 2.0
+  length_ns: 571.44
+  n_replicas: 30
+  enhanced_sampling: 'MELD: temperature + Hamiltonian replica exchange'
+  save_interval_ps: 28.572
+  details: MELD on OpenMM, Langevin integrator; temperature ladder 300-550 K (geometric scaler, alpha
+    0-0.3; alphas of the last stored frame); ladder adaptor EqualAcceptanceAdaptor; OpenMM_Meld plugin
+    8.0.0.dev-a780005; data store blocks of 50 steps
+analysis:
+  frames_used: null
+  alignment_selection: null
+clustering:
+  software: null
+  method: null
+  feature: null
+  selection: null
+  n_clusters: null
+  cutoff_angstrom: null
+  n_models_deposited: null
+modes:
+  method: null
+  selection: null
+  mass_weighted: null
+  n_modes: null
+  per_cluster: null

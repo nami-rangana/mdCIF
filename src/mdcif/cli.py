@@ -1,4 +1,5 @@
-"""Command-line interface: ``mdcif build | validate | info | landscape``."""
+"""Command-line interface: ``mdcif provenance | fetch | reweight | build | validate | info |
+landscape``."""
 
 from pathlib import Path
 
@@ -20,9 +21,20 @@ def _read_labels(path):
 
 @app.command()
 def build(
-    topology: Path,
-    trajectory: list[Path] = typer.Argument(..., help="One or more trajectory files (replicas)."),
-    provenance: Path = typer.Option(..., help="Provenance YAML (see examples/)."),
+    topology: Path = typer.Argument(None, help="Topology (optional with --weights)."),
+    trajectory: list[Path] = typer.Argument(
+        None, help="One or more trajectory files (replicas); optional with --weights."),
+    provenance: Path = typer.Option(None, help="Provenance YAML (see examples/)."),
+    weights: Path = typer.Option(
+        None, help="Reweighted replica-exchange frames from `mdcif reweight` (.npz): the "
+                   "build is weighted (PCA, modes, populations at the target state); "
+                   "TOPOLOGY/TRAJECTORY default to the reweighted run's."),
+    min_population: float = typer.Option(
+        0.01, help="With --weights: deposit only clusters holding at least this fraction of "
+                   "the weight."),
+    cluster_subset: int = typer.Option(
+        25000, help="With --weights: HDBSCAN runs on at most this many frames drawn by "
+                    "weight; every frame then joins its nearest drawn frame's cluster."),
     output: Path = typer.Option(Path("output.cif"), help="Output .cif or .bcif file."),
     labels: Path = typer.Option(
         None, help="Your own clustering instead of HDBSCAN: one integer label per analysed "
@@ -64,10 +76,30 @@ def build(
 ) -> None:
     """Cluster a trajectory, compute global and per-cluster modes and write an mdcif file."""
     from .pipeline import build_mdcif
-    from .provenance import load_provenance
+    from .provenance import Provenance, load_provenance
 
-    prov = load_provenance(provenance)
-    summary = build_mdcif(topology, trajectory, prov, output,
+    prov = load_provenance(provenance) if provenance else Provenance()
+    rw, extra = None, {}
+    if weights is not None:
+        from . import remd
+
+        rw = remd.load(weights)
+        changed = rw.changed_inputs()
+        if changed and not trajectory:
+            raise typer.BadParameter(
+                f"{len(changed)} input file(s) changed since `mdcif reweight` ran (e.g. "
+                f"{changed[0]}); reweight again", param_hint="--weights")
+        if start or stop is not None or step != 1 or labels:
+            raise typer.BadParameter("--weights picks the frames itself; drop --start/--stop/"
+                                     "--step/--labels", param_hint="--weights")
+        extra = {"reweighting": rw, "min_population": min_population,
+                 "cluster_subset": cluster_subset}
+    elif topology is None or not trajectory:
+        raise typer.BadParameter("give TOPOLOGY and TRAJECTORY (or --weights)",
+                                 param_hint="TOPOLOGY")
+    if provenance is None:
+        typer.echo("note: no --provenance; the file will have no dataset/system details")
+    summary = build_mdcif(topology, trajectory or None, prov, output,
                           labels=_read_labels(labels) if labels else None, method=labels_method,
                           n_pcs=n_pcs, features=features, min_cluster_size=min_cluster_size,
                           min_samples=min_samples, cluster_selection=cluster_selection,
@@ -75,8 +107,193 @@ def build(
                           stop=stop, step=step, traj_format=traj_format, n_modes=n_modes,
                           mass_weighted=mass_weighted, max_models=max_models,
                           reference=reference or prov.reference_PDB_id or None,
-                          max_projection_points=max_projection_points, anm=anm)
+                          max_projection_points=max_projection_points, anm=anm, **extra)
     typer.echo(summary.report())
+
+
+@app.command()
+def reweight(
+    paths: list[Path] = typer.Argument(
+        None, help="Run directory (Amber: groupfile + rem.log; MELD: the folder holding "
+                   "Data/), or, with --energies, the trajectory files the table refers to."),
+    output: Path = typer.Option(Path("weights.npz"), "--output", "-o",
+                                help="Where to save the weights (.npz; a .log goes next to it)."),
+    temperature: float = typer.Option(
+        None, help="T-REMD: reference temperature in K (asked for if not given)."),
+    target_state: int = typer.Option(
+        None, help="H-REMD: the state (1-based) to reweight to (asked for if not given)."),
+    sections: str = typer.Option(
+        None, help="MELD: constant-alpha sections to use, e.g. 8,9 or last3 (default: the "
+                   "last 2). Steps inside the restraint RAMP are never used."),
+    ramp_end: int = typer.Option(
+        None, help="MELD: first step at full restraint strength (default: from the setup "
+                   "script)."),
+    burn_in: str = typer.Option(
+        None, help="Steps dropped at the start of each section, or 'auto' (pymbar's "
+                   "detect_equilibration; its suggestion is printed either way). Default 0."),
+    stride: int = typer.Option(1, help="Use every n-th step."),
+    engine: str = typer.Option(
+        None, help="amber | gromacs | meld | generic (default: from the files)."),
+    energies: Path = typer.Option(
+        None, help="Table of energies for any engine (CSV/.npz; columns in docs/remd.md)."),
+    temperatures: str = typer.Option(
+        None, help="With --energies: the temperature ladder in K, comma-separated."),
+    energy_unit: str = typer.Option("kJ/mol", help="With --energies: kJ/mol | kcal/mol."),
+    topology: Path = typer.Option(None, help="Topology of the frames (default: the run's)."),
+    yes: bool = typer.Option(False, "--yes", "-y",
+                             help="Accept defaults and warnings without asking (batch jobs); "
+                                  "the reference temperature / target state must be given."),
+    quiet: bool = typer.Option(False, help="Print only the summary, not every step."),
+    report: Path = typer.Option(None, help="Print the summary of a saved .npz and stop."),
+) -> None:
+    """MBAR reweighting of a replica-exchange run (T-REMD, H-REMD, MELD) to one state.
+
+    Prints what it found, the states, pymbar's own solver log, free energies, overlap and the
+    effective number of frames, then the checks. The weights go to `mdcif build --weights`.
+    """
+    from . import remd
+    from .remd import prompt
+
+    if report is not None:
+        typer.echo(remd.load(report).report())
+        return
+    paths = list(paths or [])
+    kw = {}
+    if energies is not None:
+        kw.update(energies=energies, trajectories=paths, topology=topology,
+                  energy_unit=energy_unit,
+                  temperatures=([float(t) for t in temperatures.split(",")]
+                                if temperatures else None))
+        run_path = None
+    else:
+        if not paths:
+            raise typer.BadParameter("give the run directory (or --energies)",
+                                     param_hint="PATHS")
+        run_path = paths[0]
+        kw.update(topology=topology, trajectories=paths[1:])
+    try:
+        rw = remd.reweight(run_path, engine=engine, temperature=temperature,
+                           target_state=target_state, sections=sections, ramp_end=ramp_end,
+                           burn_in=(None if burn_in is None else burn_in if burn_in == "auto"
+                                    else int(burn_in)),
+                           stride=stride, assume_yes=yes, verbose=not quiet, **kw)
+    except (remd.ReweightError, prompt.PromptError) as exc:
+        typer.echo(f"no weights written: {exc}", err=True)
+        raise typer.Exit(2) from None
+    if quiet:
+        typer.echo(rw.report())
+    if rw.warnings and not yes:
+        try:
+            ok = prompt.ask_yes(f"{len(rw.warnings)} warning(s) above. Save the weights anyway?",
+                                out=typer.echo)
+        except prompt.PromptError:
+            typer.echo(f"no weights written: {len(rw.warnings)} warning(s); read them and "
+                       "rerun with --yes to accept", err=True)
+            raise typer.Exit(3) from None
+        if not ok:
+            raise typer.Exit(3)
+    rw.save(output)
+    typer.echo(f"wrote {output} and {output.with_suffix('.log')}")
+    typer.echo(f"next: mdcif build --weights {output} --provenance prov.yaml "
+               "--output out.cif")
+
+
+@app.command()
+def fetch(
+    accession: str = typer.Argument(
+        ..., help="MDDB entry, e.g. MD-A000GI (its reference MD), or one MD: MD-A000GI.2."),
+    out: Path = typer.Option(Path("mddb"), help="Folder for the downloads (one subfolder per "
+                                                "entry)."),
+    md: int = typer.Option(None, help="MD number, instead of the .N suffix."),
+    max_frames: int = typer.Option(10000, help="Download at most this many frames (every k-th "
+                                               "frame of the MD)."),
+    selection: str = typer.Option("protein and not _H", help="Atoms to download, in NGL syntax "
+                                  "(applied by the MDDB server; default: protein heavy atoms)."),
+    provenance: Path = typer.Option(None, help="Where to write the provenance YAML (default: "
+                                               "next to the trajectory)."),
+) -> None:
+    """Download one MD of an MDDB entry and draft its provenance YAML from the metadata."""
+    from .mddb import fetch as fetch_mddb
+
+    try:
+        dl = fetch_mddb(accession, out, md=md, max_frames=max_frames, selection=selection,
+                        provenance=provenance, verbose=True)
+    except KeyError as exc:
+        raise typer.BadParameter(exc.args[0], param_hint="ACCESSION") from None
+    typer.echo(dl.report())
+    typer.echo(f"next: mdcif build {dl.topology} {dl.trajectory} --provenance "
+               f"{dl.provenance_path} --output {dl.accession.split('.')[0]}.cif")
+
+
+@app.command("provenance")
+def provenance_cmd(
+    paths: list[Path] = typer.Argument(
+        None, help="Run directory and/or run files (any mix); optional with --pdb/--mddb."),
+    pdb: str = typer.Option(
+        None, help="PDB ID of the simulated molecule: fills system (reference_PDB_id, name, "
+                   "composition) from the RCSB PDB, after checking the simulated sequence, and "
+                   "lists MDDB simulations and PDB-IHM entries of the same protein."),
+    mddb: str = typer.Option(
+        None, help="MDDB accession, if this trajectory is held by the MDDB: fills dataset "
+                   "(authors, database, accession) and what the run files do not give."),
+    related: bool = typer.Option(True, help="List MDDB / PDB-IHM entries of the same protein "
+                                            "(with --pdb)."),
+    output: Path = typer.Option(Path("provenance.yaml"), "--output", "-o",
+                                help="Provenance YAML to write."),
+    report: Path = typer.Option(
+        None, help="Report with the source and confidence of every value: .md or .json "
+                   "(default: <output>_report.md)."),
+    engine: str = typer.Option(None, help="amber | gromacs | namd | openmm | meld (default: "
+                                          "recognised from the files)."),
+    exclude: list[str] = typer.Option(None, help="Skip files/folders matching this glob "
+                                                 "(repeatable), e.g. --exclude '100cont'."),
+    max_depth: int = typer.Option(4, help="How deep to look into sub-folders."),
+    force: bool = typer.Option(False, help="Overwrite existing output files."),
+) -> None:
+    """Draft a provenance YAML from the files an MD run wrote and public databases.
+
+    The simulation block comes from the run's own files (control files, logs, topologies,
+    trajectories), never guessed: unknown values stay empty, conflicts are left empty or
+    flagged. Python scripts are read statically and never run; pickles are never loaded.
+    With --pdb / --mddb the dataset and system blocks are filled from the RCSB PDB and the
+    MDDB (only public accessions are sent). Values are printed as they are found.
+    """
+    from .autoprov import draft
+    from .runprov import ExtractionError
+
+    if not paths and not pdb and not mddb:
+        raise typer.BadParameter("give run files, --pdb or --mddb", param_hint="PATHS")
+    report = report or output.with_name(output.stem + "_report.md")
+    existing = [str(p) for p in (output, report) if p.exists()]
+    if existing and not force:
+        raise typer.BadParameter(f"{', '.join(existing)} exists (use --force to overwrite)",
+                                 param_hint="--output/--report")
+    try:
+        d = draft(paths or None, pdb=pdb, mddb=mddb, engine=engine, max_depth=max_depth,
+                  exclude=exclude or (), related=related, echo=typer.echo)
+    except FileNotFoundError as exc:
+        raise typer.BadParameter(str(exc), param_hint="PATHS") from None
+    except KeyError as exc:
+        raise typer.BadParameter(exc.args[0], param_hint="--pdb/--mddb") from None
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--engine") from None
+    except ExtractionError as exc:
+        typer.echo(f"no provenance written: {exc}", err=True)
+        inv = exc.inventory
+        if inv is not None:
+            known = [f for f in inv.files if f.claims]
+            typer.echo(f"  {len(inv.files)} files scanned, {len(known)} recognised:", err=True)
+            for f in known[:20]:
+                b = f.best
+                typer.echo(f"    {f.rel}: {b.engine} {b.format}", err=True)
+            if len(known) > 20:
+                typer.echo(f"    ... {len(known) - 20} more", err=True)
+        if exc.choice is not None and exc.choice.ambiguous:
+            typer.echo("  choose one with --engine, or pass only that run's files", err=True)
+        raise typer.Exit(2) from None
+    d.write_yaml(output, report_name=report.name)
+    d.write_report(report)
+    typer.echo(f"wrote {output} and {report}")
 
 
 @app.command()
@@ -113,6 +330,12 @@ def info(path: Path) -> None:
     if g is not None:
         typer.echo(f"  global: {g.n_modes} {g.method} modes of {g.n_frames} frames on "
                    f"{len(g.atom_indices)} atoms, var% {_var(g)}")
+    r = data.reweighting
+    if r:
+        typer.echo(f"  reweighting: {r.get('method')} ({r.get('remd_type', '')}) to "
+                   f"{r.get('target', '?')}, {r.get('num_frames_used', '?')} frames from "
+                   f"{r.get('num_states', '?')} states, ESS "
+                   f"{r.get('effective_sample_size', float('nan')):.0f}")
     p = data.projection
     if p is not None:
         noise = (p["model_id"] == 0).mean()
@@ -125,6 +348,9 @@ def info(path: Path) -> None:
         line = f"  model {model._id}: {model.name}, {n_atoms} atoms"
         if e is not None:
             line += f", {e.num_models} frames, precision {e.precision:.2f} A"
+        if int(model._id) in data.populations:
+            pop, eff = data.populations[int(model._id)]
+            line += f", {100 * pop:.1f}% weighted (ESS {eff:.0f})"
         ms = data.mode_sets.get(int(model._id))
         if ms is not None:
             line += (f", {ms.n_modes} {ms.method} modes on {len(ms.atom_indices)} atoms, "
@@ -140,12 +366,14 @@ def landscape(
     output: Path = typer.Option(None, help="Image file (default: <file>_landscape.png)."),
     reference: str = typer.Option(
         None, help="Also project the models of a PDB entry (ID or mmCIF file) onto the PCs."),
+    unweighted: bool = typer.Option(
+        False, help="Reweighted files: show the raw sampling instead of shading by weight."),
 ) -> None:
     """Plot the frames on global PCs 1-3, coloured by cluster, from the file alone."""
     from .plot import plot_landscape
 
     out = output or path.with_name(path.stem + "_landscape.png")
-    plot_landscape(path, out, reference=reference)
+    plot_landscape(path, out, reference=reference, unweighted=unweighted)
     typer.echo(f"wrote {out}")
 
 

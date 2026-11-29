@@ -1,8 +1,11 @@
 # Creating mdCIF files: tutorials
 
-Four notebooks, all on the same simulation: the protein G B1 domain (GB1, 56 residues) folded
-with MELD × Amber, written as an edited copy of the PDB entry 3GB1. Start with `1_basic`;
-the others are short and assume you have run it.
+Seven notebooks. Most use the same simulation: the protein G B1 domain (GB1, 56 residues) folded
+with MELD × Amber, written as an edited copy of the PDB entry 3GB1. The fifth starts from a
+published simulation of GB1 in the MDDB instead, the sixth drafts `provenance.yaml` from the
+GB1 run's own files and the PDB entry, and the seventh pools every replica of two
+replica-exchange runs by reweighting them. Start with `1_basic`; the others are short and
+assume you have run it.
 
 | Folder | What you learn | Runs in |
 |---|---|---|
@@ -10,6 +13,9 @@ the others are short and assume you have run it.
 | [`2_custom_clustering/`](2_custom_clustering/2_custom_clustering.ipynb) | your own clustering instead of HDBSCAN: a scikit-learn-style estimator (a Gaussian mixture) or labels made anywhere (here an RMSD rule) | < 1 min |
 | [`3_cli/`](3_cli/3_cli.ipynb) | the same from a terminal: `mdcif build`, `info`, `validate`, `landscape`, and the main options | ~1 min |
 | [`4_massweighted_heavy_atoms/`](4_massweighted_heavy_atoms/4_massweighted_heavy_atoms.ipynb) | all C, N and O atoms instead of Cα, and mass-weighted (quasi-harmonic) modes for each state; what changes in the file; the same with `mdcif build --selection ... --mass-weighted` | < 1 min |
+| [`5_mddb/`](5_mddb/5_mddb.ipynb) | a published simulation from the [MDDB](https://mddbr.eu) (MD-A000GI: GB1, 1 µs, explicit water): `mddb.fetch` / `mdcif fetch` downloads it (strided, heavy atoms) and **writes `provenance.yaml` from the entry's metadata**; which field comes from where; the file as an edited copy of 2GB1; the same with `mdcif fetch` + `mdcif build` | ~3 min the first time (download), then < 1 min |
+| [`6_provenance/`](6_provenance/6_provenance.ipynb) | **`provenance.yaml` filled in for you**: `draft(RUN, pdb="3GB1")` / `mdcif provenance RUN --pdb 3GB1` on the GB1 run folder, shown as a table that fills in live: `simulation` from the run files, `system` from the PDB entry (sequence checked), related MDDB / PDB-IHM entries listed; what you still fill in; the YAML into `mdcif build`; AMBER, GROMACS, NAMD and OpenMM runs (Fig. 1) and the files to keep for each program | < 1 min (compute node; needs internet) |
+| [`7_remd/`](7_remd/7_remd.ipynb) | **every replica of a replica-exchange run, reweighted to one target state** (MBAR, pymbar's log shown): `remd.reweight` / `mdcif reweight` on an Amber T-REMD run of villin (2F4K; the target temperature is asked for, here given), where the weight comes from, the weighted build (populations = shares of the weight), a check against the 300 K frames alone, what the file adds; a MELD × OpenMM run of 1POU (sections of constant α, the RAMP, the restrained ensemble at 300 K); the same with `mdcif reweight` + `mdcif build --weights` | ~3 min (compute node; 1POU read in place on `/orange`) |
 
 Each folder holds its notebook, its `provenance.yaml` (the run conditions that go into the file)
 and everything the notebook writes:
@@ -19,6 +25,12 @@ and everything the notebook writes:
 2_custom_clustering/   gb1_gmm.cif, gb1_rmsd.cif, labels_rmsd.txt, figures/ (Fig. 1)
 3_cli/                 gb1.cif, gb1_landscape.png, gb1_leaf.bcif, gb1_labels.cif
 4_massweighted_heavy_atoms/   gb1_heavy_mw.cif
+5_mddb/                provenance.yaml (written by mdcif fetch), gb1_mddb.cif, figures/ (Fig. 1)
+6_provenance/          gb1_drafted.yaml + gb1_drafted_report.md (written by mdcif provenance),
+                       provenance.yaml (the draft, completed), gb1_auto.cif, figures/ (Fig. 1)
+7_remd/                provenance.yaml (villin), provenance_1pou.yaml, villin_300K_weights.npz/.log,
+                       villin_300K.cif, 1pou_weights.npz/.log, 1pou_meld.cif,
+                       villin_cli.npz/.log/.cif, figures/ (Figs. 1-2)
 ```
 
 The `--labels` example in `3_cli` reads `../2_custom_clustering/labels_rmsd.txt`, so run 2
@@ -36,8 +48,20 @@ citations; the 32 NMR models are replaced by the MD cluster medoids, superposed 
 ## Data (not committed)
 
 ```
-examples/data/3gb1/meld/   3gb1_HMR.prmtop, meld.nc.001 (replica 1 = 300 K, 2 GB), run inputs
+examples/data/3gb1/meld/   3gb1_HMR.prmtop, meld.nc.001 (replica 1 = 300 K, 2 GB), run inputs;
+                           for 6_provenance also the run's leap.log, meld.mdout.001 (169 MB),
+                           meld.mdinfo.001, rem.log (20 MB), all 30 meld.mdin.NNN, restraints.disang
+examples/data/mddb/        downloaded by 5_mddb (MD-A000GI/md1.pdb, md1.xtc, md1.json; 17 MB)
+examples/data/2f4k/trem/   for 7_remd: villin T-REMD (sander, 6 replicas at 300-345 K, 292 ps):
+                           2f4k.prmtop, remd.groupfile, remd.mdin.001-006, rem.log,
+                           remd.nc.001-006 (4 MB each), remd.mdout.001-006 (27 MB in all)
 ```
+
+`7_remd` also reads a MELD × OpenMM run of 1POU in place (another lab member's, read only):
+`/orange/alberto.perezant/imesh.ranaweera/test_softwares/test_grappa/systems/1POU`.
+
+`6_provenance` also reads the short GROMACS, NAMD, OpenMM and sander runs in
+`tests/data/runprov/`, which are in the repository.
 
 3GB1 itself is downloaded from RCSB on first use and cached in `~/.cache/mdcif/pdb`. In Amber
 MELD runs each `meld.nc.NNN` holds one condition (constant `temp0` / `remd_indices`), so replica
@@ -55,6 +79,10 @@ export PYTHONPATH=            # the Amber module's python3.12 site-packages leak
 cd examples/create/1_basic
 jupyter nbconvert --to notebook --execute --inplace 1_basic.ipynb
 ```
+
+`5_mddb` needs internet (the MDDB, and RCSB for 2GB1). It is light (10,000 frames of 56 Cα
+atoms), so a login node is fine for it; most of its first run is the MDDB server cutting the
+trajectory (about 3 min).
 
 The whole of `1_basic` as one command (from `examples/create/1_basic/`):
 

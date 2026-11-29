@@ -1,0 +1,62 @@
+{
+ "kind": "openmm_meld",
+ "source_run": "/blue/alberto.perezant/t.desilva/mdcif/scratch/remd_src/meld",
+ "made_by": "tests/make_meld_fixture.sh (MELD 0.6.1, OpenMM 7.7, Reference platform)",
+ "n_replicas": 6,
+ "n_atoms": 103,
+ "n_steps_stored": 200,
+ "ramp_end": 20,
+ "sections": [
+  [
+   1,
+   20
+  ],
+  [
+   20,
+   40
+  ],
+  [
+   40,
+   80
+  ],
+  [
+   80,
+   160
+  ],
+  [
+   160,
+   201
+  ]
+ ],
+ "not_copied": "velocities; Data/*.dat (pickles); trajectory.pdb after its first model",
+ "sha256": {
+  "Data/Blocks/block_000000.nc": "6dc5d788cacae07ec67e1f0ef89a63c94e5adddf8b80939537ba6f1db6329246",
+  "Data/Blocks/block_000001.nc": "91a304d7291fc4f3f05940391203ac4c40a1f4cc8dfda4a35c4dcc3742d94505",
+  "Data/Blocks/block_000002.nc": "df76a554c6bf761868219f012b8e64199f550d939ff19cb3df5246dfe168d493",
+  "Data/Blocks/block_000003.nc": "7fb85127b40e90bfd664a7c43f91619d71193cfdc60807573d8274ad067e8e1a",
+  "Data/Blocks/block_000004.nc": "64f94e221cf36487d9a6aa4db06118337afbe2724a2f8c7ef0e1585f16b0c69c",
+  "Data/Blocks/block_000005.nc": "52fead45770c5b1f24e5ad097bea434f80254dffd48cce2dcb8bd5bdbbe3cad4",
+  "Data/Blocks/block_000006.nc": "6121c77606ea790690760b6ca415cbfd49043cac8fe032d6c5a7760c388bf882",
+  "Data/Blocks/block_000007.nc": "accdffacf74f1d2e3512c37ca987dcc101951fd9f99cefc972437026bbd0f36f",
+  "Data/Blocks/block_000008.nc": "1651c3ab450c0db8cd1cff82f16179dddf72322c3a6f2592121d61485f78f0ac",
+  "Data/Blocks/block_000009.nc": "8eb106921724aa585a9e96588d5b50d253d72013c75c694566c7c99595c925d4",
+  "Data/Blocks/block_000010.nc": "68e45523f9f9ab7668756ad114998fb78a8be4194d9d13681ba24815d4c7c6f2",
+  "Data/trajectory.pdb": "6c0f2ee26766f084b902fca2c24c2e1899f3938dd8aa2539b8aca83ed4b9de4d",
+  "setup_meld.py": "dfd74e053562d4a0b6d5ad32fad5274b3a33af364b3a952466ed7b9ab60fe9af"
+ },
+ "sizes": {
+  "Data/Blocks/block_000000.nc": 308282,
+  "Data/Blocks/block_000001.nc": 323504,
+  "Data/Blocks/block_000002.nc": 326413,
+  "Data/Blocks/block_000003.nc": 377257,
+  "Data/Blocks/block_000004.nc": 380652,
+  "Data/Blocks/block_000005.nc": 383899,
+  "Data/Blocks/block_000006.nc": 410930,
+  "Data/Blocks/block_000007.nc": 413603,
+  "Data/Blocks/block_000008.nc": 440258,
+  "Data/Blocks/block_000009.nc": 444301,
+  "Data/Blocks/block_000010.nc": 182590,
+  "Data/trajectory.pdb": 5688,
+  "setup_meld.py": 2128
+ }
+}

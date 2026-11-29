@@ -1,0 +1,9 @@
+T-REMD of 2F4K in GB (igb=5), no restraints -- mdcif test-fixture source
+ &cntrl
+   imin=0, irest=0, ntx=1,
+   nstlim=500, dt=0.002, numexchg=400,
+   ntt=3, gamma_ln=1.0, temp0=308.5, tempi=308.5, ig=52317,
+   ntc=2, ntf=2,
+   ntb=0, igb=5, cut=999.0, rgbmax=999.0, saltcon=0.0,
+   ntpr=250, ntwx=250, ntwr=500, ioutfm=1,
+ /

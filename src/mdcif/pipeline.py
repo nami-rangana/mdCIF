@@ -23,8 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .clustering import ClusterResult, clusters_from_labels, hdbscan_labels
-from .modes import ModeSet, anm_modes, cluster_modes, cumulative_overlap, project
+from .clustering import ClusterResult, clusters_from_labels, hdbscan_labels, hdbscan_subset
+from .modes import ModeSet, anm_modes, cluster_modes, cumulative_overlap, project, weighted_modes
 from .provenance import Provenance
 from .reference import load_reference, match_chains, reference_coordinates
 from .trajectory import apply_transform, element_masses, load_universe, read_frames, superpose
@@ -51,10 +51,17 @@ class Trajectory:
     ref_centre: np.ndarray
     global_modes: ModeSet         # PCA of all analysed frames (with origin)
     projections: np.ndarray       # (n, n_global_modes) coordinates on the global modes, angstrom
+    weights: np.ndarray | None = None       # (n,) MBAR weights (sum 1) of reweighted frames
+    frame_labels: np.ndarray | None = None  # (n,) where each frame came from (replica, step)
+    reweighting: object | None = None       # mdcif.remd.ReweightResult behind ``weights``
 
     @property
     def n_frames(self):
         return len(self.frames)
+
+    @property
+    def weighted(self):
+        return self.weights is not None
 
     def deposit_coordinates(self, i):
         """Coordinates of the deposited atoms in analysed frame ``i``, in the common frame."""
@@ -65,6 +72,8 @@ class Trajectory:
     def frame_label(self, i):
         """'frame N' or 'replica R frame N' (1-based R, 0-based N), plus the time if known."""
         frame, time_ps = int(self.frames[i]), self.times[i]
+        if self.frame_labels is not None and self.frame_labels[i]:
+            return str(self.frame_labels[i])
         label = f"frame {frame}"
         readers = getattr(self.universe.trajectory, "readers", None)
         if readers and len(readers) > 1:
@@ -81,9 +90,17 @@ class Trajectory:
 
 def load_trajectory(topology, trajectories, *, selection="name CA",
                     deposit_selection=DEFAULT_DEPOSIT_SELECTION, start=0, stop=None, step=1,
-                    n_global_modes=3, traj_format=None) -> Trajectory:
-    """Read, superpose and run the global PCA (``n_global_modes`` kept, at least 3)."""
-    u = load_universe(topology, trajectories, format=traj_format)
+                    n_global_modes=3, traj_format=None, frames=None, weights=None,
+                    frame_labels=None, universe=None) -> Trajectory:
+    """Read, superpose and run the global PCA (``n_global_modes`` kept, at least 3).
+
+    ``frames``: explicit 0-based frame indices instead of ``start:stop:step``. ``weights``: one
+    per frame (e.g. MBAR weights from :mod:`mdcif.remd`): the superposition reference, the
+    global PCA and everything downstream are then weighted. ``universe``: an MDAnalysis
+    Universe to use instead of reading ``topology`` / ``trajectories``.
+    """
+    u = universe if universe is not None else load_universe(topology, trajectories,
+                                                             format=traj_format)
     analysis = u.select_atoms(selection)
     deposit = u.select_atoms(deposit_selection)
     if len(deposit) == 0:
@@ -92,17 +109,33 @@ def load_trajectory(topology, trajectories, *, selection="name CA",
     missing = [ix for ix in analysis.ix if ix not in position]
     if missing:
         raise ValueError(f"{len(missing)} analysis atoms are not in the deposit selection")
-    raw, frames, times = read_frames(u, selection, start, stop, step)
-    # Global alignment on the average structure (frame 0 first, then the mean).
-    aligned = superpose(raw, raw[0])[0]
-    aligned, rot, centres, ref_centre = superpose(raw, aligned.mean(axis=0))
-    # Plain Cartesian PCA, never mass-weighted, so that projections are well defined.
-    global_modes = cluster_modes(aligned, n_modes=max(3, n_global_modes), selection=selection)
+    raw, frames, times = read_frames(u, selection, start, stop, step, frames=frames)
+    if weights is not None:
+        w = np.asarray(weights, dtype=np.float64)
+        if w.shape != (len(frames),) or np.any(w < 0) or not w.sum() > 0:
+            raise ValueError(f"need one non-negative weight per frame ({len(frames)})")
+        w = w / w.sum()
+        # weighted mean as the reference: from the heaviest frame, then twice the mean
+        aligned = superpose(raw, raw[int(np.argmax(w))])[0]
+        for _ in range(2):
+            aligned, rot, centres, ref_centre = superpose(raw, np.tensordot(w, aligned, 1))
+        global_modes = weighted_modes(aligned, w, n_modes=max(3, n_global_modes),
+                                      selection=selection)
+    else:
+        w = None
+        # Global alignment on the average structure (frame 0 first, then the mean).
+        aligned = superpose(raw, raw[0])[0]
+        aligned, rot, centres, ref_centre = superpose(raw, aligned.mean(axis=0))
+        # Plain Cartesian PCA, never mass-weighted, so that projections are well defined.
+        global_modes = cluster_modes(aligned, n_modes=max(3, n_global_modes),
+                                     selection=selection)
     return Trajectory(universe=u, analysis=analysis, deposit=deposit,
                       mode_atoms=np.array([position[ix] for ix in analysis.ix]),
                       selection=selection, frames=frames, times=times, raw=raw,
                       aligned=aligned, rotations=rot, centres=centres, ref_centre=ref_centre,
-                      global_modes=global_modes, projections=project(aligned, global_modes))
+                      global_modes=global_modes, projections=project(aligned, global_modes),
+                      weights=w, frame_labels=(None if frame_labels is None
+                                               else np.asarray(frame_labels, dtype=str)))
 
 
 def _software_of(obj):
@@ -129,7 +162,7 @@ def _changed_params(estimator):
 
 def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features="pca",
             method=None, software=None, details="", min_cluster_size=None, min_samples=None,
-            cluster_selection="eom") -> ClusterResult:
+            cluster_selection="eom", subset=25000, seed=0) -> ClusterResult:
     """Cluster the frames of ``traj``; use any clustering you prefer.
 
     - default: HDBSCAN (scikit-learn) on PCs 1..``n_pcs`` (``min_cluster_size``,
@@ -142,6 +175,10 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
     ``method`` names the algorithm in the file (default: the estimator's class
     name); well-known names get the matching IHM clustering method. ``software``
     (a name, or ``(name, version, url)``) names the tool that made ``labels``.
+
+    Weighted frames (``traj.weights``): the built-in HDBSCAN runs on at most ``subset``
+    frames drawn in proportion to their weight (``seed``) and every frame takes the label of
+    its nearest drawn frame; populations are summed weights and clusters are ordered by them.
     """
     if features not in ("pca", "cartesian"):
         raise ValueError(f"features must be 'pca' or 'cartesian', not {features!r}")
@@ -161,7 +198,12 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
             raise ValueError("give either clusterer or labels, not both")
         method = method or "user-supplied labels"
     elif clusterer is None:
-        labels, params = hdbscan_labels(X, min_cluster_size, min_samples, cluster_selection)
+        if traj.weights is not None:
+            labels, params = hdbscan_subset(X, traj.weights, subset, seed, min_cluster_size,
+                                            min_samples, cluster_selection)
+        else:
+            labels, params = hdbscan_labels(X, min_cluster_size, min_samples,
+                                            cluster_selection)
         method = "HDBSCAN"
         software = ("scikit-learn", metadata.version("scikit-learn"), "https://scikit-learn.org")
     else:
@@ -175,7 +217,8 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
     return clusters_from_labels(traj.aligned, labels, method=method, feature=feature,
                                 ihm_feature=ihm_feature, software=software, details=details,
                                 params={**params, **({"n_pcs": n_pcs} if features == "pca"
-                                                     else {})})
+                                                     else {})},
+                                weights=traj.weights)
 
 
 @dataclass
@@ -203,8 +246,10 @@ class BuildSummary:
             lines.append("  global PCA var% " + "/".join(f"{100 * v:.0f}"
                                                         for v in g.variance_fraction)
                          + f" (cum {100 * g.cumulative_variance_fraction[-1]:.0f}%)")
+        noise = "of the weight" if c.weighted else ""
         lines.append(f"  clustering: {c.details}, {c.n_clusters} clusters"
-                     + (f", noise {100 * c.noise_fraction:.1f}%" if c.noise_fraction else ""))
+                     + (f", noise {100 * c.noise_fraction:.1f}% {noise}".rstrip()
+                        if c.noise_fraction else ""))
         if self.n_models < c.n_clusters:
             lines.append(f"  deposited the {self.n_models} most populated clusters")
         total = len(c.labels)
@@ -219,8 +264,13 @@ class BuildSummary:
                    if self.reference_rmsd else "")
             medoid = (self.frame_labels[i] if self.frame_labels
                       else f"frame {c.representatives[i]}")
-            lines.append(f"  model {i + 1}: {c.populations[i]:5d} frames "
-                         f"({100 * c.populations[i] / total:4.1f}%), medoid {medoid}, "
+            if c.weighted:
+                pop = (f"{100 * c.weighted_population[i]:4.1f}% at the target (ESS "
+                       f"{c.effective_frames[i]:.0f}, {c.populations[i]} frames)")
+            else:
+                pop = (f"{c.populations[i]:5d} frames "
+                       f"({100 * c.populations[i] / total:4.1f}%)")
+            lines.append(f"  model {i + 1}: {pop}, medoid {medoid}, "
                          f"precision {c.precision[i]:.2f} A{ref}, {modes}{anm}")
         if self.timings:
             lines.append("  timings: " + ", ".join(f"{k} {v:.1f}s"
@@ -234,6 +284,53 @@ def _subsample(n, max_points):
     return np.unique(np.linspace(0, n - 1, max_points).round().astype(int))
 
 
+def _weighted_subsample(weights, max_points, seed=0):
+    """Frames drawn without replacement in proportion to their weight (all if they fit)."""
+    pool = np.flatnonzero(weights > 0)
+    if max_points is None or len(pool) <= max_points:
+        return pool
+    rng = np.random.default_rng(seed)
+    return np.sort(rng.choice(pool, size=max_points, replace=False,
+                              p=weights[pool] / weights[pool].sum()))
+
+
+def _reweighting_record(rw, traj, clusters):
+    """What the file says about the reweighting (``_mdcif_reweighting``)."""
+    params = clusters.params
+    sub = (f"; HDBSCAN on {params['subset']} frames drawn by weight (seed {params['seed']}), "
+           "every frame labelled by its nearest drawn frame" if "subset" in params else "")
+    ess = float(traj.weights.sum() ** 2 / np.dot(traj.weights, traj.weights))
+    if rw is None:
+        return {"method": "user-supplied weights", "software": None, "remd_type": None,
+                "engine": None, "energy_source": None, "target": None,
+                "target_temperature": None, "num_states": None, "num_sections": None,
+                "num_frames_read": None, "num_frames_used": traj.n_frames,
+                "effective_sample_size": ess, "details": sub.lstrip("; ") or None}
+    try:
+        version = metadata.version("pymbar")
+    except metadata.PackageNotFoundError:
+        version = None
+    secs = "; ".join(
+        f"section {r.index + 1}: steps {r.first_step}-{r.stop_step - 1}"
+        + (f" (burn-in {r.burn_in})" if r.burn_in else "")
+        + f", {len(r.states)} states, {r.n_samples} samples, ESS {r.ess:.0f}, g {r.g:.1f}"
+        + (f", share {r.coefficient:.3f}" if len(rw.sections) > 1 else "")
+        for r in rw.sections)
+    ramp = (f"; restraint RAMP ends at step {rw.ramp_end}, earlier steps not used"
+            if rw.kind == "MELD" and rw.ramp_end is not None else "")
+    mix = ("; sections combined with shares proportional to ESS/g"
+           if len(rw.sections) > 1 else "")
+    states = {k for r in rw.sections for g in r.groups for k in g}
+    return {"method": "MBAR", "software": ("pymbar", version,
+                                            "https://github.com/choderalab/pymbar"),
+            "remd_type": rw.kind, "engine": rw.engine, "energy_source": rw.energy_source,
+            "target": rw.target["label"], "target_temperature": rw.target_temperature,
+            "num_states": len(states), "num_sections": len(rw.sections),
+            "num_frames_read": int(sum(r.n_samples for r in rw.sections)),
+            "num_frames_used": traj.n_frames, "effective_sample_size": ess,
+            "details": f"{secs}{ramp}{mix}{sub}"}
+
+
 def _rigid(ms, r, centre, ref_centre):
     """Copy of a ModeSet moved by a rigid transform (the input is left untouched)."""
     if ms is None:
@@ -244,7 +341,8 @@ def _rigid(ms, r, centre, ref_centre):
 
 def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Provenance, *,
                n_modes=None, mass_weighted=None, max_models=None, min_cluster_frames=None,
-               reference=None, max_projection_points=5000, anm=False) -> BuildSummary:
+               reference=None, max_projection_points=5000, anm=False, min_population=None,
+               reweighting=None) -> BuildSummary:
     """Write ``traj`` + ``clusters`` to ``output`` (.cif or .bcif).
 
     ``reference`` is a PDB ID or PDBx/mmCIF file of an experimental structure of
@@ -252,13 +350,41 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     caps the frames stored in ``_mdcif_projection`` (``0`` stores none); ``anm``
     reports the cumulative overlap of each cluster's modes with the 10 lowest
     ANM modes of its medoid.
+
+    Weighted frames (``traj.weights``, from :mod:`mdcif.remd`): clusters holding less than
+    ``min_population`` of the weight (default 0.01) are not deposited, cluster modes are
+    weighted and need ``min_cluster_frames`` effective frames, the stored projection rows
+    are drawn by weight, and the file records the reweighting (``reweighting``, default
+    ``traj.reweighting``) and the target temperature.
     """
     t = {}
     t0 = time.perf_counter()
     n_modes = n_modes or provenance.modes.n_modes or 3
     if mass_weighted is None:
         mass_weighted = provenance.modes.mass_weighted
+    weighted = traj.weights is not None
     n_models = clusters.n_clusters if not max_models else min(max_models, clusters.n_clusters)
+    rw_record = None
+    if weighted:
+        if not clusters.weighted:
+            raise ValueError("weighted frames need weighted clusters (pipeline.cluster on the "
+                             "same Trajectory)")
+        min_pop = 0.01 if min_population is None else min_population
+        n_dep = int(np.sum(clusters.weighted_population >= min_pop))
+        if n_dep == 0:
+            raise ValueError(f"no cluster holds {min_pop:.0%} of the weight")
+        n_models = min(n_models, n_dep)
+        rw = reweighting if reweighting is not None else traj.reweighting
+        rw_record = _reweighting_record(rw, traj, clusters)
+        if rw is not None:
+            sim = dataclasses.replace(provenance.simulation)
+            if rw.target_temperature is not None:
+                sim.temperature_K = float(rw.target_temperature)
+            if (sim.enhanced_sampling or "none").lower() == "none":
+                sim.enhanced_sampling = "MELD" if rw.kind == "MELD" else rw.kind
+            if (sim.n_replicas or 1) <= 1:
+                sim.n_replicas = len(rw.sections[-1].states)
+            provenance = dataclasses.replace(provenance, simulation=sim)
     reps = clusters.representatives[:n_models]
     model_coords = np.array([traj.deposit_coordinates(f) for f in reps])
     masses = element_masses(traj.analysis) if mass_weighted else None  # not HMR masses
@@ -266,12 +392,21 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     mode_sets, overlaps = [], []
     for c, f in enumerate(reps):
         members = clusters.members(c)
-        if len(members) < min_frames:
+        if weighted:
+            wc = traj.weights[members]
+            enough = wc.sum() > 0 and wc.sum() ** 2 / np.dot(wc, wc) >= min_frames
+        else:
+            enough = len(members) >= min_frames
+        if not enough:
             mode_sets.append(None)
             overlaps.append(None)
             continue
-        ms = cluster_modes(traj.raw[members], n_modes=n_modes, masses=masses,
-                           reference=traj.aligned[f], selection=traj.selection)
+        if weighted:
+            ms = weighted_modes(traj.raw[members], wc, n_modes=n_modes, masses=masses,
+                                reference=traj.aligned[f], selection=traj.selection)
+        else:
+            ms = cluster_modes(traj.raw[members], n_modes=n_modes, masses=masses,
+                               reference=traj.aligned[f], selection=traj.selection)
         mode_sets.append(ms)
         overlaps.append(cumulative_overlap(ms, anm_modes(traj.aligned[f], max(n_modes, 10)))
                         if anm else None)
@@ -306,13 +441,16 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     labels = [traj.frame_label(f) for f in reps]
     projection = None
     if max_projection_points != 0:
-        keep = _subsample(traj.n_frames, max_projection_points)
+        keep = (_weighted_subsample(traj.weights, max_projection_points) if weighted
+                else _subsample(traj.n_frames, max_projection_points))
         projection = {"frames": traj.frames[keep], "times": traj.times[keep],
                       "labels": clusters.labels[keep], "coords": traj.projections[keep, :3]}
+        if weighted:
+            projection["weights"] = traj.weights[keep] / traj.weights[keep].sum()
     write_mdcif(output, traj.deposit, model_coords, clusters, mode_sets, provenance,
                 traj.mode_atoms, n_frames_analysed=traj.n_frames, frame_labels=labels,
                 global_modes=global_modes, projection=projection, reference=ref,
-                reference_rmsd=ref_rmsd)
+                reference_rmsd=ref_rmsd, reweighting=rw_record)
     t["write"] = time.perf_counter() - t0
     return BuildSummary(output=Path(output), n_frames=traj.n_frames,
                         n_analysis_atoms=len(traj.analysis), n_deposited_atoms=len(traj.deposit),
@@ -326,19 +464,30 @@ def build_mdcif(topology, trajectories, provenance: Provenance, output, *, clust
                 labels=None, selection=None, deposit_selection=DEFAULT_DEPOSIT_SELECTION,
                 start=0, stop=None, step=1, traj_format=None, n_pcs=3, features="pca",
                 method=None, min_cluster_size=None, min_samples=None, cluster_selection="eom",
-                **save_kwargs) -> BuildSummary:
+                reweighting=None, cluster_subset=25000, **save_kwargs) -> BuildSummary:
     """All three steps: :func:`load_trajectory`, :func:`cluster`, :func:`save_mdcif`.
 
     ``labels`` (one per analysed frame, after ``start:stop:step``) or
     ``clusterer`` replace the built-in HDBSCAN; ``save_kwargs`` go to
-    :func:`save_mdcif`.
+    :func:`save_mdcif`. ``reweighting``: a :class:`mdcif.remd.ReweightResult` (or its saved
+    .npz): the frames it weighted are read (``topology`` / ``trajectories`` default to the
+    run's) and the build is weighted; ``cluster_subset`` caps the frames HDBSCAN sees then.
     """
     t = {}
     t0 = time.perf_counter()
-    traj = load_trajectory(topology, trajectories,
-                           selection=selection or provenance.modes.selection or "name CA",
-                           deposit_selection=deposit_selection, start=start, stop=stop,
-                           step=step, n_global_modes=max(3, n_pcs), traj_format=traj_format)
+    sel = selection or provenance.modes.selection or "name CA"
+    if reweighting is not None:
+        from . import remd
+        rw = (reweighting if isinstance(reweighting, remd.ReweightResult)
+              else remd.load(reweighting))
+        traj = remd.load_trajectory(rw, topology=topology, trajectories=trajectories,
+                                    selection=sel, deposit_selection=deposit_selection,
+                                    n_global_modes=max(3, n_pcs), traj_format=traj_format)
+    else:
+        traj = load_trajectory(topology, trajectories, selection=sel,
+                               deposit_selection=deposit_selection, start=start, stop=stop,
+                               step=step, n_global_modes=max(3, n_pcs),
+                               traj_format=traj_format)
     t["read+pca"] = time.perf_counter() - t0
     t0 = time.perf_counter()
     software = None
@@ -347,7 +496,8 @@ def build_mdcif(topology, trajectories, provenance: Provenance, output, *, clust
         software = provenance.clustering.software or None
     clusters = cluster(traj, clusterer, labels=labels, n_pcs=n_pcs, features=features,
                        method=method, software=software, min_cluster_size=min_cluster_size,
-                       min_samples=min_samples, cluster_selection=cluster_selection)
+                       min_samples=min_samples, cluster_selection=cluster_selection,
+                       subset=cluster_subset)
     t["cluster"] = time.perf_counter() - t0
     summary = save_mdcif(output, traj, clusters, provenance, **save_kwargs)
     summary.timings = {**t, **summary.timings}

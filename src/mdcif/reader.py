@@ -84,13 +84,36 @@ class _ProjectionHandler(ihm.reader.Handler):
     category = "_mdcif_projection"
 
     def __call__(self, frame: int, time: float, model_id: int, proj_1: float, proj_2: float,
-                 proj_3: float):
+                 proj_3: float, weight: float):
         rows = self.sysr.system.__dict__.setdefault("_mdcif_projection_rows", [])
-        rows.append((frame, time, model_id, proj_1, proj_2, proj_3))
+        rows.append((frame, time, model_id, proj_1, proj_2, proj_3, weight))
+
+
+class _ReweightingHandler(ihm.reader.Handler):
+    category = "_mdcif_reweighting"
+
+    def __call__(self, id, post_process_id, method, software_id, remd_type, engine,
+                 energy_source, target, target_temperature: float, num_states: int,
+                 num_sections: int, num_frames_read: int, num_frames_used: int,
+                 effective_sample_size: float, details):
+        self.sysr.system._mdcif_reweighting = {
+            k: v for k, v in dict(
+                method=method, remd_type=remd_type, engine=engine, energy_source=energy_source,
+                target=target, target_temperature=target_temperature, num_states=num_states,
+                num_sections=num_sections, num_frames_read=num_frames_read,
+                num_frames_used=num_frames_used, effective_sample_size=effective_sample_size,
+                details=details).items() if v is not None}
+
+
+class _PopulationHandler(ihm.reader.Handler):
+    category = "_mdcif_ensemble_population"
+
+    def __call__(self, ensemble_id: int, population: float, effective_frames: float):
+        _store(self, "_mdcif_populations")[ensemble_id] = (population, effective_frames)
 
 
 HANDLERS = [_SimulationHandler, _ModeSetHandler, _ModeHandler, _ModeVectorHandler,
-            _ModeOriginHandler, _ProjectionHandler]
+            _ModeOriginHandler, _ProjectionHandler, _ReweightingHandler, _PopulationHandler]
 
 
 @dataclass
@@ -99,8 +122,11 @@ class MdcifData:
     simulation: dict               # _mdcif_simulation items
     mode_sets: dict                # model_id -> ModeSet of that model's cluster
     global_modes: ModeSet | None   # PCA of all frames (clustering axes), or None
-    projection: dict | None        # frame, time, model_id (0 = none), coords (n, 3)
+    projection: dict | None        # frame, time, model_id (0 = none), coords (n, 3), weight
     mode_set_info: dict = field(default_factory=dict)  # mode_set id -> _mdcif_mode_set row
+    reweighting: dict | None = None  # _mdcif_reweighting row (weighted builds)
+    # model_id -> (weighted population, effective frames), from _mdcif_ensemble_population
+    populations: dict = field(default_factory=dict)
 
 
 def _nan(v):
@@ -198,8 +224,17 @@ def read_mdcif(path) -> MdcifData:
             "frame": np.array([r[0] for r in rows], dtype=int),
             "time": np.array([_nan(r[1]) for r in rows], dtype=float),
             "model_id": np.array([r[2] or 0 for r in rows], dtype=int),
-            "coords": np.array([[_nan(v) for v in r[3:]] for r in rows], dtype=float),
+            "coords": np.array([[_nan(v) for v in r[3:6]] for r in rows], dtype=float),
         }
+        if any(r[6] is not None for r in rows):
+            projection["weight"] = np.array([_nan(r[6]) for r in rows], dtype=float)
+    populations = {}
+    by_ensemble = getattr(system, "_mdcif_populations", {})
+    for ens in system.ensembles:
+        if int(ens._id) in by_ensemble and ens.model_group:
+            populations[int(ens.model_group[0]._id)] = by_ensemble[int(ens._id)]
     return MdcifData(system=system, simulation=getattr(system, "_mdcif_simulation", {}),
                      mode_sets=mode_sets, global_modes=global_modes, projection=projection,
-                     mode_set_info=infos)
+                     mode_set_info=infos,
+                     reweighting=getattr(system, "_mdcif_reweighting", None),
+                     populations=populations)

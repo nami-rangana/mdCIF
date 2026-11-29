@@ -23,7 +23,8 @@ fraction is eigenvalue / total_variance.
 import numpy as np
 
 CATEGORIES = ("_atom_site", "_ihm_model_list", "_mdcif_mode_set", "_mdcif_mode",
-              "_mdcif_mode_vector", "_mdcif_mode_origin", "_mdcif_projection")
+              "_mdcif_mode_vector", "_mdcif_mode_origin", "_mdcif_projection",
+              "_mdcif_reweighting")
 
 # Standard atomic masses (amu), the values mdcif computes quasi-harmonic modes with
 MASSES = {"H": 1.008, "C": 12.011, "N": 14.007, "O": 15.999, "S": 32.06, "P": 30.974,
@@ -210,6 +211,9 @@ class MdcifFile:
                                                        ml.get("model_name", []), strict=True)}
         self.mode_sets = self._mode_sets(t)
         self.projection = self._projection(t)
+        rw = t.get("_mdcif_reweighting")
+        # reweighted replica exchange (MBAR): method, target, ... (first row), else None
+        self.reweighting = {k: v[0] for k, v in rw.items()} if rw else None
 
     def _mode_sets(self, t):
         info = t.get("_mdcif_mode_set")
@@ -265,11 +269,25 @@ class MdcifFile:
         p = t.get("_mdcif_projection")
         if not p:
             return None
-        return {"frame": np.array([int(v) for v in p["frame"]]),
-                "time": _floats(p.get("time", [None] * len(p["frame"]))),
-                "model": np.array([int(v) if v is not None else 0 for v in p["model_id"]]),
-                "coords": np.column_stack([_floats(p.get(f"proj_{i}", [None] * len(p["frame"])))
-                                           for i in (1, 2, 3)])}
+        out = {"frame": np.array([int(v) for v in p["frame"]]),
+               "time": _floats(p.get("time", [None] * len(p["frame"]))),
+               "model": np.array([int(v) if v is not None else 0 for v in p["model_id"]]),
+               "coords": np.column_stack([_floats(p.get(f"proj_{i}", [None] * len(p["frame"])))
+                                          for i in (1, 2, 3)])}
+        if p.get("weight"):  # reweighted frames: weight at the target state, sum 1
+            out["weight"] = _floats(p["weight"])
+        return out
+
+    def share(self, model):
+        """Fraction of the stored frames (of their weight, if reweighted) in ``model``'s
+        cluster (0 = noise / undeposited)."""
+        p = self.projection
+        if p is None:
+            return float("nan")
+        sel = p["model"] == model
+        if "weight" in p:
+            return float(p["weight"][sel].sum() / p["weight"].sum())
+        return float(np.mean(sel))
 
     # ------------------------------------------------------------------ lookups
     @property
@@ -296,15 +314,21 @@ class MdcifFile:
         g = self.global_set
         if g is not None:
             lines.append("  " + g.summary())
+        if self.reweighting:
+            r = self.reweighting
+            lines.append(f"  frames reweighted ({r.get('method')}, {r.get('remd_type')}) to "
+                         f"{r.get('target')}")
+        what = "of the weight" if self.projection and "weight" in self.projection else \
+            "of frames"
         if self.projection is not None:
             p = self.projection
             lines.append(f"  {len(p['frame'])} frames projected on global modes 1-3, "
-                         f"{100 * np.mean(p['model'] == 0):.0f}% in no deposited cluster")
+                         f"{100 * self.share(0):.0f}% {what} in no deposited cluster")
         for m in self.models:
             ms = self.cluster_set(m)
             share = ""
             if self.projection is not None:
-                share = f" ({100 * np.mean(self.projection['model'] == m):.0f}% of frames)"
+                share = f" ({100 * self.share(m):.0f}% {what})"
             lines.append(f"  model {m}: {self.model_label(m)}{share}")
             if ms is not None:
                 lines.append("    " + ms.summary())
