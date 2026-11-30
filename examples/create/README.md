@@ -80,9 +80,11 @@ examples/data/3gb1/meld/   3gb1_HMR.prmtop, meld.nc.001 (replica 1 = 300 K, 2 GB
                            for 6_provenance also the run's leap.log, meld.mdout.001 (169 MB),
                            meld.mdinfo.001, rem.log (20 MB), all 30 meld.mdin.NNN, restraints.disang
 examples/data/mddb/        downloaded by 5_mddb (MD-A000GI/md1.pdb, md1.xtc, md1.json; 17 MB)
-examples/data/2f4k/trem/   for 7_remd: villin T-REMD (sander, 6 replicas at 300-345 K, 292 ps):
-                           2f4k.prmtop, remd.groupfile, remd.mdin.001-006, rem.log,
-                           remd.nc.001-006 (4 MB each), remd.mdout.001-006 (27 MB in all)
+examples/data/2f4k/trem/   for 7_remd: villin T-REMD (6 replicas at 300-345 K, 250 ns each, in two
+                           pieces; 255 MB): 2f4k.prmtop; the first 292 ps from sander (remd.groupfile,
+                           remd.mdin/.nc/.mdout.001-006, rem.log); the GPU continuation from pmemd
+                           (ext01.groupfile, ext01.mdin.001-006, ext01.nc.001-006 = one frame every
+                           100 ps, 17.5 MB each, ext01.rem.log 122 MB, start.rst*); README.txt
 ```
 
 Part 2 of `7_remd` reads a MELD × OpenMM run of 1POU in place (another lab member's, read only,

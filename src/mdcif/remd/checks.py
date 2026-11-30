@@ -84,8 +84,8 @@ def weight_findings(weights, n_eff, label="", thresholds=THRESHOLDS):
         out.append(Finding(
             "RW032", "warning",
             f"about {n_eff:.0f} independent frames{where} (Kish ESS {ess:.0f}, divided by the "
-            f"statistical inefficiency g = {ess / max(n_eff, 1e-12):.0f} steps along each "
-            "replica)",
+            f"statistical inefficiency g = {ess / max(n_eff, 1e-12):.0f} saved frames along "
+            "each replica)",
             "The target is well represented, but the frames are strongly correlated in time: "
             "cluster populations carry large statistical errors. A longer run (or more "
             "sections) narrows them."))

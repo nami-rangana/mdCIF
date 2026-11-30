@@ -1,10 +1,11 @@
 # Villin headpiece T-REMD (examples/data/2f4k/trem), for 7_remd.
 # Drafted by `mdcif provenance ../../data/2f4k/trem --pdb 2F4K` (sources in its report);
-# completed by hand: dataset.title. force_field stays empty: the prmtop does not record it.
+# completed by hand: dataset.title, the continuation (2026-11-30), composition. force_field
+# stays empty: the prmtop does not record it (its residue-specific CMAP suggests ff19SB).
 # temperature_K stays empty: a T-REMD ladder has no single temperature; the weighted build
 # writes the reweighting target into _mdcif_simulation.temperature.
 dataset:
-  title: 'Villin headpiece HP35 (PDB 2F4K): Amber T-REMD, 6 replicas, 300-345 K, reweighted to 300 K (short test run)'
+  title: 'Villin headpiece HP35 (PDB 2F4K): Amber T-REMD, 6 replicas, 300-345 K, 250 ns per replica, reweighted to 300 K'
   authors: []
   trajectory_doi: ''
   trajectory_database: ''
@@ -13,22 +14,29 @@ system:
   name: Villin-1, residues 792-826
   source_structure: ''
   reference_PDB_id: 2F4K
-  composition: Villin-1, residues 792-826 (35 residues, UniProt P02640); implicit solvent
+  composition: Villin-1, residues 792-826 (35 residues, UniProt P02640), the 2F4K sequence with
+    its two norleucines modelled as leucine; N-terminal acetyl and C-terminal amide caps; implicit solvent
 simulation:
   engine: AMBER
-  engine_version: 26 (sander.MPI, multisander)
+  engine_version: 26 (sander.MPI, multisander, 0-0.292 ns; pmemd.cuda.MPI, 0.292-250.3 ns)
   force_field: null
   water_model: 'implicit: GB-OBC(II) (igb=5, mbondi2 radii)'
   ensemble: NVT
   temperature_K: null          # set from the reweighting target (300 K)
   pressure_bar: null
   timestep_fs: 2.0
-  length_ns: 0.292
+  length_ns: 250.292
   n_replicas: 6
   enhanced_sampling: T-REMD
-  save_interval_ps: 0.5
+  save_interval_ps: 10.0
   details: Langevin thermostat (ntt=3, gamma_ln=1 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized
-    Born, no cutoff; exchange attempts every 1 ps; temperature ladder 300.00-345.00 K over 6 rungs
+    Born, no cutoff; exchange attempts every 1 ps; temperature ladder 300.00-345.00 K over 6 rungs.
+    Started from an extended chain built by tleap. The first 292 ps ran on CPUs (sander.MPI, a
+    frame every 0.5 ps); the run was then continued on GPUs (pmemd.cuda.MPI, same Hamiltonian, a
+    frame every 10 ps) to 250.3 ns per replica; replicas 4 and 5 restarted from their last
+    intact frames (291.5 ps) with new velocities, their restart files having been cut short when
+    the first job reached its time limit. The analysis uses one frame every 100 ps of the continuation
+    (the tutorial's copy), the first 25 ns left out as burn-in.
 analysis:
   frames_used: null
   alignment_selection: null
