@@ -80,14 +80,15 @@ def load_universe(topology, trajectory, format=None):
     return mda.Universe(str(topology), files)
 
 
-def read_frames(universe, selection, start=0, stop=None, step=1, frames=None):
+def read_frames(universe, selection, start=0, stop=None, step=1, frames=None, n_jobs=None):
     """Coordinates of ``selection`` for frames ``start:stop:step`` (or the listed ``frames``).
 
     Returns ``(coords, frames, times)``: ``(n, n_atoms, 3)`` coordinates, the
     0-based index of each frame in the (chained) trajectory and its time in ps
     (NaN if the trajectory stores the same time for every frame, e.g. 0).
     ``frames``: explicit 0-based indices (e.g. the reweighted frames of a
-    replica-exchange run), read in the order given.
+    replica-exchange run), read in the order given. Readers with a ``read_atoms`` method
+    (MELD data stores) read all frames at once, with ``n_jobs`` worker processes.
     """
     atoms = universe.select_atoms(selection)
     if len(atoms) == 0:
@@ -103,11 +104,15 @@ def read_frames(universe, selection, start=0, stop=None, step=1, frames=None):
         if len(frames) == 0:
             raise ValueError(f"no frames in range start={start} stop={stop} step={step}")
         iterator = universe.trajectory[start:stop:step]
-    out = np.empty((len(frames), len(atoms), 3), dtype=np.float64)
-    times = np.empty(len(frames))
-    for i, ts in enumerate(iterator):
-        out[i] = atoms.positions
-        times[i] = ts.time
+    read_atoms = getattr(universe.trajectory, "read_atoms", None)
+    if read_atoms is not None:
+        out, times = read_atoms(frames, atoms.ix, n_jobs=n_jobs)
+    else:
+        out = np.empty((len(frames), len(atoms), 3), dtype=np.float64)
+        times = np.empty(len(frames))
+        for i, ts in enumerate(iterator):
+            out[i] = atoms.positions
+            times[i] = ts.time
     if len(times) > 1 and np.ptp(times) == 0:
         times[:] = np.nan
     return out, frames, times
@@ -149,24 +154,44 @@ def element_masses(atoms):
     return out
 
 
+CHUNK = 4096  # frames per batch in superpose / rmsd_to (bounds the temporaries)
+
+
+def kabsch(mobile, target):
+    """Optimal rotations of centred frames ``mobile`` ``(F, n, 3)`` onto centred ``target``.
+
+    Returns ``R`` ``(F, 3, 3)`` minimizing ``|mobile[f] @ R[f] - target|`` (Kabsch: SVD of
+    the 3x3 correlation matrices ``mobile[f]^T target``, sign of the last singular vector
+    flipped where ``det < 0`` so that no frame is reflected). Every frame is computed on its
+    own, so the result does not depend on how frames are batched. Same rotation as
+    MDAnalysis's QCP (``align.rotation_matrix``) to round-off.
+    """
+    h = np.matmul(mobile.transpose(0, 2, 1), target)    # (F, 3, 3)
+    u, _, vt = np.linalg.svd(h)
+    flip = np.linalg.det(u) * np.linalg.det(vt) < 0
+    u[flip, :, 2] *= -1.0
+    return u @ vt
+
+
 def superpose(coords, reference):
     """Superpose every frame of ``coords`` ``(n_frames, n_atoms, 3)`` onto ``reference``.
 
     Returns ``(aligned, rotations, centres, reference_centre)`` with
     ``aligned[f] = (coords[f] - centres[f]) @ rotations[f] + reference_centre``.
     The same transform can be applied to other atoms of a frame with
-    :func:`apply_transform`. Rotations from MDAnalysis (QCP, ``align.rotation_matrix``).
+    :func:`apply_transform`. Rotations: :func:`kabsch`, in batches of ``CHUNK`` frames.
     """
-    from MDAnalysis.analysis.align import rotation_matrix
-
     coords = np.asarray(coords, dtype=np.float64)
     reference = np.asarray(reference, dtype=np.float64)
     ref_c = reference.mean(axis=0)
+    target = reference - ref_c
     centres = coords.mean(axis=1)
-    mobile = coords - centres[:, None, :]
-    # rotation_matrix(a, b) gives R with b = R a (columns); our frames are rows: a @ R.T
-    rot = np.array([rotation_matrix(m, reference - ref_c)[0].T for m in mobile]).reshape(-1, 3, 3)
-    aligned = mobile @ rot + ref_c
+    aligned = coords - centres[:, None, :]            # centred frames, aligned in place
+    rot = np.empty((len(coords), 3, 3))
+    for a in range(0, len(coords), CHUNK):
+        m = aligned[a:a + CHUNK]
+        rot[a:a + CHUNK] = kabsch(m, target)
+        aligned[a:a + CHUNK] = m @ rot[a:a + CHUNK] + ref_c
     return aligned, rot, centres, ref_c
 
 
@@ -177,8 +202,13 @@ def apply_transform(coords, rotation, centre, reference_centre):
 
 def rmsd_to(coords, reference):
     """RMSD of each frame of ``coords`` to ``reference`` after optimal superposition."""
-    from MDAnalysis.analysis.rms import rmsd
-
+    coords = np.asarray(coords, dtype=np.float64)
     reference = np.asarray(reference, dtype=np.float64)
-    return np.array([rmsd(x, reference, center=True, superposition=True)
-                     for x in np.asarray(coords, dtype=np.float64)])
+    target = reference - reference.mean(axis=0)
+    out = np.empty(len(coords))
+    for a in range(0, len(coords), CHUNK):
+        m = coords[a:a + CHUNK]
+        m = m - m.mean(axis=1, keepdims=True)
+        d = m @ kabsch(m, target) - target
+        out[a:a + CHUNK] = np.sqrt(np.einsum("fij,fij->f", d, d) / len(target))
+    return out

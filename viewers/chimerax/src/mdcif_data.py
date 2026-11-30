@@ -274,13 +274,15 @@ class MdcifFile:
                "model": np.array([int(v) if v is not None else 0 for v in p["model_id"]]),
                "coords": np.column_stack([_floats(p.get(f"proj_{i}", [None] * len(p["frame"])))
                                           for i in (1, 2, 3)])}
-        if p.get("weight"):  # reweighted frames: weight at the target state, sum 1
+        if p.get("weight"):  # reweighted frames: weight at the target state, sum 1; rows
+            # subsampled from more frames store w / pi (Horvitz-Thompson), so sums over them
+            # estimate shares of all frames
             out["weight"] = _floats(p["weight"])
         return out
 
     def share(self, model):
-        """Fraction of the stored frames (of their weight, if reweighted) in ``model``'s
-        cluster (0 = noise / undeposited)."""
+        """Fraction of the stored frames (of their weight, if reweighted: an estimate of
+        the share of all frames' weight) in ``model``'s cluster (0 = noise / undeposited)."""
         p = self.projection
         if p is None:
             return float("nan")

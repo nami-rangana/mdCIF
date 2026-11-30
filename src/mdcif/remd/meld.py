@@ -140,16 +140,78 @@ def ramp_end_of(path):
 
 
 # -- the blocks -------------------------------------------------------------------------------
-def _block_ranges(blocks):
-    """[(path, first step, stop step)] using the growing shared time axis."""
+def _filled(var, lo, hi):
+    """Steps ``lo:hi`` of a variable (step axis last); NaN / -1 where never written."""
+    fill = -1 if np.issubdtype(var.dtype, np.integer) else np.nan
+    return np.ma.filled(np.ma.asarray(var[..., lo:hi]), fill)
+
+
+def _scan_task(task):
+    """Consecutive blocks, each opened once: [(timesteps, first own step, {name: steps >=
+    first_step} or None)]. ``previous``: the block before the first one (its length tells
+    where the first one's own steps start), or None."""
     import netCDF4
 
-    out, previous = [], 0
-    for path in blocks:
+    paths, previous, names, first_step = task
+    prev = 0
+    if previous is not None:
+        with netCDF4.Dataset(str(previous)) as ds:
+            prev = ds.dimensions["timesteps"].size
+    out = []
+    for path in paths:
         with netCDF4.Dataset(str(path)) as ds:
             length = ds.dimensions["timesteps"].size
+            start = prev if 0 < prev < length else 0
+            lo = max(start, first_step)
+            arrays = ({n: _filled(ds.variables[n], lo, length) for n in names}
+                      if names and length > lo else None)
+        out.append((length, start, arrays))
+        prev = length
+    return out
+
+
+def scan_blocks(blocks, names=(), first_step=0, n_jobs=None):
+    """Ranges ``[(path, first step, stop step)]`` of the blocks on their growing shared time
+    axis and, for ``names``, ``{name: array with the step axis last, "step": steps}`` of the
+    steps >= ``first_step`` (NaN / -1 if unwritten); ``None`` without names.
+
+    Every block file is opened once. With several workers (``n_jobs``) runs of consecutive
+    blocks are read in separate processes (plus one open per run: the block before it, for
+    its length); each block is read whole and the parts are joined in block order, so the
+    result is the same for any number of workers.
+    """
+    from .._parallel import process_map, resolve_jobs
+
+    blocks, names = list(blocks), tuple(names)
+    n = min(resolve_jobs(n_jobs), len(blocks))
+    edges = np.linspace(0, len(blocks), (1 if n <= 1 else min(len(blocks), 4 * n)) + 1)
+    edges = np.unique(edges.round().astype(int))
+    tasks = [(blocks[a:b], blocks[a - 1] if a else None, names, first_step)
+             for a, b in zip(edges[:-1], edges[1:], strict=True)]
+    ranges, parts, steps = [], {k: [] for k in names}, []
+    for task, res in zip(tasks, process_map(_scan_task, tasks, n), strict=True):
+        for path, (length, start, arrays) in zip(task[0], res, strict=True):
+            ranges.append((path, start, length))
+            if arrays is not None:
+                for k in names:
+                    parts[k].append(arrays[k])
+                steps.append(np.arange(max(start, first_step), length))
+    if not names:
+        return ranges, None
+    out = {k: np.concatenate(p, axis=-1) for k, p in parts.items()}
+    out["step"] = np.concatenate(steps)
+    return ranges, out
+
+
+def _block_ranges(blocks, lengths=None):
+    """[(path, first step, stop step)] using the growing shared time axis (``lengths``: the
+    blocks' timesteps, known from an earlier scan; else every block is opened)."""
+    if lengths is None:
+        return scan_blocks(blocks, n_jobs=1)[0]
+    out, previous = [], 0
+    for path, length in zip(blocks, lengths, strict=True):
         start = previous if 0 < previous < length else 0
-        out.append((path, start, length))
+        out.append((path, start, int(length)))
         previous = length
     return out
 
@@ -166,10 +228,7 @@ def read_blocks(ranges, names, first_step=0):
         lo = max(start, first_step)
         with netCDF4.Dataset(str(path)) as ds:
             for n in names:
-                v = ds.variables[n]
-                a = v[..., lo:stop]
-                fill = -1 if np.issubdtype(v.dtype, np.integer) else np.nan
-                parts[n].append(np.ma.filled(np.ma.asarray(a), fill))
+                parts[n].append(_filled(ds.variables[n], lo, stop))
         steps.append(np.arange(lo, stop))
     out = {n: np.concatenate(p, axis=-1) for n, p in parts.items()}
     out["step"] = np.concatenate(steps)
@@ -228,19 +287,20 @@ def first_model_pdb(data_dir, n_atoms):
 
 # -- the run ----------------------------------------------------------------------------------
 def open_vault(path, *, topology=None, setup=None, ramp_end=None, log=print, first_step=1,
-               tol=1e-6):
+               tol=1e-6, n_jobs=None):
     """Read a MELD (OpenMM) run: states per section, energy samples, frames.
 
     ``setup``: the setup script (default: the run directory's .py that sets up the data
     store); ``ramp_end``: first step at full restraint strength (default: from the setup
-    script); ``first_step``: skip steps before it (step 0 is the starting structure).
+    script); ``first_step``: skip steps before it (step 0 is the starting structure);
+    ``n_jobs``: processes reading the block files (see :mod:`mdcif._parallel`).
     """
     from mddbmeta.engines.meld.files import read_setup, temperature_of
 
     root, data, blocks = find_blocks(path)
-    ranges = _block_ranges(blocks)
-    v = read_blocks(ranges, ["alphas", "energies", "energy_matrix", "permutation_vectors"],
-                    first_step=first_step)
+    ranges, v = scan_blocks(blocks, ["alphas", "energies", "energy_matrix",
+                                     "permutation_vectors"], first_step=first_step,
+                            n_jobs=n_jobs)
     ok = (np.all(np.isfinite(v["alphas"]), axis=0)
           & np.all(np.isfinite(v["energy_matrix"]), axis=(0, 1)))
     if not ok.any():
@@ -292,8 +352,7 @@ def open_vault(path, *, topology=None, setup=None, ramp_end=None, log=print, fir
     step_col = np.repeat(np.arange(len(steps)), n_rep)
     slot = np.tile(np.arange(n_rep), len(steps))
     first = int(ranges[0][1])
-    state = np.array([sections[sec_of[c]].states[j] for c, j in zip(step_col, slot,
-                                                                     strict=True)])
+    state = np.array([sec.states for sec in sections], dtype=np.int64)[sec_of[step_col], slot]
     reduced = emat[:, slot, step_col].T                       # (n, n_rep): u_i(x) per slot i
     column_of = np.tile(np.arange(n_rep), len(sections))      # state -> its slot's column
     table = EnergyTable.build(state, section=sec_of[step_col],
@@ -302,8 +361,9 @@ def open_vault(path, *, topology=None, setup=None, ramp_end=None, log=print, fir
                               reduced=reduced)
     table.column_of = column_of
     frame_index = (steps[step_col] - first) * n_rep + slot
-    labels = [f"step {int(s)} slot {j + 1}" for s, j in zip(steps[step_col], slot,
-                                                            strict=True)]
+    labels = np.char.add(np.char.add("step ", steps[step_col].astype(str)),
+                         np.char.add(" slot ", (slot + 1).astype(str)))
+    labels = labels.astype(f"<U{max(1, int(np.char.str_len(labels).max()))}")
     frames = FrameTable.build(np.zeros(n, dtype=np.int64), frame_index, np.arange(n), table,
                               index=frame_index, label=labels)
     natoms = _n_atoms(blocks[0])
@@ -317,7 +377,9 @@ def open_vault(path, *, topology=None, setup=None, ramp_end=None, log=print, fir
                    sections=sections, ramp_end=ramp_end, notes=notes,
                    details={"n_replicas": n_rep, "first_step": first, "n_atoms": natoms,
                             "ps_per_step": ps_per_step, "step_name": "steps",
-                            "setup": str(setup) if setup else None})
+                            "setup": str(setup) if setup else None,
+                            # timesteps of every block: the reader then opens none up front
+                            "block_lengths": [int(r[2]) for r in ranges]})
 
 
 def _n_atoms(block):
@@ -327,6 +389,43 @@ def _n_atoms(block):
 
 
 # -- MDAnalysis reader ------------------------------------------------------------------------
+READ_BUDGET = 256 * 2 ** 20   # bytes of positions decoded per read call in read_atoms
+
+
+def _changed(path, stop, length):
+    return OSError(f"{path} has {length} timesteps, not {stop} as when the run was read: the "
+                   "data store changed; read the run (and reweight) again")
+
+
+def _read_positions(task):
+    """Positions (angstrom, float64) of ``atoms`` at (step, slot) pairs of one block file.
+
+    Runs of consecutive steps are read with one call each, cut at ``READ_BUDGET``; values go
+    through the same casts as frames read by the reader (nm * 10 -> float32 -> float64)."""
+    import netCDF4
+
+    path, stop, steps, slots, atoms = task
+    out = np.empty((len(steps), len(atoms), 3))
+    with netCDF4.Dataset(str(path)) as ds:
+        if ds.dimensions["timesteps"].size != stop:
+            raise _changed(path, stop, ds.dimensions["timesteps"].size)
+        var = ds.variables["positions"]
+        chunks = var.chunking()
+        chunk = int(chunks[-1]) if isinstance(chunks, (list, tuple)) else 1
+        per_step = int(np.prod(var.shape[:-1])) * var.dtype.itemsize
+        most = max(chunk, READ_BUDGET // max(1, per_step) // chunk * chunk)
+        uniq = np.unique(steps)
+        cuts = np.flatnonzero(np.diff(uniq) != 1) + 1
+        for run in np.split(uniq, cuts):
+            for a in range(int(run[0]), int(run[-1]) + 1, most):
+                b = min(a + most, int(run[-1]) + 1)
+                pos = np.ma.filled(np.ma.asarray(var[..., a:b]), np.nan)
+                rows = np.flatnonzero((steps >= a) & (steps < b))
+                x = pos[slots[rows][:, None], atoms[None, :], :, (steps[rows] - a)[:, None]]
+                out[rows] = (10.0 * x).astype(np.float32)          # nm -> angstrom
+    return out
+
+
 def _reader_class():
     from MDAnalysis.coordinates.base import ReaderBase
 
@@ -337,14 +436,18 @@ def _reader_class():
         step per chunk) and kept until a frame of another window is asked for, so step-ordered
         access decodes each chunk once and a strided selection reads only its own steps. The
         current block file stays open until a frame of another block is asked for.
+        ``block_lengths``: every block's timesteps from an earlier scan (``open_vault``
+        details), so that no block is opened up front; checked when a block is opened.
+        :meth:`read_atoms` reads many frames at once, block by block in worker processes.
         """
         format = "MELDBLOCKS"
         units = {"time": "ps", "length": "Angstrom"}
 
-        def __init__(self, filename, ps_per_step=None, **kwargs):
+        def __init__(self, filename, ps_per_step=None, block_lengths=None, **kwargs):
             super().__init__(filename, **kwargs)
             _, _, blocks = find_blocks(filename)
-            self._ranges = _block_ranges(blocks)
+            known = block_lengths is not None and len(block_lengths) == len(blocks)
+            self._ranges = _block_ranges(blocks, block_lengths if known else None)
             import netCDF4
             with netCDF4.Dataset(str(blocks[0])) as ds:
                 self._n_rep = ds.dimensions["n_replicas"].size
@@ -381,6 +484,10 @@ def _reader_class():
                 self._close_file()
                 self._ds = netCDF4.Dataset(str(path))
                 self._ds_block = b
+                if self._ds.dimensions["timesteps"].size != stop:
+                    length = self._ds.dimensions["timesteps"].size
+                    self._close_file()
+                    raise _changed(path, stop, length)
                 chunks = self._ds.variables["positions"].chunking()
                 self._chunk = (int(chunks[-1]) if isinstance(chunks, (list, tuple))
                                else None)         # None: contiguous, read the block's range
@@ -398,6 +505,41 @@ def _reader_class():
             self.ts.positions = 10.0 * pos[slot, :, :, step - lo]  # nm -> angstrom
             self.ts.time = step * self._ps if self._ps else float(step)
             return self.ts
+
+        def read_atoms(self, frames, atoms, n_jobs=None):
+            """``(positions, times)`` of atoms ``atoms`` (0-based indices) in ``frames``.
+
+            Same values as reading each frame with the reader (angstrom, float32 precision,
+            returned as float64), without moving it. Frames are grouped by block file, one
+            task per block in worker processes (``n_jobs``); results go back in the order
+            asked, so they do not depend on the number of workers.
+            """
+            from .._parallel import process_map
+
+            frames = np.asarray(frames, dtype=np.int64)
+            atoms = np.asarray(atoms, dtype=np.int64)
+            if len(frames) and (frames.min() < 0 or frames.max() >= self.n_frames):
+                raise OSError("frame out of range")
+            step, slot = np.divmod(frames, self._n_rep)
+            step += self._first
+            uniq, inv = np.unique(step, return_inverse=True)
+            block_of = np.full(len(uniq), -1, dtype=np.int64)
+            for b, (_, start, stop) in enumerate(self._ranges):   # first block holding it
+                free = (block_of < 0) & (uniq >= start) & (uniq < stop)
+                block_of[free] = b
+            if np.any(block_of < 0):
+                raise IndexError(f"step {int(uniq[block_of < 0][0])} is in no block")
+            blk = block_of[inv]
+            order = np.argsort(blk, kind="stable")
+            cuts = np.flatnonzero(np.diff(blk[order])) + 1
+            groups = np.split(order, cuts) if len(order) else []
+            tasks = [(self._ranges[blk[g[0]]][0], self._ranges[blk[g[0]]][2], step[g], slot[g],
+                      atoms) for g in groups]
+            out = np.empty((len(frames), len(atoms), 3))
+            for g, res in zip(groups, process_map(_read_positions, tasks, n_jobs), strict=True):
+                out[g] = res
+            times = step * self._ps if self._ps else step.astype(np.float64)
+            return out, times
 
         def _read_next_timestep(self, ts=None):
             if self.ts.frame + 1 >= self.n_frames:
@@ -435,4 +577,5 @@ def meld_universe(topology, blocks, details=None):
 
     details = details or {}
     return mda.Universe(str(topology), str(blocks), format=meld_reader(),
-                        ps_per_step=details.get("ps_per_step"))
+                        ps_per_step=details.get("ps_per_step"),
+                        block_lengths=details.get("block_lengths"))

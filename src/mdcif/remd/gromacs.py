@@ -145,14 +145,40 @@ def find_topology(d, log=print):
     return alt[0]
 
 
+def _xtc_times(xtc):
+    """Time (ps) of every frame of an XTC file, from the frame headers alone (magic, natoms,
+    step, time as big-endian XDR): the values MDAnalysis's reader gives (float32 widened),
+    without decompressing any coordinates. None if a header is not an XTC frame header."""
+    from MDAnalysis.lib.formats.libmdaxdr import XTCFile
+
+    with XTCFile(str(xtc)) as f:
+        offsets = np.asarray(f.offsets, dtype=np.int64)
+    if not len(offsets):
+        return np.empty(0)
+    raw = np.memmap(xtc, dtype=np.uint8, mode="r")
+    if offsets.max() + 16 > len(raw):
+        return None
+    head = raw[offsets[:, None] + np.arange(16)]
+    if np.any(head[:, :4].copy().view(">i4")[:, 0] != 1995):
+        return None
+    return head[:, 12:16].copy().view(">f4")[:, 0].astype(np.float64)
+
+
 def _frame_times(topology, xtc):
+    times = _xtc_times(xtc)
+    if times is not None:
+        return times
     from ..trajectory import load_universe
     u = load_universe(topology, str(xtc))
     return np.array([ts.time for ts in u.trajectory])
 
 
-def open_gromacs(path, *, topology=None, log=print, tol=1e-3):
-    """Read a GROMACS -multidir T-REMD or lambda-REMD run (``path``: the parent directory)."""
+def open_gromacs(path, *, topology=None, log=print, tol=1e-3, n_jobs=None):
+    """Read a GROMACS -multidir T-REMD or lambda-REMD run (``path``: the parent directory).
+
+    Frame times come from the XTC frame headers (no coordinates decoded); ``n_jobs`` is
+    accepted for symmetry with the other readers (nothing here needs worker processes).
+    """
     dirs = find_dirs(path)
     logs = [_log(d) for d in dirs]
     kinds = set()
@@ -177,17 +203,14 @@ def open_gromacs(path, *, topology=None, log=print, tol=1e-3):
 
     def walkers_at(steps):
         """Walker in each directory at each step (coordinates written before the swap)."""
-        out = np.empty((len(steps), n), dtype=np.int64)
+        after = np.empty((len(ex_steps) + 1, n), dtype=np.int64)   # after k exchanges
         w = np.arange(n)
-        order = np.argsort(steps, kind="stable")
-        k = 0
-        for i in order:
-            while k < len(ex_steps) and ex_steps[k] < steps[i]:
-                for a, b in swaps[ex_steps[k]]:
-                    w[a], w[b] = w[b], w[a]
-                k += 1
-            out[i] = w
-        return out
+        after[0] = w
+        for k, s in enumerate(ex_steps):
+            for a, b in swaps[s]:
+                w[a], w[b] = w[b], w[a]
+            after[k + 1] = w
+        return after[np.searchsorted(ex_steps, steps, side="left")]   # exchanges before
 
     top = Path(topology) if topology else find_topology(dirs[0], log)
     xtcs = [_one(d, "*.xtc", "trajectory") for d in dirs]
@@ -265,17 +288,20 @@ def open_gromacs(path, *, topology=None, log=print, tol=1e-3):
         mine = np.flatnonzero(state == k)
         order = mine[np.argsort(time[mine])]
         pos = np.searchsorted(time[order], ft)
-        for i, t in enumerate(ft):
-            row = -1
-            for p in (pos[i] - 1, pos[i]):
-                if 0 <= p < len(order) and abs(time[order[p]] - t) <= tol:
-                    row = int(order[p])
-            n_missing += row < 0
-            files.append(k)
-            frames.append(i)
-            energy.append(row)
-            labels.append(f"{dirs[k].name} ({states[k].describe()}) frame {i}, t = {t:g} ps"
-                          + (f", replica {walkers[row] + 1}" if row >= 0 else ""))
+        rows = np.full(len(ft), -1, dtype=np.int64)
+        for p in (pos - 1, pos):                    # the energy at or after t wins a tie
+            pc = np.clip(p, 0, max(0, len(order) - 1))
+            hit = (p >= 0) & (p < len(order))
+            hit[hit] = np.abs(time[order[pc[hit]]] - ft[hit]) <= tol
+            rows[hit] = order[pc[hit]]
+        n_missing += int(np.sum(rows < 0))
+        files += [k] * len(ft)
+        frames += range(len(ft))
+        energy += rows.tolist()
+        desc = f"{dirs[k].name} ({states[k].describe()})"
+        labels += [f"{desc} frame {i}, t = {t:g} ps"
+                   + (f", replica {walkers[row] + 1}" if row >= 0 else "")
+                   for i, (t, row) in enumerate(zip(ft.tolist(), rows.tolist(), strict=True))]
     frame_table = FrameTable.build(files, frames, energy, table, label=labels,
                                    state=np.array(files))
     notes = [f"{len(dirs)} replica directories, {len(exchanges)} exchange attempts, "

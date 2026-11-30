@@ -1,7 +1,7 @@
 # Test data: replica-exchange fixtures
 
 Small copies of real replica-exchange runs, so the `mdcif.remd` readers and the MBAR
-reweighting can be tested without the full runs. The two Amber sets below are built by
+reweighting can be tested without the full runs. The three Amber sets below are built by
 [`tests/make_fixtures.sh`](../make_fixtures.sh), which uses cpptraj V7.10.0 (AmberTools,
 `/blue/alberto.perezant/t.desilva/amber_L4`) plus [`tests/fixture_tools.py`](../fixture_tools.py);
 the OpenMM-MELD and GROMACS sets (end of this file) by their own scripts. The full runs stay on
@@ -100,6 +100,31 @@ other alphas are re-evaluated from the coordinates by the code under test, never
   `remd.groupfile`, `remd.mdin.001`–`006`, `2f4k.prmtop`. No mdout: every frame here is a block
   end, so its energy is in `rem.log`.
 - **Size:** 7.1 MB. Both sets together: 17.9 MB.
+
+## `remd_trem_2f4k_ext/`: the same T-REMD run continued in segments (sander, then pmemd.cuda)
+
+- **Built by** `tests/make_fixtures.sh trem_ext` (`fixture_tools.py ext`). Three segments, read
+  as one run (`mdcif.remd` "continued runs"; tests in `tests/test_remd_segments.py`):
+  - `remd.*`: the sander run of the set above, `trajin remd.nc.NNN 8 last 48`, so frames 8, 56,
+    …, 584 (4–292 ps; replicas 4 and 5 end at 560, their source has 583 frames). All are block
+    ends. `rem.log` from exchange 4 to its end (289; the job was killed at 292 ps).
+    `remd.groupfile`, `remd.mdin.*`, `2f4k.prmtop` unchanged.
+  - `ext01.*`, `ext02.*`: copied whole from `scratch/villin_ext/b_chain/` (git-ignored), two
+    20-ps segments of the GPU continuation (`pmemd.cuda.MPI`, Amber 24; same Hamiltonian and
+    protocol, nstlim 500, ntwx 5000: frames at 302, 312 and 322, 332 ps; 20 exchanges each).
+    ext01's replicas 1, 2, 3 and 6 continue the sander restarts at 292.0 ps (irest = 1);
+    replicas 4 and 5 start from their last intact frames (291.5 ps; their restarts were torn
+    by the time-limit kill) with new velocities and `t=292.0` (irest = 0). ext02 continues
+    every replica from `ext01.rst.00R`.
+  - `start.rst.001/002/003/006`, `ext01.rst.001-006`: the restarts the irest = 1 replicas start
+    from (the groupfiles name them by HiPerGator paths; the reader finds them by name here).
+    Their times are the segments' start times, 292 and 312 ps.
+- **What it exercises:** segment order and numbering (ext01's exchange j = exchange 292 + j of
+  the run), each segment's exchange 1, the frames at 292.0 ps (sander, walkers 1, 2, 3, 6) and
+  at 312 ps (ext01) that the next segment replaces, start times from restarts, mdin `t` and
+  (restarts removed) the trajectories, and the refusals (gaps, nstlim, ladder). The test writes
+  the same frames and records joined into one segment and checks that the weights agree.
+- **Size:** 1.5 MB.
 
 ## `remd_openmm_meld/`: MELD on OpenMM, a run made for the tests
 

@@ -206,9 +206,42 @@ def test_table_input(tmp_path):
                      f"{e.step[i]}\n")
     trajs = [f"rep{i}.dcd" for i in range(4)]
     run2 = remd.open_run(energies=path, temperatures=(300.0, 330.0, 363.0, 400.0),
-                         trajectories=trajs)
+                         trajectories=trajs, energy_unit="kJ/mol")
     assert run2.kind == "T-REMD" and len(run2.frames) == len(e)
     assert np.array_equal(run2.frames.file, e.state)
     a = remd.reweight(run, temperature=320.0, verbose=False)
     b = remd.reweight(run2, temperature=320.0, verbose=False)
     assert np.allclose(np.sort(a.weights), np.sort(b.weights))
+
+
+def test_table_energies_need_a_unit(tmp_path):
+    """Energies from a table or arrays need their unit stated: no kJ/mol default (kcal/mol
+    energies read as kJ/mol would give wrong weights without any error); reduced energies
+    (u_K columns, kT) need none."""
+    run, _ = oscillator_trem(n=50)
+    e = run.energies
+    path = tmp_path / "energies.csv"
+    with open(path, "w") as fh:
+        fh.write("file,frame,state,energy\n")
+        for i in range(len(e)):
+            fh.write(f"1,{i},{e.state[i] + 1},{float(e.potential[i])!r}\n")
+    temps = (300.0, 330.0, 363.0, 400.0)
+    with pytest.raises(prompt.PromptError, match="--energy-unit"):
+        remd.open_run(energies=path, temperatures=temps, trajectories=["r.dcd"])
+    with pytest.raises(prompt.PromptError, match="energy_unit="):
+        remd.reweight(None, energies=path, temperatures=temps, trajectories=["r.dcd"],
+                      temperature=300.0, verbose=False)
+    with pytest.raises(prompt.PromptError):
+        generic.from_arrays(kind="T-REMD", state=e.state, temperatures=temps,
+                            potential=e.potential)
+    kj = remd.open_run(energies=path, temperatures=temps, trajectories=["r.dcd"],
+                       energy_unit="kJ/mol")
+    kcal = remd.open_run(energies=path, temperatures=temps, trajectories=["r.dcd"],
+                         energy_unit="kcal/mol")
+    assert kj.energy_unit == "kJ/mol" and kcal.energy_unit == "kcal/mol"
+    assert np.isclose(kj.kB / kcal.kB, 4.184)
+    reduced = tmp_path / "reduced.csv"
+    with open(reduced, "w") as fh:
+        fh.write("frame,state,u_1,u_2\n0,1,0.5,1.0\n1,2,0.25,0.5\n")
+    r = remd.open_run(energies=reduced, trajectories=["r.dcd"])
+    assert r.kind == "H-REMD" and r.energy_unit == "kT"

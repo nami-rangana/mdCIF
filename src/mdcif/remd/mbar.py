@@ -171,12 +171,78 @@ def statistical_inefficiency(series):
     return float(np.average(gs, weights=ns)) if gs else 1.0
 
 
+# pymbar's detect_equilibration computes g of every suffix a[t:] one by one, O(T^2): 7 s for
+# 20 000 steps, hours for the 10^6 exchanges of a microsecond T-REMD run. Longer series get the
+# same numbers for all suffixes at once (suffix_inefficiencies), equal up to round-off.
+EQUILIBRATION_PYMBAR_MAX = 20000
+
+
+def suffix_inefficiencies(series, mintime=3):
+    """g of every suffix ``series[s:]``, s = 0 .. T-2, as pymbar's
+    ``statistical_inefficiency(series[s:], fast=True)`` computes it, with ``T - s + 1`` where
+    pymbar raises (a constant suffix), as its ``detect_equilibration`` does.
+
+    pymbar's fast mode evaluates the correlation function at the same lags 1, 2, 4, 7, 11, ...
+    for every suffix, so each lag costs one pass over running sums of x_i x_{i+lag} for all
+    suffixes together: O(T * lags) instead of O(T^2 * lags). Same terms in the same order per
+    suffix; only the sums are formed differently (round-off).
+    """
+    _, timeseries = import_pymbar()
+    a = np.asarray(series, dtype=np.float64)
+    T = len(a)
+    s = np.arange(T - 1)
+    N = (T - s).astype(np.float64)
+    x = a - a.mean()                               # shift-invariant; keeps the sums small
+
+    def tail_sums(v):                              # out[i] = sum(v[i:]), out[len(v)] = 0
+        return np.append(np.cumsum(v[::-1])[::-1], 0.0)
+
+    R, R2 = tail_sums(x), tail_sums(x * x)
+    mu = R[s] / N
+    sigma2 = R2[s] / N - mu * mu                   # mean((x - mu)^2) of each suffix
+    g = np.ones(T - 1)
+    const = (np.maximum.accumulate(a[::-1])[::-1] == np.minimum.accumulate(a[::-1])[::-1])[s]
+    for i in np.flatnonzero(const):                # pymbar's own result for these few
+        try:
+            g[i] = timeseries.statistical_inefficiency(a[i:], fast=True, mintime=mintime)
+        except Exception:                          # ParameterError: zero variance
+            g[i] = T - i + 1
+    active = ~const & (N > 2)                      # pymbar: while t < N - 1
+    t, increment = 1, 1
+    while np.any(active):
+        idx = np.flatnonzero(active)
+        P = tail_sums(x[:T - t] * x[t:])           # P[i] = sum_{j >= i} x_j x_{j+t}
+        n, m = N[idx], mu[idx]
+        lead = R[idx] - R[T - t]                   # sum of x_j, j = s .. T-1-t
+        lag = R[idx + t]                           # sum of x_j, j = s+t .. T-1
+        C = (P[idx] - m * (lead + lag) + (n - t) * m * m) / ((n - t) * sigma2[idx])
+        stop = (C <= 0.0) & (t > mintime)
+        go = ~stop
+        g[idx[go]] += 2.0 * C[go] * (1.0 - float(t) / n[go]) * float(increment)
+        active[idx[stop]] = False
+        t += increment
+        increment += 1
+        active &= t < N - 1
+    return np.maximum(g, 1.0)
+
+
+def _detect_equilibration_long(a):
+    """pymbar's detect_equilibration(a, fast=True) result t0, from suffix_inefficiencies."""
+    T = len(a)
+    g32 = suffix_inefficiencies(a).astype(np.float32)      # pymbar keeps g_t, Neff_t float32
+    neff = (T - np.arange(T - 1) + 1).astype(np.float32) / g32
+    return int(np.argmax(neff))
+
+
 def detect_equilibration(series):
-    """Index t0 where ``series`` is equilibrated (pymbar's detect_equilibration)."""
+    """Index t0 where ``series`` is equilibrated (pymbar's detect_equilibration; above
+    ``EQUILIBRATION_PYMBAR_MAX`` points the same computation for all origins at once)."""
     _, timeseries = import_pymbar()
     a = np.asarray(series, dtype=np.float64)
     if len(a) < 10 or np.ptp(a) == 0:
         return 0
+    if len(a) > EQUILIBRATION_PYMBAR_MAX:
+        return _detect_equilibration_long(a)
     sink = io.StringIO()
     with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
         t0, _, _ = timeseries.detect_equilibration(a, fast=True)

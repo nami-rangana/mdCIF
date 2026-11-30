@@ -88,17 +88,18 @@ def _collector(engine: str):
 
 
 def extract(paths, *, engine: str | None = None, max_depth: int = 4,
-            exclude=()) -> Extraction:
+            exclude=(), n_jobs=None) -> Extraction:
     """Read the run files under ``paths`` and resolve every ``simulation`` field.
 
     Raises :class:`ExtractionError` when no engine, or more than one, is recognised (pass
-    ``engine=`` to choose).
+    ``engine=`` to choose). ``n_jobs``: 1 reads the file heads one after the other, anything
+    else in threads (see :func:`~mdcif.runprov.inventory.scan`; same result either way).
     """
     if engine is not None:
         engine = engine.lower()
         if engine not in ENGINES:
             raise ValueError(f"unknown engine {engine!r} (choose from {', '.join(ENGINES)})")
-    inv = scan(paths, max_depth=max_depth, exclude=exclude)
+    inv = scan(paths, max_depth=max_depth, exclude=exclude, n_jobs=n_jobs)
     choice = choose_engine(inv.files, engine)
     if choice.engine is None:
         raise ExtractionError(choice.reason, inv, choice)

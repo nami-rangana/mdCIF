@@ -56,7 +56,12 @@ multi-model structure.
    by default; optionally mass-weighted (quasi-harmonic analysis, Karplus & Kushick 1981) with
    standard element masses, never the topology's masses (hydrogen mass repartitioning changes
    them without changing the sampled ensemble). With one atom type only (e.g. CA), mass
-   weighting rescales the eigenvalues by that mass and leaves the vectors unchanged.
+   weighting rescales the eigenvalues by that mass and leaves the vectors unchanged. A
+   cluster gets modes only with at least 50 frames by default (the writer's
+   `min_cluster_frames`, at least the number of modes + 1): fewer frames inflate the top
+   eigenvalues and variance fractions (by ~20% at 50 frames, ~60% at 10). A model can
+   therefore have no cluster mode set (§3.4). Sets from fewer frames than 3N − 6 (N analysis
+   atoms) come from a rank-deficient covariance; the build report says so.
 7. With a reference entry, everything (models, vectors, global origin) is moved rigidly by the
    transform that superposes model 1 on the entry's first model (CA atoms).
 8. **Weighted frames** (§3.6). When the frames come from several thermodynamic states, each
@@ -64,15 +69,17 @@ multi-model structure.
    - step 2: the reference is the weighted mean (from the heaviest frame, then twice the
      weighted mean); the superposition itself is unweighted per atom;
    - step 3: weighted covariance, Σ w_f (x_f − m)(x_f − m)ᵀ / (1 − Σ w_f²), m the weighted mean;
-   - step 4: the clustering is fitted on at most N frames (default 25 000) drawn without
-     replacement with probability ∝ weight (seed recorded), and every frame takes the label of
-     its nearest drawn frame on the clustered features; clusters are numbered by **weighted
-     population** (summed weight);
+   - step 4: the clustering is fitted on as many frames as the Kish effective number of
+     frames, round((Σw)²/Σw²), at most N (default 25 000), drawn without replacement with
+     probability ∝ weight (seed recorded), so that the fitted frames resemble the target
+     distribution rather than the pooled states; every frame takes the label of its nearest
+     drawn frame on the clustered features; clusters are numbered by **weighted population**
+     (summed weight over all frames);
    - step 5: the medoid minimizes Σⱼ wⱼ RMSD(i, j), among frames holding at least 10⁻³ of the
      cluster's largest weight (so a frame that barely counts at the target cannot represent
      the cluster); precision = weighted mean RMSD to the medoid;
    - step 6: weighted covariance within the cluster; modes need a Kish effective number of
-     frames (Σw)²/Σw² of at least max(10, number of modes + 1);
+     frames (Σw)²/Σw² of at least 50 (step 6 above);
    - clusters holding less than a minimum share of the weight (default 1%) are not deposited.
 
 ### 3.2 Models and reference entry
@@ -112,7 +119,9 @@ multi-model structure.
   vectors refer to: the cluster's model, or model 1 for the global set, since all models share
   atoms and frame), `ensemble_id` (the cluster; `.` for the global set), `method` (`PCA` =
   unweighted, `quasi-harmonic` = mass-weighted), atom selection, number of frames, total
-  variance (trace of the covariance).
+  variance (trace of the covariance). The global set is always present; a model whose cluster
+  has too few frames (§3.1 step 6) has no set of its own, and readers and viewers must allow
+  for that.
 - `_mdcif_mode`: one row per mode — `mode_set_id`, eigenvalue λᵢ.
 - `_mdcif_mode_vector`: one row per mode and atom — `(mode_id, atom_id, dx, dy, dz)`, `atom_id`
   pointing to `_atom_site.id` of the set's model.
@@ -145,10 +154,17 @@ Conventions:
 `_mdcif_projection`: one row per stored frame, always on the global set — `frame` (0-based
 index in the concatenated trajectory; the key), `time` (ps), `model_id` (the deposited model of
 the frame's cluster; `.` for noise or an undeposited cluster) and `proj_1..proj_3` (Å). A
-regular subsample may be stored (default at most 5000 frames).
+regular subsample may be stored (default at most 5000 frames); the frame of each deposited
+model's medoid is always stored as well (one extra row per medoid not already on the grid).
+Rows are in frame order.
 
-For weighted frames, `weight` gives each row's weight renormalized over the stored rows; when
-the frames were subsampled, the rows were drawn without replacement with probability ∝ weight.
+For weighted frames, `weight` is each row's weight, renormalized to sum to 1 over the stored
+rows, such that sums over the rows estimate sums over all frames. When all weighted frames
+are stored, it is the frame's own weight. When they are subsampled, the rows are a systematic
+draw in frame order with inclusion probability πᵢ = min(1, c·wᵢ) (c such that Σπᵢ = the number
+of rows; frames with c·wᵢ ≥ 1 are always stored), each row storing wᵢ/πᵢ (Horvitz-Thompson);
+the medoid rows have πᵢ = 1. The cluster populations themselves are in
+`_mdcif_ensemble_population` (exact, from all frames).
 For a MELD run read from its `Data/Blocks`, `frame` = (step − first stored step) × number of
 replicas + slot.
 

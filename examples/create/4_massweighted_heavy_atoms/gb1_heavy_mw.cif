@@ -422,7 +422,7 @@ _ihm_modeling_protocol_details.software_id
 _ihm_modeling_protocol_details.script_file_id
 _ihm_modeling_protocol_details.description
 1 1 1 1 . 'Production MD' 'Molecular dynamics' 0 17683 NO NO NO YES 1 .
-'MELD (Modeling Employing Limited Data) folding from an extended chain built from sequence with tleap. 30 replicas, geometric temperature ladder 300-550 K over the first 30% of replicas; exchanges every 50 ps (12500 steps). Restraints: secondary structure from ss.dat (28 helix/strand windows, 85% active, constant strength), strand pairing (213 groups, 10 active) and hydrophobic contacts (121 groups, 21 active), both scaled nonlinearly from 1.0 to 0.4 along the replica ladder and faded in over the first 200 exchanges. Langevin thermostat (gamma 2/ps), SHAKE on bonds to hydrogen, no nonbonded cutoff. Analysed: replica 1 (300 K, full restraint strength; Amber file meld.nc.001).'
+'MELD (Modeling Employing Limited Data) folding from an extended chain built from sequence with tleap. 30 replicas, geometric temperature ladder 300-550 K over the first 30% of replicas; exchanges every 50 ps (12500 steps). Restraints: secondary structure from ss.dat (28 helix/strand windows, 85% active, constant strength), strand pairing (213 groups, 10 active) and hydrophobic contacts (121 groups, 21 active), both at full strength up to alpha = 0.4, then weakened nonlinearly to almost nothing at the top replica (alpha = 1), and faded in over the first 200 exchanges. Langevin thermostat (gamma 2/ps), SHAKE on bonds to hydrogen, no nonbonded cutoff. Analysed: replica 1 (300 K, full restraint strength; Amber file meld.nc.001).'
 #
 #
 loop_
@@ -2304,7 +2304,7 @@ _mdcif_simulation.enhanced_sampling
 _mdcif_simulation.details
 1 1 1 ff19SB 'implicit: GB-Neck2 (igb=8, mbondi3 radii)' NVT 300 . 4 403.650 30
 2 'MELD: temperature + Hamiltonian replica exchange'
-'MELD (Modeling Employing Limited Data) folding from an extended chain built from sequence with tleap. 30 replicas, geometric temperature ladder 300-550 K over the first 30% of replicas; exchanges every 50 ps (12500 steps). Restraints: secondary structure from ss.dat (28 helix/strand windows, 85% active, constant strength), strand pairing (213 groups, 10 active) and hydrophobic contacts (121 groups, 21 active), both scaled nonlinearly from 1.0 to 0.4 along the replica ladder and faded in over the first 200 exchanges. Langevin thermostat (gamma 2/ps), SHAKE on bonds to hydrogen, no nonbonded cutoff. Analysed: replica 1 (300 K, full restraint strength; Amber file meld.nc.001).'
+'MELD (Modeling Employing Limited Data) folding from an extended chain built from sequence with tleap. 30 replicas, geometric temperature ladder 300-550 K over the first 30% of replicas; exchanges every 50 ps (12500 steps). Restraints: secondary structure from ss.dat (28 helix/strand windows, 85% active, constant strength), strand pairing (213 groups, 10 active) and hydrophobic contacts (121 groups, 21 active), both at full strength up to alpha = 0.4, then weakened nonlinearly to almost nothing at the top replica (alpha = 1), and faded in over the first 200 exchanges. Langevin thermostat (gamma 2/ps), SHAKE on bonds to hydrogen, no nonbonded cutoff. Analysed: replica 1 (300 K, full restraint strength; Amber file meld.nc.001).'
 #
 #
 loop_
@@ -11989,6 +11989,7 @@ _mdcif_projection.proj_3
 119650 239302.000 2 182.227 5.455 10.265
 119690 239382.000 2 185.474 10.058 1.955
 119720 239442.000 2 182.636 5.794 3.823
+119750 239502.000 2 183.204 6.390 5.389
 119760 239522.000 2 181.297 4.397 10.558
 119790 239582.000 2 183.217 8.509 8.111
 119830 239662.000 2 182.558 5.931 2.723
@@ -14099,6 +14100,7 @@ _mdcif_projection.proj_3
 194290 388582.000 4 19.982 -59.843 -40.882
 194320 388642.000 4 25.137 -59.358 -43.199
 194360 388722.000 4 22.977 -55.907 -41.900
+194380 388762.000 4 21.495 -62.482 -38.126
 194390 388782.000 . 31.651 -57.604 -42.763
 194430 388862.000 4 21.300 -65.223 -41.378
 194460 388922.000 4 24.687 -60.064 -37.645

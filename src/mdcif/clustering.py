@@ -72,18 +72,24 @@ def default_min_cluster_size(n_frames):
     return max(25, int(round(0.01 * n_frames)))
 
 
-def hdbscan_labels(features, min_cluster_size=None, min_samples=None, cluster_selection="eom"):
+def hdbscan_labels(features, min_cluster_size=None, min_samples=None, cluster_selection="eom",
+                   n_jobs=None):
     """Built-in clustering: scikit-learn HDBSCAN on ``features`` (PCs 1-3).
 
     Returns ``(labels, params)``. ``cluster_selection`` "eom" gives few, large
     clusters; "leaf" splits them into substates and leaves more frames as noise.
+    ``n_jobs``: threads for HDBSCAN's nearest-neighbour search (the labels do not depend on
+    it; its minimum spanning tree runs on one core).
     """
     from sklearn.cluster import HDBSCAN
+
+    from ._parallel import resolve_jobs
 
     features = np.asarray(features, dtype=np.float64)
     min_cluster_size = min_cluster_size or default_min_cluster_size(len(features))
     labels = HDBSCAN(min_cluster_size=min_cluster_size, min_samples=min_samples,
-                     cluster_selection_method=cluster_selection, copy=True).fit_predict(features)
+                     cluster_selection_method=cluster_selection, copy=True,
+                     n_jobs=resolve_jobs(n_jobs)).fit_predict(features)
     if np.all(labels < 0):
         raise ValueError("HDBSCAN put every frame in noise; lower min_cluster_size "
                          f"(was {min_cluster_size}) or min_samples")
@@ -94,42 +100,78 @@ def hdbscan_labels(features, min_cluster_size=None, min_samples=None, cluster_se
 
 
 def hdbscan_subset(features, weights, max_points=25000, seed=0, min_cluster_size=None,
-                   min_samples=None, cluster_selection="eom"):
+                   min_samples=None, cluster_selection="eom", n_jobs=None):
     """HDBSCAN for weighted frames: find the clusters on a subset, label every frame.
 
-    Up to ``max_points`` frames are drawn without replacement with probability proportional to
-    their weight (seeded), HDBSCAN runs on them, and every frame takes the label of its nearest
-    drawn frame in feature space (noise if that one is noise). sklearn's HDBSCAN needs O(n^2)
-    work and a k-nearest-neighbour table of min_samples per point, so it cannot run on the
-    hundreds of thousands of frames of a pooled replica-exchange run; populations are then
-    summed over all frames, which is consistent for a fixed partition. Returns
-    ``(labels, params)``.
+    As many frames as the Kish effective number of frames, round((sum w)^2 / sum w^2), at most
+    ``max_points``, are drawn without replacement with probability proportional to their
+    weight (seeded), HDBSCAN runs on them, and every frame takes the label of its nearest
+    drawn frame in feature space (noise if that one is noise). Drawing about the effective
+    number keeps the subset close to the target distribution: a larger draw runs out of heavy
+    frames and fills up with nearly uniform picks from the pooled states. sklearn's HDBSCAN
+    needs O(n^2) work, so it could not run on the hundreds of thousands of frames of a pooled
+    replica-exchange run anyway; populations are then summed over all frames, which is
+    consistent for a fixed partition. Returns ``(labels, params)``. Equal weights (effective
+    number = all frames) draw ``max_points`` frames uniformly: the opt-in cap for unweighted
+    builds, ``pipeline.cluster(hdbscan_max_frames=)``. ``n_jobs``: threads for the neighbour
+    searches (labels do not depend on it).
     """
     from scipy.spatial import cKDTree
+
+    from ._parallel import resolve_jobs
 
     features = np.asarray(features, dtype=np.float64)
     w = np.asarray(weights, dtype=np.float64)
     pool = np.flatnonzero(w > 0)
-    size = min(int(max_points), len(pool))
+    ess = w.sum() ** 2 / np.dot(w, w)                        # Kish effective frames
+    size = max(1, min(int(max_points), int(round(ess)), len(pool)))
     if size == len(pool):
         drawn = pool
     else:
         rng = np.random.default_rng(seed)
         drawn = np.sort(rng.choice(pool, size=size, replace=False, p=w[pool] / w[pool].sum()))
     sub, params = hdbscan_labels(features[drawn], min_cluster_size, min_samples,
-                                 cluster_selection)
+                                 cluster_selection, n_jobs=n_jobs)
     if size == len(features):
         labels = sub
     else:
-        _, nearest = cKDTree(features[drawn]).query(features, k=1)
+        _, nearest = cKDTree(features[drawn]).query(features, k=1, workers=resolve_jobs(n_jobs))
         labels = sub[nearest]
     params = {**params, "subset": size, "seed": int(seed)} if size < len(features) else params
     return labels, params
 
 
-def _summed_rmsd(X, cand, w, n_atoms, chunk=1000, block=20000):
+ROWS = 8192  # rows per block in the row-wise helpers below (bounds their temporaries)
+
+
+def _by_rows(fn, n, n_jobs=None):
+    """``fn(a, b)`` for row blocks ``a:b`` of ``n`` rows (threads: numpy releases the GIL in
+    its loops), joined in order. Every row is computed on its own, so the result is the same
+    as one call on all rows, for any number of threads."""
+    from ._parallel import resolve_jobs, thread_map
+
+    edges = list(range(0, n, ROWS)) + [n]
+    blocks = list(zip(edges[:-1], edges[1:], strict=True))
+    k = min(resolve_jobs(n_jobs), len(blocks))
+    parts = thread_map(lambda ab: fn(*ab), blocks, k, max_threads=k)
+    return np.concatenate(parts) if parts else np.empty(0)
+
+
+def _sq_norms(X, n_jobs=None):
+    """``(X ** 2).sum(axis=1)``, by row blocks."""
+    return _by_rows(lambda a, b: (X[a:b] ** 2).sum(axis=1), len(X), n_jobs)
+
+
+def _distances(X, g, rows=None, n_jobs=None):
+    """``np.linalg.norm(X[rows] - g, axis=1)`` (all rows if None), by row blocks."""
+    if rows is None:
+        return _by_rows(lambda a, b: np.linalg.norm(X[a:b] - g, axis=1), len(X), n_jobs)
+    return _by_rows(lambda a, b: np.linalg.norm(X[rows[a:b]] - g, axis=1), len(rows), n_jobs)
+
+
+def _summed_rmsd(X, cand, w, n_atoms, chunk=1000, block=20000, sq=None):
     """sum_j w_j RMSD(cand_i, j) for every candidate (rows of X are already superposed)."""
-    sq = (X ** 2).sum(axis=1)
+    sq = (X ** 2).sum(axis=1) if sq is None else sq
     total = np.zeros(len(cand))
     for a in range(0, len(cand), chunk):
         c = cand[a:a + chunk]
@@ -139,85 +181,90 @@ def _summed_rmsd(X, cand, w, n_atoms, chunk=1000, block=20000):
     return total
 
 
-def weighted_medoid(X, n_atoms, weights, exact_max=2000, n_candidates=256, min_share=1e-3):
+def weighted_medoid(X, n_atoms, weights, exact_max=2000, n_candidates=256, min_share=1e-3,
+                    n_jobs=None):
     """Index of the frame minimizing sum_j w_j RMSD(i, j), among frames that carry weight.
 
     Candidates are frames with at least ``min_share`` of the cluster's largest weight, so a
     frame from a state that barely contributes at the target (a 550 K replica, say) cannot
     represent the cluster. Up to ``exact_max`` candidates are all scored; beyond that, the
-    ``n_candidates`` nearest the weighted mean.
+    ``n_candidates`` nearest the weighted mean. ``n_jobs``: threads for the distances.
     """
     X = np.asarray(X, dtype=np.float64)
     w = np.asarray(weights, dtype=np.float64)
     cand = np.flatnonzero(w >= min_share * w.max())
     if len(cand) > exact_max:
         g = w @ X / w.sum()
-        dist = np.linalg.norm(X[cand] - g, axis=1)
+        dist = _distances(X, g, cand, n_jobs)
         cand = cand[np.argpartition(dist, n_candidates - 1)[:n_candidates]]
-    return int(cand[np.argmin(_summed_rmsd(X, cand, w, n_atoms))])
+    return int(cand[np.argmin(_summed_rmsd(X, cand, w, n_atoms, sq=_sq_norms(X, n_jobs)))])
 
 
-def medoid(X, n_atoms, exact_max=2000, n_candidates=256):
+def medoid(X, n_atoms, exact_max=2000, n_candidates=256, n_jobs=None, block=20000):
     """Index of the row of ``X`` (frames x 3N) with the lowest summed RMSD to the others.
 
     Exact all-pairs for up to ``exact_max`` frames. Above that, the medoid is
     searched among the ``n_candidates`` frames closest to the geometric median,
-    each scored exactly against all frames.
+    each scored exactly against all frames (``block`` frames at a time). ``n_jobs``: threads
+    for the distances to the geometric median.
     """
     X = np.asarray(X, dtype=np.float64)
     n = len(X)
-    sq = (X ** 2).sum(axis=1)
+    sq = _sq_norms(X, n_jobs)
     if n <= exact_max:
         cand = np.arange(n)
     else:
         g = X.mean(axis=0)
         for _ in range(200):
-            w = 1.0 / np.maximum(np.linalg.norm(X - g, axis=1), 1e-12)
+            w = 1.0 / np.maximum(_distances(X, g, n_jobs=n_jobs), 1e-12)
             g_new = w @ X / w.sum()
             done = np.linalg.norm(g_new - g) <= 1e-7 * (1.0 + np.linalg.norm(g))
             g = g_new
             if done:
                 break
-        cand = np.argpartition(np.linalg.norm(X - g, axis=1), n_candidates - 1)[:n_candidates]
-    total = np.empty(len(cand))
+        cand = np.argpartition(_distances(X, g, n_jobs=n_jobs), n_candidates - 1)[:n_candidates]
+    total = np.zeros(len(cand))
     for start in range(0, len(cand), 1000):
         c = cand[start:start + 1000]
-        d2 = sq[c, None] + sq[None, :] - 2.0 * X[c] @ X.T
-        total[start:start + 1000] = np.sqrt(np.maximum(d2, 0.0) / n_atoms).sum(axis=1)
+        for b in range(0, n, block):     # one block (the plain row sum) up to ``block`` frames
+            d2 = sq[c, None] + sq[None, b:b + block] - 2.0 * X[c] @ X[b:b + block].T
+            total[start:start + 1000] += np.sqrt(np.maximum(d2, 0.0) / n_atoms).sum(axis=1)
     return int(cand[np.argmin(total)])
 
 
 def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
                          ihm_feature="other", software=None, details="",
-                         params=None, weights=None) -> ClusterResult:
+                         params=None, weights=None, n_jobs=None) -> ClusterResult:
     """Clusters, medoids and precision from per-frame ``labels`` (-1 = noise).
 
     ``coords`` are the aligned analysis-atom coordinates ``(n_frames, n_atoms, 3)``
     used for medoids and precision whatever was clustered. Clusters are
     renumbered by decreasing population. With frame ``weights`` (MBAR), see
-    :func:`_weighted_clusters`.
+    :func:`_weighted_clusters`. ``n_jobs``: threads for medoid distances.
     """
     if weights is not None:
         return _weighted_clusters(coords, labels, weights, method=method, feature=feature,
                                   ihm_method=ihm_method, ihm_feature=ihm_feature,
-                                  software=software, details=details, params=params)
+                                  software=software, details=details, params=params,
+                                  n_jobs=n_jobs)
     coords = np.asarray(coords, dtype=np.float64)
     labels = np.asarray(labels).astype(int)
     n_frames, n_atoms, _ = coords.shape
     if labels.shape != (n_frames,):
         raise ValueError(f"need one label per analysed frame ({n_frames}), got {labels.shape}")
-    found = [c for c in np.unique(labels) if c >= 0]
-    if not found:
+    found, counts = np.unique(labels, return_counts=True)
+    counts = counts[found >= 0]
+    found = found[found >= 0]
+    if not len(found):
         raise ValueError("no clusters: every frame is labelled as noise (-1)")
-    order = sorted(found, key=lambda c: -np.sum(labels == c))
-    remap = {old: new for new, old in enumerate(order)}
-    labels = np.array([remap.get(c, -1) for c in labels])
+    order = found[np.argsort(-counts, kind="stable")]   # most populated first, ties by label
+    labels = _renumber(labels, order)
 
     X = coords.reshape(n_frames, -1)
     reps, pops, prec = [], [], []
     for c in range(len(order)):
         idx = np.flatnonzero(labels == c)
-        rep = idx[medoid(X[idx], n_atoms)]
+        rep = idx[medoid(X[idx], n_atoms, n_jobs=n_jobs)]
         reps.append(rep)
         pops.append(len(idx))
         prec.append(float(rmsd_to(coords[idx], coords[rep]).mean()))
@@ -229,8 +276,18 @@ def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
                          params=dict(params or {}))
 
 
+def _renumber(labels, order):
+    """Cluster ``order[k]`` -> k; every other label (noise) -> -1."""
+    lut = np.full(int(labels.max()) + 1 if len(labels) else 0, -1, dtype=np.int64)
+    lut[np.asarray(order, dtype=np.int64)] = np.arange(len(order))
+    out = np.full(len(labels), -1, dtype=np.int64)
+    keep = labels >= 0
+    out[keep] = lut[labels[keep]]
+    return out
+
+
 def _weighted_clusters(coords, labels, weights, *, method, feature, ihm_method, ihm_feature,
-                       software, details, params) -> ClusterResult:
+                       software, details, params, n_jobs=None) -> ClusterResult:
     """Clusters of weighted frames: ordered by summed weight (cluster 0 = most populated at the
     target), weighted medoid, precision = weighted mean RMSD to the medoid; ``populations``
     stays the number of frames."""
@@ -245,14 +302,14 @@ def _weighted_clusters(coords, labels, weights, *, method, feature, ihm_method, 
     if not found:
         raise ValueError("no clusters: every frame is labelled as noise (-1)")
     order = sorted(found, key=lambda c: (-w[labels == c].sum(), -np.sum(labels == c)))
-    remap = {old: new for new, old in enumerate(order)}
-    labels = np.array([remap.get(c, -1) for c in labels])
+    labels = _renumber(labels, order)
     X = coords.reshape(n_frames, -1)
     reps, pops, prec, wpop, eff = [], [], [], [], []
     for c in range(len(order)):
         idx = np.flatnonzero(labels == c)
         wc = w[idx]
-        rep = idx[weighted_medoid(X[idx], n_atoms, wc)] if wc.sum() > 0 else idx[0]
+        rep = idx[weighted_medoid(X[idx], n_atoms, wc, n_jobs=n_jobs)] if wc.sum() > 0 \
+            else idx[0]
         reps.append(rep)
         pops.append(len(idx))
         wpop.append(float(wc.sum()))

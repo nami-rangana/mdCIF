@@ -163,6 +163,39 @@ nstlim 500, ntwx 250, so frames 2b − 1 and 2b belong to block b). Check script
   Whether pmemd T-REMD does the same is untested (its `-rem 1` aborts here). pmemd-MELD's
   `temp0` is not late (above).
 
+## Amber T-REMD in pmemd.cuda.MPI (`-rem 1`), the villin continuation (2026-11-30)
+
+Checked on the GPU continuation of the run above (Amber 24 `pmemd.cuda.MPI` from `amber_L4`;
+`scratch/villin_ext/bench` (100 ps, a frame and an mdout record per 1-ps block),
+`b_l4` (200 ps, frames every 10 ps), `b_l4_ex2` (nstlim 1000, 2-ps blocks) and `b_chain`
+(ext01 + ext02, 20 ps each); check scripts in `scratch/coder3/pmemd_check/`).
+
+- **`rem.log`:** the same header, columns and Fortran layout as sander's,
+  `(i2, f12.4, f10.2, f15.2, 3f10.2, i8)`. An overflowed field runs into the column before it
+  (`-1.0000**********`), so such lines are read by column position, not by whitespace (the old
+  reader shifted Eptot by one column there).
+- **Timing = sander's.** Exchange 1 comes before any MD: Eptot is the energy of the starting
+  coordinates and T is 0.00 when the velocities come from a restart (irest = 1; with
+  irest = 0, T is the temperature of the new velocities). **Frame b (end of block b of the
+  segment) has the potential energy of Eptot of exchange b + 1:** sander `imin=5` on every
+  frame of 6 replicas matches to 0.01 kcal/mol (bench: 4 healthy replicas x 100 frames;
+  b_l4: 6 x 20; b_l4_ex2 (2-ps blocks): 6 x 20). mdout's EPtot at the same NSTEP differs by up
+  to 30 kcal/mol (one leapfrog step earlier, as in sander).
+- **Segments.** A run with numexchg N logs exchanges 1..N, so the energy of its last block
+  (its last frame and restart) is not in its own log: it is Eptot of exchange 1 of the segment
+  that continues from that restart (b_chain: ext02's exchange 1 = ext01's 312-ps frame for all
+  6 replicas), and that exchange's Temp0 is the walker's temperature in the last block (pmemd
+  takes temp0 from the NetCDF restart's `remd_values`).
+- **NetCDF.** Variables as sander's (`time`, `coordinates`, `remd_values` (frame,),
+  `remd_repidx`, `remd_crdidx` = 0, `remd_dimtype`, `remd_indices` (frame, remd_dimension)).
+  `remd_indices` is the temperature the block ran at (= Temp0 of exchange b + 1); unlike
+  sander, `remd_values` is **not** late (equal to it). Times continue from the start: 302, 312,
+  ... ps from a 292-ps restart. With irest = 0 and `t=292.0` in the mdin, pmemd prints "begin
+  time read from input coords = 291.500 ps" (the cpptraj frame's header) but the trajectory's
+  times start from the mdin `t` (302 ps), so mdcif takes `t` for irest = 0.
+- **Restarts** (`ntxo=2`): NetCDF, scalar `time` (492.0000000016 after 200 ps) and
+  `remd_values` = the temperature of the last block.
+
 ## mddbmeta @ 4991dfb (reused, not re-implemented)
 
 - **Used:**

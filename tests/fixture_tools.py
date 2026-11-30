@@ -4,6 +4,8 @@ Not a test module (no ``test_`` prefix). Run with the mdcif env's Python:
 
     python tests/fixture_tools.py meld|trem SOURCE_RUN SET_DIR --rungs ... --start S --stop E \
         --stride K --cpptraj PATH
+    python tests/fixture_tools.py ext SOURCE_RUN SET_DIR --ext-src DIR --segments ext01 ext02 \
+        --start S --stride K --cpptraj PATH            (a run continued in segments)
 
 For every trajectory file of the set it:
 - checks cpptraj's NetCDF copy against the source frames (coordinates, time, temp0: exact);
@@ -228,5 +230,89 @@ def main():
     print(f"{out.name}: {len(sizes)} files, {total / 1e6:.2f} MB")
 
 
+def _cntrl_int(path, key, default=0):
+    value = _mdin_int(path, key)
+    return default if value is None else int(value)
+
+
+def main_ext(argv):
+    """``fixture_tools.py ext``: a T-REMD run continued in segments (make_fixtures.sh trem_ext).
+
+    The first segment is the original run (its cpptraj copy every ``--stride`` frames from
+    ``--start`` is already in SET_DIR; checked here), the others are copied whole from
+    ``--ext-src`` (groupfile, mdin files, rem.log, trajectories), plus the ``-c`` restart of
+    every replica that continues one (irest = 1): its time is the segment's start time.
+    """
+    ap = argparse.ArgumentParser(prog="fixture_tools.py ext")
+    ap.add_argument("source", type=Path)
+    ap.add_argument("set_dir", type=Path)
+    ap.add_argument("--ext-src", type=Path, required=True)
+    ap.add_argument("--segments", nargs="+", required=True)
+    ap.add_argument("--start", type=int, required=True)   # cpptraj frame numbers, 1-based
+    ap.add_argument("--stride", type=int, required=True)
+    ap.add_argument("--cpptraj", default="cpptraj")
+    a = ap.parse_args(argv)
+    src, ext, out = a.source.resolve(), a.ext_src.resolve(), a.set_dir.resolve()
+    import netCDF4
+
+    groupfile = src / "remd.groupfile"
+    entries = _groupfile_entries(groupfile)
+    first_mdin = src / entries[0]["-i"]
+    per_block = int(_mdin_int(first_mdin, "nstlim") // _mdin_int(first_mdin, "ntwx"))
+    files, numbers = {}, {}
+    for e in entries:
+        with netCDF4.Dataset(src / e["-x"]) as ds:
+            n_src = len(ds.dimensions["frame"])
+        frames0 = list(range(a.start - 1, n_src, a.stride))
+        numbers[e["-x"]] = [f + 1 for f in frames0]
+        files[e["-x"]] = {"source": str(src / e["-x"]), "source_frames": n_src,
+                          **finish_netcdf(src / e["-x"], out / e["-x"], frames0)}
+    copied = {name: src / name for name in
+              [groupfile.name, entries[0]["-p"], *(e["-i"] for e in entries)]}
+    remlog = entries[0].get("-remlog", "rem.log")
+    first = a.start // per_block                   # exchange of the first frame, minus 1
+    trim_remlog(src / remlog, out / remlog, first, 10**9)
+    segments = [{"name": "remd", "source": str(src), "groupfile": groupfile.name,
+                 "remlog": f"{remlog} exchanges {first}- (trimmed)",
+                 "frames": f"cpptraj trajin {a.start} last {a.stride}"}]
+    for name in a.segments:
+        g = ext / f"{name}.groupfile"
+        seg_entries = _groupfile_entries(g)
+        names = [g.name, seg_entries[0]["-remlog"]]
+        for e in seg_entries:
+            names += [e["-i"], e["-x"]]
+            if _cntrl_int(ext / e["-i"], "irest") == 1:   # continues a restart: keep it
+                c = Path(e["-c"])
+                copied[c.name] = c if c.is_absolute() else ext / c
+        copied.update({n: ext / n for n in names})
+        segments.append({"name": name, "source": str(ext), "groupfile": g.name,
+                         "remlog": seg_entries[0]["-remlog"], "frames": "all"})
+    for name, path in copied.items():
+        if not (out / name).exists():
+            shutil.copy2(path, out / name)
+    version = subprocess.run([a.cpptraj, "--version"], capture_output=True, text=True).stdout
+    sizes = {p.name: p.stat().st_size for p in sorted(out.iterdir()) if p.is_file()
+             and not p.name.startswith((".", "cpptraj.")) and p.name != "fixture.json"}
+    info = {
+        "kind": "trem_ext",
+        "segments": segments,
+        "cpptraj": {"version": version.strip(), "trajin": f"{a.start} last {a.stride}",
+                    "trajout": ["netcdf remdtraj"]},
+        "frame_numbers": numbers,
+        "remlog_exchanges": [first, None],
+        "restarts": sorted(n for n in copied if ".rst" in n),
+        "files": files,
+        "sizes": sizes,
+        "sha256": {k: _sha256(out / k) for k in sizes},
+    }
+    (out / "fixture.json").write_text(json.dumps(info, indent=1) + "\n")
+    print(f"{out.name}: {len(sizes)} files, {sum(sizes.values()) / 1e6:.2f} MB")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "ext":
+        main_ext(sys.argv[2:])
+    else:
+        main()

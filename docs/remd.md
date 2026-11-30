@@ -35,6 +35,12 @@ clusters = cluster(traj)
 save_mdcif("out.cif", traj, clusters, prov)
 ```
 
+The result also keeps, for convergence checks (and saves them in the npz):
+`rw.meta["equilibration"]`, per fitted section the burn-in that pymbar's
+`detect_equilibration` suggests (steps) and the one applied; and `rw.walker_states[w, i]`, the
+state (for T-REMD the rung, 0 = coldest) of walker w at step `rw.walker_steps[i]` over the whole
+run (−1 = no record), for counting round trips.
+
 In a batch job there is no one to ask: give the choice as a flag
 (`--temperature 300`, `--target-state 1`, `--sections 8,9`, `--ramp-end 200`). Without the flag
 the command stops at once (exit code 2) and names it. `--yes` accepts defaults and warnings,
@@ -73,6 +79,53 @@ NetCDF files: `remd.reweight(run, trajectories=[...], frame_numbers=[...])`, wit
 
 The target can be any temperature. One between rungs is interpolated by MBAR; one outside the
 ladder is an extrapolation (RW009), asked for again before it is accepted.
+
+pmemd.cuda.MPI (Amber 24) writes `rem.log` and the NetCDF trajectories the same way as sander
+(checked with sander `imin=5` on its frames), except that its `remd_values` is not late; mdcif
+reads neither program's `remd_values`.
+
+### Continued runs
+
+A T-REMD run continued in segments, each with its own groupfile and outputs, is read as one
+run. Line R of every groupfile must continue walker R (from that walker's restart):
+
+```
+run/remd.groupfile   rem.log        remd.nc.001 ...   first segment (e.g. sander, 0-292 ps)
+run/ext01.groupfile  ext01.rem.log  ext01.nc.001 ...  continued from remd.rst.00R
+run/ext02.groupfile  ext02.rem.log  ext02.nc.001 ...  continued from ext01.rst.00R
+```
+
+```bash
+mdcif reweight run/ --temperature 300 -o w.npz          # every groupfile in the folder
+mdcif reweight seg1/ seg2/ --temperature 300 -o w.npz   # or several folders (or groupfiles)
+```
+
+`remd.reweight(["seg1/", "seg2/"], ...)` does the same in Python.
+
+- **Order.** Each segment starts at the mdin `t` (irest = 0), else at the time stored in its
+  `-c` restart (a file of that name next to the groupfile is used first, so a copied run
+  works), else one frame interval before the first frame of a complete NetCDF trajectory. The
+  segments are taken in that order. The report lists them (files, exchanges, time span,
+  program).
+- **Numbering.** Exchange j of a segment that starts at t0 is exchange t0 / (nstlim · dt) + j of
+  the whole run: the MD-block numbers (`step`, used by `--burn-in`, `--stride`, the
+  statistical inefficiency g and the equilibration check) and times run on, and each walker's
+  series runs through all segments. Exchange 1 of a later segment is used: it holds the energy
+  of the walker's starting coordinates (pmemd: the previous segment's last frame). Blocks are
+  counted from each walker's own start, so walkers may start the run at different times (e.g.
+  from their own equilibration restarts); in every later segment they must all have advanced
+  by the same number of blocks (RW013). A run in one segment that does not start at 0 ps (a
+  continuation read on its own) is paired the same way.
+- **Overlap.** Records and frames of a segment at or after the start of the next segment get
+  no weight; the next segment continues from its own start. The summary says how many.
+- **Checks.** The segments must share the number of replicas, the ladder, nstlim, dt and the
+  potential settings of the mdin (igb, cut, saltcon, ntc, ntf, ...; RW012) and the atom count
+  (RW002). Each walker must start a segment no later than one frame interval (or MD block)
+  after its last record or frame in the previous one (RW013: a missing segment). A walker that
+  starts a segment at another temperature than it ended the previous one gives RW014 (lines
+  out of order, or a wrong mdin temp0); topology files with different contents give RW015.
+- `trajectories=` / `frame_numbers=` (other formats) work for runs in one segment only. A thinned
+  NetCDF copy needs neither: its frame times are kept.
 
 ## GROMACS (`gmx mdrun -multidir ... -replex N`)
 
@@ -147,7 +200,7 @@ One row per energy sample, as CSV with a header (or a structured `.npy` / `.npz`
 |---|---|
 | `state` | the state the sample was drawn from, 1-based (ladder order) |
 | `file`, `frame` | where its coordinates are: file number (1-based, order of the trajectories given) or file name, and 0-based frame in that file; `frame = -1` for an energy without saved coordinates (it still counts for MBAR) |
-| `energy` (T-REMD) | potential energy, in `--energy-unit` (kJ/mol or kcal/mol) |
+| `energy` (T-REMD) | potential energy, in `--energy-unit` (kJ/mol or kcal/mol; required, no default) |
 | `pv` (T-REMD, NPT) | pressure × volume of the sample, same unit |
 | `u_1 … u_K` (H-REMD) | reduced energy (kT) of the sample in every state, or |
 | `e_1 … e_K` (H-REMD) | energies in `--energy-unit`, reduced with `--temperatures` (one per state, or one for all) |
@@ -158,6 +211,13 @@ One row per energy sample, as CSV with a header (or a structured `.npy` / `.npz`
 mdcif reweight rep1.xtc rep2.xtc rep3.xtc rep4.xtc --energies energies.csv \
     --temperatures 300,310,320,330 --energy-unit kJ/mol --topology system.pdb -o w.npz
 ```
+
+The energy unit must be given for `energy` / `e_K` columns (`--energy-unit`, Python
+`energy_unit=`): there is no default, because kcal/mol energies (Amber, NAMD, CHARMM) read as
+kJ/mol give β 4.184 times too small and wrong weights without any error. Without it nothing
+is written (exit code 2, `PromptError` in Python), as for a missing target temperature.
+`u_K` columns are already in kT and need no unit. The readers of Amber (kcal/mol), GROMACS
+(kJ/mol) and MELD (reduced) know their units.
 
 Recipes:
 
@@ -184,6 +244,10 @@ Recipes:
 | RW003 | error | a frame's temperature in the trajectory disagrees with `rem.log` |
 | RW006 | error | H-REMD without every frame's energy in every Hamiltonian (with the rerun recipe) |
 | RW009 | warning | the target temperature is outside the sampled range (asked again) |
+| RW012 | error | Amber continued run: a segment has other replicas, ladder, nstlim, dt or potential settings |
+| RW013 | error | Amber continued run: a gap between segments, two segments starting together, or a start that cannot be told |
+| RW014 | warning | Amber continued run: a walker starts a segment at another temperature than it ended the previous one |
+| RW015 | warning | Amber continued run: the segments' topology files differ in content |
 | RW024 | error | MELD: `diag(energy_matrix) ≠ energies` (a MELD build that does not swap energy columns) |
 | RW025 | error | MELD: a chosen section has no α = 0 state, so sections do not share the target |
 | RW026 | question | MELD: a chosen section overlaps the RAMP |
@@ -200,15 +264,26 @@ Recipes:
 - reads the weighted frames (TOPOLOGY / TRAJECTORY default to the run's). It refuses if the
   files changed since `mdcif reweight` ran (their size and time are stored in the npz);
 - superposes on the weighted mean and runs a weighted global PCA;
-- runs HDBSCAN on at most `--cluster-subset` (25 000) frames drawn by weight. Every frame
-  then joins the cluster of its nearest drawn frame. Populations are summed weights, and
-  clusters are numbered by them;
+- runs HDBSCAN on as many frames as the Kish effective number of frames, round((Σw)²/Σw²),
+  at most `--cluster-subset` (25 000), drawn without replacement with probability ∝ weight
+  (seeded). Drawing about the effective number keeps the subset close to the target
+  distribution: a larger draw runs out of heavy frames and fills up with nearly uniform picks
+  from all the pooled states (on 1POU, 25 000 drawn frames were 0.86 in total-variation
+  distance from the target; ESS-many frames 0.16). Every frame then joins the cluster of its
+  nearest drawn frame. Populations are summed weights over all frames, and clusters are
+  numbered by them;
 - picks medoids among frames that carry weight (Σⱼ wⱼ RMSD(i, j) minimal), computes weighted
-  cluster modes (when the cluster has enough effective frames), and leaves out clusters below
-  `--min-population` (1%) of the weight;
+  cluster modes when the cluster has a Kish effective number of frames of at least 50
+  (`--min-cluster-frames`), and leaves out clusters below `--min-population` (1%) of the
+  weight;
 - writes the file (format v0.5): an IHM rescore step "MBAR reweighting of N frames from K
   states to …", `_mdcif_reweighting`, `_mdcif_ensemble_population` (weighted population per
   cluster), `_mdcif_projection.weight`, and `_mdcif_simulation.temperature` = the target
-  temperature. See [spec/mdcif_spec.md](spec/mdcif_spec.md) §3.6.
+  temperature. See [spec/mdcif_spec.md](spec/mdcif_spec.md) §3.6. When there are more
+  weighted frames than `--max-projection-points` (5000), the stored rows are a systematic
+  draw with inclusion probability πᵢ = min(1, c·wᵢ) and each stores wᵢ/πᵢ (Horvitz-Thompson),
+  renormalized, so sums over the rows estimate shares of all frames; each medoid frame is
+  always a row. `mdcif landscape` takes its legend shares from `_mdcif_ensemble_population`
+  (noise / undeposited = 1 − their sum).
 
-Unweighted builds are unchanged, byte for byte.
+Unweighted builds take none of these branches (`weights=None`).

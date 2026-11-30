@@ -538,7 +538,7 @@ def _title(name: str, pdb: str | None, sim: dict) -> str:
 
 def draft(paths=None, *, pdb: str | None = None, mddb: str | None = None,
           engine: str | None = None, max_depth: int = 4, exclude=(), related: bool = True,
-          show: bool = True, echo=print) -> Draft:
+          show: bool = True, echo=print, n_jobs=None) -> Draft:
     """Draft the provenance from run files (``paths``) and public databases.
 
     :param paths: run folders and/or files (any mix), or None for databases only
@@ -547,6 +547,8 @@ def draft(paths=None, *, pdb: str | None = None, mddb: str | None = None,
     :param related: also list MDDB simulations and PDB-IHM entries of the same protein
     :param show: show the values as they are found: a live table in a notebook, lines in a
         terminal (``echo``)
+    :param n_jobs: 1 reads the run files' heads one after the other, anything else in
+        threads (same draft either way; see :func:`mdcif.runprov.extract`)
 
     Raises ``KeyError`` for a PDB ID or MDDB accession the databases do not hold, and
     :class:`mdcif.runprov.ExtractionError` when run files are given but none is recognised.
@@ -579,7 +581,8 @@ def draft(paths=None, *, pdb: str | None = None, mddb: str | None = None,
         from .runprov import extract
 
         view.status("reading the run files ...")
-        ex = extract(paths, engine=engine, max_depth=max_depth, exclude=exclude)
+        ex = extract(paths, engine=engine, max_depth=max_depth, exclude=exclude,
+                     n_jobs=n_jobs)
         d.extraction = ex
         from .runprov.names import ENGINES
         d.sources.append(f"the {ENGINES.get(ex.engine, ex.engine)} run files in "

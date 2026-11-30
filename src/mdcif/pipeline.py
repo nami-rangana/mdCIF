@@ -91,13 +91,14 @@ class Trajectory:
 def load_trajectory(topology, trajectories, *, selection="name CA",
                     deposit_selection=DEFAULT_DEPOSIT_SELECTION, start=0, stop=None, step=1,
                     n_global_modes=3, traj_format=None, frames=None, weights=None,
-                    frame_labels=None, universe=None) -> Trajectory:
+                    frame_labels=None, universe=None, n_jobs=None) -> Trajectory:
     """Read, superpose and run the global PCA (``n_global_modes`` kept, at least 3).
 
     ``frames``: explicit 0-based frame indices instead of ``start:stop:step``. ``weights``: one
     per frame (e.g. MBAR weights from :mod:`mdcif.remd`): the superposition reference, the
     global PCA and everything downstream are then weighted. ``universe``: an MDAnalysis
-    Universe to use instead of reading ``topology`` / ``trajectories``.
+    Universe to use instead of reading ``topology`` / ``trajectories``. ``n_jobs``: worker
+    processes for readers that can use them (MELD data stores; see :mod:`mdcif._parallel`).
     """
     u = universe if universe is not None else load_universe(topology, trajectories,
                                                              format=traj_format)
@@ -109,7 +110,8 @@ def load_trajectory(topology, trajectories, *, selection="name CA",
     missing = [ix for ix in analysis.ix if ix not in position]
     if missing:
         raise ValueError(f"{len(missing)} analysis atoms are not in the deposit selection")
-    raw, frames, times = read_frames(u, selection, start, stop, step, frames=frames)
+    raw, frames, times = read_frames(u, selection, start, stop, step, frames=frames,
+                                     n_jobs=n_jobs)
     if weights is not None:
         w = np.asarray(weights, dtype=np.float64)
         if w.shape != (len(frames),) or np.any(w < 0) or not w.sum() > 0:
@@ -162,7 +164,8 @@ def _changed_params(estimator):
 
 def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features="pca",
             method=None, software=None, details="", min_cluster_size=None, min_samples=None,
-            cluster_selection="eom", subset=25000, seed=0) -> ClusterResult:
+            cluster_selection="eom", subset=25000, seed=0, hdbscan_max_frames=None,
+            n_jobs=None) -> ClusterResult:
     """Cluster the frames of ``traj``; use any clustering you prefer.
 
     - default: HDBSCAN (scikit-learn) on PCs 1..``n_pcs`` (``min_cluster_size``,
@@ -176,9 +179,16 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
     name); well-known names get the matching IHM clustering method. ``software``
     (a name, or ``(name, version, url)``) names the tool that made ``labels``.
 
-    Weighted frames (``traj.weights``): the built-in HDBSCAN runs on at most ``subset``
-    frames drawn in proportion to their weight (``seed``) and every frame takes the label of
-    its nearest drawn frame; populations are summed weights and clusters are ordered by them.
+    Weighted frames (``traj.weights``): the built-in HDBSCAN runs on as many frames as the
+    Kish effective number of frames (at most ``subset``), drawn in proportion to their weight
+    (``seed``), and every frame takes the label of its nearest drawn frame; populations are
+    summed weights and clusters are ordered by them.
+
+    ``hdbscan_max_frames`` (opt-in, default off): unweighted frames get the same treatment
+    when there are more than this many: HDBSCAN on that many frames drawn at random
+    (``seed``), every frame labelled by its nearest drawn frame (sklearn's HDBSCAN takes
+    O(n^2) time: ~4 min for 200 000 frames). The file records the subset. ``n_jobs``:
+    threads for the neighbour searches and medoid distances (results do not depend on it).
     """
     if features not in ("pca", "cartesian"):
         raise ValueError(f"features must be 'pca' or 'cartesian', not {features!r}")
@@ -200,10 +210,14 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
     elif clusterer is None:
         if traj.weights is not None:
             labels, params = hdbscan_subset(X, traj.weights, subset, seed, min_cluster_size,
-                                            min_samples, cluster_selection)
+                                            min_samples, cluster_selection, n_jobs=n_jobs)
+        elif hdbscan_max_frames and traj.n_frames > hdbscan_max_frames:
+            labels, params = hdbscan_subset(X, np.ones(traj.n_frames), hdbscan_max_frames,
+                                            seed, min_cluster_size, min_samples,
+                                            cluster_selection, n_jobs=n_jobs)
         else:
             labels, params = hdbscan_labels(X, min_cluster_size, min_samples,
-                                            cluster_selection)
+                                            cluster_selection, n_jobs=n_jobs)
         method = "HDBSCAN"
         software = ("scikit-learn", metadata.version("scikit-learn"), "https://scikit-learn.org")
     else:
@@ -212,13 +226,16 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
         software = _software_of(clusterer)
         params = _changed_params(clusterer)
     text = ", ".join(f"{k} {v}" for k, v in params.items())
+    if "subset" in params and traj.weights is None:
+        text += (f" (HDBSCAN on {params['subset']} frames drawn at random, every frame "
+                 "labelled by its nearest drawn frame)")
     details = "; ".join(x for x in (f"{method} on {feature}" + (f", {text}" if text else ""),
                                     details) if x)
     return clusters_from_labels(traj.aligned, labels, method=method, feature=feature,
                                 ihm_feature=ihm_feature, software=software, details=details,
                                 params={**params, **({"n_pcs": n_pcs} if features == "pca"
                                                      else {})},
-                                weights=traj.weights)
+                                weights=traj.weights, n_jobs=n_jobs)
 
 
 @dataclass
@@ -236,6 +253,7 @@ class BuildSummary:
     reference_rmsd: list = field(default_factory=list)  # per model, CA RMSD to the reference
     frame_labels: list = field(default_factory=list)  # per model, where its medoid came from
     timings: dict = field(default_factory=dict)
+    warnings: list = field(default_factory=list)  # clusters without modes / few frames
 
     def report(self):
         c = self.clusters
@@ -272,33 +290,74 @@ class BuildSummary:
                        f"({100 * c.populations[i] / total:4.1f}%)")
             lines.append(f"  model {i + 1}: {pop}, medoid {medoid}, "
                          f"precision {c.precision[i]:.2f} A{ref}, {modes}{anm}")
+        lines += [f"  warning: {w}" for w in self.warnings]
         if self.timings:
             lines.append("  timings: " + ", ".join(f"{k} {v:.1f}s"
                                                    for k, v in self.timings.items()))
         return "\n".join(lines)
 
 
-def _subsample(n, max_points):
+MIN_MODE_FRAMES = 50   # default minimum frames (Kish effective frames) for a cluster's modes
+
+
+def _subsample(n, max_points, extra=()):
+    """A regular grid of at most ``max_points`` of ``n`` frames, plus the ``extra`` frames
+    (the medoids), sorted."""
     if max_points is None or n <= max_points:
         return np.arange(n)
-    return np.unique(np.linspace(0, n - 1, max_points).round().astype(int))
+    grid = np.linspace(0, n - 1, max_points).round().astype(int)
+    return np.unique(np.concatenate([grid, np.asarray(extra, dtype=int)]))
 
 
-def _weighted_subsample(weights, max_points, seed=0):
-    """Frames drawn without replacement in proportion to their weight (all if they fit)."""
-    pool = np.flatnonzero(weights > 0)
+def inclusion_probabilities(weights, n):
+    """pi_i = min(1, c w_i) for weights ``w > 0``, with c such that sum(pi) = ``n`` (frames
+    whose c w_i reaches 1 are taken for certain and c is solved again for the others)."""
+    w = np.asarray(weights, dtype=np.float64)
+    if n >= len(w):
+        return np.ones(len(w))
+    certain = np.zeros(len(w), dtype=bool)
+    while True:
+        c = (n - certain.sum()) / w[~certain].sum()
+        new = ~certain & (c * w >= 1.0)
+        if not new.any():
+            break
+        certain |= new
+    return np.where(certain, 1.0, c * w)
+
+
+def _weighted_rows(weights, max_points, certain=()):
+    """Projection rows of weighted frames and the weight each row stores.
+
+    All frames with weight if they fit in ``max_points``. Otherwise a systematic
+    probability-proportional-to-size draw of ``max_points`` frames (frame order, fixed start
+    0.5, so the same frames every time) with inclusion probabilities pi_i = min(1, c w_i);
+    each drawn row stores w_i / pi_i (Horvitz-Thompson), so sums over the stored rows estimate
+    sums over all frames. The ``certain`` frames (the medoids) are added with pi = 1.
+    Returns ``(rows, stored weights normalized to 1)``, rows sorted.
+    """
+    w = np.asarray(weights, dtype=np.float64)
+    certain = np.unique(np.asarray(certain, dtype=int))
+    pool = np.setdiff1d(np.flatnonzero(w > 0), certain)
     if max_points is None or len(pool) <= max_points:
-        return pool
-    rng = np.random.default_rng(seed)
-    return np.sort(rng.choice(pool, size=max_points, replace=False,
-                              p=weights[pool] / weights[pool].sum()))
+        rows = np.union1d(pool, certain)
+        return rows, w[rows] / w[rows].sum()
+    pi = inclusion_probabilities(w[pool], max_points)
+    sure = pi >= 1.0
+    cum = np.cumsum(pi[~sure])                 # systematic draw among the uncertain frames
+    hit = np.floor(cum - 0.5) > np.floor(np.concatenate([[0.0], cum[:-1]]) - 0.5)
+    drawn = np.concatenate([np.flatnonzero(sure), np.flatnonzero(~sure)[hit]])
+    rows = np.concatenate([pool[drawn], certain])
+    stored = np.concatenate([w[pool[drawn]] / pi[drawn], w[certain]])
+    order = np.argsort(rows, kind="stable")
+    return rows[order], stored[order] / stored.sum()
 
 
 def _reweighting_record(rw, traj, clusters):
     """What the file says about the reweighting (``_mdcif_reweighting``)."""
     params = clusters.params
-    sub = (f"; HDBSCAN on {params['subset']} frames drawn by weight (seed {params['seed']}), "
-           "every frame labelled by its nearest drawn frame" if "subset" in params else "")
+    sub = (f"; HDBSCAN on {params['subset']} frames drawn by weight (the Kish effective "
+           f"number of frames, capped; seed {params['seed']}), every frame labelled by its "
+           "nearest drawn frame" if "subset" in params else "")
     ess = float(traj.weights.sum() ** 2 / np.dot(traj.weights, traj.weights))
     if rw is None:
         return {"method": "user-supplied weights", "software": None, "remd_type": None,
@@ -349,13 +408,18 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     the same molecule (see :mod:`mdcif.reference`); ``max_projection_points``
     caps the frames stored in ``_mdcif_projection`` (``0`` stores none); ``anm``
     reports the cumulative overlap of each cluster's modes with the 10 lowest
-    ANM modes of its medoid.
+    ANM modes of its medoid. Each medoid frame is always among the stored rows.
+
+    A cluster gets its own modes only with at least ``min_cluster_frames`` frames (default
+    ``MIN_MODE_FRAMES`` = 50; Kish effective frames when weighted): fewer frames give
+    eigenvalues and variance fractions inflated by 20-70%. The report warns when a cluster
+    has fewer frames than 3N - 6 (N analysis atoms): its covariance is rank-deficient.
 
     Weighted frames (``traj.weights``, from :mod:`mdcif.remd`): clusters holding less than
     ``min_population`` of the weight (default 0.01) are not deposited, cluster modes are
-    weighted and need ``min_cluster_frames`` effective frames, the stored projection rows
-    are drawn by weight, and the file records the reweighting (``reweighting``, default
-    ``traj.reweighting``) and the target temperature.
+    weighted, the stored projection rows are a weighted draw that stores Horvitz-Thompson
+    weights (see :func:`_weighted_rows`), and the file records the reweighting
+    (``reweighting``, default ``traj.reweighting``) and the target temperature.
     """
     t = {}
     t0 = time.perf_counter()
@@ -388,19 +452,27 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     reps = clusters.representatives[:n_models]
     model_coords = np.array([traj.deposit_coordinates(f) for f in reps])
     masses = element_masses(traj.analysis) if mass_weighted else None  # not HMR masses
-    min_frames = min_cluster_frames or max(10, n_modes + 1)
-    mode_sets, overlaps = [], []
+    min_frames = min_cluster_frames or max(MIN_MODE_FRAMES, n_modes + 1)
+    full_rank = 3 * len(traj.analysis) - 6             # frames for a full-rank covariance
+    mode_sets, overlaps, notes = [], [], []
     for c, f in enumerate(reps):
         members = clusters.members(c)
         if weighted:
             wc = traj.weights[members]
-            enough = wc.sum() > 0 and wc.sum() ** 2 / np.dot(wc, wc) >= min_frames
+            n_eff = float(wc.sum() ** 2 / np.dot(wc, wc)) if wc.sum() > 0 else 0.0
+            what = f"Kish effective frames {n_eff:.0f}"
         else:
-            enough = len(members) >= min_frames
-        if not enough:
+            n_eff = len(members)
+            what = f"{n_eff} frames"
+        if n_eff < min_frames:
             mode_sets.append(None)
             overlaps.append(None)
+            notes.append(f"model {c + 1}: no modes ({what}, fewer than {min_frames})")
             continue
+        if n_eff < full_rank:
+            notes.append(f"model {c + 1}: modes from {what}, fewer than 3N - 6 = {full_rank} "
+                         "(rank-deficient covariance: the top eigenvalues and variance "
+                         "fractions are overestimated)")
         if weighted:
             ms = weighted_modes(traj.raw[members], wc, n_modes=n_modes, masses=masses,
                                 reference=traj.aligned[f], selection=traj.selection)
@@ -440,13 +512,15 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     provenance.clustering.n_models_deposited = n_models
     labels = [traj.frame_label(f) for f in reps]
     projection = None
-    if max_projection_points != 0:
-        keep = (_weighted_subsample(traj.weights, max_projection_points) if weighted
-                else _subsample(traj.n_frames, max_projection_points))
+    if max_projection_points != 0:                       # the medoids are always stored
+        if weighted:
+            keep, stored = _weighted_rows(traj.weights, max_projection_points, reps)
+        else:
+            keep = _subsample(traj.n_frames, max_projection_points, reps)
         projection = {"frames": traj.frames[keep], "times": traj.times[keep],
                       "labels": clusters.labels[keep], "coords": traj.projections[keep, :3]}
         if weighted:
-            projection["weights"] = traj.weights[keep] / traj.weights[keep].sum()
+            projection["weights"] = stored
     write_mdcif(output, traj.deposit, model_coords, clusters, mode_sets, provenance,
                 traj.mode_atoms, n_frames_analysed=traj.n_frames, frame_labels=labels,
                 global_modes=global_modes, projection=projection, reference=ref,
@@ -457,21 +531,27 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
                         clusters=clusters, mode_sets=mode_sets, global_modes=global_modes,
                         n_models=n_models, anm_overlap=overlaps,
                         reference_label=f"{ref.label} model 1" if ref else "",
-                        reference_rmsd=ref_rmsd or [], frame_labels=labels, timings=t)
+                        reference_rmsd=ref_rmsd or [], frame_labels=labels, timings=t,
+                        warnings=notes)
 
 
 def build_mdcif(topology, trajectories, provenance: Provenance, output, *, clusterer=None,
                 labels=None, selection=None, deposit_selection=DEFAULT_DEPOSIT_SELECTION,
                 start=0, stop=None, step=1, traj_format=None, n_pcs=3, features="pca",
                 method=None, min_cluster_size=None, min_samples=None, cluster_selection="eom",
-                reweighting=None, cluster_subset=25000, **save_kwargs) -> BuildSummary:
+                reweighting=None, cluster_subset=25000, hdbscan_max_frames=None, n_jobs=None,
+                **save_kwargs) -> BuildSummary:
     """All three steps: :func:`load_trajectory`, :func:`cluster`, :func:`save_mdcif`.
 
     ``labels`` (one per analysed frame, after ``start:stop:step``) or
     ``clusterer`` replace the built-in HDBSCAN; ``save_kwargs`` go to
     :func:`save_mdcif`. ``reweighting``: a :class:`mdcif.remd.ReweightResult` (or its saved
     .npz): the frames it weighted are read (``topology`` / ``trajectories`` default to the
-    run's) and the build is weighted; ``cluster_subset`` caps the frames HDBSCAN sees then.
+    run's) and the build is weighted; HDBSCAN then sees as many frames as the Kish effective
+    number, at most ``cluster_subset``.
+    ``hdbscan_max_frames``: the same cap for unweighted frames (opt-in, see :func:`cluster`).
+    ``n_jobs``: CPU cores to use (default: all this process may use; results do not depend
+    on it).
     """
     t = {}
     t0 = time.perf_counter()
@@ -482,12 +562,13 @@ def build_mdcif(topology, trajectories, provenance: Provenance, output, *, clust
               else remd.load(reweighting))
         traj = remd.load_trajectory(rw, topology=topology, trajectories=trajectories,
                                     selection=sel, deposit_selection=deposit_selection,
-                                    n_global_modes=max(3, n_pcs), traj_format=traj_format)
+                                    n_global_modes=max(3, n_pcs), traj_format=traj_format,
+                                    n_jobs=n_jobs)
     else:
         traj = load_trajectory(topology, trajectories, selection=sel,
                                deposit_selection=deposit_selection, start=start, stop=stop,
                                step=step, n_global_modes=max(3, n_pcs),
-                               traj_format=traj_format)
+                               traj_format=traj_format, n_jobs=n_jobs)
     t["read+pca"] = time.perf_counter() - t0
     t0 = time.perf_counter()
     software = None
@@ -497,7 +578,8 @@ def build_mdcif(topology, trajectories, provenance: Provenance, output, *, clust
     clusters = cluster(traj, clusterer, labels=labels, n_pcs=n_pcs, features=features,
                        method=method, software=software, min_cluster_size=min_cluster_size,
                        min_samples=min_samples, cluster_selection=cluster_selection,
-                       subset=cluster_subset)
+                       subset=cluster_subset, hdbscan_max_frames=hdbscan_max_frames,
+                       n_jobs=n_jobs)
     t["cluster"] = time.perf_counter() - t0
     summary = save_mdcif(output, traj, clusters, provenance, **save_kwargs)
     summary.timings = {**t, **summary.timings}

@@ -7,7 +7,8 @@ One row per energy sample. Columns (CSV with a header, or an .npz/.npy structure
   trajectories, and the 0-based frame in that file); ``frame = -1`` for an energy without
   coordinates (it still counts for MBAR);
 - T-REMD: ``energy`` (potential energy) and optionally ``pv`` (pressure x volume, NPT), in
-  ``energy_unit``, with the ladder given as ``temperatures``;
+  ``energy_unit`` (required: kJ/mol or kcal/mol, no default), with the ladder given as
+  ``temperatures``;
 - H-REMD: ``u_1 ... u_K``, the reduced energy (kT) of the sample in every state, or
   ``e_1 ... e_K``, energies in ``energy_unit`` (reduced with ``temperatures``: one per state,
   or one for all);
@@ -24,24 +25,36 @@ from pathlib import Path
 
 import numpy as np
 
+from .prompt import PromptError
 from .run import KB, EnergyTable, FrameTable, RemdRun, ThermoState
+
+NO_UNIT = ("the energy unit of the table is not given: pass --energy-unit kJ/mol or "
+           "--energy-unit kcal/mol (Python: energy_unit=). There is no default: kcal/mol "
+           "energies read as kJ/mol give wrong weights without any error.")
 
 
 def from_arrays(*, kind, state, temperatures=None, potential=None, pv=None, reduced=None,
-                energies=None, energy_unit="kJ/mol", kB=None, walker=None, step=None,
+                energies=None, energy_unit=None, kB=None, walker=None, step=None,
                 time_ps=None, file=None, frame=None, trajectories=(), topology=None,
                 labels=None, energy_source="arrays", engine="generic", path=None,
                 one_based=False) -> RemdRun:
     """A run from arrays, one entry per energy sample (indices 0-based unless ``one_based``).
 
     T-REMD: ``potential`` (+ ``pv``) and ``temperatures``. H-REMD: ``reduced`` (n, K) in kT, or
-    ``energies`` (n, K) in ``energy_unit`` with ``temperatures``. ``file``/``frame`` give the
-    coordinates of each sample (frame -1 = none); without them no frame can be weighted.
+    ``energies`` (n, K) in ``energy_unit`` with ``temperatures``. ``energy_unit`` ("kJ/mol" or
+    "kcal/mol") is required with ``potential`` or ``energies`` (``PromptError`` without it:
+    the reweighting asks for the unit as it asks for the target temperature, and never
+    assumes one). ``file``/``frame`` give the coordinates of each sample (frame -1 = none);
+    without them no frame can be weighted.
     """
     off = 1 if one_based else 0
     state = np.asarray(state, dtype=np.int64) - off
     if kind not in ("T-REMD", "H-REMD"):
         raise ValueError("generic input is for T-REMD or H-REMD runs")
+    if energy_unit is None:
+        if potential is not None or energies is not None:     # energies in physical units
+            raise PromptError(NO_UNIT)
+        energy_unit = "kT"                                    # reduced energies only
     if kB is None and energy_unit != "kT":
         if energy_unit not in KB:
             raise ValueError(f"energy_unit must be one of {sorted(KB)} or 'kT'")
@@ -145,9 +158,13 @@ def _file_numbers(values, trajectories):
                          f"({', '.join(Path(t).name for t in trajectories)})") from None
 
 
-def from_table(path, *, kind=None, temperatures=None, energy_unit="kJ/mol", trajectories=(),
+def from_table(path, *, kind=None, temperatures=None, energy_unit=None, trajectories=(),
                topology=None, labels=None, run_path=None) -> RemdRun:
-    """A run from an energy table (see the module docstring for the columns)."""
+    """A run from an energy table (see the module docstring for the columns).
+
+    ``energy_unit`` ("kJ/mol" | "kcal/mol") is required for ``energy`` and ``e_K`` columns
+    (:class:`~mdcif.remd.prompt.PromptError` without it), not for ``u_K`` columns (kT).
+    """
     cols = read_table(path)
     names = set(cols)
     u_cols = sorted((c for c in names if c.startswith("u_")), key=lambda c: int(c[2:]))

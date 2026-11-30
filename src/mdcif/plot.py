@@ -67,13 +67,16 @@ def reference_projections(data, reference):
 
 
 def landscape_figure(coords, model_ids, medoids, variance_fraction, title="", subtitle="",
-                     ref_label=None, ref_proj=None, weights=None):
+                     ref_label=None, ref_proj=None, weights=None, populations=None):
     """PC1-PC2 / PC1-PC3 / PC2-PC3 scatter of frames coloured by model; returns the Figure.
 
     ``coords`` ``(n, >=2)`` frame coordinates on the PCs; ``model_ids`` ``(n,)`` the
     model (1-based) of each frame's cluster, 0 for noise; ``medoids`` ``{model: (k,)}``.
     ``weights`` (reweighted frames): legend shares are shares of the weight, and frames fade
-    with their weight. Works in notebooks and headless (no pyplot state, no backend switch).
+    with their weight. ``populations`` ``{model: share of the weight}`` (all frames, e.g.
+    ``_mdcif_ensemble_population``): the legend shares then come from it, and noise /
+    undeposited = 1 - their sum, instead of from the stored rows' weights. Works in
+    notebooks and headless (no pyplot state, no backend switch).
     """
     import matplotlib
     from matplotlib.figure import Figure
@@ -83,7 +86,12 @@ def landscape_figure(coords, model_ids, medoids, variance_fraction, title="", su
     models = sorted(medoids)
     w = None if weights is None else np.asarray(weights, dtype=float) / np.sum(weights)
 
-    def share(sel):
+    def share(sel, key):
+        if w is not None and populations:          # populations of all frames
+            keys = key if isinstance(key, list) else [key]
+            if keys == [0]:
+                return 100 * max(0.0, 1.0 - sum(populations.values()))
+            return 100 * sum(populations.get(k, 0.0) for k in keys)
         return 100 * (w[sel].sum() if w is not None else np.mean(sel))
     n_pc = min(3, coords.shape[1])
     pairs = [(0, 1), (0, 2), (1, 2)][: {1: 0, 2: 1, 3: 3}[n_pc]]
@@ -92,13 +100,13 @@ def landscape_figure(coords, model_ids, medoids, variance_fraction, title="", su
     # drawing order, back to front: noise, models beyond the third, models 1-3
     groups = []
     if np.any(model_ids == 0):
-        groups.append((0, NOISE, f"noise / undeposited ({share(model_ids == 0):.0f}%)"))
+        groups.append((0, NOISE, f"noise / undeposited ({share(model_ids == 0, 0):.0f}%)"))
     rest = models[len(SERIES):]
     if rest:
         which = f"model {rest[0]}" if len(rest) == 1 else f"models {rest[0]}-{rest[-1]}"
-        groups.append((rest, OTHER, f"{which} ({share(np.isin(model_ids, rest)):.0f}%)"))
+        groups.append((rest, OTHER, f"{which} ({share(np.isin(model_ids, rest), rest):.0f}%)"))
     for i, m in enumerate(models[: len(SERIES)]):
-        groups.append((m, SERIES[i], f"model {m} ({share(model_ids == m):.0f}%)"))
+        groups.append((m, SERIES[i], f"model {m} ({share(model_ids == m, m):.0f}%)"))
     var = 100 * np.asarray(variance_fraction)
     style = {"font.size": 9, "axes.edgecolor": TEXT_2, "axes.labelcolor": TEXT_2,
              "xtick.color": TEXT_2, "ytick.color": TEXT_2}
@@ -170,6 +178,8 @@ def plot_landscape(path, output=None, reference=None, unweighted=False):
     ref_label, ref_proj = (reference_projections(data, reference) if reference
                            else (None, None))
     weights = None if unweighted else p.get("weight")
+    populations = ({m: float(pop) for m, (pop, _) in data.populations.items()}
+                   if weights is not None else None)
     target = ""
     if weights is not None and data.reweighting:
         target = f"; reweighted to {data.reweighting.get('target')} (shares of the weight)"
@@ -177,7 +187,7 @@ def plot_landscape(path, output=None, reference=None, unweighted=False):
         p["coords"], p["model_id"], model_projections(data), g.variance_fraction,
         subtitle=f"{data.system.title} — {len(p['frame'])} frames stored, {g.n_frames} "
                  f"analysed; M = cluster medoid (deposited model){target}",
-        ref_label=ref_label, ref_proj=ref_proj, weights=weights)
+        ref_label=ref_label, ref_proj=ref_proj, weights=weights, populations=populations)
     if output is None:
         return fig
     fig.savefig(output, dpi=150, facecolor=SURFACE, bbox_inches="tight")

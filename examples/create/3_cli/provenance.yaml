@@ -37,8 +37,9 @@ simulation:
     with tleap. 30 replicas, geometric temperature ladder 300-550 K over the first 30% of
     replicas; exchanges every 50 ps (12500 steps). Restraints: secondary structure from ss.dat
     (28 helix/strand windows, 85% active, constant strength), strand pairing (213 groups, 10
-    active) and hydrophobic contacts (121 groups, 21 active), both scaled nonlinearly from 1.0
-    to 0.4 along the replica ladder and faded in over the first 200 exchanges. Langevin
+    active) and hydrophobic contacts (121 groups, 21 active), both at full strength up to
+    alpha = 0.4, then weakened nonlinearly to almost nothing at the top replica (alpha = 1),
+    and faded in over the first 200 exchanges. Langevin
     thermostat (gamma 2/ps), SHAKE on bonds to hydrogen, no nonbonded cutoff. Analysed:
     replica 1 (300 K, full restraint strength; Amber file meld.nc.001).
 

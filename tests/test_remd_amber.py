@@ -57,8 +57,9 @@ def test_build_from_the_fixture(tmp_path):
 
     rw = remd.reweight(TREM, temperature=300.0, verbose=False)
     out = tmp_path / "2f4k.cif"
+    # Kish ESS 30: HDBSCAN sees 30 frames drawn by weight
     build_mdcif(None, None, Provenance(name="2F4K T-REMD"), out, reweighting=rw,
-                min_cluster_size=5, min_population=0.0)
+                min_cluster_size=5, min_samples=2, min_population=0.0)
     data = read_mdcif(out)
     assert data.reweighting["engine"] == "amber"
     assert data.simulation["temperature_K"] == 300.0

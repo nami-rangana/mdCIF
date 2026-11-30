@@ -86,6 +86,10 @@ class ReweightResult:
     findings: list = field(default_factory=list)
     log: str = ""
     meta: dict = field(default_factory=dict)
+    # the state of every walker at every step of the run (remd.core.walker_history): for
+    # round trips; walker_states[w, i] at walker_steps[i], -1 = no record; None if unknown
+    walker_steps: np.ndarray | None = None
+    walker_states: np.ndarray | None = None
 
     @property
     def n_frames(self):
@@ -151,6 +155,8 @@ class ReweightResult:
         for s in self.sections:
             if s.overlap is not None:
                 arrays[f"overlap_{s.index}"] = s.overlap
+        if self.walker_states is not None:
+            arrays.update(walker_steps=self.walker_steps, walker_states=self.walker_states)
         np.savez_compressed(path, weights=self.weights, meta=np.array(json.dumps(meta)),
                             log=np.array(self.log), **arrays)
         if self.log:
@@ -167,6 +173,8 @@ class ReweightResult:
             frames = FrameTable(**{k: z[f"frame_{k}"] for k in FrameTable.__dataclass_fields__})
             overlaps = {int(k.split("_")[1]): z[k] for k in z.files if k.startswith("overlap_")}
             weights, log = z["weights"], str(z["log"])
+            walkers = ((z["walker_steps"], z["walker_states"]) if "walker_states" in z.files
+                       else (None, None))
         sections = [SectionResult(**{**s, "overlap": overlaps.get(s["index"])})
                     for s in meta.pop("sections")]
         known = {"format", "kind", "engine", "target", "states", "energy_source", "energy_unit",
@@ -179,7 +187,8 @@ class ReweightResult:
                    trajectories=meta["trajectories"], reader=meta["reader"],
                    run_path=meta["run_path"], ramp_end=meta["ramp_end"],
                    findings=[Finding(**f) for f in meta["findings"]], log=log,
-                   meta={k: v for k, v in meta.items() if k not in known})
+                   meta={k: v for k, v in meta.items() if k not in known},
+                   walker_steps=walkers[0], walker_states=walkers[1])
 
     def changed_inputs(self):
         """Input files whose size or modification time differ from when they were reweighted."""

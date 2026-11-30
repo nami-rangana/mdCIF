@@ -60,8 +60,8 @@ To use it with its window on HiPerGator, see
 the path to your copy of the mdcif repository:
 
 ```
-devel clean /blue/alberto.perezant/t.desilva/mdcif/viewers/chimerax
-devel install /blue/alberto.perezant/t.desilva/mdcif/viewers/chimerax
+devel clean /path/to/mdcif/viewers/chimerax
+devel install /path/to/mdcif/viewers/chimerax
 ```
 
 `devel clean` removes old build files first. Without it, an older copy of the bundle left in
@@ -82,8 +82,8 @@ install again, in the same ChimeraX:
 
 ```
 toolshed uninstall ChimeraX-MDCIF
-devel clean /blue/alberto.perezant/t.desilva/mdcif/viewers/chimerax
-devel install /blue/alberto.perezant/t.desilva/mdcif/viewers/chimerax
+devel clean /path/to/mdcif/viewers/chimerax
+devel install /path/to/mdcif/viewers/chimerax
 ```
 
 The new version works at once, with no restart. This was checked with the window and without
@@ -100,8 +100,8 @@ Good to know:
   in safe mode.
 - If an older version of the bundle was in use in the same ChimeraX, the install may end with
   "custom initialization failed". Restart ChimeraX and it works.
-- On Windows the commands are the same, e.g. `devel clean C:/Users/namir/code/mdcif/viewers/chimerax`
-  then `devel install C:/Users/namir/code/mdcif/viewers/chimerax` (forward slashes, as in the
+- On Windows the commands are the same, e.g. `devel clean C:/path/to/mdcif/viewers/chimerax`
+  then `devel install C:/path/to/mdcif/viewers/chimerax` (forward slashes, as in the
   main README). The Windows route has **not been tested**; everything here ran on Linux.
 
 `usage mdcif` lists every command with its options.

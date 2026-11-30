@@ -223,6 +223,18 @@ class RemdRun:
             shown = ", ".join(names[:4]) + (f", ... ({len(names)} files)" if len(names) > 4
                                             else "")
             lines.append(f"  coords   : {shown}")
+        segments = self.details.get("segments") or []
+        if len(segments) > 1:
+            lines.append(f"  segments : {len(segments)}, one run continued in pieces (walker R = "
+                         "line R of every groupfile)")
+            for i, s in enumerate(segments):
+                exch = ("exchanges {}-{}".format(*s["exchanges"]) if s["exchanges"]
+                        else "no exchanges")
+                span = f"{s['start_ps']:g}-{s['end_ps']:g} ps"
+                lines.append(f"    {i + 1:3d}  {s['name']:8s} {span:18s} {s['groupfile']}, "
+                             f"{s['remlog']} {exch} ({s['samples_used']} used), "
+                             f"{s['frames']} frames" + (f", {s['program']}" if s["program"]
+                                                        else ""))
         if self.kind != "MELD":
             lines.append(f"  states   : {len(self.states)}")
             for s in self.states:

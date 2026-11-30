@@ -15,6 +15,7 @@ from __future__ import annotations
 import fnmatch
 import os
 import re
+import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -124,9 +125,25 @@ def _excluded(rel: str, patterns) -> bool:
                or fnmatch.fnmatch(rel, p.rstrip("/") + "/*") for p in patterns)
 
 
-def scan(paths, max_depth: int = 4, exclude=()) -> Inventory:
+def _head(path: Path):
+    """(stat result, first HEAD_BYTES) of a file, or the OSError."""
+    try:
+        st = path.stat()
+        with open(path, "rb") as fh:
+            return st, fh.read(HEAD_BYTES)
+    except OSError as exc:
+        return exc
+
+
+def scan(paths, max_depth: int = 4, exclude=(), n_jobs=None) -> Inventory:
     """Collect the files under ``paths`` (directories are walked ``max_depth`` levels deep,
-    symlinked directories are not followed) and sniff each one."""
+    symlinked directories are not followed) and sniff each one.
+
+    The stat + head read of the files run in threads (they wait on the file system: ~0.1 s
+    per file on /orange); results are used in the files' order, so the inventory is the same
+    as one file after the other (``n_jobs=1``)."""
+    from .._parallel import thread_map
+
     paths = [Path(p).expanduser().absolute() for p in paths]
     missing = [str(p) for p in paths if not p.exists()]
     if missing:
@@ -160,22 +177,24 @@ def scan(paths, max_depth: int = 4, exclude=()) -> Inventory:
                 keep.append(name)
             dirnames[:] = keep
             candidates += [d / n for n in sorted(filenames) if not n.startswith(".")]
+    todo = []                             # (path, rel, excluded), in the files' order
     for path in candidates:
-        rel = _rel(path, root)
         if path in seen:
             continue
         seen.add(path)
-        if _excluded(rel, exclude):
+        rel = _rel(path, root)
+        todo.append((path, rel, _excluded(rel, exclude)))
+    heads = iter(thread_map(_head, [p for p, _, ex in todo if not ex], n_jobs))
+    for path, rel, excluded in todo:
+        if excluded:
             inv.skipped[rel] = "excluded (--exclude)"
             continue
-        try:
-            st = path.stat()
-            with open(path, "rb") as fh:
-                head = fh.read(HEAD_BYTES)
-        except OSError as exc:
-            inv.skipped[rel] = f"unreadable: {exc.strerror or exc}"
+        got = next(heads)
+        if isinstance(got, OSError):
+            inv.skipped[rel] = f"unreadable: {got.strerror or got}"
             continue
-        if not path.is_file():
+        st, head = got
+        if not stat.S_ISREG(st.st_mode):
             continue
         info = FileInfo(path=path, rel=rel, size=st.st_size, head=head)
         sniff(info)

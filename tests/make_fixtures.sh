@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build the replica-exchange test fixtures in tests/data/ from two real runs (read-only).
 #
-#   tests/make_fixtures.sh [meld|trem|all]      (default: all)
+#   tests/make_fixtures.sh [meld|trem|trem_ext|all]      (default: all)
 #
 # Each set is a small copy of a real run directory: strided coordinates written by cpptraj
 # (NetCDF = reference format, plus DCD, Amber ASCII crd and multi-model PDB), the run's own
@@ -21,6 +21,11 @@
 #         frames 40..560 step 40 of every replica (all block ends, each with its exchange logged).
 #         cpptraj carries sander's remd_* variables through (remd_values as (frame,
 #         remd_dimension), sander writes (frame,)) and adds no temp0.
+#   trem_ext: the same run continued in segments: the original (frames 8..584 step 48, rem.log
+#         from exchange 4) + two 20-ps pmemd.cuda.MPI segments copied whole, ext01 and ext02
+#         (scratch/villin_ext/b_chain: frames every 10 ps, 20 exchanges each; ext01's replicas
+#         4 and 5 start from their 291.5-ps frames with t=292.0), with the restarts their
+#         irest=1 replicas start from (start.rst.00R, ext01.rst.00R).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -29,6 +34,7 @@ CPPTRAJ=${CPPTRAJ:-/blue/alberto.perezant/t.desilva/amber_L4/bin/cpptraj}
 PY=${PY:-/blue/alberto.perezant/t.desilva/conda/envs/mdcif/bin/python}
 MELD_SRC=${MELD_SRC:-/orange/alberto.perezant/t.desilva/amber_systems/2N2U/run1_500}
 TREM_SRC=${TREM_SRC:-$HERE/../scratch/fixture_src/trem_2f4k}
+EXT_SRC=${EXT_SRC:-$HERE/../scratch/villin_ext/b_chain}
 export PYTHONPATH=   # the user's shell points PYTHONPATH at AmberTools' site-packages
 
 # cpptraj: one strided copy of one trajectory, in every format (trajin: start stop offset,
@@ -71,10 +77,29 @@ build_trem () {
     rm -f "$set"/formats/*.cpptraj.log
 }
 
+build_trem_ext () {
+    local set=$OUT/remd_trem_2f4k_ext start=8 stride=48
+    [ -s "$TREM_SRC/rem.log" ] || { echo "no T-REMD source run in $TREM_SRC (run its run.sh)"; exit 1; }
+    [ -s "$EXT_SRC/ext02.rem.log" ] || { echo "no continuation segments ext01, ext02 in $EXT_SRC"; exit 1; }
+    rm -rf "$set"; mkdir -p "$set"
+    for r in 001 002 003 004 005 006; do
+        "$CPPTRAJ" -p "$TREM_SRC/2f4k.prmtop" > "$set/cpptraj.$r.log" <<EOF
+trajin $TREM_SRC/remd.nc.$r $start last $stride
+trajout $set/remd.nc.$r netcdf remdtraj
+run
+EOF
+        grep -q "frames" "$set/cpptraj.$r.log" || { echo "cpptraj failed: $set/cpptraj.$r.log"; exit 1; }
+    done
+    "$PY" "$HERE/fixture_tools.py" ext "$TREM_SRC" "$set" --ext-src "$EXT_SRC" \
+        --segments ext01 ext02 --start $start --stride $stride --cpptraj "$CPPTRAJ"
+    rm -f "$set"/cpptraj.*.log
+}
+
 case "${1:-all}" in
     meld) build_meld ;;
     trem) build_trem ;;
-    all) build_meld; build_trem ;;
-    *) echo "usage: $0 [meld|trem|all]"; exit 2 ;;
+    trem_ext) build_trem_ext ;;
+    all) build_meld; build_trem; build_trem_ext ;;
+    *) echo "usage: $0 [meld|trem|trem_ext|all]"; exit 2 ;;
 esac
 du -ch --apparent-size "$OUT"/remd_* | tail -1

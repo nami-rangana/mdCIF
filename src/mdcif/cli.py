@@ -19,6 +19,10 @@ def _read_labels(path):
     return labels.astype(int)
 
 
+JOBS_HELP = ("CPU cores to use (default: every core this job may use, or the MDCIF_JOBS "
+             "environment variable); the result is the same for any number.")
+
+
 @app.command()
 def build(
     topology: Path = typer.Argument(None, help="Topology (optional with --weights)."),
@@ -33,8 +37,9 @@ def build(
         0.01, help="With --weights: deposit only clusters holding at least this fraction of "
                    "the weight."),
     cluster_subset: int = typer.Option(
-        25000, help="With --weights: HDBSCAN runs on at most this many frames drawn by "
-                    "weight; every frame then joins its nearest drawn frame's cluster."),
+        25000, help="With --weights: HDBSCAN runs on as many frames as the Kish effective "
+                    "number of frames, at most this many, drawn by weight; every frame then "
+                    "joins its nearest drawn frame's cluster."),
     output: Path = typer.Option(Path("output.cif"), help="Output .cif or .bcif file."),
     labels: Path = typer.Option(
         None, help="Your own clustering instead of HDBSCAN: one integer label per analysed "
@@ -53,6 +58,9 @@ def build(
         "eom", help="HDBSCAN: eom (fewer, larger clusters) | leaf (finer substates)."),
     max_models: int = typer.Option(None, help="Deposit only the N most populated clusters."),
     n_modes: int = typer.Option(None, help="Essential modes per model (default: provenance, 3)."),
+    min_cluster_frames: int = typer.Option(
+        None, help="Fewest frames (Kish effective frames with --weights) a cluster needs for "
+                   "its own modes (default 50; fewer give inflated eigenvalues)."),
     selection: str = typer.Option(None, help="Analysis atoms (default: provenance, 'name CA')."),
     deposit_selection: str = typer.Option(
         "protein and not name H* and not resname ACE NME NHE NH2",
@@ -69,10 +77,16 @@ def build(
                    "RCSB) or PDBx/mmCIF file. Its entity, chains, source and citations are "
                    "reused, the models are superposed on it and their RMSD is recorded."),
     max_projection_points: int = typer.Option(
-        5000, help="Frames stored in _mdcif_projection (regular subsample; 0 = none)."),
+        5000, help="Frames stored in _mdcif_projection (regular subsample, plus each model's "
+                   "medoid frame; 0 = none)."),
     mass_weighted: bool = typer.Option(None, help="Quasi-harmonic (mass-weighted) modes."),
     anm: bool = typer.Option(False, help="Report the cumulative overlap of each cluster's "
                                          "modes with the 10 lowest ANM modes of its medoid."),
+    hdbscan_max_frames: int = typer.Option(
+        None, help="Opt-in, for very long unweighted trajectories: HDBSCAN runs on at most "
+                   "this many frames drawn at random and every frame joins its nearest drawn "
+                   "frame's cluster (recorded in the file). Default: all frames."),
+    jobs: int = typer.Option(None, "--jobs", "-j", help=JOBS_HELP),
 ) -> None:
     """Cluster a trajectory, compute global and per-cluster modes and write an mdcif file."""
     from .pipeline import build_mdcif
@@ -107,7 +121,9 @@ def build(
                           stop=stop, step=step, traj_format=traj_format, n_modes=n_modes,
                           mass_weighted=mass_weighted, max_models=max_models,
                           reference=reference or prov.reference_PDB_id or None,
-                          max_projection_points=max_projection_points, anm=anm, **extra)
+                          max_projection_points=max_projection_points, anm=anm,
+                          min_cluster_frames=min_cluster_frames,
+                          hdbscan_max_frames=hdbscan_max_frames, n_jobs=jobs, **extra)
     typer.echo(summary.report())
 
 
@@ -115,7 +131,9 @@ def build(
 def reweight(
     paths: list[Path] = typer.Argument(
         None, help="Run directory (Amber: groupfile + rem.log; MELD: the folder holding "
-                   "Data/), or, with --energies, the trajectory files the table refers to."),
+                   "Data/), or, with --energies, the trajectory files the table refers to. An "
+                   "Amber run continued in segments: the folder with all their groupfiles, or "
+                   "several folders / groupfiles."),
     output: Path = typer.Option(Path("weights.npz"), "--output", "-o",
                                 help="Where to save the weights (.npz; a .log goes next to it)."),
     temperature: float = typer.Option(
@@ -138,13 +156,16 @@ def reweight(
         None, help="Table of energies for any engine (CSV/.npz; columns in docs/remd.md)."),
     temperatures: str = typer.Option(
         None, help="With --energies: the temperature ladder in K, comma-separated."),
-    energy_unit: str = typer.Option("kJ/mol", help="With --energies: kJ/mol | kcal/mol."),
+    energy_unit: str = typer.Option(
+        None, help="With --energies: the unit of the energy / e_K columns, kJ/mol | kcal/mol "
+                   "(required for them: there is no default; u_K columns are in kT)."),
     topology: Path = typer.Option(None, help="Topology of the frames (default: the run's)."),
     yes: bool = typer.Option(False, "--yes", "-y",
                              help="Accept defaults and warnings without asking (batch jobs); "
                                   "the reference temperature / target state must be given."),
     quiet: bool = typer.Option(False, help="Print only the summary, not every step."),
     report: Path = typer.Option(None, help="Print the summary of a saved .npz and stop."),
+    jobs: int = typer.Option(None, "--jobs", "-j", help=JOBS_HELP),
 ) -> None:
     """MBAR reweighting of a replica-exchange run (T-REMD, H-REMD, MELD) to one state.
 
@@ -169,14 +190,24 @@ def reweight(
         if not paths:
             raise typer.BadParameter("give the run directory (or --energies)",
                                      param_hint="PATHS")
-        run_path = paths[0]
-        kw.update(topology=topology, trajectories=paths[1:])
+        runs = [p for p in paths if p.is_dir() or "groupfile" in p.name]
+        if len(paths) > 1 and len(runs) == len(paths):      # segments of one Amber run
+            run_path = paths
+            kw.update(topology=topology)
+        elif len(runs) > 1:
+            raise typer.BadParameter("give several run folders / groupfiles (the segments of "
+                                     "one run), or one run folder and its trajectory files",
+                                     param_hint="PATHS")
+        else:
+            run_path = paths[0]
+            kw.update(topology=topology, trajectories=paths[1:])
     try:
         rw = remd.reweight(run_path, engine=engine, temperature=temperature,
                            target_state=target_state, sections=sections, ramp_end=ramp_end,
                            burn_in=(None if burn_in is None else burn_in if burn_in == "auto"
                                     else int(burn_in)),
-                           stride=stride, assume_yes=yes, verbose=not quiet, **kw)
+                           stride=stride, assume_yes=yes, verbose=not quiet, n_jobs=jobs,
+                           **kw)
     except (remd.ReweightError, prompt.PromptError) as exc:
         typer.echo(f"no weights written: {exc}", err=True)
         raise typer.Exit(2) from None
@@ -249,6 +280,10 @@ def provenance_cmd(
                                                  "(repeatable), e.g. --exclude '100cont'."),
     max_depth: int = typer.Option(4, help="How deep to look into sub-folders."),
     force: bool = typer.Option(False, help="Overwrite existing output files."),
+    jobs: int = typer.Option(
+        None, "--jobs", "-j", help="1 = read the files one after the other; otherwise their "
+                                   "first bytes are read in parallel threads (faster on network "
+                                   "file systems; the draft is the same)."),
 ) -> None:
     """Draft a provenance YAML from the files an MD run wrote and public databases.
 
@@ -270,7 +305,7 @@ def provenance_cmd(
                                  param_hint="--output/--report")
     try:
         d = draft(paths or None, pdb=pdb, mddb=mddb, engine=engine, max_depth=max_depth,
-                  exclude=exclude or (), related=related, echo=typer.echo)
+                  exclude=exclude or (), related=related, echo=typer.echo, n_jobs=jobs)
     except FileNotFoundError as exc:
         raise typer.BadParameter(str(exc), param_hint="PATHS") from None
     except KeyError as exc:

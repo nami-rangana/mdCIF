@@ -264,7 +264,8 @@ def test_build_and_read_round_trip(adk_files, tmp_path, suffix):
     prov = Provenance(name="AdK test", source_structure="4AKE")
     # labels from "any other tool": closed half / open half of the transition
     labels = (np.arange(98) >= 60).astype(int)
-    summary = build_mdcif(*adk_files, prov, out, labels=labels, method="by hand", n_modes=3)
+    summary = build_mdcif(*adk_files, prov, out, labels=labels, method="by hand", n_modes=3,
+                          min_cluster_frames=10)    # cluster 2 has 38 frames (default 50)
     assert summary.clusters.n_clusters == 2 and list(summary.clusters.populations) == [60, 38]
     assert summary.clusters.populations.sum() == summary.n_frames == 98
     assert summary.clusters.method == "by hand" and summary.clusters.ihm_method == "Other"
@@ -286,6 +287,40 @@ def test_build_and_read_round_trip(adk_files, tmp_path, suffix):
         assert {names[i] for i in read.atom_indices} == {"CA"}
     assert data.global_modes is not None and data.projection is not None
     assert check_modes(out) == []
+
+
+def test_small_clusters_get_no_modes(adk_files, tmp_path):
+    """Cluster modes need 50 frames by default (fewer give inflated eigenvalues); the report
+    says which models have none and which have fewer frames than 3N - 6; the CLI's
+    --min-cluster-frames writes the same bytes as the Python keyword."""
+    from typer.testing import CliRunner
+
+    from mdcif.cli import app
+    from mdcif.pipeline import MIN_MODE_FRAMES, build_mdcif
+    from mdcif.reader import read_mdcif
+
+    assert MIN_MODE_FRAMES == 50
+    labels = (np.arange(98) >= 60).astype(int)          # 60 and 38 frames
+    out = tmp_path / "small.cif"
+    summary = build_mdcif(*adk_files, Provenance(name="AdK"), out, labels=labels,
+                          method="by hand")
+    assert summary.mode_sets[0] is not None and summary.mode_sets[1] is None
+    report = summary.report()
+    assert "model 2: no modes (38 frames, fewer than 50)" in report
+    assert "model 1: modes from 60 frames, fewer than 3N - 6 = 636" in report
+    assert sorted(read_mdcif(out).mode_sets) == [1]
+    lab = tmp_path / "labels.txt"
+    np.savetxt(lab, labels, fmt="%d")
+    py = tmp_path / "py.cif"
+    build_mdcif(*adk_files, Provenance(), py, labels=labels, method="by hand",
+                min_cluster_frames=30)
+    cli = tmp_path / "cli.cif"
+    r = CliRunner().invoke(app, ["build", str(adk_files[0]), str(adk_files[1]), "--labels",
+                                 str(lab), "--labels-method", "by hand",
+                                 "--min-cluster-frames", "30", "--output", str(cli)])
+    assert r.exit_code == 0, r.output
+    assert py.read_bytes() == cli.read_bytes()
+    assert sorted(read_mdcif(cli).mode_sets) == [1, 2]
 
 
 def test_mass_weighted_build_round_trip(adk_mdcif_mw):
@@ -346,7 +381,7 @@ def test_frame_range_and_projection_subsample(adk_files, tmp_path):
     out = tmp_path / "range.cif"
     summary = build_mdcif(*adk_files, Provenance(name="AdK range"), out, start=10, stop=90,
                           step=2, max_projection_points=25, max_models=2, anm=True,
-                          min_cluster_size=5)
+                          min_cluster_size=5, min_cluster_frames=5)
     assert summary.n_frames == 40 and summary.n_models <= 2
     overlaps = [ov for ov in summary.anm_overlap if ov is not None]
     assert overlaps and all(len(ov) == 3 and np.all((ov > 0) & (ov <= 1 + 1e-9))
@@ -354,7 +389,11 @@ def test_frame_range_and_projection_subsample(adk_files, tmp_path):
     assert "ANM cumulative overlap" in summary.report()
     data = read_mdcif(out)
     p = data.projection
-    assert len(p["frame"]) == 25 and p["frame"][0] == 10 and p["frame"][-1] == 88
+    # a regular grid of 25 of the 40 frames (10, 12, ..., 88) plus each model's medoid frame
+    grid = 10 + 2 * np.unique(np.linspace(0, 39, 25).round().astype(int))
+    medoids = 10 + 2 * np.asarray(summary.clusters.representatives[:summary.n_models])
+    assert np.array_equal(p["frame"], np.union1d(grid, medoids))
+    assert p["frame"][0] == 10 and p["frame"][-1] == 88
     assert set(np.unique(p["model_id"])) <= {0, 1, 2}
     assert len([m for _, m in data.system._all_models()]) == summary.n_models
 

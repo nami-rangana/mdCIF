@@ -10,7 +10,8 @@ then drive a weighted ``mdcif build`` (weighted PCA and modes, populations = sum
     rw.save("weights.npz")
     traj = remd.load_trajectory(rw)        # a weighted pipeline.Trajectory
 
-Readers: Amber T-REMD (``rem.log`` + NetCDF), GROMACS T-REMD / lambda-REMD (``-multidir``),
+Readers: Amber T-REMD (``rem.log`` + NetCDF; sander or pmemd, also a run continued in
+segments, one groupfile each), GROMACS T-REMD / lambda-REMD (``-multidir``),
 OpenMM-MELD (``Data/Blocks``), and any engine through a table of energies (``generic``). See
 docs/remd.md.
 """
@@ -34,14 +35,20 @@ def load(path) -> ReweightResult:
 
 
 def open_run(path=None, *, engine=None, energies=None, trajectories=(), topology=None,
-             temperatures=None, energy_unit="kJ/mol", kind=None, log=print, **kw) -> RemdRun:
+             temperatures=None, energy_unit=None, kind=None, log=print, n_jobs=None,
+             **kw) -> RemdRun:
     """Read a replica-exchange run.
 
     - ``energies``: a table of energies (any engine; see ``generic``) for the
-      ``trajectories``;
-    - ``engine="amber"`` or a directory with a groupfile / ``rem.log``: Amber;
+      ``trajectories``, with ``energy_unit`` ("kJ/mol" | "kcal/mol"; required for energies,
+      ``PromptError`` without it);
+    - ``engine="amber"`` or a directory with a groupfile / ``rem.log``: Amber. A run continued
+      in segments: the folder with all of its groupfiles, or a list of folders / groupfiles;
     - ``engine="gromacs"`` or the parent of ``-multidir`` replica directories: GROMACS;
     - ``engine="meld"`` or a directory with ``Data/Blocks``: MELD (OpenMM).
+
+    ``n_jobs``: worker processes reading MELD block files / GROMACS trajectories (see
+    :mod:`mdcif._parallel`; the run read is the same for any number).
     """
     if energies is not None or engine == "generic":
         from .generic import from_table
@@ -52,20 +59,33 @@ def open_run(path=None, *, engine=None, energies=None, trajectories=(), topology
                           topology=topology, run_path=path)
     if path is None:
         raise ValueError("give a run directory, or an energy table (energies=)")
+    if isinstance(path, (list, tuple)):          # the segments of a continued (Amber) run
+        if len(path) == 1:
+            path = path[0]
+        else:
+            engine = engine or detect_engine(Path(path[0]))
+            if engine != "amber":
+                raise ValueError(f"several run paths are read as the segments of one Amber "
+                                 f"run, not engine {engine!r}")
+            return _open_amber(path, topology, trajectories, log, kw)
     p = Path(path)
     if engine is None:
         engine = detect_engine(p)
     if engine == "meld":
         from .meld import open_vault
-        return open_vault(p, topology=topology, log=log, **kw)
+        return open_vault(p, topology=topology, log=log, n_jobs=n_jobs, **kw)
     if engine == "amber":
-        from .amber import open_amber
-        return open_amber(p, topology=topology, trajectories=trajectories, log=log, **kw)
+        return _open_amber(p, topology, trajectories, log, kw)
     if engine == "gromacs":
         from .gromacs import open_gromacs
-        return open_gromacs(p, topology=topology, log=log, **kw)
+        return open_gromacs(p, topology=topology, log=log, n_jobs=n_jobs, **kw)
     raise ValueError(f"no replica-exchange reader for engine {engine!r}; use a table of "
                      "energies (energies=, see docs/remd.md)")
+
+
+def _open_amber(path, topology, trajectories, log, kw):
+    from .amber import open_amber
+    return open_amber(path, topology=topology, trajectories=trajectories, log=log, **kw)
 
 
 def detect_engine(path: Path):

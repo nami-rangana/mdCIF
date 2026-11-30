@@ -75,13 +75,85 @@ def test_min_population_drops_small_clusters(adk_files, tmp_path):
 
 
 def test_subset_clustering_labels_every_frame(adk_files):
+    """HDBSCAN sees as many frames as the Kish effective number (at most ``subset``), drawn
+    by weight; every frame gets a label."""
     from mdcif.pipeline import cluster, load_trajectory
 
     traj = load_trajectory(*adk_files, weights=_weights(98, seed=7))
+    w = traj.weights
+    ess = int(round(w.sum() ** 2 / np.dot(w, w)))
+    assert 20 < ess < 60
     clusters = cluster(traj, min_cluster_size=5, subset=60, seed=1)
-    assert clusters.params["subset"] == 60 and clusters.params["seed"] == 1
+    assert clusters.params["subset"] == ess and clusters.params["seed"] == 1
     assert len(clusters.labels) == 98
     assert np.isclose(clusters.weighted_population.sum() + clusters.noise_fraction, 1.0)
+    capped = cluster(traj, min_cluster_size=5, subset=20, seed=1)     # the cap still holds
+    assert capped.params["subset"] == 20 and len(capped.labels) == 98
+
+
+def test_projection_rows_store_horvitz_thompson_weights():
+    """Stored rows of many weighted frames: a systematic draw with inclusion probabilities
+    pi = min(1, c w) storing w / pi, so the rows' weights estimate shares of all frames (the
+    weight is not counted twice); the medoids are always stored; all frames when they fit."""
+    from mdcif.pipeline import _weighted_rows, inclusion_probabilities
+
+    rng = np.random.default_rng(5)
+    n = 100_000
+    group = rng.random(n) < 0.5                      # two states, frames interleaved
+    w = rng.gamma(2.0, size=n) * np.where(group, 1.5, 1.0)
+    w /= w.sum()
+    truth = w[group].sum()                           # 0.60; Kish ESS 64 000 > 5000 rows
+    pi = inclusion_probabilities(w, 5000)
+    assert np.isclose(pi.sum(), 5000) and pi.max() <= 1.0
+    rows, stored = _weighted_rows(w, 5000)
+    assert len(rows) == 5000 and np.all(np.diff(rows) > 0) and np.isclose(stored.sum(), 1)
+    assert abs(stored[group[rows]].sum() - truth) < 0.01
+    twice = w[rows] / w[rows].sum()                  # the column before: biased to 0.69
+    assert twice[group[rows]].sum() - truth > 0.05
+    again, stored2 = _weighted_rows(w, 5000)         # deterministic
+    assert np.array_equal(rows, again) and np.array_equal(stored, stored2)
+    heavy = rng.pareto(1.2, size=n) + 1e-3           # heavy frames are taken for certain
+    pi = inclusion_probabilities(heavy, 5000)
+    assert np.sum(pi >= 1.0) > 100 and np.isclose(pi.sum(), 5000)
+    assert len(_weighted_rows(heavy, 5000)[0]) == 5000
+    with_medoids, _ = _weighted_rows(w, 5000, certain=[3, 7])
+    assert len(with_medoids) == 5002 and {3, 7} <= set(with_medoids.tolist())
+    few = w[:3000] * np.r_[0.0, np.ones(2999)]       # fits: every frame with weight, w / sum
+    rows, stored = _weighted_rows(few, 5000)
+    assert np.array_equal(rows, np.arange(1, 3000))
+    assert np.allclose(stored, few[1:] / few[1:].sum(), rtol=1e-14)
+
+
+def test_weighted_projection_keeps_medoids_and_legend_uses_populations(adk_files, tmp_path):
+    """A weighted file storing fewer rows than frames: every medoid frame is a row, the rows'
+    weights sum to 1, and the landscape legend gives the populations of all frames
+    (_mdcif_ensemble_population), noise / undeposited = 1 - their sum."""
+    pytest.importorskip("matplotlib")
+    from matplotlib.text import Text
+
+    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
+    from mdcif.plot import plot_landscape
+    from mdcif.reader import read_mdcif
+
+    traj = load_trajectory(*adk_files, weights=_weights(98))
+    clusters = cluster(traj, min_cluster_size=5)
+    out = tmp_path / "rows.cif"
+    summary = save_mdcif(out, traj, clusters, Provenance(name="AdK rows"), min_population=0.0,
+                         max_projection_points=20)
+    data = read_mdcif(out)
+    p = data.projection
+    medoids = traj.frames[clusters.representatives[:summary.n_models]]
+    assert set(medoids.tolist()) <= set(p["frame"].tolist())
+    assert 20 <= len(p["frame"]) <= 20 + summary.n_models
+    assert np.all(np.diff(p["frame"]) > 0) and np.isclose(p["weight"].sum(), 1, atol=1e-4)
+    fig = plot_landscape(out)
+    texts = {t.get_text() for t in fig.findobj(Text)}
+    pops = {m: pop for m, (pop, _) in data.populations.items()}
+    for m in sorted(pops)[:3]:
+        assert f"model {m} ({100 * pops[m]:.0f}%)" in texts
+    if np.any(p["model_id"] == 0):
+        rest = max(0.0, 1.0 - sum(pops.values()))
+        assert f"noise / undeposited ({100 * rest:.0f}%)" in texts
 
 
 def _generic_run(adk_files):
@@ -139,14 +211,21 @@ def test_cli_reweight_and_build(adk_files, tmp_path):
     runner = CliRunner()
     res = runner.invoke(app, ["reweight", str(adk_files[1]), "--energies", str(table),
                               "--temperatures", "300,320", "--topology", str(adk_files[0]),
-                              "--temperature", "300", "--yes", "-o", str(w)])
+                              "--energy-unit", "kJ/mol", "--temperature", "300", "--yes",
+                              "-o", str(w)])
     assert res.exit_code == 0, res.output
     assert "pymbar |" in res.output and w.exists() and w.with_suffix(".log").exists()
     # no temperature, no terminal: refuse, naming the flag
     res = runner.invoke(app, ["reweight", str(adk_files[1]), "--energies", str(table),
                               "--temperatures", "300,320", "--topology", str(adk_files[0]),
-                              "-o", str(tmp_path / "x.npz")])
+                              "--energy-unit", "kJ/mol", "-o", str(tmp_path / "x.npz")])
     assert res.exit_code == 2 and "--temperature" in res.output
+    # no energy unit: refuse, naming the option (never a default unit for a table)
+    res = runner.invoke(app, ["reweight", str(adk_files[1]), "--energies", str(table),
+                              "--temperatures", "300,320", "--topology", str(adk_files[0]),
+                              "--temperature", "300", "--yes", "-o", str(tmp_path / "y.npz")])
+    assert res.exit_code == 2 and "--energy-unit" in res.output
+    assert not (tmp_path / "y.npz").exists()
     out = tmp_path / "remd.cif"
     res = runner.invoke(app, ["build", "--weights", str(w), "--output", str(out),
                               "--min-cluster-size", "5", "--min-population", "0"])

@@ -1,8 +1,11 @@
 # mdcif — a shareable mmCIF object for MD trajectories
 
-> Status: **pre-alpha**. The core pipeline (`mdcif provenance | fetch | build | info | validate | landscape`) works
-> end to end (format draft v0.4); the PyMOL plugin and the ChimeraX bundle work and are
-> tested in their host applications (commands and windows).
+> Status: **pre-alpha**. The core pipeline (`mdcif provenance | fetch | reweight | build | info |
+> validate | landscape`) works end to end (format draft v0.5); the PyMOL plugin and the ChimeraX
+> bundle work and are tested in their host applications (commands and windows).
+
+**New to this, or not a programmer?** Start with [examples/START_HERE.md](examples/START_HERE.md):
+installing step by step, opening and running the tutorials, and a glossary of the terms.
 
 The PDB works because everyone shares one object (PDB / mmCIF) without needing to know how it
 was produced. MD trajectories have no such object: they are large, engine-specific and hard to
@@ -29,9 +32,10 @@ model's own modes (or the global PCs), and draw porcupine plots; in a Jupyter no
 `mdcif.view.MdcifViewer` does the same with py3Dmol.
 
 Worked example: GB1 folded with MELD × Amber, written as an edited copy of PDB 3GB1 —
-[examples/create/](examples/create/README.md) (five tutorials: the basics, your own
-clustering, the command line, heavy atoms with mass-weighted modes, and a published simulation
-from the MDDB with its provenance drafted from the entry's metadata).
+[examples/create/](examples/create/README.md) (seven tutorials: the basics, your own
+clustering, the command line, heavy atoms with mass-weighted modes, a published simulation
+from the MDDB, provenance drafted from a run's own files, and replica-exchange runs reweighted
+to one temperature), plus [viewing tutorials](examples/view/) for Python, ChimeraX and PyMOL.
 
 See [docs/proposal.md](docs/proposal.md) for goals and milestones and
 [docs/spec/mdcif_spec.md](docs/spec/mdcif_spec.md) for the draft format.
@@ -53,12 +57,22 @@ See [docs/proposal.md](docs/proposal.md) for goals and milestones and
 ### 1. Install the tools (once)
 
 - **Miniforge** (conda + mamba, conda-forge by default): <https://github.com/conda-forge/miniforge>
-- **Git for Windows**: <https://git-scm.com/download/win>
-- **UCSF ChimeraX** ≥ 1.6 (needed for pyproject-based bundles): <https://www.cgl.ucsf.edu/chimerax/download.html>
+- **git** (optional; a ZIP download of the repository works too). Windows:
+  [Git for Windows](https://git-scm.com/download/win); macOS: `xcode-select --install`; Linux:
+  your package manager.
+- **UCSF ChimeraX** ≥ 1.6 (only for the ChimeraX bundle): <https://www.cgl.ucsf.edu/chimerax/download.html>
+
+Then get the code:
+
+```bash
+git clone https://github.com/nami-rangana/mdCIF.git mdcif
+cd mdcif
+```
 
 ### 2. Create the environment
 
-From the repository root, in a Miniforge Prompt:
+From the repository root, in a terminal (Windows: Miniforge Prompt; macOS/Linux: any
+terminal):
 
 ```bash
 mamba env create -f environment.yml
@@ -72,9 +86,14 @@ conda activate mdcif
 pip install -e . --no-deps
 ```
 
+For `mdcif provenance` and `mdcif reweight` (tutorials 6 and 7), also install mddbmeta's
+run-file parsers:
+
 ```bash
-pytest
+pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb"
 ```
+
+Developers can check the installation with `pytest` (~30 s).
 
 `mdcif` is installed in editable mode, so code changes take effect without reinstalling. Always
 use `--no-deps`: conda provides every dependency and pip must not replace them. After editing
@@ -139,27 +158,7 @@ this step by step on the GB1 MELD run, in plain language: PCA, clusters and medo
 modes of each cluster, and a tour of the six new `_mdcif_` categories, with publication-style
 figures.
 
-### 3. Initialize git
-
-```bash
-git init -b main
-```
-
-```bash
-pre-commit install
-```
-
-```bash
-git add .
-```
-
-```bash
-git commit -m "Scaffold mdcif repository"
-```
-
-Then create an empty repository on GitHub and follow its instructions to add the remote and push.
-
-### 4. Load the ChimeraX bundle (development mode)
+### 3. Load the ChimeraX bundle (development mode)
 
 In the ChimeraX command line (use forward slashes):
 
@@ -176,7 +175,7 @@ mdcif porcupine #1.1 mode 1 scale 3 color orange
 Re-run `devel install` after changing the bundle. `amplitude`/`scale` are in standard deviations
 of the mode.
 
-### 5. Install the PyMOL plugin
+### 4. Install the PyMOL plugin
 
 In PyMOL (incentive or open-source, 2.x or newer): *Plugin → Plugin Manager → Install New
 Plugin → Choose file…*, pick `viewers/pymol-mdcif/__init__.py`, and restart PyMOL (the Plugin
@@ -205,7 +204,7 @@ folder's name isn't a Python name):
 /import importlib.util as u, os, sys; s = u.spec_from_file_location("mdcif_pymol", os.path.abspath("viewers/pymol-mdcif/__init__.py")); m = sys.modules["mdcif_pymol"] = u.module_from_spec(s); s.loader.exec_module(m); m.__init_plugin__()
 ```
 
-### 6. View in a Jupyter notebook (py3Dmol)
+### 5. View in a Jupyter notebook (py3Dmol)
 
 No plugin needed: `mdcif.view.MdcifViewer` draws a file with
 [py3Dmol](https://pypi.org/project/py3Dmol/). Each method returns an ordinary py3Dmol view, so
@@ -228,9 +227,11 @@ Walkthrough: [examples/view/python/view_mdcif.ipynb](examples/view/python/view_m
 ## Data
 
 Trajectories are never committed (see `.gitignore`). Tests use the small public adenylate
-kinase (AdK) trajectories shipped with `MDAnalysisTests`; the notebook uses the GB1 MELD replica
-in `examples/data/3gb1/` (see [examples/create/](examples/create/README.md)). Put any other local
-data in `examples/data/`.
+kinase (AdK) trajectories shipped with `MDAnalysisTests`. The tutorials use the GB1 MELD
+replica in `examples/data/3gb1/` and a villin T-REMD run in `examples/data/2f4k/`; the first
+code cell of each tutorial downloads them there if they are missing (see
+[examples/create/](examples/create/README.md#data-not-committed)). Put any other local data in
+`examples/data/`.
 
 ## License
 

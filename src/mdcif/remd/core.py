@@ -290,17 +290,23 @@ def _walker_series(run, rows, u_t):
 
 
 # -- the reweighting --------------------------------------------------------------------------
-def _fit_section(run, sec, first_step, ramp_dropped, target, burn_in, stride, log):
+def _fit_section(run, sec, first_step, ramp_dropped, target, burn_in, stride, log,
+                 equilibration=None):
     e, f = run.energies, run.frames
     rows = np.flatnonzero((e.section == sec.index)
                           & ((e.step < 0) | (e.step >= first_step)))
-    burn = _burn_in(run, rows, first_step, burn_in, log)
-    if burn_in in (None, 0, "0") and np.all(e.step[rows] >= 0) and len(rows):
-        hint = _burn_in(run, rows, first_step, "auto", log)
-        if hint:
-            log(f"  equilibration check (pymbar detect_equilibration): it would drop the first "
-                f"{hint} steps of section {sec.index + 1}; burn_in='auto' / --burn-in auto "
-                "applies that (not done by default: MBAR is consistent on correlated data)")
+    # pymbar's detect_equilibration, computed once: suggested, or applied with burn_in="auto"
+    hint = (_burn_in(run, rows, first_step, "auto", log)
+            if len(rows) and np.all(e.step[rows] >= 0) else None)
+    burn = (hint if burn_in == "auto" and hint is not None
+            else _burn_in(run, rows, first_step, burn_in, log))
+    if burn_in in (None, 0, "0") and hint:
+        log(f"  equilibration check (pymbar detect_equilibration): it would drop the first "
+            f"{hint} steps of section {sec.index + 1}; burn_in='auto' / --burn-in auto "
+            "applies that (not done by default: MBAR is consistent on correlated data)")
+    if equilibration is not None:
+        equilibration.append({"section": sec.index + 1, "first_step": int(first_step),
+                              "suggested_burn_in": hint, "burn_in": int(burn)})
     if burn:
         rows = rows[e.step[rows] >= first_step + burn]
     if stride and stride > 1:
@@ -413,7 +419,7 @@ def _versions():
 
 def reweight(run, *, temperature=None, target_state=None, sections=None, ramp_end=None,
              burn_in=None, stride=1, assume_yes=False, prompt_mode=None, verbose=True,
-             out=None, **open_kw) -> ReweightResult:
+             out=None, n_jobs=None, **open_kw) -> ReweightResult:
     """MBAR weights of the frames of ``run`` (a ``RemdRun`` or a run directory/file).
 
     - ``temperature``: T-REMD reference temperature in K (asked for if None);
@@ -425,12 +431,14 @@ def reweight(run, *, temperature=None, target_state=None, sections=None, ramp_en
       ``stride``: use every n-th step;
     - ``assume_yes``: accept defaults and warnings without asking; ``prompt_mode``: None asks
       when there is a terminal or a notebook, True always, False never;
-    - ``verbose``: print every step, including pymbar's solver log (kept in ``result.log``).
+    - ``verbose``: print every step, including pymbar's solver log (kept in ``result.log``);
+    - ``n_jobs``: worker processes reading the run when ``run`` is a path (see
+      :func:`mdcif.remd.open_run`).
     """
     log = Log(verbose, out)
     if not isinstance(run, RemdRun):
         from . import open_run
-        run = open_run(run, log=log, **open_kw)
+        run = open_run(run, log=log, n_jobs=n_jobs, **open_kw)
     mode = False if assume_yes else prompt_mode
     log(run.summary())
     findings = list(run.findings)
@@ -445,9 +453,10 @@ def reweight(run, *, temperature=None, target_state=None, sections=None, ramp_en
                                  assume_yes=assume_yes, log=log)
         if burn_in is None:
             burn_in = 0
-        fits = []
+        fits, equilibration = [], []
         for sec, first, dropped in chosen:
-            fits.append(_fit_section(run, sec, first, dropped, target, burn_in, stride, log))
+            fits.append(_fit_section(run, sec, first, dropped, target, burn_in, stride, log,
+                                     equilibration))
     except ReweightError as exc:
         exc.findings = findings + exc.findings[-1:]
         raise
@@ -490,6 +499,7 @@ def reweight(run, *, temperature=None, target_state=None, sections=None, ramp_en
     table = run.frames.take(frames)
     if np.all(table.label == ""):
         table.label = np.array([_frame_label(run, table, i) for i in range(len(table))])
+    walker_steps, walker_states = walker_history(run)
     result = ReweightResult(
         kind=run.kind, engine=run.engine, target=target, states=run.states, frames=table,
         weights=weights, sections=[r for r, *_ in fits], energy_source=run.energy_source,
@@ -497,16 +507,32 @@ def reweight(run, *, temperature=None, target_state=None, sections=None, ramp_en
         topology=str(run.topology) if run.topology else None,
         trajectories=[str(t) for t in run.trajectories], reader=run.reader,
         run_path=str(run.path) if run.path else None, ramp_end=run.ramp_end,
-        findings=findings, log="",
+        findings=findings, log="", walker_steps=walker_steps, walker_states=walker_states,
         meta={"versions": _versions(),
               "fingerprints": fingerprint([run.topology, *run.trajectories]),
               "burn_in": burn_in, "stride": stride, "details": run.details,
               # every section of the run (fitted or not): [first step, stop step]
-              "run_sections": [[int(s.first_step), int(s.stop_step)] for s in run.sections]})
+              "run_sections": [[int(s.first_step), int(s.stop_step)] for s in run.sections],
+              # per fitted section: detect_equilibration's burn-in (steps) and the one applied
+              "equilibration": equilibration})
     log("")
     log(result.report())
     result.log = log.text
     return result
+
+
+def walker_history(run):
+    """(steps, states): ``states[w, i]`` = the state (index into ``run.states``; for T-REMD
+    the temperature rung, 0 = coldest) of walker w at ``steps[i]``, -1 = no record, over every
+    energy sample of the run (fitted or not). (None, None) when walkers or steps are unknown."""
+    e = run.energies
+    ok = (e.walker >= 0) & (e.step >= 0)
+    if not np.any(ok):
+        return None, None
+    steps, col = np.unique(e.step[ok], return_inverse=True)
+    states = np.full((int(e.walker[ok].max()) + 1, len(steps)), -1, dtype=np.int16)
+    states[e.walker[ok], col] = e.state[ok]
+    return steps, states
 
 
 def _frame_label(run, table, i):

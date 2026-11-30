@@ -457,7 +457,8 @@ save_mdcif_projection
     mode set (the mode set without ensemble_id), with the deposited model
     whose cluster each frame belongs to.
     Enough to redraw the conformational landscape and the clusters from the
-    file alone. May hold a regular subsample of the frames.
+    file alone. May hold a regular subsample of the frames; the frame of each
+    deposited model's medoid is always included.
 ;
     _category.id                  mdcif_projection
     _category.mandatory_code      no
@@ -521,10 +522,13 @@ save__mdcif_projection.proj_3
 
 save__mdcif_projection.weight
     _item_description.description
-;   Weight of the frame at the target state of a reweighting (mdcif_reweighting),
-    renormalized to sum to 1 over the stored rows. When the frames were
-    subsampled, the stored rows were drawn with probability proportional to
-    their weight. Absent when all frames count equally.
+;   Weight of the row at the target state of a reweighting (mdcif_reweighting),
+    renormalized to sum to 1 over the stored rows, such that sums over the rows
+    estimate sums over all frames. When every weighted frame is stored, it is the
+    frame's own weight. When the frames were subsampled, the rows are a
+    systematic draw with inclusion probability pi = min(1, c w) (c such that the
+    pi sum to the number of rows) and each row stores w / pi (Horvitz-Thompson);
+    medoid rows have pi = 1. Absent when all frames count equally.
 ;
     _item.name                     '_mdcif_projection.weight'
     _item.category_id              mdcif_projection
