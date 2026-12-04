@@ -93,26 +93,28 @@ PyMOL says `Plugin "pymol" has been installed.` (the Plugin Manager names a plug
 folder it comes from, here `viewers/pymol`; it is the mdcif plugin), and its output shows
 
 ```
- mdcif_pymol 0.2.0 loaded: mdcif_load, mdcif_modes, mdcif_morph, mdcif_animate, mdcif_porcupine, mdcif_plot, mdcif_movie, mdcif_window (type 'mdcif' for more)
+ mdcif_pymol 0.3.0 loaded: mdcif_load, mdcif_modes, mdcif_morph, mdcif_animate, mdcif_porcupine, mdcif_plot, mdcif_movie, mdcif_info, mdcif_window (type 'mdcif' for more)
 ```
 
 The plugin stays installed: it loads every time PyMOL starts. To check it, type `mdcif`:
 
 ```
- mdcif_pymol 0.2.0. Commands: mdcif_load | mdcif_modes | mdcif_morph | mdcif_animate | mdcif_porcupine | mdcif_plot | mdcif_movie | mdcif_window. Attaching mdcif data to loaded .cif files: on. Windows: menu MDCIF > Porcupine, Animate, Analyze.
+ mdcif_pymol 0.3.0. Commands: mdcif_load | mdcif_modes | mdcif_morph | mdcif_animate | mdcif_porcupine | mdcif_plot | mdcif_movie | mdcif_info | mdcif_window. Attaching mdcif data to loaded .cif files: on. Windows: menu MDCIF > Porcupine, Animate, Analyze, File info.
 ```
 
 "Attaching mdcif data to loaded .cif files: on" matters: the plugin looks at every `.cif` file
 PyMOL opens, so you open an mdCIF file the normal way and the `mdcif_` commands just work. Other
 mmCIF files open exactly as before.
 
-The plugin also adds the menu **MDCIF** to PyMOL's menu bar, just before Help. Its three entries
-open the windows of sections 4.3, 5.2 and 7. Hold the pointer over an entry to see what it does:
+The plugin also adds the menu **MDCIF** to PyMOL's menu bar, just before Help. Its entries
+Porcupine…, Animate… and Analyze… open the windows of sections 4.3, 5.2 and 7, and its submenu
+File info shows what the file holds (end of section 3). Hold the pointer over an entry to see
+what it does:
 
 ![The MDCIF menu, open](figures/mdcif_menu.png)
 
 The same windows are also under **Plugin → MDCIF**, and the command `mdcif_window porcupine`
-(or `animate`, `analyze`) opens them too. A window opened before any mdCIF file says so ("Load
+(or `animate`, `analyze`, `info`) opens them too. A window opened before any mdCIF file says so ("Load
 an mdcif file (File > Open) …"), with its buttons greyed out, and fills in as soon as you open
 one. The windows float on top of PyMOL: drag one aside by its title bar if it covers the
 protein, or double-click the title bar to dock it at the side of PyMOL's window.
@@ -192,6 +194,32 @@ shapes: the folded model 1 and the misfolded model 2.
 whose name doesn't end in `.cif`. `mdcif_modes gb1` prints the summary again, which is handy
 after the output has scrolled away. The plugin reads text `.cif` files only: a BinaryCIF
 (`.bcif`) or gzipped file opens as a plain structure, without modes.
+
+**What else the file holds.** The file also records how it was made: the simulation
+conditions, where the data came from, how the frames were sorted into states, and the programs
+behind it. The menu **MDCIF → File info** (also **Plugin → MDCIF → File info**) lists
+this in sections. Pick one, for example **MD**, and the **MDCIF File Info** window opens on that
+section, with a tab for each of the others:
+
+| Section | What it shows |
+|---|---|
+| File | where the file is, its title and authors, the mdcif version that wrote it, how many models, atoms and modes it holds |
+| System | the molecule: its sequence, chains and source organism, and the database entry the sequence comes from |
+| MD | the simulation: engine, force field, water model, ensemble, temperature, timestep, length, replicas, and the setup in words |
+| Sources | where the data came from: the starting structure, the full trajectory (DOI or database entry) and the experimental reference entry, as links |
+| Cluster | how the frames were sorted into states, and for each model its share of the frames, its spread (precision) and its distance (CA RMSD) to the reference |
+| Modes | every set of modes: the size and share of the motion of each mode |
+| Landscape | the frames stored for the landscape plot: their range, their time span and how many fall in each state |
+| Reweighting | how the frames of a replica-exchange run were weighted to one temperature (only in files where they were) |
+| Software | the programs that made the file, with their versions |
+| All data | every table in the file, as stored |
+
+The window shows the file of the object chosen at the top. That object's rows are highlighted
+in the Cluster, Modes and Landscape tabs. Links (PDB entries, DOIs) open in your web
+browser, and **Copy** puts the tab on the clipboard as text. Each menu entry shows its command
+in the output, for example `mdcif_info section=md`. Typed, the command can also choose the
+object: `mdcif_info gb1_m2, cluster` shows the clusters with model 2 highlighted. Without the
+window (`pymol -c`) the command prints the sections as text.
 
 The pictures below were saved with `png picture.png, width=700, height=606, ray=1`.
 
@@ -718,7 +746,7 @@ in the order the lines were added. Two atoms in a name mean a distance, three an
 a dihedral. In Python, `pandas.read_csv("gb1_mode1.csv", comment="#")` reads it.
 
 ```
-# mdcif plot (mdcif_pymol 0.2.0)
+# mdcif plot (mdcif_pymol 0.3.0)
 # file: /path/to/mdcif/examples/create/1_basic/gb1_meld_300K.cif
 # model: 1 (Cluster 1 medoid (frame 142700, t = 285.402 ns))
 # scope: cluster
@@ -926,6 +954,7 @@ it uses the restored copy's frames and makes no new copy.
 |---|---|---|
 | open an mdCIF file | `load file.cif, gb1` (or File → Open…, or drag and drop); `mdcif_load file.cif, gb1` | |
 | list the models and their modes | `mdcif_modes gb1` | (each window lists the modes of its model) |
+| see how the file was made: simulation, sources, clusters, modes, software | `mdcif_info gb1_m1, md` (sections `file`, `system`, `md`, `sources`, `cluster`, `modes`, `landscape`, `reweighting`, `software`, `all`) | File info → MD (or another section) |
 | draw the arrows of mode 2 of model 1 | `mdcif_porcupine gb1_m1, mode=2` (options `scale`, `color`, `scope=global`, `min_length`, `radius`, `name`) | Porcupine…: Object gb1_m1, tick 2; sliders Length, Thickness, Min length |
 | draw several modes at once | one `mdcif_porcupine` per mode | Porcupine…: tick them all |
 | remove those arrows | `delete gb1_m1_mode2_porcupine` | Porcupine…: Clear |
@@ -938,7 +967,7 @@ it uses the restored copy's frames and makes no new copy.
 | plot an angle or a dihedral | `mdcif_plot angle` with 3 atoms, `mdcif_plot dihedral` with 4, in order (a panel under the distances; `new=1` for a plot of its own); `pk1, pk2, …` = the atoms you picked | Analyze…: choose Measure, type 3 or 4 atoms, Add (or Pick atoms) |
 | stop the motion at one frame of the plot | | click that point in any panel of the Analyze window |
 | save a plot and its numbers | `mdcif_plot … save_image=plot.png, save_data=plot.csv` | Analyze…: Save plot… / Save data… (every panel) |
-| open a window | `mdcif_window porcupine` (or `animate`, `analyze`) | the MDCIF menu, or Plugin → MDCIF |
+| open a window | `mdcif_window porcupine` (or `animate`, `analyze`, `info`) | the MDCIF menu, or Plugin → MDCIF |
 | every option of a command | `help mdcif_porcupine` | |
 | install or update the plugin | Plugin → Plugin Manager → Install New Plugin → `viewers/pymol/__init__.py`, then restart PyMOL | |
 | colour a model | `color 0x6495ed, gb1_m1` | |

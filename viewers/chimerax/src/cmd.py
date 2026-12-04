@@ -13,6 +13,9 @@
     mdcif plot angle #2/A:10@CA #2/A:11@CA #2/A:12@CA   ... and an angle, in a panel under it
     mdcif plot dihedral sel saveData d.csv      4 picked atoms (in picking order); a window
                                                 with the GUI, saveData / saveImage headless too
+    mdcif info #1.2 section md                  what the file holds (provenance, clusters,
+                                                modes, ...): the File Info window on that
+                                                section with the GUI, else the Log as text
 
 ``amplitude`` / ``scale`` are in standard deviations of the mode (k in
 k * sigma * v, sigma in angstroms: sqrt(lambda) for PCA, with the elements'
@@ -53,13 +56,24 @@ from chimerax.core.commands import (
 from chimerax.core.errors import UserError
 
 from . import __version__, attach
-from .mdcif_data import MEASURES, MdcifFile, arrow_mesh, arrows, measure, mode_frames
+from .mdcif_data import (
+    INFO_KEYS,
+    MEASURES,
+    MdcifFile,
+    arrow_mesh,
+    arrows,
+    info_sections,
+    measure,
+    mode_frames,
+    section_text,
+)
 from .plot import A_KIND, IMAGE_SUFFIXES, KIND_OF, PLOT_MADE, UNITS, Plot, atom_label, plots
 from .plot import save_image as _save_image
 from .plot import write_csv as _write_csv
 
 ScopeArg = EnumOf(["cluster", "global"])
 KindArg = EnumOf(list(MEASURES))
+SectionArg = EnumOf(list(INFO_KEYS))
 MIN_ANIMATE_FRAMES = 3                  # sin() is 0 at every frame of a 1- or 2-frame cycle
 ANIMATE_DEFAULTS = (1, "cluster", 3.0, 30)      # mode, scope, amplitude, frames
 PORCUPINE_COLOR = (255, 140, 0, 255)            # 'mdcif porcupine' arrows without 'color'
@@ -145,8 +159,8 @@ def mdcif(session):
     where = "" if session.ui.is_gui else " (when ChimeraX has its window)"
     session.logger.info(
         f"ChimeraX-MDCIF {__version__}. Subcommands: mdcif open | modes | morph | animate | "
-        f"porcupine | plot. Attaching mdcif data to opened .cif files: {auto}. Windows: menu "
-        f"MDCIF > Porcupine, Animate, Analyze{where}.")
+        f"porcupine | plot | info. Attaching mdcif data to opened .cif files: {auto}. Windows: "
+        f"menu MDCIF > Porcupine, Animate, Analyze, File info{where}.")
 
 
 mdcif_desc = CmdDesc(synopsis="Report mdcif bundle status")
@@ -195,6 +209,52 @@ def mdcif_modes(session, structures=None):
 
 mdcif_modes_desc = CmdDesc(optional=[("structures", AtomicStructuresArg)],
                            synopsis="List the models and essential modes of mdcif structures")
+
+
+def mdcif_info(session, structures=None, section=None):
+    """What the mdcif file of a structure holds: its provenance and the results of 'mdcif
+    build', in sections (``mdcif_data.INFO_SECTIONS``).
+
+    With the GUI: the File Info window, on the first of ``structures`` (else the model it
+    shows, else the first mdcif model) and the tab of ``section``. Without: the Log, as text,
+    once per file (``section``, else every section but "all"), the given model's rows marked
+    with '*'. Returns the sections logged (the last file's), or the window.
+    """
+    if structures is not None:
+        structures = [s for s in structures if _attached(session, s) is not None]
+        if not structures:
+            raise UserError("no structures with mdcif data (open an mdcif .cif file with "
+                            "'open' or 'mdcif open')")
+    if session.ui.is_gui:
+        from .info_tool import show_info
+
+        return show_info(session, structures[0] if structures else None, section)
+    if structures is None:
+        from chimerax.atomic import AtomicStructure
+
+        structures = [s for s in session.models.list(type=AtomicStructure)
+                      if not getattr(s, "mdcif_copy", False)
+                      and _attached(session, s) is not None]
+    seen, sections = set(), None
+    for s in sorted(structures, key=lambda s: s.id):
+        data = s.mdcif_data
+        if id(data) in seen:
+            continue
+        seen.add(id(data))
+        try:
+            sections = info_sections(data, s.mdcif_model, [section] if section else None)
+        except (OSError, ValueError) as exc:          # 'all' reads the file again
+            raise UserError(str(exc)) from None
+        session.logger.info(f"{data.path} (#{s.id_string}, model {s.mdcif_model})\n\n"
+                            + "\n\n".join(section_text(x) for x in sections))
+    if not seen:
+        session.logger.warning("no structures with mdcif data")
+    return sections
+
+
+mdcif_info_desc = CmdDesc(optional=[("structures", AtomicStructuresArg)],
+                          keyword=[("section", SectionArg)],
+                          synopsis="Show what an mdcif file holds: provenance, clusters, modes")
 
 
 def mdcif_morph(session, structures, frames=20, wrap=True):

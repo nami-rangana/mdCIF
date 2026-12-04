@@ -71,7 +71,7 @@ devel install /path/to/mdcif/viewers/chimerax
 an old copy it finds there. The Log ends with
 
 ```
-Installed ChimeraX-MDCIF (0.5.0)
+Installed ChimeraX-MDCIF (0.6.0)
 ```
 
 and the plugin stays installed when you restart ChimeraX. On Windows the commands are the same,
@@ -79,21 +79,22 @@ with forward slashes: `devel install C:/Users/you/code/mdcif/viewers/chimerax` (
 yet). To check the plugin, type `mdcif`:
 
 ```
-ChimeraX-MDCIF 0.5.0. Subcommands: mdcif open | modes | morph | animate | porcupine | plot. Attaching mdcif data to opened .cif files: on. Windows: menu MDCIF > Porcupine, Animate, Analyze.
+ChimeraX-MDCIF 0.6.0. Subcommands: mdcif open | modes | morph | animate | porcupine | plot | info. Attaching mdcif data to opened .cif files: on. Windows: menu MDCIF > Porcupine, Animate, Analyze, File info.
 ```
 
 "Attaching mdcif data to opened .cif files: on" matters: the plugin attaches mdcif data to every
 `.cif` file you open, so you open an mdCIF file the normal way and the `mdcif` commands just
 work.
 
-The plugin also adds the menu **MDCIF** to ChimeraX's menu bar, just before Help. Its three
-entries open the windows of sections 4.3, 5.2 and 7. Hold the pointer over an entry to see what
-it does:
+The plugin also adds the menu **MDCIF** to ChimeraX's menu bar, just before Help. Its entries
+Porcupine…, Animate… and Analyze… open the windows of sections 4.3, 5.2 and 7, and its submenu
+File info shows what the file holds (end of section 3). Hold the pointer over an entry to see
+what it does:
 
 ![The MDCIF menu, open, with the pointer on Porcupine...](figures/mdcif_menu.png)
 
-The same windows are also in **Tools → Structure Analysis** (MDCIF Porcupine, MDCIF Animate and
-MDCIF Analyze). A window opened before any mdCIF file says so ("Open an mdcif file (File >
+The same windows are also in **Tools → Structure Analysis** (MDCIF Porcupine, MDCIF Animate,
+MDCIF Analyze and MDCIF File Info). A window opened before any mdCIF file says so ("Open an mdcif file (File >
 Open) …"), with its buttons greyed out, and fills in as soon as you open one. The windows float
 on top of ChimeraX's main window: drag one aside by its title bar if it covers the protein.
 
@@ -172,6 +173,32 @@ shapes: the folded model 1 and the misfolded model 2.
 `mdcif open` with the file's path does the same as `open`; it also reads a file whose name
 doesn't end in `.cif`. `mdcif modes` prints the summary again, which is handy after the Log has
 scrolled away.
+
+**What else the file holds.** The file also records how it was made: the simulation
+conditions, where the data came from, how the frames were sorted into states, and the programs
+behind it. The menu **MDCIF → File info** lists this in sections. Pick one, for
+example **MD**, and the **MDCIF File Info** window opens on that section, with a tab for each of
+the others:
+
+| Section | What it shows |
+|---|---|
+| File | where the file is, its title and authors, the mdcif version that wrote it, how many models, atoms and modes it holds |
+| System | the molecule: its sequence, chains and source organism, and the database entry the sequence comes from |
+| MD | the simulation: engine, force field, water model, ensemble, temperature, timestep, length, replicas, and the setup in words |
+| Sources | where the data came from: the starting structure, the full trajectory (DOI or database entry) and the experimental reference entry, as links |
+| Cluster | how the frames were sorted into states, and for each model its share of the frames, its spread (precision) and its distance (CA RMSD) to the reference |
+| Modes | every set of modes: the size and share of the motion of each mode |
+| Landscape | the frames stored for the landscape plot: their range, their time span and how many fall in each state |
+| Reweighting | how the frames of a replica-exchange run were weighted to one temperature (only in files where they were) |
+| Software | the programs that made the file, with their versions |
+| All data | every table in the file, as stored |
+
+The window shows the file of the model chosen at the top. That model's rows are highlighted in
+the Cluster, Modes and Landscape tabs. Links (PDB entries, DOIs) open in your web
+browser, and **Copy** puts the tab on the clipboard as text. Each menu entry writes its command
+to the Log, for example `mdcif info section md`. Typed, the command can also choose the model:
+`mdcif info #1.2 section cluster` shows the clusters with model 2 highlighted. Without the
+window (`chimerax --nogui`) the command writes the sections to the Log as text.
 
 The pictures below were saved with `save picture.png width 700 supersample 3`.
 
@@ -670,7 +697,7 @@ in the order the lines were added. Two atoms in a name mean a distance, three an
 a dihedral. In Python, `pandas.read_csv("gb1_mode1.csv", comment="#")` reads it.
 
 ```
-# mdcif plot (ChimeraX-MDCIF 0.5.0)
+# mdcif plot (ChimeraX-MDCIF 0.6.0)
 # file: /path/to/mdcif/examples/create/1_basic/gb1_meld_300K.cif
 # model: 1 (Cluster 1 medoid (frame 142700, t = 285.402 ns))
 # scope: cluster
@@ -848,6 +875,7 @@ Animate window doesn't take over a restored copy: its Play makes a new one.)
 |---|---|---|
 | open an mdCIF file | `open file.cif` (or File → Open…, or drag and drop); `mdcif open file.cif` | |
 | list the models and their modes | `mdcif modes` | (each window lists the modes of its model) |
+| see how the file was made: simulation, sources, clusters, modes, software | `mdcif info #1.1 section md` (sections `file`, `system`, `md`, `sources`, `cluster`, `modes`, `landscape`, `reweighting`, `software`, `all`) | File info → MD (or another section) |
 | draw the arrows of mode 2 of model 1 | `mdcif porcupine #1.1 mode 2` (options `scale`, `color`, `scope global`, `minLength`, `radius`) | Porcupine…: Structure #1.1, tick 2; sliders Length, Thickness, Min length |
 | draw several modes at once | one `mdcif porcupine` per mode | Porcupine…: tick them all |
 | remove those arrows | `close #1.1.1` (the Log gives the number) | Porcupine…: Clear |

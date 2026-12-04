@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PYMOL_DIR = ROOT / "viewers" / "pymol"
+PYMOL_DIR = ROOT / "viewers" / "pymol-mdcif" / "pymol"
 CHIMERAX_SRC = ROOT / "viewers" / "chimerax" / "src"
 
 
@@ -161,6 +161,184 @@ def test_measure(vdata):
         vdata.measure(p[:, :3], "dihedral")
 
 
+# --------------------------------------------------------------------------- file information
+
+GB1 = ROOT / "examples" / "create" / "1_basic" / "gb1_meld_300K.cif"
+
+
+def _items(section):
+    return {label: value for label, value in section["items"]}
+
+
+def _by_key(sections):
+    return {s["key"]: s for s in sections}
+
+
+def _column(table, name):
+    return [r[table["columns"].index(name)] for r in table["rows"]]
+
+
+@pytest.fixture(scope="module")
+def adk_sources(adk_files, tmp_path_factory):
+    """AdK built with a full provenance: authors, starting structure, trajectory DOI and
+    simulation conditions; plus a copy with a hand-written MBAR reweighting block."""
+    from mdcif.pipeline import build_mdcif
+    from mdcif.provenance import Provenance, SimulationInfo
+
+    folder = tmp_path_factory.mktemp("info")
+    out = folder / "adk_doi.cif"
+    prov = Provenance(name="AdK info", title="AdK closed to open", authors=["Doe, J."],
+                      trajectory_doi="10.5281/zenodo.123", source_structure="1AKE",
+                      simulation=SimulationInfo(engine="CHARMM", force_field="CHARMM22",
+                                                temperature_K=300, timestep_fs=2))
+    build_mdcif(*adk_files, prov, out, anm=False, min_cluster_size=5)
+    reweighted = folder / "adk_mbar.cif"
+    reweighted.write_text(out.read_text() + """#
+_mdcif_reweighting.id 1
+_mdcif_reweighting.method MBAR
+_mdcif_reweighting.remd_type T-REMD
+_mdcif_reweighting.target '300 K'
+_mdcif_reweighting.target_temperature 300
+_mdcif_reweighting.num_states 8
+_mdcif_reweighting.effective_sample_size 41.5
+#
+loop_
+_mdcif_ensemble_population.ensemble_id
+_mdcif_ensemble_population.population
+_mdcif_ensemble_population.effective_frames
+1 0.4 10.2
+2 0.25 6.1
+#
+""")
+    return out, reweighted
+
+
+def test_info_sections_gb1(vdata):
+    """The sections of the GB1 example (provenance, reference entry, two clusters)."""
+    f = vdata.MdcifFile(GB1)
+    sections = vdata.info_sections(f, model=2)
+    assert [s["key"] for s in sections] == [k for k in vdata.INFO_KEYS if k != "all"]
+    assert [s["title"] for s in sections] == [n for k, n in vdata.INFO_SECTIONS if k != "all"]
+    s = _by_key(sections)
+
+    file = _items(s["file"])
+    assert file["File"] == "gb1_meld_300K.cif" and file["Models"] == "2"
+    assert file["Residues per model"] == "56" and file["Written by"].startswith("mdcif ")
+    assert file["Authors"].startswith("none given")          # python-ihm's citation authors
+    md = _items(s["md"])
+    assert md["Engine"].startswith("AMBER 24") and md["Force field"] == "ff19SB"
+    assert (md["Temperature"], md["Timestep"], md["Replicas"]) == ("300 K", "4 fs", "30")
+    assert md["Simulated time"] == "403.65 ns per replica" and md["Frames analysed"] == "17683"
+    assert "Pressure" not in md and md["Details"].startswith("MELD")
+
+    [datasets] = s["sources"]["tables"]
+    [where] = _column(datasets, "Where")
+    assert where == [vdata.Link("PDB 3GB1", "https://www.rcsb.org/structure/3GB1")]
+    assert "starting structure" in s["sources"]["notes"][0]
+    assert "full trajectory" in s["sources"]["notes"][0]
+
+    cluster = _items(s["cluster"])
+    assert cluster["Clustering"].startswith("HDBSCAN") and cluster["Frames clustered"] == "17683"
+    assert cluster["Software"].startswith("sklearn")
+    [clusters] = s["cluster"]["tables"]
+    assert _column(clusters, "Frames") == ["16847", "836"]
+    assert _column(clusters, "Population") == ["95.3%", "4.7%"]
+    assert _column(clusters, "Precision (Å)") == ["1.606", "0.926"]
+    assert _column(clusters, "CA RMSD to reference (Å)") == ["2.61", "9.04"]
+    assert clusters["highlight"] == 1                         # model 2
+    assert "Weighted population" not in clusters["columns"]
+
+    overview = s["modes"]["tables"][0]
+    assert _column(overview, "Scope") == ["global", "cluster", "cluster"]
+    assert overview["highlight"] == 2 and len(s["modes"]["tables"]) == 4
+    assert _column(s["modes"]["tables"][1], "Variance") == ["60.5%", "10.6%", "7.6%"]
+    landscape = _items(s["landscape"])
+    assert landscape["Frames stored"] == "5000" and landscape["Time range"] == "50.002-403.642 ns"
+    [per_cluster] = s["landscape"]["tables"]
+    assert per_cluster["highlight"] == 1 and sum(map(int, _column(per_cluster, "Frames"))) == 5000
+
+    assert s["reweighting"]["notes"][0].startswith("Not in this file")
+    assert s["reweighting"]["items"] == s["reweighting"]["tables"] == []
+    [software] = s["software"]["tables"]
+    assert _column(software, "Name") == ["AMBER", "mdcif", "sklearn", "MDAnalysis"]
+    assert "citations" not in s                               # papers: under All data only
+
+    text = vdata.section_text(s["landscape"])
+    assert text.startswith("Landscape\n=========\n") and "\n* 2 " in text
+    page = vdata.section_html(s["sources"], heading=True)
+    assert page.startswith("<h3>Sources</h3>")
+    assert '<a href="https://www.rcsb.org/structure/3GB1">PDB 3GB1</a>' in page
+    assert vdata.HIGHLIGHT_STYLE in vdata.section_html(s["cluster"])
+
+    [everything] = vdata.info_sections(f, keys=["all"])
+    titles = [t["title"] for t in everything["tables"]]
+    assert titles[0] == "_entry" and "_mdcif_simulation" in titles
+    vectors = next(t for t in everything["tables"] if t["title"].startswith("_mdcif_mode_vector"))
+    assert vectors["title"] == f"_mdcif_mode_vector: {9 * 56} rows (not shown)"
+    assert vectors["rows"] == [] and vectors["columns"] == ["mode_id", "atom_id", "dx", "dy", "dz"]
+    with pytest.raises(ValueError, match="no section 'nope'"):
+        vdata.info_sections(f, keys=["nope"])
+
+
+def test_info_sections_match_core_reader(vdata, adk_mdcif):
+    """Simulation conditions, cluster sizes and eigenvalues as python-ihm reads them."""
+    from mdcif.reader import read_mdcif
+
+    path, _ = adk_mdcif
+    core = read_mdcif(path)
+    f = vdata.MdcifFile(path)
+    s = _by_key(vdata.info_sections(f, model=1))
+    md = _items(s["md"])
+    assert md["Replicas"] == str(core.simulation["n_replicas"])
+    assert md["Enhanced sampling"] == core.simulation["enhanced_sampling"]
+    assert "Force field" not in md and "Temperature" not in md      # not given: left out
+    [clusters] = s["cluster"]["tables"]
+    assert _column(clusters, "Frames") == [str(e.num_models) for e in core.system.ensembles]
+    np.testing.assert_allclose([float(v) for v in _column(clusters, "Precision (Å)")],
+                               [e.precision for e in core.system.ensembles], rtol=1e-3)
+    assert "CA RMSD to reference (Å)" not in clusters["columns"]   # no reference entry
+    sets = [core.global_modes] + [core.mode_sets[m] for m in sorted(core.mode_sets)]
+    for table, ms in zip(s["modes"]["tables"][1:], sets, strict=True):
+        np.testing.assert_allclose([float(v) for v in _column(table, "Eigenvalue (Å²)")],
+                                   ms.eigenvalues, rtol=1e-5)
+    assert "Authors" not in _items(s["file"])                       # no authors, no papers
+
+
+def test_info_sources_and_reweighting(vdata, adk_sources):
+    doi, reweighted = adk_sources
+    s = _by_key(vdata.info_sections(vdata.MdcifFile(doi), model=1))
+    assert _items(s["file"])["Authors"] == "Doe, J."
+    md = _items(s["md"])
+    assert (md["Engine"], md["Force field"], md["Temperature"]) == ("CHARMM", "CHARMM22", "300 K")
+    [datasets] = s["sources"]["tables"]
+    assert _column(datasets, "What") == ["Starting structure of the simulation",
+                                         "Full MD trajectory"]
+    assert _column(datasets, "Where") == [
+        [vdata.Link("PDB 1AKE", "https://www.rcsb.org/structure/1AKE")],
+        [vdata.Link("Zenodo DOI 10.5281/zenodo.123", "https://doi.org/10.5281/zenodo.123")]]
+    assert s["sources"]["notes"] == ["Not named in this file: experimental reference entry "
+                                     "(provenance.yaml system.reference_PDB_id)."]
+
+    # a database without an IHM name: db_name Other, the database in details
+    other = doi.with_name("adk_other.cif")
+    other.write_text(doi.read_text().replace("1 1 PDB 1AKE . .", "1 1 Other MCNS00001 . MDposit"))
+    s = _by_key(vdata.info_sections(vdata.MdcifFile(other), keys=["sources"]))
+    assert _column(s["sources"]["tables"][0], "Where")[0] == [vdata.Link("MDposit MCNS00001",
+                                                                         None)]
+
+    s = _by_key(vdata.info_sections(vdata.MdcifFile(reweighted), model=2,
+                                    keys=["cluster", "reweighting"]))
+    rw = _items(s["reweighting"])
+    assert (rw["Method"], rw["Replica exchange"], rw["Target temperature"]) == \
+        ("MBAR", "T-REMD", "300 K")
+    assert rw["States"] == "8" and rw["Effective sample size"] == "41.5"
+    [pops] = s["reweighting"]["tables"]
+    assert _column(pops, "Population") == ["40.0%", "25.0%"] and pops["highlight"] == 1
+    [clusters] = s["cluster"]["tables"]
+    assert _column(clusters, "Weighted population")[:3] == ["40.0%", "25.0%", None]
+    assert _column(clusters, "Effective frames")[:2] == ["10.2", "6.1"]
+
+
 # --------------------------------------------------------------------------- PyMOL
 
 @pytest.fixture(scope="module")
@@ -230,6 +408,31 @@ def test_pymol_plugin_commands(pm, adk_mdcif):
         mp.mdcif_porcupine("nothing_here")
     with pytest.raises(CmdException, match="need at least two models"):
         mp.mdcif_morph("adk_m1")
+
+
+def test_pymol_info(pm, adk_mdcif, capsys):
+    """'mdcif_info' without PyMOL's window: printed, once per file."""
+    from pymol import CmdException
+
+    mp, cmd = pm
+    path = adk_mdcif[0]
+    mp.mdcif_load(str(path), "adk", quiet=1)
+    capsys.readouterr()
+    sections = mp.mdcif_info("adk_m2", "cluster")
+    out = capsys.readouterr().out
+    assert [x["key"] for x in sections] == ["cluster"]
+    assert out.startswith(f"{path} (adk_m2, model 2)\n\nCluster\n=======\n")
+    assert "\n* 2 " in out
+    sections = mp.mdcif_info("md")                           # a section key, no such object
+    assert [x["key"] for x in sections] == ["md"]
+    assert capsys.readouterr().out.startswith(f"{path} (adk_m1, model 1)\n\nMD\n")
+    assert len(mp.mdcif_info()) == 9                         # every section but "all"
+    with pytest.raises(CmdException, match="no section 'nope'"):
+        mp.mdcif_info("adk_m1", "nope")
+    with pytest.raises(CmdException, match="no object 'nothing_here'"):
+        mp.mdcif_info("nothing_here")
+    with pytest.raises(CmdException, match="porcupine, animate, analyze, info"):
+        mp.mdcif_window("nope")
 
 
 def test_pymol_load_hook(pm, adk_mdcif, adk_reference):
@@ -412,7 +615,7 @@ def test_pymol_movie(pm, adk_mdcif, tmp_path):
         mp.mdcif_movie(str(tmp_path / "m.avi"), anim)
 
 
-def test_pymol_windows_offscreen(pm, adk_mdcif, tmp_path, monkeypatch):
+def test_pymol_windows_offscreen(pm, adk_mdcif, tmp_path, monkeypatch, capsys):
     """The three windows without a screen: arrows drawn, kept and cleared; a copy retuned in
     place, or made anew when a plot measures on it; typed atoms; a click's frame."""
     pytest.importorskip("matplotlib")
@@ -463,6 +666,53 @@ def test_pymol_windows_offscreen(pm, adk_mdcif, tmp_path, monkeypatch):
     for window in (p, a, host):
         window.delete()
     spin()
+
+    # File Info: a tab per section, filled when shown; the object's rows highlighted
+    from mdcif_pymol import attach, menu
+    from mdcif_pymol.info_tool import MdcifInfo
+    from mdcif_pymol.mdcif_data import INFO_SECTIONS
+
+    info = MdcifInfo()
+    spin()
+    assert info.entry.name == "adk_m1" and info.tabs.count() == len(INFO_SECTIONS)
+    assert [info.tabs.tabText(i) for i in range(info.tabs.count())] == [
+        name for _, name in INFO_SECTIONS]
+    assert info.current_section() == "file" and "adk_hdbscan.cif" in info.pages["file"].toHtml()
+    info.show_section("cluster")
+    assert info.tabs.currentWidget() is info.pages["cluster"]
+    assert "Cluster 1 medoid" in info.pages["cluster"].toPlainText()
+    info.set_entry(attach.entry("adk_m2"))
+    assert info.entry.name == "adk_m2" and info.text().startswith(
+        f"{adk_mdcif[0]} (adk_m2, model 2)\n\nCluster\n")
+    info.copy()
+    assert app.clipboard().text() == info.text() and "Copied the Cluster tab" in info.note.text()
+    info.show_section("all")
+    assert "_atom_site" in info.pages["all"].toPlainText()
+    info.delete()
+    spin()
+
+    # the MDCIF menu in a main window: File info at the bottom, its entries open the window
+    main = qt.QtWidgets.QMainWindow()
+    main.menuBar().addMenu("&Help")
+    monkeypatch.setattr(c, "gui_window", lambda: main)
+    menu.register()
+    menu.register()                                     # again: still one menu
+    bar = [x.menu() for x in main.menuBar().actions() if x.menu() is not None]
+    assert [m.objectName() for m in bar] == ["MDCIF", ""]   # before Help
+    texts = [x.text() for x in bar[0].actions()]
+    assert texts[:3] == ["Porcupine...", "Animate...", "Analyze..."] and texts[4] == "File info"
+    assert bar[0].actions()[3].isSeparator()
+    sub = bar[0].actions()[4].menu()
+    assert [x.text() for x in sub.actions()] == [name for _, name in INFO_SECTIONS]
+    sub.actions()[2].trigger()                          # MD
+    spin()
+    window = menu.singleton("info", create=False)
+    assert window is not None and window.current_section() == "md"
+    assert "PyMOL>mdcif_info section=md" in capsys.readouterr().out
+    assert c.mdcif_window("info") is window
+    menu.close_windows()
+    spin()
+    assert window.deleted
 
 
 # --------------------------------------------------------------------------- ChimeraX
@@ -742,7 +992,8 @@ def test_chimerax_commands(chimerax_cmd, vdata, adk_mdcif):
     assert len(_summaries(session, path)) == 2
     cmd.mdcif(session)                                       # bare 'mdcif': status, the menu
     assert session.logger.lines[-1].endswith(
-        "Windows: menu MDCIF > Porcupine, Animate, Analyze (when ChimeraX has its window).")
+        "Windows: menu MDCIF > Porcupine, Animate, Analyze, File info (when ChimeraX has its "
+        "window).")
 
     n_added = len(session.models_added)
     copy = cmd.mdcif_animate(session, opened[0], mode=1, amplitude=-2.0, frames=12)
@@ -774,6 +1025,30 @@ def test_chimerax_commands(chimerax_cmd, vdata, adk_mdcif):
     assert ran[-1].split(" frames")[0].split()[1:] == [f"#{s.id_string}" for s in opened]
     with pytest.raises(UserError, match="no mdcif data"):
         cmd.mdcif_animate(session, _Structure([], np.zeros((0, 3))), mode=1)
+
+
+def test_chimerax_info(chimerax_cmd, vdata, adk_mdcif):
+    """'mdcif info' without the GUI: the Log, as text, once per file."""
+    cmd, ran, UserError = chimerax_cmd
+    path = adk_mdcif[0]
+    f, session, opened = _open_standins(cmd, vdata, path)
+    sections = cmd.mdcif_info(session, [opened[1]], section="cluster")
+    assert [x["key"] for x in sections] == ["cluster"]
+    text = session.logger.lines[-1]
+    assert text.startswith(f"{path} (#{opened[1].id_string}, model 2)\n\nCluster\n=======\n")
+    assert "\n* 2 " in text                                  # model 2's row
+    n = len(session.logger.lines)
+    sections = cmd.mdcif_info(session)                       # every structure: one file
+    assert len(session.logger.lines) == n + 1
+    assert [x["key"] for x in sections] == [k for k in vdata.INFO_KEYS if k != "all"]
+    assert session.logger.lines[-1].startswith(f"{path} (#{opened[0].id_string}, model 1)")
+    with pytest.raises(UserError, match="no structures with mdcif data"):
+        cmd.mdcif_info(session, [_Structure([], np.zeros((0, 3)))])
+    desc = cmd.mdcif_info_desc
+    assert desc["keyword"] == [("section", ("EnumOf", vdata.INFO_KEYS))]
+    empty = _Session(vdata)
+    assert cmd.mdcif_info(empty) is None and empty.logger.lines[-1] == (
+        "no structures with mdcif data")
 
 
 def test_chimerax_plain_open_attaches(chimerax_cmd, vdata, adk_mdcif, tmp_path):
@@ -939,7 +1214,7 @@ def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
     np.testing.assert_array_equal(again, d1)                 # the first series, not added again
     lines = data.read_text().splitlines()
     version = sys.modules["mdcif_chimerax"].__version__
-    assert version == "0.5.0" and lines[0] == f"# mdcif plot (ChimeraX-MDCIF {version})"
+    assert version == "0.6.0" and lines[0] == f"# mdcif plot (ChimeraX-MDCIF {version})"
     for item in (f"# file: {path}", "# model: 1 (", "# scope: cluster", "# mode: 1",
                  "# amplitude: 3 sd", "# frames: 30", "# kind: distance (A)"):
         assert any(line.startswith(item) for line in lines if line.startswith("#")), item
@@ -1361,18 +1636,43 @@ class _Action(_QObject):
 
 
 class _Menu(_QObject):
-    def __init__(self, name):
+    """A QMenu: its entries (``actions``), its submenus (``children``), its own action (the
+    entry in its parent, text = title)."""
+
+    def __init__(self, name, title=None):
         super().__init__(name)
-        self._actions, self._menu_action = [], _QObject(name)
+        self._actions, self.kids, self._menu_action = [], [], _QObject(name)
+        self._menu_action.text = title or name
 
     def actions(self):
         return list(self._actions)
 
+    def children(self):
+        return list(self.kids)
+
     def addAction(self, action):
         self._actions.append(action)
 
+    def insertAction(self, before, action):
+        self._actions.insert(self._actions.index(before), action)
+
     def removeAction(self, action):
         self._actions.remove(action)
+
+    def addSeparator(self):
+        action = _Action("-", None, None)
+        self._actions.append(action)
+        return action
+
+    def addMenu(self, title):
+        """QMenu.addMenu(title): a new submenu at the bottom, without an object name."""
+        menu = _Menu("", title)
+        self.kids.append(menu)
+        self._actions.append(menu.menuAction())
+        return menu
+
+    def setToolTipsVisible(self, on):
+        pass
 
     def menuAction(self):
         return self._menu_action
@@ -1402,12 +1702,26 @@ class _MainWindow:
 
     def add_menu_entry(self, menu_names, entry_name, callback, *, tool_tip=None,
                        insertion_point=None, shortcut=None):
-        [name] = menu_names
-        menu = next((c for c in self.bar.children() if c.objectName() == name), None)
-        if menu is None:
-            menu = _Menu(name)
-            self.bar.kids.append(menu)
-            self.bar.shown.insert(len(self.bar.shown) - 1, menu.menuAction())
+        """A submenu (``menu_names[1:]``) is found by object name among its parent's children,
+        else made where its title falls among the parent's entries in alphabetical order."""
+        menu = None
+        for name in menu_names:
+            kids = self.bar.kids if menu is None else menu.kids
+            found = next((c for c in kids if c.objectName() == name), None)
+            if found is None:
+                found = _Menu(name)
+                kids.append(found)
+                if menu is None:
+                    self.bar.shown.insert(len(self.bar.shown) - 1, found.menuAction())
+                else:
+                    after = sorted((a for a in menu.actions()
+                                    if getattr(a, "text", "").lower() > name.lower()),
+                                   key=lambda a: a.text.lower())
+                    if after:
+                        menu.insertAction(after[0], found.menuAction())
+                    else:
+                        menu.addAction(found.menuAction())
+            menu = found
         action = _Action(entry_name, callback, tool_tip)
         menu.addAction(action)
         return action
@@ -1419,10 +1733,22 @@ def _mdcif_menus(main_window):
             if m.objectName() == "MDCIF" and m.menuAction() in main_window.bar.shown]
 
 
+def _texts(menu):
+    return [a.text for a in menu.actions()]
+
+
+def _info_menu(menu):
+    """The File info submenu of an MDCIF menu (the entry the menu shows for it)."""
+    [sub] = [m for m in menu.children() if m.menuAction() in menu.actions()]
+    return sub
+
+
 def test_chimerax_menu(chimerax_cmd):
     _, ran, _ = chimerax_cmd
     menu = sys.modules["mdcif_chimerax.menu"]
-    labels = ["Porcupine...", "Animate...", "Analyze..."]
+    data = sys.modules["mdcif_chimerax.mdcif_data"]
+    labels = ["Porcupine...", "Animate...", "Analyze...", "-", "File info"]
+    info_labels = [name for _, name in data.INFO_SECTIONS]
 
     def gui(main_window):
         ui = types.SimpleNamespace(is_gui=True, main_window=main_window, triggers=_Triggers())
@@ -1438,30 +1764,43 @@ def test_chimerax_menu(chimerax_cmd):
     session = gui(window)
     menu.register(session)
     [first] = _mdcif_menus(window)
-    assert [a.text for a in first.actions()] == labels and all(a.tip for a in first.actions())
+    assert _texts(first) == labels and all(a.tip for a in first.actions()[:3])
+    info = _info_menu(first)                     # at the bottom, not where ChimeraX sorts it
+    assert info.objectName() == "File info" and first.children() == [info]
+    assert _texts(info) == info_labels and all(a.tip for a in info.actions())
     assert [e.objectName() for e in window.bar.shown] == ["MDCIF", "Help"]
     assert session.ui.triggers.handlers.get("ready", []) == []
     first.actions()[0].callback(False)                       # QAction.triggered(checked)
     assert ran[-1] == 'ui tool show "MDCIF Porcupine"'
     first.actions()[1].callback()
     assert ran[-1] == 'ui tool show "MDCIF Animate"'
+    info.actions()[info_labels.index("MD")].callback(False)
+    assert ran[-1] == "mdcif info section md"
+    info.actions()[-1].callback()
+    assert ran[-1] == "mdcif info section all"
 
     menu.register(session)                                   # again: still one menu
     [second] = _mdcif_menus(window)
-    assert second is not first and len(second.actions()) == 3
+    assert second is not first and _texts(second) == labels
+    assert _texts(_info_menu(second)) == info_labels
     assert first.deleted_later and first.actions() == [] and first.objectName() != "MDCIF"
+    assert info.actions() == [] and info.objectName() != "File info"
 
     # 'toolshed uninstall': gone at once, not just scheduled; 'devel install' right after
-    # (the old menu not deleted yet) makes one new menu with three entries
-    old_actions = second.actions()
+    # (the old menu not deleted yet) makes one new menu with all its entries
+    second_info = _info_menu(second)
+    entries = [a for a in second.actions() if a is not second_info.menuAction()]
+    old_actions = entries + second_info.actions()
     menu.unregister(session)
     assert _mdcif_menus(window) == [] and not menu.is_registered(session)
     assert all(m.objectName() != "MDCIF" for m in window.bar.kids)
     assert all(a.deleted_later for a in old_actions) and second.actions() == []
+    assert second_info.actions() == [] and not second_info.menuAction().deleted_later
     assert [e.objectName() for e in window.bar.shown] == ["Help"]
     menu.register(session)
     [third] = _mdcif_menus(window)
-    assert third not in (first, second) and [a.text for a in third.actions()] == labels
+    assert third not in (first, second) and _texts(third) == labels
+    assert _texts(_info_menu(third)) == info_labels
     menu.unregister(session)
 
     # at startup the bundle is initialized before the main window: entries on 'ready'
@@ -1471,9 +1810,9 @@ def test_chimerax_menu(chimerax_cmd):
     session.ui.main_window = window = _MainWindow()
     session.ui.triggers.activate_trigger("ready", None)
     [m] = _mdcif_menus(window)
-    assert [a.text for a in m.actions()] == labels
+    assert _texts(m) == labels and _texts(_info_menu(m)) == info_labels
     menu.register(session)                                   # again after 'ready'
-    assert len(_mdcif_menus(window)) == 1 and len(_mdcif_menus(window)[0].actions()) == 3
+    assert len(_mdcif_menus(window)) == 1 and _texts(_mdcif_menus(window)[0]) == labels
     assert session.ui.triggers.handlers["ready"] == []
     menu.unregister(session)
 
@@ -1505,7 +1844,8 @@ def test_chimerax_uninstall(chimerax_cmd, monkeypatch):
         def delete(self):
             self.deleted = True
 
-    tools = [Tool("MDCIF Porcupine"), Tool("MDCIF Animate"), Tool("MDCIF Analyze"), Tool("Log")]
+    tools = [Tool("MDCIF Porcupine"), Tool("MDCIF Animate"), Tool("MDCIF Analyze"),
+             Tool("MDCIF File Info"), Tool("Log")]
     window = _MainWindow()
     session = types.SimpleNamespace(
         ui=types.SimpleNamespace(is_gui=True, main_window=window, triggers=_Triggers()),
@@ -1522,8 +1862,8 @@ def test_chimerax_uninstall(chimerax_cmd, monkeypatch):
     toolshed.triggers.activate_trigger("bundle uninstalled", bundle)
     assert not attach.is_registered(session) and not menu.is_registered(session)
     assert _mdcif_menus(window) == [] and session.triggers.handlers["add models"] == []
-    assert [t.deleted for t in tools] == [True, True, True, False]
-    assert all(t.discarded for t in tools[:3])
+    assert [t.deleted for t in tools] == [True, True, True, True, False]
+    assert all(t.discarded for t in tools[:4])
     assert uninstalled == []                                 # the handler removed itself
 
     init.bundle_api.initialize(session, bundle)              # finish (unload) removes it too
