@@ -919,9 +919,9 @@ def mdcif_info(obj=None, section=None):
     """What the mdcif file of an object holds: its provenance and the results of 'mdcif
     build', in sections (``mdcif_data.INFO_SECTIONS``; ``section`` one of their keys).
 
-    With PyMOL's window: the File Info window, on ``obj`` (else the object it shows, else the
-    first) and the tab of ``section``. Without: printed, once per file (``section``, else
-    every section but "all"), the object's model's rows marked with '*'. ``mdcif_info md``
+    With PyMOL's window: the File Info window, on the file of ``obj`` (else the file it shows,
+    else the first) and the tab of ``section``. Without: printed, once per file (``section``,
+    else every section but "all"), the object's model's rows marked with '*'. ``mdcif_info md``
     (a section key that is no object's name) means ``section=md``. Returns the sections
     printed (the last file's), or the window.
     """

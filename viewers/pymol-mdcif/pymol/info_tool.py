@@ -1,7 +1,7 @@
 """The MDCIF File Info window: what an mdcif file holds, one tab per section (GUI only).
 
     ┌ MDCIF File Info ─────────────────────────────────────────────────┐
-    │ Object  [gb1_m1  Cluster 1 medoid (frame 142700, ...)  ▾] [Copy] │
+    │ File  [gb1_meld_300K.cif  (gb1)                      ▾]  [Copy]  │
     │ [File][System][MD][Sources][Cluster][Modes][Landscape]...        │
     │  Engine          AMBER 24 (pmemd.cuda.MPI, multipmemd)           │
     │  Force field     ff19SB                                          │
@@ -12,11 +12,12 @@
 One per session (MDCIF > File info > a section, Plugin > MDCIF > File info, 'mdcif_window
 info'). Ported from the ChimeraX bundle. A File info entry runs 'mdcif_info section=KEY', which
 opens the window (or brings it to the front) on that section's tab; 'mdcif_info gb1_m2,
-cluster' also chooses the object. The tabs are ``mdcif_data.INFO_SECTIONS`` and show
-``info_sections`` of the chosen object's file, as HTML (``section_html``) with working links;
-the object's model is highlighted (Cluster, Modes, Landscape). A tab is filled when it is first
-shown for an object; All data reads the file again. Copy puts the tab on the clipboard as text
-(``section_text``).
+cluster' also chooses the file (of object gb1_m2). Everything shown comes from the file, the
+same for each of its objects, so the window chooses among the loaded files (``FileBox``), not
+objects, and highlights no model's rows. The tabs are ``mdcif_data.INFO_SECTIONS`` and show
+``info_sections`` of the chosen file, as HTML (``section_html``) with working links. A tab is
+filled when it is first shown for a file; All data reads the file again. Copy puts the tab on
+the clipboard as text (``section_text``).
 """
 
 import html
@@ -33,16 +34,16 @@ from .mdcif_data import (
     section_text,
 )
 from .menu import INFO
-from .widgets import NOTE_COLOR, Note, ObjectBox, ToolWindow, guarded_call
+from .widgets import NOTE_COLOR, FileBox, Note, ToolWindow, guarded_call
 
 
 class MdcifInfo(ToolWindow):
 
     def __init__(self):
         super().__init__(INFO, width=620)
-        self.entry = None
-        self.sections = {}                  # key -> section shown for self.entry
-        self._filled = set()                # keys whose tab shows self.entry
+        self.data = None                    # the MdcifFile shown
+        self.sections = {}                  # key -> section shown for self.data
+        self._filled = set()                # keys whose tab shows self.data
         self._build(self.ui_area)
         self._picked(self.box.current())
 
@@ -51,9 +52,9 @@ class MdcifInfo(ToolWindow):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(4)
         top = QtWidgets.QHBoxLayout()
-        top.addWidget(QtWidgets.QLabel("Object"))
-        self.box = ObjectBox()
-        self.box.setToolTip("The mdcif model whose file is shown (its rows are highlighted)")
+        top.addWidget(QtWidgets.QLabel("File"))
+        self.box = FileBox()
+        self.box.setToolTip("The mdcif file shown (with several files loaded, choose one)")
         self.box.picked.connect(lambda e: guarded_call(self._picked, e))
         top.addWidget(self.box, stretch=1)
         self.copy_button = QtWidgets.QPushButton("Copy")
@@ -88,17 +89,16 @@ class MdcifInfo(ToolWindow):
     def set_entry(self, e):
         """Show the file of entry ``e`` (an mdcif object)."""
         self.box.set_current(e)
-        self._picked(e)
+        self._picked(self.box.current())
 
     def text(self, key=None):
-        """The tab of section ``key`` (default: the current one) as text, with the file and
-        object it is about; '' with no object."""
+        """The tab of section ``key`` (default: the current one) as text, after the path of
+        its file; '' with no file."""
         key = key or self.current_section()
         section = self._section(key)
         if section is None:
             return ""
-        e = self.entry
-        return f"{e.data.path} ({e.name}, model {e.model})\n\n" + section_text(section)
+        return f"{self.data.path}\n\n" + section_text(section)
 
     def copy(self):
         text = self.text()
@@ -109,22 +109,24 @@ class MdcifInfo(ToolWindow):
 
     # ------------------------------------------------------------------ filling
     def _picked(self, e):
-        self.entry, self.sections, self._filled = e, {}, set()
-        name = os.path.basename(e.data.path) if e is not None and e.data is not None else ""
+        data = e.data if e is not None else None
+        if data is not None and data is self.data:      # another object of the same file
+            return
+        self.data, self.sections, self._filled = data, {}, set()
+        name = os.path.basename(data.path) if data is not None else ""
         self.title = f"{INFO}: {name}" if name else INFO
         self.note.show_text("")
         self._fill(self.current_section())
 
     def _section(self, key):
-        e = self.entry
-        if e is None or e.data is None or not e.alive:
+        if self.data is None:
             return None
         if key not in self.sections:
-            [self.sections[key]] = info_sections(e.data, e.model, [key])
+            [self.sections[key]] = info_sections(self.data, None, [key])
         return self.sections[key]
 
     def _fill(self, key):
-        """Fill the tab of ``key`` for the chosen object, once (keeps its scroll position)."""
+        """Fill the tab of ``key`` for the chosen file, once (keeps its scroll position)."""
         if key in self._filled:
             return
         view = self.pages[key]

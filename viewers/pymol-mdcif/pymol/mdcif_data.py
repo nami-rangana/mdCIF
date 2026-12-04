@@ -1006,7 +1006,7 @@ def _info_reweighting(data, model, sec):
             pop = _percent(float(p.get("population")))
         except (TypeError, ValueError):
             pop = p.get("population")
-        if str(model) == str(models.get(eid)):
+        if model is not None and str(model) == str(models.get(eid)):
             highlight = len(pops)
         pops.append([names.get(eid) or f"ensemble {eid}", models.get(eid), pop,
                      _num(p.get("effective_frames"))])
@@ -1056,7 +1056,8 @@ def info_sections(data, model=None, keys=None):
 
     ``keys``: the sections (``INFO_KEYS``), default all but "all" (which reads the whole
     file again). A value or table cell is text, a ``Link``, a list of these, or None.
-    ``model``: the chosen model, whose rows are highlighted (Cluster, Modes, Landscape).
+    ``model``: the chosen model, whose rows are highlighted (Cluster, Modes, Landscape,
+    Reweighting); None (the File Info windows): no row is.
     """
     names = dict(INFO_SECTIONS)
     keys = [k for k in INFO_KEYS if k != "all"] if keys is None else list(keys)

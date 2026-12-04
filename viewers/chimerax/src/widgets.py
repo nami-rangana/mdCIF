@@ -3,6 +3,7 @@
     Lever           a slider with a number box beside it, kept in step: ``moved`` on every
                     change (live redraws), ``settled`` once a change is done (logging)
     StructureBox    chooser of the open structures with mdcif data, kept up to date
+    FileBox         chooser of the open mdcif files (a StructureBox, one entry per file)
     FrameWatcher    follows the frame (active coordinate set) a structure shows
     ElidedLabel     one-line label cut to its width, the whole text as its tooltip
     Note            the grey / red line under a window's controls
@@ -290,17 +291,25 @@ class StructureBox(QComboBox):
         self._last = structure
         return True
 
+    def label(self, structure):
+        """The text of the entry of ``structure``."""
+        return f"#{structure.id_string} {structure.name}"
+
+    def _kept(self, found):
+        """The entry of ``found`` to stay on after a refresh, or None (the first one)."""
+        return self._last if self._last in found else None
+
     def refresh(self):
         self._due = False
         found = self.structures()
-        keep = self._last if self._last in found else None
+        keep = self._kept(found)
         with quiet(self):
             self.clear()
             self._structures = found
             for s in found:
-                self.addItem(f"#{s.id_string} {s.name}")
-                self.setItemData(self.count() - 1, f"#{s.id_string} {s.name}",
-                                 Qt.ItemDataRole.ToolTipRole)
+                label = self.label(s)
+                self.addItem(label)
+                self.setItemData(self.count() - 1, label, Qt.ItemDataRole.ToolTipRole)
             self.setCurrentIndex(found.index(keep) if keep is not None else 0 if found else -1)
         self.setEnabled(bool(found))
         if self.current() is not self._last:
@@ -323,6 +332,35 @@ class StructureBox(QComboBox):
         for handler in self._handlers or []:
             self.session.triggers.remove_handler(handler)
         self._handlers = None
+
+
+class FileBox(StructureBox):
+    """The open mdcif files, one entry each, by id: ``#1 2RBL.cif``.
+
+    An entry stands for the file's first open model: ``current()`` is that structure (its
+    ``mdcif_data`` is the file), ``set_current(s)`` chooses the file of ``s`` (any of its
+    models). When the chosen entry's model is closed, the box stays on its file if another of
+    its models is open.
+    """
+
+    def structures(self):
+        first = {}
+        for s in super().structures():                  # by id: the first model of each file
+            first.setdefault(id(s.mdcif_data), s)
+        return list(first.values())
+
+    def label(self, structure):
+        return f"#{structure.id[0]} {os.path.basename(structure.mdcif_data.path)}"
+
+    def _of_file(self, structures, structure):
+        data = getattr(structure, "mdcif_data", None)
+        return next((s for s in structures if data is not None and s.mdcif_data is data), None)
+
+    def _kept(self, found):
+        return self._of_file(found, self._last)
+
+    def set_current(self, structure):
+        return super().set_current(self._of_file(self.structures(), structure) or structure)
 
 
 class FrameWatcher:

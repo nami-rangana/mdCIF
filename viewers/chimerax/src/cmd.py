@@ -215,10 +215,10 @@ def mdcif_info(session, structures=None, section=None):
     """What the mdcif file of a structure holds: its provenance and the results of 'mdcif
     build', in sections (``mdcif_data.INFO_SECTIONS``).
 
-    With the GUI: the File Info window, on the first of ``structures`` (else the model it
-    shows, else the first mdcif model) and the tab of ``section``. Without: the Log, as text,
-    once per file (``section``, else every section but "all"), the given model's rows marked
-    with '*'. Returns the sections logged (the last file's), or the window.
+    With the GUI: the File Info window, on the file of the first of ``structures`` (else the
+    file it shows, else the first mdcif file) and the tab of ``section``. Without: the Log, as
+    text, once per file (``section``, else every section but "all"), the given model's rows
+    marked with '*'. Returns the sections logged (the last file's), or the window.
     """
     if structures is not None:
         structures = [s for s in structures if _attached(session, s) is not None]
