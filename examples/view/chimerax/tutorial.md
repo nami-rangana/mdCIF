@@ -193,12 +193,13 @@ the others:
 | Software | the programs that made the file, with their versions |
 | All data | every table in the file, as stored |
 
-The window shows the file of the model chosen at the top. That model's rows are highlighted in
-the Cluster, Modes and Landscape tabs. Links (PDB entries, DOIs) open in your web
-browser, and **Copy** puts the tab on the clipboard as text. Each menu entry writes its command
-to the Log, for example `mdcif info section md`. Typed, the command can also choose the model:
-`mdcif info #1.2 section cluster` shows the clusters with model 2 highlighted. Without the
-window (`chimerax --nogui`) the command writes the sections to the Log as text.
+Everything in the window comes from the file, so it is the same for each of its models. With
+several mdCIF files open, choose the file in **File** at the top. Links (PDB entries, DOIs) open
+in your web browser, and **Copy** puts the tab on the clipboard as text. Each menu entry writes
+its command to the Log, for example `mdcif info section md`. Typed, the command can also choose
+the file, through one of its models: `mdcif info #2.1 section cluster` shows the clusters of the
+file opened as `#2`. Without the window (`chimerax --nogui`) the command writes the sections to
+the Log as text, with the rows of the given model marked `*`.
 
 The pictures below were saved with `save picture.png width 700 supersample 3`.
 

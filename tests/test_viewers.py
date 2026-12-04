@@ -338,6 +338,13 @@ def test_info_sources_and_reweighting(vdata, adk_sources):
     assert _column(clusters, "Weighted population")[:3] == ["40.0%", "25.0%", None]
     assert _column(clusters, "Effective frames")[:2] == ["10.2", "6.1"]
 
+    # no model (the File Info windows): no row highlighted, not even one of no known model
+    orphan = reweighted.with_name("adk_mbar_orphan.cif")
+    orphan.write_text(reweighted.read_text().replace("2 0.25 6.1\n", "2 0.25 6.1\n9 0.35 8.0\n"))
+    s = vdata.info_sections(vdata.MdcifFile(orphan))
+    assert _column(_by_key(s)["reweighting"]["tables"][0], "Model")[2] is None
+    assert all(t["highlight"] is None for x in s for t in x["tables"])
+
 
 # --------------------------------------------------------------------------- PyMOL
 
@@ -667,23 +674,27 @@ def test_pymol_windows_offscreen(pm, adk_mdcif, tmp_path, monkeypatch, capsys):
         window.delete()
     spin()
 
-    # File Info: a tab per section, filled when shown; the object's rows highlighted
+    # File Info: one entry per file (not per object), a tab per section, filled when shown;
+    # no model's rows highlighted
     from mdcif_pymol import attach, menu
     from mdcif_pymol.info_tool import MdcifInfo
     from mdcif_pymol.mdcif_data import INFO_SECTIONS
 
     info = MdcifInfo()
     spin()
-    assert info.entry.name == "adk_m1" and info.tabs.count() == len(INFO_SECTIONS)
+    data = attach.entry("adk_m1").data
+    assert info.data is data and info.tabs.count() == len(INFO_SECTIONS)
+    assert [info.box.itemText(i) for i in range(info.box.count())] == ["adk_hdbscan.cif  (adk)"]
     assert [info.tabs.tabText(i) for i in range(info.tabs.count())] == [
         name for _, name in INFO_SECTIONS]
     assert info.current_section() == "file" and "adk_hdbscan.cif" in info.pages["file"].toHtml()
     info.show_section("cluster")
     assert info.tabs.currentWidget() is info.pages["cluster"]
     assert "Cluster 1 medoid" in info.pages["cluster"].toPlainText()
-    info.set_entry(attach.entry("adk_m2"))
-    assert info.entry.name == "adk_m2" and info.text().startswith(
-        f"{adk_mdcif[0]} (adk_m2, model 2)\n\nCluster\n")
+    assert info.sections["cluster"]["tables"][0]["highlight"] is None
+    info.set_entry(attach.entry("adk_m2"))                  # the same file: the tabs stay
+    assert info.data is data and "cluster" in info.sections
+    assert info.text().startswith(f"{adk_mdcif[0]}\n\nCluster\n")
     info.copy()
     assert app.clipboard().text() == info.text() and "Copied the Cluster tab" in info.note.text()
     info.show_section("all")

@@ -214,12 +214,13 @@ section, with a tab for each of the others:
 | Software | the programs that made the file, with their versions |
 | All data | every table in the file, as stored |
 
-The window shows the file of the object chosen at the top. That object's rows are highlighted
-in the Cluster, Modes and Landscape tabs. Links (PDB entries, DOIs) open in your web
-browser, and **Copy** puts the tab on the clipboard as text. Each menu entry shows its command
-in the output, for example `mdcif_info section=md`. Typed, the command can also choose the
-object: `mdcif_info gb1_m2, cluster` shows the clusters with model 2 highlighted. Without the
-window (`pymol -c`) the command prints the sections as text.
+Everything in the window comes from the file, so it is the same for each of its objects. With
+several mdCIF files loaded, choose the file in **File** at the top. Links (PDB entries, DOIs)
+open in your web browser, and **Copy** puts the tab on the clipboard as text. Each menu entry
+shows its command in the output, for example `mdcif_info section=md`. Typed, the command can
+also choose the file, through one of its objects: `mdcif_info gb1_m2, cluster` shows the
+clusters of the file that `gb1_m2` comes from. Without the window (`pymol -c`) the command
+prints the sections as text, with the rows of the given object's model marked `*`.
 
 The pictures below were saved with `png picture.png, width=700, height=606, ray=1`.
 
