@@ -3,11 +3,19 @@
     MDCIF > Porcupine...    the window "MDCIF Porcupine" (porcupine_tool.py)
             Animate...      the window "MDCIF Animate"   (animate_tool.py)
             Analyze...      the window "MDCIF Analyze"   (analyze_tool.py)
+            ─────────
+            File info  >    File, System, MD, ... (mdcif_data.INFO_SECTIONS): the window
+                            "MDCIF File Info" (info_tool.py) on that section's tab
 
-Each entry runs 'ui tool show "MDCIF ..."', logged, which starts the window or brings it to the
-front (the windows are also in Tools > Structure Analysis). Porcupine and Animate are one per
-session. Analyze is one per plot: 'ui tool show' raises all of them, and the menu then puts an
-empty one on top, else the newest.
+Each window entry runs 'ui tool show "MDCIF ..."', logged, which starts the window or brings it
+to the front (the windows are also in Tools > Structure Analysis). Porcupine, Animate and File
+Info are one per session. Analyze is one per plot: 'ui tool show' raises all of them, and the
+menu then puts an empty one on top, else the newest. A File info entry runs 'mdcif info section
+KEY', logged.
+
+ChimeraX puts a new submenu among a menu's entries in alphabetical order, so File info (made
+before its entries) is added by hand at the bottom, after a separator, with the menu's own
+``addMenu``; ``add_menu_entry`` then finds it by object name.
 
 ``register`` (bundle custom init) adds the entries with ``MainWindow.add_menu_entry``, which
 makes a missing top-level menu before Help (chimerax/ui/gui.py). At startup ChimeraX
@@ -28,6 +36,8 @@ tests can use stand-ins.
 
 MENU = "MDCIF"
 PORCUPINE, ANIMATE, ANALYZE = "MDCIF Porcupine", "MDCIF Animate", "MDCIF Analyze"
+INFO = "MDCIF File Info"
+INFO_MENU = "File info"                 # the submenu of the file information sections
 ENTRIES = (
     ("Porcupine...", PORCUPINE, "Arrows for one or more modes of an mdcif model, with sliders"),
     ("Animate...", ANIMATE, "Play a model along one of its modes, with sliders; save a movie"),
@@ -68,7 +78,7 @@ def is_registered(session):
 def close_windows(session):
     """Close the open MDCIF windows (the bundle is uninstalled: their code is gone, and a
     window would go on logging commands that no longer exist). Arrows and copies stay."""
-    names = {name for _, name, _ in ENTRIES}
+    names = {name for _, name, _ in ENTRIES} | {INFO}
     for tool in list(session.tools.list()):
         if getattr(tool, "tool_name", None) in names:
             discard = getattr(tool, "discard_pending", None)
@@ -81,28 +91,60 @@ def _add_entries(session):
     state = _registered.get(id(session))
     if state is None:                           # unregistered before the GUI was ready
         return
+    from .mdcif_data import INFO_SECTIONS, INFO_TIPS
+
     main_window = session.ui.main_window
     _remove_menus(main_window)                  # never two MDCIF menus, never entries twice
-    state["actions"] = [
+    actions = [
         main_window.add_menu_entry([MENU], label, lambda *_, name=name: show_tool(session, name),
                                    tool_tip=tip)
         for label, name, tip in ENTRIES]
+    [menu] = _menus(main_window)
+    menu.addSeparator()
+    submenu = menu.addMenu(INFO_MENU)           # at the bottom, before its entries
+    submenu.setObjectName(INFO_MENU)
+    submenu.setToolTipsVisible(True)
+    actions += [
+        main_window.add_menu_entry([MENU, INFO_MENU], name,
+                                   lambda *_, key=key: show_info(session, key),
+                                   tool_tip=INFO_TIPS.get(key))
+        for key, name in INFO_SECTIONS]
+    state["actions"] = actions
+
+
+def _child_menus(widget, name=None):
+    """The menus among a widget's children (named ``name``): found by object name, as
+    ``add_menu_entry`` does."""
+    return [c for c in widget.children()
+            if hasattr(c, "menuAction") and (name is None or c.objectName() == name)]
 
 
 def _menus(main_window):
-    """The MDCIF menus in the menu bar: found by object name, as ``add_menu_entry`` does."""
-    return [c for c in main_window.menuBar().children()
-            if hasattr(c, "menuAction") and c.objectName() == MENU]
+    """The MDCIF menus in the menu bar."""
+    return _child_menus(main_window.menuBar(), MENU)
+
+
+def _clear(menu):
+    """Take the entries out of ``menu`` and its submenus. The entries belong to the main
+    window, so they are deleted too; a submenu's own action and the separator go with their
+    menus. Submenus lose their name (``add_menu_entry`` finds menus by name)."""
+    submenus = _child_menus(menu)
+    own = [sub.menuAction() for sub in submenus]
+    for sub in submenus:
+        _clear(sub)
+        sub.setObjectName(f"{sub.objectName()} (removed)")
+    for action in menu.actions():
+        menu.removeAction(action)
+        if not any(action is a for a in own):
+            action.deleteLater()
 
 
 def _remove_menus(main_window):
-    """Remove the MDCIF menus now: their entries (actions belong to the main window, so they
-    are deleted too), their place in the menu bar and their name; Qt deletes the menus later."""
+    """Remove the MDCIF menus now: their entries, their place in the menu bar and their name;
+    Qt deletes the menus later."""
     bar = main_window.menuBar()
     for menu in _menus(main_window):
-        for action in menu.actions():
-            menu.removeAction(action)
-            action.deleteLater()
+        _clear(menu)
         bar.removeAction(menu.menuAction())
         menu.setObjectName(f"{MENU} (removed)")     # add_menu_entry finds menus by this name
         menu.deleteLater()
@@ -121,3 +163,11 @@ def show_tool(session, name):
         if tool is not None:
             tool.display(True)
     return tool
+
+
+def show_info(session, key):
+    """A File info entry: 'mdcif info section KEY' (logged), which opens the File Info window
+    on that section."""
+    from chimerax.core.commands import run
+
+    return run(session, f"mdcif info section {key}")

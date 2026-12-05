@@ -5,6 +5,7 @@
     Lever           a slider with a number box beside it, kept in step: ``moved`` on every
                     change (live redraws), ``settled`` once a change is done (logging)
     ObjectBox       chooser of the objects with mdcif data, kept up to date (polling)
+    FileBox         chooser of the loaded mdcif files (an ObjectBox, one entry per file)
     ColorButton     a colour swatch that opens Qt's colour dialog; ``color_changed(rgb)``
     FrameWatcher    follows the frame PyMOL shows (polling ``cmd.get_state``)
     ElidedLabel     one-line label cut to its width, the whole text as its tooltip
@@ -419,15 +420,23 @@ class ObjectBox(QtWidgets.QComboBox):
     def _snap(self, found):
         return tuple((id(e), e.name, e.mode, e.scope) for e in found)
 
+    def label(self, e):
+        """The text of the entry of ``e``."""
+        return entry_label(e)
+
+    def _kept(self, found):
+        """The entry of ``found`` to stay on after a refresh, or None (the first one)."""
+        return self._last if self._last in found else None
+
     def refresh(self):
         found = self.entries()
         self._snapshot = self._snap(found)
-        keep = self._last if self._last in found else None
+        keep = self._kept(found)
         with quiet(self):
             self.clear()
             self._entries = found
             for e in found:
-                label = entry_label(e)
+                label = self.label(e)
                 self.addItem(label)
                 self.setItemData(self.count() - 1, label, Qt.ItemDataRole.ToolTipRole)
             self.setCurrentIndex(found.index(keep) if keep is not None else 0 if found else -1)
@@ -445,6 +454,35 @@ class ObjectBox(QtWidgets.QComboBox):
 
     def delete(self):
         self._timer.stop()
+
+
+class FileBox(ObjectBox):
+    """The loaded mdcif files, one entry each, oldest first: ``2RBL.cif  (2RBL)``.
+
+    An entry stands for the file's first object: ``current()`` is that entry (its ``data`` is
+    the file), ``set_current(e)`` chooses the file of entry ``e`` (any of its objects). When the
+    chosen entry's object is deleted, the box stays on its file if another of its objects is
+    loaded.
+    """
+
+    def entries(self):
+        first = {}
+        for e in super().entries():                     # oldest first: the first of each file
+            first.setdefault(id(e.data), e)
+        return list(first.values())
+
+    def label(self, e):
+        return f"{os.path.basename(e.data.path)}  ({e.group or e.name})"
+
+    def _of_file(self, entries, e):
+        data = getattr(e, "data", None)
+        return next((x for x in entries if data is not None and x.data is data), None)
+
+    def _kept(self, found):
+        return self._of_file(found, self._last)
+
+    def set_current(self, e):
+        return super().set_current(self._of_file(self.entries(), e) or e)
 
 
 class FrameWatcher:

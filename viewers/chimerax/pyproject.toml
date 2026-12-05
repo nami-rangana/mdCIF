@@ -16,7 +16,7 @@ build-backend = "chimerax.bundle_builder.cx_pep517"
 name = "ChimeraX-MDCIF"
 license = { text = "MIT" }
 authors = [{ name = "The mdcif authors" }]
-description = "Read mdcif files (opened as usual or with 'mdcif open'): switch between MD cluster models, animate essential modes, draw porcupine plots, plot distances/angles/dihedrals along a mode; commands and an MDCIF menu of windows with sliders"
+description = "Read mdcif files (opened as usual or with 'mdcif open'): switch between MD cluster models, animate essential modes, draw porcupine plots, plot distances/angles/dihedrals along a mode, show the file's provenance and results; commands and an MDCIF menu of windows with sliders"
 dependencies = ["ChimeraX-Core ~=1.7"]   # Python >= 3.10 (zip strict)
 dynamic = ["classifiers", "requires-python", "version"]
 
@@ -26,9 +26,11 @@ text = """Viewer for mdcif files (MD trajectories summarized as PDB-IHM-compatib
 mmCIF): switch between cluster representatives, animate each model along its
 own PCA / quasi-harmonic modes, draw porcupine plots, and plot a distance,
 angle or dihedral at every frame of a mode animation (command 'mdcif plot').
-The MDCIF menu (before Help) opens three windows: Porcupine (arrows for one or
-more modes, with sliders), Animate (play a mode with sliders, save a movie)
-and Analyze (tabs; Geometry plots distances, angles and dihedrals). Every
+The MDCIF menu (before Help) opens four windows: Porcupine (arrows for one or
+more modes, with sliders), Animate (play a mode with sliders, save a movie),
+Analyze (tabs; Geometry plots distances, angles and dihedrals) and, from its
+File info submenu, File Info (what the file holds: simulation conditions, data
+sources, clusters, modes, software, citations; command 'mdcif info'). Every
 window action writes the equivalent command to the Log. mdcif files opened the
 normal way (open, File > Open, drag and drop) get their mode data too."""
 
@@ -71,6 +73,10 @@ description = "Draw porcupine arrows for one mode of a model"
 category = "Structure Analysis"
 description = "Plot a distance, angle or dihedral along a mode animation"
 
+[tool.chimerax.command."mdcif info"]
+category = "Structure Analysis"
+description = "Show what an mdcif file holds: provenance, clusters, modes"
+
 # The windows of the MDCIF menu (menu.py); BundleAPI.start_tool dispatches on the name
 [tool.chimerax.tool."MDCIF Porcupine"]
 category = "Structure Analysis"
@@ -83,3 +89,7 @@ description = "Play an mdcif model along one of its modes, with sliders; save a 
 [tool.chimerax.tool."MDCIF Analyze"]
 category = "Structure Analysis"
 description = "Analyses of an mdcif file in tabs: distances, angles and dihedrals along a mode animation"
+
+[tool.chimerax.tool."MDCIF File Info"]
+category = "Structure Analysis"
+description = "What an mdcif file holds, in tabs: simulation, data sources, clusters, modes, software, citations"

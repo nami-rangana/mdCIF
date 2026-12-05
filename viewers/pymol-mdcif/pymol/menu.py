@@ -3,11 +3,15 @@
     MDCIF > Porcupine...    the window "MDCIF Porcupine" (porcupine_tool.py)
             Animate...      the window "MDCIF Animate"   (animate_tool.py)
             Analyze...      the window "MDCIF Analyze"   (analyze_tool.py)
+            ─────────
+            File info  >    File, System, MD, ... (mdcif_data.INFO_SECTIONS): the window
+                            "MDCIF File Info" (info_tool.py) on that section's tab
 
-The same entries are under Plugin > MDCIF. Each entry does what 'mdcif_window porcupine'
+The same entries are under Plugin > MDCIF. Each window entry does what 'mdcif_window porcupine'
 (animate, analyze) does, and shows that command as typed: it starts the window or brings it to
-the front. Porcupine and Animate are one per session; Analyze is one per plot, and the menu
-brings an empty one to the front, else the newest, else opens one.
+the front. Porcupine, Animate and File Info are one per session; Analyze is one per plot, and
+the menu brings an empty one to the front, else the newest, else opens one. A File info entry
+shows and runs 'mdcif_info section=KEY'.
 
 ``register`` (the plugin's init) adds the menu; called again (the plugin loaded twice) it
 replaces it, so the menu bar never has two. The Plugin menu entries are added once per PyMOL.
@@ -15,7 +19,9 @@ replaces it, so the menu bar never has two. The Plugin menu entries are added on
 
 MENU = "MDCIF"
 PORCUPINE, ANIMATE, ANALYZE = "MDCIF Porcupine", "MDCIF Animate", "MDCIF Analyze"
-WINDOWS = {"porcupine": PORCUPINE, "animate": ANIMATE, "analyze": ANALYZE}
+INFO = "MDCIF File Info"
+INFO_MENU = "File info"                 # the submenu of the file information sections
+WINDOWS = {"porcupine": PORCUPINE, "animate": ANIMATE, "analyze": ANALYZE, "info": INFO}
 ENTRIES = (
     ("Porcupine...", "porcupine", "Arrows for one or more modes of an mdcif model, with "
                                   "sliders"),
@@ -24,7 +30,7 @@ ENTRIES = (
     ("Analyze...", "analyze", "Plot distances, angles and dihedrals along a mode animation"),
 )
 
-_singletons = {}                        # "porcupine" / "animate" -> the open window
+_singletons = {}                        # "porcupine" / "animate" / "info" -> the open window
 
 
 def register():
@@ -33,6 +39,7 @@ def register():
     from pymol.Qt import QtWidgets
 
     from .commands import gui_window
+    from .mdcif_data import INFO_SECTIONS, INFO_TIPS
     from .widgets import guarded_call
 
     main = gui_window()
@@ -47,6 +54,14 @@ def register():
         action = menu.addAction(label)
         action.setToolTip(tip)
         action.triggered.connect(lambda *_, key=key: guarded_call(menu_show, key))
+    menu.addSeparator()
+    submenu = menu.addMenu(INFO_MENU)
+    submenu.setObjectName(INFO_MENU)
+    submenu.setToolTipsVisible(True)
+    for key, name in INFO_SECTIONS:
+        action = submenu.addAction(name)
+        action.setToolTip(INFO_TIPS.get(key, ""))
+        action.triggered.connect(lambda *_, key=key: guarded_call(menu_show_info, key))
     before = next((a for a in bar.actions()
                    if a.text().replace("&", "").strip().lower() == "help"), None)
     if before is not None:
@@ -60,6 +75,9 @@ def register():
             for label, key, _ in ENTRIES:
                 plugins.addmenuitemqt(f"{MENU}|{label}",
                                       lambda key=key: guarded_call(menu_show, key))
+            for key, name in INFO_SECTIONS:
+                plugins.addmenuitemqt(f"{MENU}|{INFO_MENU}|{name}",
+                                      lambda key=key: guarded_call(menu_show_info, key))
             main._mdcif_plugin_entries = True
         except Exception:                           # an old PyMOL: the menu bar is enough
             pass
@@ -81,9 +99,18 @@ def menu_show(key):
     return show_window(key)
 
 
+def menu_show_info(key):
+    """A File info entry: 'mdcif_info section=KEY', shown as typed (the File Info window on
+    that section)."""
+    from .commands import log_command, mdcif_info
+
+    log_command(f"mdcif_info section={key}")
+    return mdcif_info(section=key)
+
+
 def show_window(key):
-    """Start the window ``key`` ("porcupine", "animate", "analyze") or bring it to the front;
-    returns it."""
+    """Start the window ``key`` ("porcupine", "animate", "analyze", "info") or bring it to the
+    front; returns it."""
     if key == "analyze":
         from .analyze_tool import menu_window
 
@@ -94,6 +121,8 @@ def show_window(key):
     if window is None or window.deleted:
         if key == "porcupine":
             from .porcupine_tool import MdcifPorcupine as Window
+        elif key == "info":
+            from .info_tool import MdcifInfo as Window
         else:
             from .animate_tool import MdcifAnimate as Window
         window = _singletons[key] = Window()
@@ -103,7 +132,7 @@ def show_window(key):
 
 
 def singleton(key, create=True):
-    """The open Porcupine or Animate window (started if ``create``), or None."""
+    """The open Porcupine, Animate or File Info window (started if ``create``), or None."""
     window = _singletons.get(key)
     if window is not None and not window.deleted:
         return window

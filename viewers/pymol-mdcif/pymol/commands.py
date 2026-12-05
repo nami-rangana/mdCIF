@@ -39,8 +39,18 @@ import os
 import numpy as np
 from pymol import CmdException, cmd
 
-from . import __version__, attach, deps
-from .mdcif_data import MEASURES, MdcifFile, arrows, measure, mode_frames, morph_frames
+from . import __version__, attach
+from .mdcif_data import (
+    INFO_KEYS,
+    MEASURES,
+    MdcifFile,
+    arrows,
+    info_sections,
+    measure,
+    mode_frames,
+    morph_frames,
+    section_text,
+)
 from .plot import A_KIND, IMAGE_SUFFIXES, KIND_OF, PLOT_MADE, UNITS, Plot, atom_label, plots
 from .plot import save_image as _save_image
 from .plot import write_csv as _write_csv
@@ -51,7 +61,7 @@ PORCUPINE_COLOR = (255, 128, 0)         # 'mdcif_porcupine' arrows without 'colo
 ANIMATE_MADE = "animate"                # Entry.made of copies the Animate window made
 SCOPES = ("cluster", "global")
 COMMANDS = ("mdcif", "mdcif_load", "mdcif_open", "mdcif_modes", "mdcif_morph", "mdcif_animate",
-            "mdcif_porcupine", "mdcif_plot", "mdcif_movie", "mdcif_window")
+            "mdcif_porcupine", "mdcif_plot", "mdcif_movie", "mdcif_info", "mdcif_window")
 
 
 def _error(message):
@@ -290,9 +300,9 @@ def mdcif():
     hook = "on" if attach.is_hooked() else "off"
     where = "" if gui_window() is not None else " (when PyMOL has its window)"
     print(f" mdcif_pymol {__version__}. Commands: mdcif_load | mdcif_modes | mdcif_morph | "
-          f"mdcif_animate | mdcif_porcupine | mdcif_plot | mdcif_movie | mdcif_window. "
-          f"Attaching mdcif data to loaded .cif files: {hook}. Windows: menu MDCIF > "
-          f"Porcupine, Animate, Analyze{where}. Plots: {deps.status()}.")
+          f"mdcif_animate | mdcif_porcupine | mdcif_plot | mdcif_movie | mdcif_info | "
+          f"mdcif_window. Attaching mdcif data to loaded .cif files: {hook}. Windows: menu "
+          f"MDCIF > Porcupine, Animate, Analyze, File info{where}.")
 
 
 def mdcif_load(path, name=None, quiet=0):
@@ -817,9 +827,8 @@ def save_plot_file(plot, path, what):
     try:
         (_write_csv if what == "data" else _save_image)(plot, path)
     except ImportError:
-        _error("saving a plot image needs matplotlib in PyMOL's Python"
-               + (", which the plugin is installing now (see the output)" if deps.installing()
-                  else f"; to install it, in a terminal: {deps.hint()}"))
+        _error("saving a plot image needs matplotlib in PyMOL's Python (see the tutorial: "
+               "python -m pip install matplotlib)")
     except (OSError, ValueError) as exc:
         _error(f"could not save the plot {what}: {exc}")
     print(f" {plot.spec} {' + '.join(plot.kinds)} plot: {what} saved to {path}")
@@ -906,14 +915,58 @@ def mdcif_plot(kind, atom1=None, atom2=None, atom3=None, atom4=None, mode=None, 
     return [float(v) for v in series.values]
 
 
+def mdcif_info(obj=None, section=None):
+    """What the mdcif file of an object holds: its provenance and the results of 'mdcif
+    build', in sections (``mdcif_data.INFO_SECTIONS``; ``section`` one of their keys).
+
+    With PyMOL's window: the File Info window, on the file of ``obj`` (else the file it shows,
+    else the first) and the tab of ``section``. Without: printed, once per file (``section``,
+    else every section but "all"), the object's model's rows marked with '*'. ``mdcif_info md``
+    (a section key that is no object's name) means ``section=md``. Returns the sections
+    printed (the last file's), or the window.
+    """
+    if _given(obj) and not _given(section) and str(obj).strip().lower() in INFO_KEYS \
+            and str(obj).strip() not in cmd.get_names("all"):
+        obj, section = None, obj
+    key = str(section).strip().lower() if _given(section) else None
+    if key is not None and key not in INFO_KEYS:
+        _error(f"no section {section!r} (one of {', '.join(INFO_KEYS)})")
+    e = resolve(obj) if _given(obj) else None
+    if gui_window() is not None:
+        from .menu import show_window
+
+        window = show_window("info")
+        if e is not None:
+            window.set_entry(e)
+        if key is not None:
+            window.show_section(key)
+        return window
+    entries = [e] if e is not None else [x for x in attach.entries()
+                                         if not x.copy and x.data is not None]
+    seen, sections = [], None
+    for x in entries:
+        if any(x.data is d for d in seen):
+            continue
+        seen.append(x.data)
+        try:
+            sections = info_sections(x.data, x.model, [key] if key else None)
+        except (OSError, ValueError) as exc:          # 'all' reads the file again
+            _error(str(exc))
+        print(f"{x.data.path} ({x.name}, model {x.model})\n\n"
+              + "\n\n".join(section_text(s) for s in sections))
+    if not seen:
+        print(" mdcif: no objects with mdcif data")
+    return sections
+
+
 def mdcif_window(name="analyze"):
-    """Open (or bring to the front) a window of the MDCIF menu: porcupine, animate or
-    analyze."""
+    """Open (or bring to the front) a window of the MDCIF menu: porcupine, animate, analyze or
+    info."""
     from .menu import WINDOWS, show_window
 
     key = str(name).strip().lower()
     if key not in WINDOWS:
-        _error(f"no window {name!r} (porcupine, animate or analyze)")
+        _error(f"no window {name!r} ({', '.join(WINDOWS)})")
     if gui_window() is None:
         _error("the MDCIF windows need PyMOL's window (not available with -c)")
     return show_window(key)
