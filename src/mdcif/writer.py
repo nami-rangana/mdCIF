@@ -147,7 +147,7 @@ def _entities_and_asyms(chains, provenance, reference):
 
 def build_system(atoms, model_coords, clusters, mode_sets, provenance, mode_atoms,
                  n_frames_analysed=None, frame_labels=None, global_modes=None,
-                 projection=None, reference=None, reference_rmsd=None):
+                 projection=None, reference=None, reference_rmsd=None, reweighting=None):
     """Build the ``ihm.System`` for one mdcif file.
 
     :param atoms: MDAnalysis AtomGroup of the deposited atoms (topology only).
@@ -165,6 +165,9 @@ def build_system(atoms, model_coords, clusters, mode_sets, provenance, mode_atom
         coordinates along the global modes and the cluster of each frame (-1 = noise).
     :param reference: optional :class:`~mdcif.reference.Reference` PDB entry.
     :param reference_rmsd: CA RMSD of each model to the reference's first model.
+    :param reweighting: optional dict describing how frame weights were obtained (written
+        to ``_mdcif_reweighting``, with an IHM rescore step before the clustering); the
+        clusters must then be weighted (``clusters.weighted_population``).
     """
     prov, sim = provenance, provenance.simulation
     chains, atom_res = chain_layout(atoms)
@@ -235,7 +238,25 @@ def build_system(atoms, model_coords, clusters, mode_sets, provenance, mode_atom
         name="Production MD", num_models_begin=0, num_models_end=n_frames,
         software=engine_sw, ensemble=True, description=sim.details or None))
     analysis = ihm.analysis.Analysis()
-    noise = (f"{100 * clusters.noise_fraction:.1f}% of frames in no cluster (noise)"
+    rescore, mbar_sw, target = None, None, ""
+    if reweighting is not None:
+        if reweighting.get("software"):
+            name, version, url = reweighting["software"]
+            mbar_sw = _software(name, "data processing", "MBAR reweighting of replica "
+                                "exchange frames", url, version)
+            system.software.append(mbar_sw)
+        target = reweighting.get("target") or "the target state"
+        n_read = reweighting.get("num_frames_read") or n_frames
+        what = ("MBAR reweighting of {n} frames from {k} states to {t}".format(
+            n=reweighting["num_frames_used"], k=reweighting["num_states"], t=target)
+            if reweighting["method"] == "MBAR" else "frames weighted by user-supplied weights")
+        rescore = ihm.analysis.RescoreStep(
+            feature="energy/score", num_models_begin=n_read,
+            num_models_end=reweighting["num_frames_used"], assembly=assembly,
+            software=mbar_sw, details=what)
+        analysis.steps.append(rescore)
+    noise = (f"{100 * clusters.noise_fraction:.1f}% of "
+             f"{'the weight' if clusters.weighted else 'frames'} in no cluster (noise)"
              if clusters.noise_fraction > 0 else "")
     kept = (f"{n_models} most populated of {clusters.n_clusters} clusters deposited"
             if n_models < clusters.n_clusters else "")
@@ -278,7 +299,12 @@ def build_system(atoms, model_coords, clusters, mode_sets, provenance, mode_atom
                 type_symbol=elements[i], x=float(xyz[i, 0]), y=float(xyz[i, 1]),
                 z=float(xyz[i, 2])))
         pop = int(clusters.populations[c])
-        details = f"{pop} of {total} frames ({pop / total:.1%})"
+        if clusters.weighted:
+            how = "MBAR" if reweighting and reweighting["method"] == "MBAR" else "weighted"
+            details = (f"{clusters.weighted_population[c]:.1%} at {target or 'the target'} "
+                       f"({how}), {pop} of {total} frames")
+        else:
+            details = f"{pop} of {total} frames ({pop / total:.1%})"
         if ref_label:
             details += f"; medoid CA RMSD to {ref_label} {reference_rmsd[c]:.2f} A"
         group = ihm.model.ModelGroup([model], name=f"Cluster {c + 1}", details=details)
@@ -305,7 +331,9 @@ def build_system(atoms, model_coords, clusters, mode_sets, provenance, mode_atom
             sets.append(("cluster", models[c], ensembles[c], mode_sets[c], False))
     system._mdcif = {"simulation": sim, "protocol": protocol, "engine": engine_sw,
                      "mode_sets": sets, "mode_atoms": np.asarray(mode_atoms, dtype=int),
-                     "projection": projection, "models": models}
+                     "projection": projection, "models": models,
+                     "reweighting": reweighting, "rescore": rescore, "mbar_software": mbar_sw,
+                     "ensembles": ensembles, "clusters": clusters}
     return system
 
 
@@ -392,21 +420,63 @@ class _ModeDumper(ihm.dumper.Dumper):
             return
         models = info["models"]
         n_cols = min(3, proj["coords"].shape[1])
-        # on the global set (mode set 1), keyed by frame
-        with writer.loop("_mdcif_projection", [
-                "frame", "time", "model_id", "proj_1", "proj_2", "proj_3"]) as lp:
+        weights = proj.get("weights")
+        # on the global set (mode set 1), keyed by frame; "weight" only for weighted frames
+        keys = ["frame", "time", "model_id", "proj_1", "proj_2", "proj_3"]
+        with writer.loop("_mdcif_projection",
+                         keys + (["weight"] if weights is not None else [])) as lp:
             for i in range(len(proj["frames"])):
                 label = int(proj["labels"][i])
                 p = [float(proj["coords"][i, j]) if j < n_cols else None for j in range(3)]
                 time = proj.get("times")
+                extra = {"weight": fmt(weights[i])} if weights is not None else {}
                 lp.write(frame=int(proj["frames"][i]),
                          time=(float(time[i]) if time is not None and np.isfinite(time[i])
                                else None),
                          model_id=models[label]._id if 0 <= label < len(models) else None,
-                         proj_1=p[0], proj_2=p[1], proj_3=p[2])
+                         proj_1=p[0], proj_2=p[1], proj_3=p[2], **extra)
 
 
-MDCIF_DUMPERS = [_SimulationDumper, _ModeDumper]
+class _ReweightDumper(ihm.dumper.Dumper):
+    """``_mdcif_reweighting`` and ``_mdcif_ensemble_population`` (weighted builds only)."""
+
+    def dump(self, system, writer):
+        info = getattr(system, "_mdcif", None)
+        if not info or info.get("reweighting") is None:
+            return
+        r = info["reweighting"]
+        if isinstance(writer, ihm.format_bcif.BinaryCifWriter):
+            def fmt(v):
+                return None if v is None else float(v)
+        else:
+            def fmt(v):
+                return None if v is None else f"{v:.6g}"
+        sw = info.get("mbar_software")
+        with writer.loop("_mdcif_reweighting", [
+                "id", "post_process_id", "method", "software_id", "remd_type", "engine",
+                "energy_source", "target", "target_temperature", "num_states",
+                "num_sections", "num_frames_read", "num_frames_used",
+                "effective_sample_size", "details"]) as lp:
+            lp.write(id=1, post_process_id=info["rescore"]._id, method=r["method"],
+                     software_id=sw._id if sw is not None else None,
+                     remd_type=r.get("remd_type"), engine=_none_if_empty(r.get("engine")),
+                     energy_source=_none_if_empty(r.get("energy_source")),
+                     target=_none_if_empty(r.get("target")),
+                     target_temperature=r.get("target_temperature"),
+                     num_states=r.get("num_states"), num_sections=r.get("num_sections"),
+                     num_frames_read=r.get("num_frames_read"),
+                     num_frames_used=r.get("num_frames_used"),
+                     effective_sample_size=fmt(r.get("effective_sample_size")),
+                     details=_none_if_empty(r.get("details")))
+        c = info["clusters"]
+        with writer.loop("_mdcif_ensemble_population", [
+                "ensemble_id", "population", "effective_frames"]) as lp:
+            for i, ens in enumerate(info["ensembles"]):
+                lp.write(ensemble_id=ens._id, population=fmt(c.weighted_population[i]),
+                         effective_frames=fmt(c.effective_frames[i]))
+
+
+MDCIF_DUMPERS = [_SimulationDumper, _ModeDumper, _ReweightDumper]
 
 
 def write_system(path, system):

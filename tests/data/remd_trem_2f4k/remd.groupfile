@@ -1,0 +1,6 @@
+-O -rem 1 -remlog rem.log -i remd.mdin.001 -o remd.mdout.001 -c min.rst -r remd.rst.001 -x remd.nc.001 -inf remd.mdinfo.001 -p 2f4k.prmtop
+-O -rem 1 -remlog rem.log -i remd.mdin.002 -o remd.mdout.002 -c min.rst -r remd.rst.002 -x remd.nc.002 -inf remd.mdinfo.002 -p 2f4k.prmtop
+-O -rem 1 -remlog rem.log -i remd.mdin.003 -o remd.mdout.003 -c min.rst -r remd.rst.003 -x remd.nc.003 -inf remd.mdinfo.003 -p 2f4k.prmtop
+-O -rem 1 -remlog rem.log -i remd.mdin.004 -o remd.mdout.004 -c min.rst -r remd.rst.004 -x remd.nc.004 -inf remd.mdinfo.004 -p 2f4k.prmtop
+-O -rem 1 -remlog rem.log -i remd.mdin.005 -o remd.mdout.005 -c min.rst -r remd.rst.005 -x remd.nc.005 -inf remd.mdinfo.005 -p 2f4k.prmtop
+-O -rem 1 -remlog rem.log -i remd.mdin.006 -o remd.mdout.006 -c min.rst -r remd.rst.006 -x remd.nc.006 -inf remd.mdinfo.006 -p 2f4k.prmtop

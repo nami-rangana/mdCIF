@@ -29,6 +29,17 @@ dependencies = [
 
 [project.optional-dependencies]
 viz = ["matplotlib", "py3Dmol"]
+# replica exchange + MBAR reweighting (mdcif reweight, mdcif build RUN_DIR)
+remd = [
+    "pymbar>=4.0",
+    "netCDF4",
+    "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b",
+]
+# provenance from MD run files (mdcif provenance); pip install --no-deps, as in environment.yml
+runprov = [
+    "netCDF4",
+    "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b",
+]
 dev = ["pytest", "pytest-cov", "ruff", "pre-commit", "MDAnalysisTests"]
 
 [project.scripts]
@@ -43,6 +54,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["tests/data"]   # copies of real run files (e.g. an OpenMM script), not code
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

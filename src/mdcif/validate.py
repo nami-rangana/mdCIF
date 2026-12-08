@@ -7,7 +7,8 @@ the combined dictionary's validator on the file. Also checks mdcif-specific
 rules the dictionary can't express (unit-length vectors, one vector row per
 selected atom, eigenvalues within the total variance, a standard mass for
 every mode atom of a quasi-harmonic set, orthonormal global modes with an
-origin, projections pointing at existing models).
+origin, projections pointing at existing models, frame weights that sum to 1 and
+weighted populations within [0, 1]).
 """
 
 import os
@@ -114,6 +115,22 @@ def check_modes(path, tol=1e-3):
         unknown = set(np.unique(p["model_id"])) - model_ids - {0}
         if unknown:
             problems.append(f"projections refer to unknown models {sorted(unknown)}")
+        w = p.get("weight")
+        if w is not None:
+            if np.any(~np.isfinite(w)) or np.any(w < 0):
+                problems.append("_mdcif_projection.weight: missing or negative weights")
+            elif abs(w.sum() - 1) > 1e-3:
+                problems.append(f"_mdcif_projection.weight sums to {w.sum():.4f}, expected 1 "
+                                "(renormalized over the stored rows)")
+    pops = data.populations
+    if pops:
+        if data.reweighting is None:
+            problems.append("_mdcif_ensemble_population without _mdcif_reweighting")
+        values = np.array([v[0] for v in pops.values()], dtype=float)
+        if np.any((values < 0) | (values > 1 + tol)) or values.sum() > 1 + tol:
+            problems.append("weighted populations must lie in [0, 1] and sum to at most 1")
+    elif data.reweighting is not None:
+        problems.append("_mdcif_reweighting without _mdcif_ensemble_population rows")
     return problems
 
 

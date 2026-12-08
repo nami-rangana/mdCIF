@@ -108,3 +108,14 @@ def load_provenance(path) -> Provenance:
 
     with open(path, encoding="utf-8") as fh:
         return provenance_from_dict(yaml.safe_load(fh))
+
+
+def save_provenance(prov: Provenance, path, header=""):
+    """Write ``prov`` as a provenance YAML (the template's layout), after ``header`` comments."""
+    import yaml
+
+    text = yaml.safe_dump(provenance_to_dict(prov), sort_keys=False, allow_unicode=True,
+                          width=100)
+    lines = [f"# {line}".rstrip() for line in header.splitlines()]
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("".join(f"{line}\n" for line in lines) + text)

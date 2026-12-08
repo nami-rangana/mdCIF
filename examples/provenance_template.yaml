@@ -1,0 +1,52 @@
+# mdcif provenance template: copy and fill in for each dataset.
+# Fields map onto IHM categories or the _mdcif_simulation extension
+# (see docs/spec/category_mapping.md).
+
+dataset:
+  title: ""
+  authors: []                 # ["Last, F.", ...]
+  trajectory_doi: ""          # DOI of the full trajectory (e.g. Zenodo)
+  trajectory_database: ""     # if there is no DOI: database name (e.g. MDposit) ...
+  trajectory_accession: ""    # ... and accession in it (e.g. MD-A00142)
+
+system:
+  name: ""
+  source_structure: ""        # PDB ID or model the simulation started from
+  reference_PDB_id: ""        # experimental PDB entry of the same molecule (entity, citations,
+                              # superposition, RMSD); same as `mdcif build --reference`
+  composition: ""             # protein / ligands / membrane / ions
+
+simulation:
+  engine: ""                  # GROMACS | AMBER | OpenMM | NAMD | CHARMM | ...
+  engine_version: ""
+  force_field: ""             # e.g. CHARMM36m, ff19SB
+  water_model: ""             # e.g. TIP3P, OPC
+  ensemble: ""                # NVE | NVT | NPT | NPAT
+  temperature_K: null
+  pressure_bar: null
+  timestep_fs: null
+  length_ns: null             # per replica
+  n_replicas: 1
+  enhanced_sampling: none     # none | REMD | metadynamics | GaMD | ...
+  save_interval_ps: null
+  details: ""                 # free text (box, ions, thermostat, ...)
+
+analysis:
+  frames_used: ""             # e.g. "every 10th frame after 50 ns equilibration"
+  alignment_selection: "name CA"
+
+clustering:
+  software: ""                # only needed for your own labels (mdcif build --labels)
+  method: ""                  # e.g. HDBSCAN (built in), or the algorithm behind --labels
+  feature: RMSD
+  selection: "name CA"
+  n_clusters: null
+  cutoff_angstrom: null
+  n_models_deposited: null    # top clusters kept as models
+
+modes:
+  method: PCA                 # PCA | quasi-harmonic
+  selection: "name CA"
+  mass_weighted: false
+  n_modes: 3
+  per_cluster: true           # each model gets the modes of its own cluster

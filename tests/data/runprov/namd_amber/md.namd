@@ -1,0 +1,53 @@
+# NAMD 2.14, AMBER force field read from the prmtop
+set temp       300
+set outname    md
+
+amber          on
+parmfile       pep.prmtop
+ambercoor      pep.inpcrd
+readexclusions yes
+scnb           2.0
+exclude        scaled1-4
+1-4scaling     0.833333
+
+temperature    $temp
+cellBasisVector1 31.3978560 0.0 0.0
+cellBasisVector2 0.0 35.7794290 0.0
+cellBasisVector3 0.0 0.0 25.3970260
+cellOrigin       0.0 0.0 0.0
+wrapAll        on
+
+cutoff         9.0
+switching      off
+pairlistdist   11.0
+PME            yes
+PMEGridSpacing 1.0
+
+timestep       2.0
+rigidBonds     all
+nonbondedFreq  1
+fullElectFrequency 1
+stepspercycle  10
+
+langevin       on
+langevinDamping 1.0
+langevinTemp   $temp
+langevinHydrogen off
+
+useGroupPressure      yes
+useFlexibleCell       no
+langevinPiston        on
+langevinPistonTarget  1.01325
+langevinPistonPeriod  100.0
+langevinPistonDecay   50.0
+langevinPistonTemp    $temp
+
+outputName     $outname
+dcdfreq        50
+xstFreq        50
+outputEnergies 50
+restartfreq    500
+
+minimize       100
+reinitvels     $temp
+run            500

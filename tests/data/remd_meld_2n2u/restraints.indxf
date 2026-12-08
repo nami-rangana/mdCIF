@@ -1,0 +1,48 @@
+# MELD restraints, written by gen_restraints.py
+# topology  : ../1_system_setup/2N2U_HMR.prmtop
+# structure : ss.dat
+# parameters: meld_params.in
+# residues  : ss 1-68  ->  prmtop 1-68   (whole topology)
+#
+# DISANG    : restraints.disang
+# index     : restraints.indxf
+# The two files describe the same restraints and must be used together.
+
+# MELD 3
+
+UNITS  meld
+
+INFO    off                              # on -> each replica writes meld.info.<rank>
+
+# ADAPT is a switch by PRESENCE. Comment the next line out (or delete it) and the
+# alpha ladder never moves, which is pmemd's own default. There is no "ADAPT off":
+# the keyword always switches adaptation on and always wants all five numbers.
+ADAPT   2.0 50 50 -1 0.02                # growth burn_in every stop_after min_acc -- [work in progress]
+
+TSCALE  0.0 0.4  300.0 550.0  "geometric"   # GeometricTemperatureScaler(0, 0.4, 300, 450)
+
+SCALER  ss                       "constant"       # SS holds full strength all the way up
+SCALER  prot  0.4 1.0 4.0        "nonlinear"      # nonlinear, alpha_min 0.4, alpha_max 1.0, factor 4
+RAMP    warmup 1 200 1e-3 1 4.0  "nonlinear_ramp" # restraints fade in over 200 exchange steps
+
+# secondary structure: helix and extended windows, 6 phi/psi torsions + 3 CA-CA distances each
+# 35 groups, 315 restraints
+COLL SS  ACTIVE 85%  KEEP all  SCALER ss  RAMP warmup  K distance 2500 torsion 0.025  GROUPS 9 x 35
+
+# strand pairing: N-O and O-N per residue pair, keep either
+# 74 groups, 148 restraints
+COLL SP  ACTIVE 6  KEEP 1  SCALER prot  RAMP warmup  K distance 250  GROUPS 2 x 74
+
+# hydrophobic contacts: every side-chain atom pair, keep one
+# 234 groups, 4105 restraints
+COLLECTION HY  ACTIVE 28  KEEP 1  SCALER prot  RAMP warmup  K distance 250
+  GROUPS 20 10 25 x 3 55 20 10 20 25 x 2 10 x 2 25 10 20 x 3 10 25 8 20 x 3 44 16 8 16
+  GROUPS 20 x 2 8 x 2 20 8 16 x 3 8 20 10 25 x 3 55 20 10 20 25 x 2 10 x 2 25 10 20 x 3 10 25
+  GROUPS 10 25 x 3 55 20 10 20 25 x 2 10 x 2 25 10 20 x 3 10 25 20 x 3 44 16 8 16 20 x 2 8 x 2
+  GROUPS 20 8 16 x 3 8 20 10 22 8 4 8 10 x 2 4 x 2 10 4 8 x 3 4 10 55 20 10
+  GROUPS 20 25 x 2 10 x 2 25 10 20 x 3 10 25 55 20 10 20 25 x 2 10 x 2 25 10 20 x 3 10 25 10
+  GROUPS 20 25 x 2 10 x 2 25 10 20 x 3 10 25 55 x 2 22 x 2 55 22 44 x 3 22 55 20 x 2 8 x 2 20 8 16 x 3
+  GROUPS 8 20 10 x 2 4 x 2 10 4 8 x 3 4 10 20 x 2 8 x 2 20 8 16 x 3 8 20 10 25 10 20 x 3
+  GROUPS 10 25 10 25 10 20 x 3 10 25 10 4 8 x 3 4 10 8 x 3 4 10 20 x 2 10 25 4
+  GROUPS 10 8 20
+END

@@ -1,0 +1,20 @@
+; NVT equilibration with position restraints
+define      = -DPOSRES
+integrator  = md
+nsteps      = 500
+dt          = 0.002
+nstxout-compressed = 0
+nstenergy   = 100
+nstlog      = 100
+cutoff-scheme = Verlet
+coulombtype = PME
+rcoulomb    = 1.0
+rvdw        = 1.0
+constraints = h-bonds
+tcoupl      = V-rescale
+tc-grps     = Protein Non-Protein
+tau_t       = 0.1 0.1
+ref_t       = 300 300
+pcoupl      = no
+gen_vel     = yes
+gen_temp    = 300

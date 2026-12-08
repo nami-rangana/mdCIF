@@ -1,0 +1,14 @@
+&cntrl
+   irest=0, ntx=1, 
+   nstlim=14286, dt=0.0035, numexchg=10000,   ! 50ps blocks * 10000 = 500ns
+   ntt=3, gamma_ln=2.0,                     ! Use Langevin dynamics with the collision frequency 2.0/ps (implicit solvent)
+   temp0=550.00, ig=174185,
+   ntc=2, ntf=2,                            ! SHAKE applied to H 
+   ntb=0, igb=8,                            ! implicit solvent
+   cut=999.0, rgbmax=999.0,
+   ntpr=14286, ntwx=14286, ntwr=14286,          ! save information every 2ps & save restart after each exchange
+   nmropt=1, meld=1, indxf='restraints.indxf',   ! MELD flags 
+/
+&wt TYPE='END'
+/
+DISANG=restraints.disang

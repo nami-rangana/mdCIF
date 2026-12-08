@@ -1,0 +1,62 @@
+# Drafted by mdcif from the MDDB metadata of MD-A000GI.1:
+# https://mdposit.mddbr.eu/api/rest/v1/projects/MD-A000GI.1
+# Check it, and fill in what the MDDB doesn't hold: trajectory_doi (if the trajectory
+# has one) and reference_PDB_id (an experimental entry of the same molecule).
+dataset:
+  title: 'MoDEL 2GB1 (MDDB MD-A000GI): MD cluster representatives and essential modes'
+  authors:
+  - Tim Meyer
+  - Marco D'Abramo
+  - Adam Hospital
+  - Manuel Rueda
+  - Carles Ferrer-Costa
+  - Alberto Pérez
+  - Oliver Carrillo
+  - Jordi Camps
+  - Carles Fenollosa
+  - Dmitry Repchevsky
+  - Josep Lluís Gelpí
+  - Modesto Orozco
+  trajectory_doi: ''
+  trajectory_database: MDDB (MDposit)
+  trajectory_accession: MD-A000GI
+system:
+  name: MoDEL 2GB1
+  source_structure: 2GB1
+  reference_PDB_id: ''
+  composition: protein (56 residues) in TIP3P water
+simulation:
+  engine: Amber
+  engine_version: '8'
+  force_field: Amber Parm99
+  water_model: TIP3P
+  ensemble: NPT
+  temperature_K: 300
+  pressure_bar: null
+  timestep_fs: 2
+  length_ns: 1000
+  n_replicas: 1
+  enhanced_sampling: none
+  save_interval_ps: 100.0
+  details: '10 ns simulation of 2GB1 pdb structure from MoDEL dataset; the MDDB entry says LENGTH 10 ns,
+    but this MD holds 1000 ns of frames; the latter is used; box octahedral; citation: DOI: 10.1016/j.str.2010.07.013;
+    This trajectory dataset is released under a Creative Commons Attribution 4.0 International Public
+    License'
+analysis:
+  frames_used: '1 frame in 100 of the 1000000 frames of MD-A000GI, 10000 frames, strided by the MDDB server;
+    atoms: protein and not _H'
+  alignment_selection: name CA
+clustering:
+  software: ''
+  method: ''
+  feature: RMSD
+  selection: name CA
+  n_clusters: null
+  cutoff_angstrom: null
+  n_models_deposited: null
+modes:
+  method: PCA
+  selection: name CA
+  mass_weighted: false
+  n_modes: 3
+  per_cluster: true

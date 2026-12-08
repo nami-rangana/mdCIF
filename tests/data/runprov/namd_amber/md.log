@@ -1,0 +1,641 @@
+Charm++: standalone mode (not using charmrun)
+Charm++> Running in SMP mode: 1 processes, 2 worker threads (PEs) + 1 comm threads per process, 2 PEs total
+Charm++> The comm. thread only receives messages, while work threads send messages
+Charm++> Using recursive bisection (scheme 3) for topology aware partitions
+Converse/Charm++ Commit ID: v6.10.1-0-gcc60a79-namd-charm-6.10.1-build-2020-Mar-05-18422
+Warning> Randomization of virtual memory (ASLR) is turned on in the kernel, thread migration may not work! Run 'echo 0 > /proc/sys/kernel/randomize_va_space' as root to disable it, or try running with '+isomalloc_sync'.
+Charm++> scheduler running in netpoll mode.
+Charm++ communication thread will sleep due to single-process run.
+CharmLB> Load balancer assumes all CPUs are same.
+Charm++> Running on 1 hosts (2 sockets x 64 cores x 1 PUs = 128-way SMP)
+Charm++> cpu topology info is gathered in 0.001 seconds.
+Info: NAMD 2.14b1 for Linux-x86_64-verbs-smp
+Info: 
+Info: Please visit http://www.ks.uiuc.edu/Research/namd/
+Info: for updates, documentation, and support information.
+Info: 
+Info: Please cite Phillips et al., J. Comp. Chem. 26:1781-1802 (2005)
+Info: in all publications reporting results obtained with NAMD.
+Info: 
+Info: Based on Charm++/Converse 61001 for verbs-linux-x86_64-smp-iccstatic
+Info: Built Tue May 5 10:12:16 CDT 2020 by jim on belfast.ks.uiuc.edu
+Info: 1 NAMD  2.14b1  Linux-x86_64-verbs-smp  2    node01  user
+Info: Running on 2 processors, 1 nodes, 1 physical nodes.
+Info: CPU topology information available.
+Info: Charm++/Converse parallel runtime startup completed at 0.0100654 s
+CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
+Info: 173.551 MB of memory in use based on /proc/self/stat
+Info: Configuration file is md.namd
+Info: Working in the current directory /home/user/run
+TCL: Suspending until startup complete.
+Info: SIMULATION PARAMETERS:
+Info: TIMESTEP               2
+Info: NUMBER OF STEPS        0
+Info: STEPS PER CYCLE        10
+Info: PERIODIC CELL BASIS 1  31.3979 0 0
+Info: PERIODIC CELL BASIS 2  0 35.7794 0
+Info: PERIODIC CELL BASIS 3  0 0 25.397
+Info: PERIODIC CELL CENTER   0 0 0
+Info: WRAPPING ALL CLUSTERS AROUND PERIODIC BOUNDARIES ON OUTPUT.
+Info: LOAD BALANCER  Centralized
+Info: LOAD BALANCING STRATEGY  New Load Balancers -- DEFAULT
+Info: LDB PERIOD             2000 steps
+Info: FIRST LDB TIMESTEP     50
+Info: LAST LDB TIMESTEP     -1
+Info: LDB BACKGROUND SCALING 1
+Info: HOM BACKGROUND SCALING 1
+Info: PME BACKGROUND SCALING 1
+Info: MIN ATOMS PER PATCH    40
+Info: INITIAL TEMPERATURE    300
+Info: CENTER OF MASS MOVING INITIALLY? NO
+Info: DIELECTRIC             1
+Info: EXCLUDE                SCALED ONE-FOUR
+Info: 1-4 ELECTROSTATICS SCALED BY 0.833333
+Info: MODIFIED 1-4 VDW PARAMETERS WILL BE USED
+Info: DCD FILENAME           md.dcd
+Info: DCD FREQUENCY          50
+Info: DCD FIRST STEP         50
+Info: DCD FILE WILL CONTAIN UNIT CELL DATA
+Info: XST FILENAME           md.xst
+Info: XST FREQUENCY          50
+Info: NO VELOCITY DCD OUTPUT
+Info: NO FORCE DCD OUTPUT
+Info: OUTPUT FILENAME        md
+Info: BINARY OUTPUT FILES WILL BE USED
+Info: RESTART FILENAME       md.restart
+Info: RESTART FREQUENCY      500
+Info: BINARY RESTART FILES WILL BE USED
+Info: CUTOFF                 9
+Info: PAIRLIST DISTANCE      11
+Info: PAIRLIST SHRINK RATE   0.01
+Info: PAIRLIST GROW RATE     0.01
+Info: PAIRLIST TRIGGER       0.3
+Info: PAIRLISTS PER CYCLE    2
+Info: PAIRLISTS ENABLED
+Info: MARGIN                 0.405
+Info: HYDROGEN GROUP CUTOFF  2.5
+Info: PATCH DIMENSION        13.905
+Info: ENERGY OUTPUT STEPS    50
+Info: CROSSTERM ENERGY INCLUDED IN DIHEDRAL
+Info: TIMING OUTPUT STEPS    500
+Info: LANGEVIN DYNAMICS ACTIVE
+Info: LANGEVIN TEMPERATURE   300
+Info: LANGEVIN USING BBK INTEGRATOR
+Info: LANGEVIN DAMPING COEFFICIENT IS 1 INVERSE PS
+Info: LANGEVIN DYNAMICS NOT APPLIED TO HYDROGENS
+Info: LANGEVIN PISTON PRESSURE CONTROL ACTIVE
+Info:        TARGET PRESSURE IS 1.01325 BAR
+Info:     OSCILLATION PERIOD IS 100 FS
+Info:             DECAY TIME IS 50 FS
+Info:     PISTON TEMPERATURE IS 300 K
+Info:       PRESSURE CONTROL IS GROUP-BASED
+Info:    INITIAL STRAIN RATE IS 0 0 0
+Info:       CELL FLUCTUATION IS ISOTROPIC
+Info: PARTICLE MESH EWALD (PME) ACTIVE
+Info: PME TOLERANCE               1e-06
+Info: PME EWALD COEFFICIENT       0.348832
+Info: PME INTERPOLATION ORDER     4
+Info: PME GRID DIMENSIONS         32 36 28
+Info: PME MAXIMUM GRID SPACING    1
+Info: Attempting to read FFTW data from FFTW_NAMD_2.14b1_Linux-x86_64-verbs-smp.txt
+Info: Optimizing 6 FFT steps.  1... 2... 3... 4... 5... 6...   Done.
+Info: Writing FFTW data to FFTW_NAMD_2.14b1_Linux-x86_64-verbs-smp.txt
+Info: FULL ELECTROSTATIC EVALUATION FREQUENCY      1
+Info: USING VERLET I (r-RESPA) MTS SCHEME.
+Info: C1 SPLITTING OF LONG RANGE ELECTROSTATICS
+Info: PLACING ATOMS IN PATCHES BY HYDROGEN GROUPS
+Info: RIGID BONDS TO HYDROGEN : ALL
+Info:         ERROR TOLERANCE : 1e-08
+Info:          MAX ITERATIONS : 100
+Info: RIGID WATER USING SETTLE ALGORITHM
+Info: RANDOM NUMBER SEED     1795800176
+Info: USE HYDROGEN BONDS?    NO
+Info: Using AMBER format force field!
+Info: AMBER PARM FILE        pep.prmtop
+Info: AMBER COORDINATE FILE  pep.inpcrd
+Info: Exclusions will be read from PARM file!
+Info: SCNB (VDW SCALING)     2
+Info: USING ARITHMETIC MEAN TO COMBINE L-J SIGMA PARAMETERS
+Reading parm file (pep.prmtop) ...
+PARM file in AMBER 7 format
+Warning: Skipping ATOMIC_NUMBER in parm file while seeking MASS.
+Warning: Skipping SCEE_SCALE_FACTOR in parm file while seeking SOLTY.
+Warning: Skipping SCNB_SCALE_FACTOR in parm file while seeking SOLTY.
+Warning: Found 548 H-H bonds.
+Info: SUMMARY OF PARAMETERS:
+Info: 13 BONDS
+Info: 22 ANGLES
+Info:   22 HARMONIC
+Info:   0 COSINE-BASED
+Info: 20 DIHEDRAL
+Info: 0 IMPROPER
+Info: 0 CROSSTERM
+Info: 0 VDW
+Info: 45 VDW_PAIRS
+Info: 0 NBTHOLE_PAIRS
+Info: TIME FOR READING PDB FILE: 1.532e-06
+Info: 
+Info: ****************************
+Info: STRUCTURE SUMMARY:
+Info: 1683 ATOMS
+Info: 1682 BONDS
+Info: 66 ANGLES
+Info: 138 DIHEDRALS
+Info: 0 IMPROPERS
+Info: 0 CROSSTERMS
+Info: 1830 EXCLUSIONS
+Info: 1664 RIGID BONDS
+Info: 3385 DEGREES OF FREEDOM
+Info: 567 HYDROGEN GROUPS
+Info: 4 ATOMS IN LARGEST HYDROGEN GROUP
+Info: 567 MIGRATION GROUPS
+Info: 4 ATOMS IN LARGEST MIGRATION GROUP
+Info: TOTAL MASS = 10145.1 amu
+Info: TOTAL CHARGE = -1.546e-07 e
+Info: MASS DENSITY = 0.590471 g/cm^3
+Info: ATOM DENSITY = 0.0589886 atoms/A^3
+Info: *****************************
+Info: 
+Info: Entering startup at 11.0158 s, 176.91 MB of memory in use
+Info: Startup phase 0 took 0.000572044 s, 176.91 MB of memory in use
+Info: ADDED 0 IMPLICIT EXCLUSIONS
+Info: Startup phase 1 took 0.00368049 s, 177.176 MB of memory in use
+Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
+Info: NONBONDED TABLE SIZE: 705 POINTS
+Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000290481 AT 0.251946
+Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000238233 AT 8.9687
+Info: ABSOLUTE IMPRECISION IN VDWA TABLE ENERGY: 4.03897e-28 AT 8.99653
+Info: ABSOLUTE IMPRECISION IN VDWA TABLE FORCE: 6.56332e-28 AT 8.99653
+Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
+Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
+Info: Startup phase 2 took 0.00756584 s, 177.566 MB of memory in use
+Info: Startup phase 3 took 0.000646744 s, 177.566 MB of memory in use
+Info: Startup phase 4 took 0.00116347 s, 177.566 MB of memory in use
+Info: Startup phase 5 took 0.00217033 s, 177.566 MB of memory in use
+Info: PATCH GRID IS 2 (PERIODIC) BY 2 (PERIODIC) BY 1 (PERIODIC)
+Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
+Info: REMOVING COM VELOCITY -0.0454451 -0.23704 0.0269144
+Info: LARGEST PATCH (1) HAS 429 ATOMS
+Info: TORUS A SIZE 1 USING 0
+Info: TORUS B SIZE 1 USING 0
+Info: TORUS C SIZE 1 USING 0
+Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
+Info: Placed 100% of base nodes on same physical node as patch
+Info: Startup phase 6 took 0.00702169 s, 177.984 MB of memory in use
+Info: PME using 2 and 2 processors for FFT and reciprocal sum.
+Info: PME GRID LOCATIONS: 0 1
+Info: PME TRANS LOCATIONS: 0 1
+Info: PME USING 1 GRID NODES AND 1 TRANS NODES
+Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
+Info: Startup phase 7 took 0.00905448 s, 177.984 MB of memory in use
+Info: Startup phase 8 took 0.00085832 s, 177.984 MB of memory in use
+Info: Startup phase 9 took 0.0015648 s, 177.984 MB of memory in use
+Info: Startup phase 10 took 0.00103034 s, 177.984 MB of memory in use
+Info: Startup phase 11 took 0.000931217 s, 177.984 MB of memory in use
+LDB: Central LB being created...
+Info: Startup phase 12 took 0.00084164 s, 177.984 MB of memory in use
+Info: CREATING 90 COMPUTE OBJECTS
+Info: useSync: 0 useProxySync: 0
+Info: Startup phase 13 took 0.00174426 s, 178.242 MB of memory in use
+Info: Startup phase 14 took 0.00153109 s, 178.242 MB of memory in use
+Info: Startup phase 15 took 0.000634059 s, 178.629 MB of memory in use
+Info: Finished startup at 11.0568 s, 178.629 MB of memory in use
+
+TCL: Minimizing for 100 steps
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:       0         0.0209         0.6718        20.2329         0.0000          -4681.3043       571.8560         0.0000         0.0000         0.0000          -4088.5227         0.0000     -4088.5227     -4088.5227         0.0000           8489.9553    -11785.4043     28530.9519      8489.9553    -11785.4043
+
+OPENING EXTENDED SYSTEM TRAJECTORY FILE
+MINIMIZER STARTING CONJUGATE GRADIENT ALGORITHM
+LINE MINIMIZER REDUCING GRADIENT FROM 673376 TO 673.376
+ENERGY:       1        20.0970         7.1631        20.1744         0.0000          -4892.2666       547.0986         0.0000         0.0000         0.0000          -4297.7335         0.0000     -4297.7335     -4297.7335         0.0000           8055.5917     -2466.4229     28530.9519      8055.5917     -2466.4229
+
+ENERGY:       2        81.7809        28.1366        21.8051         0.0000          -5046.3545       550.8249         0.0000         0.0000         0.0000          -4363.8071         0.0000     -4363.8071     -4363.8071         0.0000           7861.3997     -3001.2758     28530.9519      7861.3997     -3001.2758
+
+ENERGY:       3       185.3820        61.3525        25.8345         0.0000          -5143.2865       580.3030         0.0000         0.0000         0.0000          -4290.4145         0.0000     -4290.4145     -4290.4145         0.0000           7879.8871     -3219.8593     28530.9519      7879.8871     -3219.8593
+
+LINE MINIMIZER BRACKET: DX 0.00432196 0.00432196 DU -66.0735 73.3926 DUDX -32039.4 445.434 31408.4 
+ENERGY:       4        73.6717        25.3210        21.5335         0.0000          -5030.8999       549.0500         0.0000         0.0000         0.0000          -4361.3237         0.0000     -4361.3237     -4361.3237         0.0000           7870.9308     -2959.8868     28530.9519      7870.9308     -2959.8868
+
+LINE MINIMIZER BRACKET: DX 0.000432196 0.00432196 DU -2.48331 73.3926 DUDX -3367.63 445.434 31408.4 
+ENERGY:       5        80.9009        27.7316        21.7645         0.0000          -5042.7241       550.4279         0.0000         0.0000         0.0000          -4361.8992         0.0000     -4361.8992     -4361.8992         0.0000           7861.7760     -2995.9443     28530.9519      7861.7760     -2995.9443
+
+LINE MINIMIZER BRACKET: DX 4.32196e-05 0.00432196 DU -1.90784 73.3926 DUDX -469.893 445.434 31408.4 
+MINIMIZER RESTARTING CONJUGATE GRADIENT ALGORITHM
+LINE MINIMIZER REDUCING GRADIENT FROM 494613 TO 494.613
+ENERGY:       6        11.0779        10.2999        21.0021         0.0000          -5045.1906       551.4010         0.0000         0.0000         0.0000          -4451.4097         0.0000     -4451.4097     -4451.4097         0.0000           8056.4119     -2699.9764     28530.9519      8056.4119     -2699.9764
+
+ENERGY:       7        35.3180         7.1330        20.5026         0.0000          -5047.5842       553.3407         0.0000         0.0000         0.0000          -4431.2898         0.0000     -4431.2898     -4431.2898         0.0000           8081.8640     -2604.7022     28530.9519      8081.8640     -2604.7022
+
+LINE MINIMIZER BRACKET: DX 0.000300276 0.000300276 DU -89.5105 20.1199 DUDX -494613 -115138 249495 
+ENERGY:       8         8.6750         7.6932        20.8207         0.0000          -5045.9550       551.8977         0.0000         0.0000         0.0000          -4456.8684         0.0000     -4456.8684     -4456.8684         0.0000           8082.5408     -2648.3643     28530.9519      8082.5408     -2648.3643
+
+LINE MINIMIZER BRACKET: DX 9.49068e-05 0.000205369 DU -5.45868 25.5786 DUDX -115138 299.331 249495 
+MINIMIZER RESTARTING CONJUGATE GRADIENT ALGORITHM
+LINE MINIMIZER REDUCING GRADIENT FROM 47578.1 TO 47.5781
+ENERGY:       9        21.1688        12.1810        20.0408         0.0000          -5072.7424       551.0047         0.0000         0.0000         0.0000          -4468.3471         0.0000     -4468.3471     -4468.3471         0.0000           7779.1391     -3028.0548     28530.9519      7779.1391     -3028.0548
+
+LDB: ============= START OF LOAD BALANCING ============== 11.1191
+LDB: ============== END OF LOAD BALANCING =============== 11.1201
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 11.1217
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      10       126.9031        37.5197        20.9935         0.0000          -5098.4157       550.9054         0.0000         0.0000         0.0000          -4362.0938         0.0000     -4362.0938     -4362.0938         0.0000           7290.2662     -3623.3870     28530.9519      7290.2662     -3623.3870
+
+LINE MINIMIZER BRACKET: DX 0.00147171 0.00147171 DU -11.4788 106.253 DUDX -47578.1 32042 112236 
+ENERGY:      11         5.0832         7.7499        20.1752         0.0000          -5062.0893       551.2587         0.0000         0.0000         0.0000          -4477.8223         0.0000     -4477.8223     -4477.8223         0.0000           7923.4265     -2850.3995     28530.9519      7923.4265     -2850.3995
+
+LINE MINIMIZER BRACKET: DX 0.000879909 0.000591799 DU -20.9539 9.47513 DUDX -47578.1 -150.091 32042 
+ENERGY:      12         6.0168         8.0353        20.1503         0.0000          -5063.1616       551.2265         0.0000         0.0000         0.0000          -4477.7327         0.0000     -4477.7327     -4477.7327         0.0000           7910.3469     -2866.6412     28530.9519      7910.3469     -2866.6412
+
+LINE MINIMIZER BRACKET: DX 0.000879909 5.91799e-05 DU -20.9539 0.0895963 DUDX -47578.1 -150.091 3057.82 
+ENERGY:      13         5.1698         7.7769        20.1726         0.0000          -5062.1966       551.2554         0.0000         0.0000         0.0000          -4477.8218         0.0000     -4477.8218     -4477.8218         0.0000           7922.1323     -2852.0082     28530.9519      7922.1323     -2852.0082
+
+LINE MINIMIZER BRACKET: DX 0.000879909 5.91799e-06 DU -20.9539 0.000439344 DUDX -47578.1 -150.091 170.611 
+ENERGY:      14         5.1120         7.7589        20.1743         0.0000          -5062.1252       551.2576         0.0000         0.0000         0.0000          -4477.8223         0.0000     -4477.8223     -4477.8223         0.0000           7922.9939     -2850.9374     28530.9519      7922.9939     -2850.9374
+
+LINE MINIMIZER BRACKET: DX 1.97976e-06 3.93823e-06 DU -6.31605e-05 0.000502505 DUDX -150.091 -42.8221 170.611 
+LINE MINIMIZER REDUCING GRADIENT FROM 52142.6 TO 52.1426
+ENERGY:      15        15.8996         8.8899        21.2160         0.0000          -5121.0250       553.3568         0.0000         0.0000         0.0000          -4521.6627         0.0000     -4521.6627     -4521.6627         0.0000           7751.4499     -3007.0970     28530.9519      7751.4499     -3007.0970
+
+ENERGY:      16        81.9325        33.6915        25.5830         0.0000          -5173.6769       559.0259         0.0000         0.0000         0.0000          -4473.4439         0.0000     -4473.4439     -4473.4439         0.0000           7488.7333     -3306.1592     28530.9519      7488.7333     -3306.1592
+
+LINE MINIMIZER BRACKET: DX 0.00173093 0.00173093 DU -43.8403 48.2187 DUDX -52142.6 1872.84 55442.2 
+ENERGY:      17        12.2773         7.5333        20.9387         0.0000          -5115.3149       552.9748         0.0000         0.0000         0.0000          -4521.5908         0.0000     -4521.5908     -4521.5908         0.0000           7773.3056     -2984.6206     28530.9519      7773.3056     -2984.6206
+
+LINE MINIMIZER BRACKET: DX 0.000173093 0.00173093 DU -0.0718682 48.2187 DUDX -3839.31 1872.84 55442.2 
+ENERGY:      18        14.3046         8.1985        21.0977         0.0000          -5118.6414       553.1858         0.0000         0.0000         0.0000          -4521.8549         0.0000     -4521.8549     -4521.8549         0.0000           7760.6938     -2997.4254     28530.9519      7760.6938     -2997.4254
+
+LINE MINIMIZER BRACKET: DX 0.000102252 7.08414e-05 DU -0.264078 0.19221 DUDX -3839.31 -623.062 1872.84 
+ENERGY:      19        14.4522         8.2477        21.1091         0.0000          -5118.8705       553.1986         0.0000         0.0000         0.0000          -4521.8629         0.0000     -4521.8629     -4521.8629         0.0000           7759.7075     -2998.4312     28530.9519      7759.7075     -2998.4312
+
+LINE MINIMIZER BRACKET: DX 7.08414e-06 6.37573e-05 DU -0.00807556 0.200285 DUDX -623.062 -400.507 1872.84 
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      20        14.5858         8.2923        21.1195         0.0000          -5119.0770       553.2123         0.0000         0.0000         0.0000          -4521.8671         0.0000     -4521.8671     -4521.8671         0.0000           7758.9211     -2999.2368     28530.9519      7758.9211     -2999.2368
+
+LINE MINIMIZER BRACKET: DX 6.37573e-06 5.73816e-05 DU -0.00413736 0.204423 DUDX -400.507 -199.92 1872.84 
+ENERGY:      21        14.7068         8.3328        21.1289         0.0000          -5119.2629       553.2246         0.0000         0.0000         0.0000          -4521.8698         0.0000     -4521.8698     -4521.8698         0.0000           7758.2103     -2999.9654     28530.9519      7758.2103     -2999.9654
+
+LINE MINIMIZER BRACKET: DX 5.73816e-06 5.16434e-05 DU -0.00276966 0.207192 DUDX -199.92 -19.3953 1872.84 
+LINE MINIMIZER REDUCING GRADIENT FROM 97691.3 TO 97.6913
+ENERGY:      22        13.4095         8.3939        23.4646         0.0000          -5208.3175       557.4313         0.0000         0.0000         0.0000          -4605.6182         0.0000     -4605.6182     -4605.6182         0.0000           7706.7534     -3203.6005     28530.9519      7706.7534     -3203.6005
+
+ENERGY:      23        77.4397        30.1338        27.1856         0.0000          -5281.9332       568.7550         0.0000         0.0000         0.0000          -4578.4190         0.0000     -4578.4190     -4578.4190         0.0000           7587.9107     -3492.3989     28530.9519      7587.9107     -3492.3989
+
+LINE MINIMIZER BRACKET: DX 0.00141552 0.00141552 DU -83.7484 27.1992 DUDX -97691.3 -20397.4 58409 
+ENERGY:      24        23.4933        11.9498        24.2919         0.0000          -5228.6162       559.6387         0.0000         0.0000         0.0000          -4609.2425         0.0000     -4609.2425     -4609.2425         0.0000           7682.5170     -3269.8743     28530.9519      7682.5170     -3269.8743
+
+LINE MINIMIZER BRACKET: DX 0.000364443 0.00105108 DU -3.62426 30.8235 DUDX -20397.4 -308.006 58409 
+ENERGY:      25        27.2186        13.2470        24.5483         0.0000          -5234.3383       560.3744         0.0000         0.0000         0.0000          -4608.9499         0.0000     -4608.9499     -4608.9499         0.0000           7674.7890     -3289.9899     28530.9519      7674.7890     -3289.9899
+
+LINE MINIMIZER BRACKET: DX 0.000364443 0.000105108 DU -3.62426 0.292563 DUDX -20397.4 -308.006 5538.76 
+ENERGY:      26        23.8493        12.0740        24.3172         0.0000          -5229.1916       559.7103         0.0000         0.0000         0.0000          -4609.2407         0.0000     -4609.2407     -4609.2407         0.0000           7681.7599     -3271.8655     28530.9519      7681.7599     -3271.8655
+
+LINE MINIMIZER BRACKET: DX 0.000364443 1.05108e-05 DU -3.62426 0.00175144 DUDX -20397.4 -308.006 275.727 
+ENERGY:      27        23.6084        11.9898        24.3001         0.0000          -5228.8023       559.6619         0.0000         0.0000         0.0000          -4609.2421         0.0000     -4609.2421     -4609.2421         0.0000           7682.2789     -3270.5122     28530.9519      7682.2789     -3270.5122
+
+LINE MINIMIZER BRACKET: DX 0.000364443 3.41036e-06 DU -3.62426 0.000384183 DUDX -20397.4 -308.006 -119.107 
+ENERGY:      28        23.4933        11.9496        24.2919         0.0000          -5228.6152       559.6385         0.0000         0.0000         0.0000          -4609.2420         0.0000     -4609.2420     -4609.2420         0.0000           7682.5164     -3269.8741     28530.9519      7682.5164     -3269.8741
+
+LINE MINIMIZER REDUCING GRADIENT FROM 119018 TO 119.018
+ENERGY:      29         8.3616        17.3118        21.6985         0.0000          -5315.8445       575.9785         0.0000         0.0000         0.0000          -4692.4942         0.0000     -4692.4942     -4692.4942         0.0000           8012.7039     -3114.1565     28530.9519      8012.7039     -3114.1565
+
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      30        69.2159        54.9728        21.3081         0.0000          -5379.0239       602.6373         0.0000         0.0000         0.0000          -4630.8898         0.0000     -4630.8898     -4630.8898         0.0000           8288.7911     -3018.4201     28530.9519      8288.7911     -3018.4201
+
+LINE MINIMIZER BRACKET: DX 0.00130886 0.00130886 DU -83.2522 61.6043 DUDX -119018 -8314.02 100427 
+ENERGY:      31        11.0709        19.4983        21.5673         0.0000          -5323.1036       578.1099         0.0000         0.0000         0.0000          -4692.8571         0.0000     -4692.8571     -4692.8571         0.0000           8041.9788     -3110.5044     28530.9519      8041.9788     -3110.5044
+
+LINE MINIMIZER BRACKET: DX 0.000130886 0.00117798 DU -0.362955 61.9673 DUDX -8314.02 2346.72 100427 
+ENERGY:      32        10.3798        18.9470        21.5960         0.0000          -5321.4182       577.5950         0.0000         0.0000         0.0000          -4692.9003         0.0000     -4692.9003     -4692.9003         0.0000           8035.0098     -3113.4702     28530.9519      8035.0098     -3113.4702
+
+LINE MINIMIZER BRACKET: DX 0.00010089 2.99968e-05 DU -0.406145 0.0431902 DUDX -8314.02 -178.386 2346.72 
+ENERGY:      33        10.4471        19.0013        21.5931         0.0000          -5321.5874       577.6469         0.0000         0.0000         0.0000          -4692.8989         0.0000     -4692.8989     -4692.8989         0.0000           8035.7370     -3113.1448     28530.9519      8035.7370     -3113.1448
+
+LINE MINIMIZER BRACKET: DX 0.00010089 2.99968e-06 DU -0.406145 0.00139475 DUDX -8314.02 -178.386 74.1676 
+LINE MINIMIZER REDUCING GRADIENT FROM 103051 TO 103.051
+ENERGY:      34        15.7966        12.9583        20.2963         0.0000          -5371.6920       589.1874         0.0000         0.0000         0.0000          -4733.4534         0.0000     -4733.4534     -4733.4534         0.0000           8149.3749     -3144.8884     28530.9519      8149.3749     -3144.8884
+
+ENERGY:      35        91.4040        30.0039        22.0113         0.0000          -5412.4112       604.5135         0.0000         0.0000         0.0000          -4664.4784         0.0000     -4664.4784     -4664.4784         0.0000           8140.7908     -3299.9535     28530.9519      8140.7908     -3299.9535
+
+LINE MINIMIZER BRACKET: DX 0.000924553 0.000924553 DU -40.5545 68.975 DUDX -103051 15145.7 132300 
+ENERGY:      36        11.1683        12.3961        20.3324         0.0000          -5365.7416       587.4769         0.0000         0.0000         0.0000          -4734.3679         0.0000     -4734.3679     -4734.3679         0.0000           8141.4078     -3134.0736     28530.9519      8141.4078     -3134.0736
+
+LINE MINIMIZER BRACKET: DX 0.000805903 0.000118651 DU -41.469 0.914561 DUDX -103051 -118.596 15145.7 
+ENERGY:      37        11.5781        12.4346        20.3268         0.0000          -5366.3399       587.6442         0.0000         0.0000         0.0000          -4734.3562         0.0000     -4734.3562     -4734.3562         0.0000           8142.3209     -3135.0401     28530.9519      8142.3209     -3135.0401
+
+LINE MINIMIZER BRACKET: DX 0.000805903 1.18651e-05 DU -41.469 0.0117377 DUDX -103051 -118.596 1398.71 
+ENERGY:      38        11.2087        12.3998        20.3318         0.0000          -5365.8014       587.4935         0.0000         0.0000         0.0000          -4734.3676         0.0000     -4734.3676     -4734.3676         0.0000           8141.4959     -3134.1735     28530.9519      8141.4959     -3134.1735
+
+LINE MINIMIZER BRACKET: DX 0.000805903 1.18651e-06 DU -41.469 0.0003303 DUDX -103051 -118.596 33.1367 
+LINE MINIMIZER REDUCING GRADIENT FROM 59051.7 TO 59.0517
+ENERGY:      39         7.6432         8.6071        20.6208         0.0000          -5411.6215       597.6230         0.0000         0.0000         0.0000          -4777.1274         0.0000     -4777.1274     -4777.1274         0.0000           8200.1605     -3069.2510     28530.9519      8200.1605     -3069.2510
+
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      40        48.8055        34.7328        23.6486         0.0000          -5449.3942       611.9959         0.0000         0.0000         0.0000          -4730.2113         0.0000     -4730.2113     -4730.2113         0.0000           8176.3061     -3111.1084     28530.9519      8176.3061     -3111.1084
+
+LINE MINIMIZER BRACKET: DX 0.00148927 0.00148927 DU -42.7598 46.9161 DUDX -59051.7 1534.6 61339.8 
+ENERGY:      41         5.9539         7.5947        20.4516         0.0000          -5407.3653       596.4168         0.0000         0.0000         0.0000          -4776.9483         0.0000     -4776.9483     -4776.9483         0.0000           8198.0791     -3070.5890     28530.9519      8198.0791     -3070.5890
+
+LINE MINIMIZER BRACKET: DX 0.000148927 0.00148927 DU -0.179113 46.9161 DUDX -4664.43 1534.6 61339.8 
+ENERGY:      42         7.1156         8.2403        20.5691         0.0000          -5410.4143       597.2756         0.0000         0.0000         0.0000          -4777.2137         0.0000     -4777.2137     -4777.2137         0.0000           8199.5858     -3069.3913     28530.9519      8199.5858     -3069.3913
+
+LINE MINIMIZER BRACKET: DX 0.000107181 4.17463e-05 DU -0.26542 0.0863066 DUDX -4664.43 -306.44 1534.6 
+ENERGY:      43         7.1656         8.2686        20.5740         0.0000          -5410.5322       597.3096         0.0000         0.0000         0.0000          -4777.2144         0.0000     -4777.2144     -4777.2144         0.0000           8199.6458     -3069.3459     28530.9519      8199.6458     -3069.3459
+
+LINE MINIMIZER BRACKET: DX 4.17463e-06 3.75717e-05 DU -0.00070349 0.08701 DUDX -306.44 -136.732 1534.6 
+ENERGY:      44         7.2108         8.2942        20.5784         0.0000          -5410.6384       597.3403         0.0000         0.0000         0.0000          -4777.2146         0.0000     -4777.2146     -4777.2146         0.0000           8199.6973     -3069.3079     28530.9519      8199.6973     -3069.3079
+
+LINE MINIMIZER BRACKET: DX 3.75717e-06 3.38145e-05 DU -0.000175772 0.0871858 DUDX -136.732 16.0005 1534.6 
+LINE MINIMIZER REDUCING GRADIENT FROM 47750 TO 47.75
+ENERGY:      45        10.7547        10.8698        20.7526         0.0000          -5448.9160       601.7299         0.0000         0.0000         0.0000          -4804.8091         0.0000     -4804.8091     -4804.8091         0.0000           8055.3931     -3325.5208     28530.9519      8055.3931     -3325.5208
+
+ENERGY:      46        65.7260        27.2102        21.8891         0.0000          -5482.6455       608.9787         0.0000         0.0000         0.0000          -4758.8415         0.0000     -4758.8415     -4758.8415         0.0000           7830.8437     -3670.3569     28530.9519      7830.8437     -3670.3569
+
+LINE MINIMIZER BRACKET: DX 0.00134025 0.00134025 DU -27.5945 45.9676 DUDX -47750 6649.93 61553.7 
+ENERGY:      47         7.6157         9.7698        20.6815         0.0000          -5444.4562       601.0315         0.0000         0.0000         0.0000          -4805.3577         0.0000     -4805.3577     -4805.3577         0.0000           8077.3212     -3289.3999     28530.9519      8077.3212     -3289.3999
+
+LINE MINIMIZER BRACKET: DX 0.00117665 0.0001636 DU -28.1431 0.548612 DUDX -47750 -68.3661 6649.93 
+ENERGY:      48         7.8948         9.8685        20.6879         0.0000          -5444.9026       601.1001         0.0000         0.0000         0.0000          -4805.3513         0.0000     -4805.3513     -4805.3513         0.0000           8075.2413     -3292.8867     28530.9519      8075.2413     -3292.8867
+
+LINE MINIMIZER BRACKET: DX 0.00117665 1.636e-05 DU -28.1431 0.0064037 DUDX -47750 -68.3661 599.31 
+ENERGY:      49         7.6433         9.7796        20.6821         0.0000          -5444.5009       601.0382         0.0000         0.0000         0.0000          -4805.3577         0.0000     -4805.3577     -4805.3577         0.0000           8077.1080     -3289.7537     28530.9519      8077.1080     -3289.7537
+
+LDB: ============= START OF LOAD BALANCING ============== 11.3235
+LDB: Largest compute 5 load 0.022081 is 14.2% of average load 0.154984
+LDB: Average compute 0.002324 is 1.5% of average load 0.154984
+LDB: Partitioning computes with target load 0.015498
+LDB: Increased migratable compute count from 76 to 80
+LDB: Largest unpartitionable compute is 0.000755
+LDB: ============== END OF LOAD BALANCING =============== 11.3242
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 11.3255
+LINE MINIMIZER BRACKET: DX 0.00117665 1.636e-06 DU -28.1431 3.56547e-05 DUDX -47750 -68.3661 -1.59594 
+Info: Initial time: 2 CPUs 0.00520122 s/step 0.0300996 days/ns 179.984 MB memory
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      50         7.6157         9.7698        20.6815         0.0000          -5444.4562       601.0315         0.0000         0.0000         0.0000          -4805.3577         0.0000     -4805.3577     -4805.3577         0.0000           8077.3212     -3289.3999     28530.9519      8077.3212     -3289.3999
+
+LINE MINIMIZER REDUCING GRADIENT FROM 56071.5 TO 56.0715
+OPENING COORDINATE DCD FILE
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 50
+The last position output (seq=50) takes 0.036 seconds, 179.984 MB of memory in use
+ENERGY:      51        12.9187        11.1452        19.9836         0.0000          -5496.7127       608.3705         0.0000         0.0000         0.0000          -4844.2947         0.0000     -4844.2947     -4844.2947         0.0000           8117.0413     -3298.8359     28530.9519      8117.0413     -3298.8359
+
+ENERGY:      52        74.1115        33.8096        22.8479         0.0000          -5538.7303       622.1432         0.0000         0.0000         0.0000          -4785.8182         0.0000     -4785.8182     -4785.8182         0.0000           8080.5006     -3383.7718     28530.9519      8080.5006     -3383.7718
+
+LINE MINIMIZER BRACKET: DX 0.00157837 0.00157837 DU -38.9369 58.4765 DUDX -56071.5 6549.06 67675.4 
+ENERGY:      53         9.6757         9.9356        19.8990         0.0000          -5491.6352       607.2977         0.0000         0.0000         0.0000          -4844.8273         0.0000     -4844.8273     -4844.8273         0.0000           8116.7044     -3293.9873     28530.9519      8116.7044     -3293.9873
+
+LINE MINIMIZER BRACKET: DX 0.00141281 0.000165558 DU -39.4696 0.532628 DUDX -56071.5 -49.8518 6549.06 
+LINE MINIMIZER REDUCING GRADIENT FROM 57985.5 TO 57.9855
+ENERGY:      54         8.8408        10.7477        21.2908         0.0000          -5532.0826       612.2983         0.0000         0.0000         0.0000          -4878.9050         0.0000     -4878.9050     -4878.9050         0.0000           8118.6181     -3381.2453     28530.9519      8118.6181     -3381.2453
+
+ENERGY:      55        43.7800        31.8119        25.3486         0.0000          -5565.1834       621.7913         0.0000         0.0000         0.0000          -4842.4515         0.0000     -4842.4515     -4842.4515         0.0000           8072.5374     -3537.9353     28530.9519      8072.5374     -3537.9353
+
+LINE MINIMIZER BRACKET: DX 0.00120636 0.00120636 DU -34.0777 36.4535 DUDX -57985.5 1378.09 57904.3 
+ENERGY:      56         7.2815         9.6056        21.0267         0.0000          -5528.3228       611.5953         0.0000         0.0000         0.0000          -4878.8137         0.0000     -4878.8137     -4878.8137         0.0000           8120.7217     -3368.9152     28530.9519      8120.7217     -3368.9152
+
+LINE MINIMIZER BRACKET: DX 0.000120636 0.00120636 DU -0.0913248 36.4535 DUDX -4749.47 1378.09 57904.3 
+ENERGY:      57         8.2757        10.2606        21.2019         0.0000          -5530.8507       612.0648         0.0000         0.0000         0.0000          -4879.0476         0.0000     -4879.0476     -4879.0476         0.0000           8119.3528     -3376.9611     28530.9519      8119.3528     -3376.9611
+
+LINE MINIMIZER BRACKET: DX 8.17043e-05 3.89316e-05 DU -0.233914 0.142589 DUDX -4749.47 -775.368 1378.09 
+ENERGY:      58         8.3272        10.2942        21.2106         0.0000          -5530.9705       612.0878         0.0000         0.0000         0.0000          -4879.0507         0.0000     -4879.0507     -4879.0507         0.0000           8119.2831     -3377.3518     28530.9519      8119.2831     -3377.3518
+
+LINE MINIMIZER BRACKET: DX 3.89316e-06 3.50385e-05 DU -0.0030971 0.145686 DUDX -775.368 -586.281 1378.09 
+ENERGY:      59         8.3739        10.3246        21.2184         0.0000          -5531.0783       612.1085         0.0000         0.0000         0.0000          -4879.0529         0.0000     -4879.0529     -4879.0529         0.0000           8119.2203     -3377.7036     28530.9519      8119.2203     -3377.7036
+
+LDB: ============= START OF LOAD BALANCING ============== 11.4129
+LDB: ============== END OF LOAD BALANCING =============== 11.4138
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 11.4154
+LINE MINIMIZER BRACKET: DX 3.50385e-06 3.15346e-05 DU -0.00214527 0.147831 DUDX -586.281 -416.122 1378.09 
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      60         8.4161        10.3521        21.2255         0.0000          -5531.1750       612.1272         0.0000         0.0000         0.0000          -4879.0541         0.0000     -4879.0541     -4879.0541         0.0000           8119.1656     -3378.0184     28530.9519      8119.1656     -3378.0184
+
+LINE MINIMIZER BRACKET: DX 3.15346e-06 2.83812e-05 DU -0.0012801 0.149111 DUDX -416.122 -262.991 1378.09 
+ENERGY:      61         8.4543        10.3770        21.2318         0.0000          -5531.2620       612.1430         0.0000         0.0000         0.0000          -4879.0559         0.0000     -4879.0559     -4879.0559         0.0000           8119.0622     -3378.3533     28530.9519      8119.0622     -3378.3533
+
+LINE MINIMIZER BRACKET: DX 2.83812e-06 2.55431e-05 DU -0.00174119 0.150853 DUDX -262.991 -125.282 1378.09 
+ENERGY:      62         8.4889        10.3995        21.2376         0.0000          -5531.3404       612.1594         0.0000         0.0000         0.0000          -4879.0550         0.0000     -4879.0550     -4879.0550         0.0000           8119.0803     -3378.5469     28530.9519      8119.0803     -3378.5469
+
+LINE MINIMIZER BRACKET: DX 2.83812e-06 2.55431e-06 DU -0.00174119 0.000846174 DUDX -262.991 -125.282 -1.28918 
+ENERGY:      63         8.4543        10.3770        21.2318         0.0000          -5531.2620       612.1430         0.0000         0.0000         0.0000          -4879.0559         0.0000     -4879.0559     -4879.0559         0.0000           8119.0623     -3378.3533     28530.9519      8119.0623     -3378.3533
+
+LINE MINIMIZER REDUCING GRADIENT FROM 37088 TO 37.088
+ENERGY:      64        25.9131        13.3607        21.1237         0.0000          -5572.7636       618.3352         0.0000         0.0000         0.0000          -4894.0310         0.0000     -4894.0310     -4894.0310         0.0000           8116.4285     -3499.1453     28530.9519      8116.4285     -3499.1453
+
+ENERGY:      65       131.0910        33.8656        22.0371         0.0000          -5604.9794       629.7296         0.0000         0.0000         0.0000          -4788.2562         0.0000     -4788.2562     -4788.2562         0.0000           7990.1902     -3758.7293     28530.9519      7990.1902     -3758.7293
+
+LINE MINIMIZER BRACKET: DX 0.00202547 0.00202547 DU -14.9751 105.775 DUDX -37088 22336.7 81715.8 
+ENERGY:      66         9.0501        10.1847        21.0423         0.0000          -5558.1863       615.4159         0.0000         0.0000         0.0000          -4902.4933         0.0000     -4902.4933     -4902.4933         0.0000           8132.1904     -3436.9955     28530.9519      8132.1904     -3436.9955
+
+LINE MINIMIZER BRACKET: DX 0.00126459 0.000760884 DU -23.4374 8.46233 DUDX -37088 -71.6281 22336.7 
+ENERGY:      67        10.1772        10.3888        21.0439         0.0000          -5559.6988       615.6735         0.0000         0.0000         0.0000          -4902.4154         0.0000     -4902.4154     -4902.4154         0.0000           8131.3345     -3442.3761     28530.9519      8131.3345     -3442.3761
+
+LINE MINIMIZER BRACKET: DX 0.00126459 7.60884e-05 DU -23.4374 0.0778787 DUDX -37088 -71.6281 2163.16 
+ENERGY:      68         9.1572        10.2040        21.0423         0.0000          -5558.3383       615.4401         0.0000         0.0000         0.0000          -4902.4946         0.0000     -4902.4946     -4902.4946         0.0000           8132.0476     -3437.5892     28530.9519      8132.0476     -3437.5892
+
+LINE MINIMIZER BRACKET: DX 7.60884e-06 6.84796e-05 DU -0.00132909 0.0792078 DUDX -71.6281 151.667 2163.16 
+ENERGY:      69         9.1322        10.1994        21.0423         0.0000          -5558.3028       615.4344         0.0000         0.0000         0.0000          -4902.4944         0.0000     -4902.4944     -4902.4944         0.0000           8132.0774     -3437.4550     28530.9519      8132.0774     -3437.4550
+
+LINE MINIMIZER BRACKET: DX 1.76809e-06 6.84796e-05 DU -0.000231557 0.0792078 DUDX 99.7525 151.667 2163.16 
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      70         9.1572        10.2040        21.0423         0.0000          -5558.3383       615.4401         0.0000         0.0000         0.0000          -4902.4946         0.0000     -4902.4946     -4902.4946         0.0000           8132.0476     -3437.5892     28530.9519      8132.0476     -3437.5892
+
+LINE MINIMIZER REDUCING GRADIENT FROM 53254.6 TO 53.2546
+ENERGY:      71         6.5255        11.8794        20.1058         0.0000          -5591.8297       619.7653         0.0000         0.0000         0.0000          -4933.5537         0.0000     -4933.5537     -4933.5537         0.0000           8242.8643     -3423.8517     28530.9519      8242.8643     -3423.8517
+
+ENERGY:      72        32.7927        24.7552        20.7611         0.0000          -5619.5888       627.1040         0.0000         0.0000         0.0000          -4914.1757         0.0000     -4914.1757     -4914.1757         0.0000           8307.8691     -3448.0995     28530.9519      8307.8691     -3448.0995
+
+LINE MINIMIZER BRACKET: DX 0.00105392 0.00105392 DU -31.059 19.3779 DUDX -53254.6 -5650.53 42260.9 
+ENERGY:      73         8.0896        12.8370        20.0967         0.0000          -5595.3816       620.4704         0.0000         0.0000         0.0000          -4933.8879         0.0000     -4933.8879     -4933.8879         0.0000           8252.9037     -3424.6858     28530.9519      8252.9037     -3424.6858
+
+LINE MINIMIZER BRACKET: DX 0.000123875 0.00093004 DU -0.334248 19.7122 DUDX -5650.53 -46.8206 42260.9 
+LINE MINIMIZER REDUCING GRADIENT FROM 34460.1 TO 34.4601
+ENERGY:      74         9.1259        11.5020        21.6584         0.0000          -5639.4817       628.1167         0.0000         0.0000         0.0000          -4969.0787         0.0000     -4969.0787     -4969.0787         0.0000           8377.8188     -3377.9384     28530.9519      8377.8188     -3377.9384
+
+ENERGY:      75        52.4999        28.1717        28.2001         0.0000          -5672.2869       642.1734         0.0000         0.0000         0.0000          -4921.2418         0.0000     -4921.2418     -4921.2418         0.0000           8454.4641     -3380.1219     28530.9519      8454.4641     -3380.1219
+
+LINE MINIMIZER BRACKET: DX 0.00222617 0.00222617 DU -35.1908 47.8369 DUDX -34460.1 2911.81 40271.1 
+ENERGY:      76         7.0971        10.8073        21.2656         0.0000          -5635.5385       627.0668         0.0000         0.0000         0.0000          -4969.3017         0.0000     -4969.3017     -4969.3017         0.0000           8367.5415     -3380.4525     28530.9519      8367.5415     -3380.4525
+
+LINE MINIMIZER BRACKET: DX 0.00200355 0.000222617 DU -35.4138 0.223032 DUDX -34460.1 -920.937 2911.81 
+ENERGY:      77         7.5428        10.9496        21.3548         0.0000          -5636.4864       627.3115         0.0000         0.0000         0.0000          -4969.3277         0.0000     -4969.3277     -4969.3277         0.0000           8370.0376     -3379.8150     28530.9519      8370.0376     -3379.8150
+
+LINE MINIMIZER BRACKET: DX 5.3312e-05 0.000169305 DU -0.0259809 0.249013 DUDX -920.937 -22.0621 2911.81 
+LINE MINIMIZER REDUCING GRADIENT FROM 48482.5 TO 48.4825
+ENERGY:      78        27.0571        14.7024        21.9564         0.0000          -5676.9821       639.6998         0.0000         0.0000         0.0000          -4973.5665         0.0000     -4973.5665     -4973.5665         0.0000           8396.4692     -3540.2747     28530.9519      8396.4692     -3540.2747
+
+ENERGY:      79       144.2897        45.1388        23.4340         0.0000          -5705.8171       659.5814         0.0000         0.0000         0.0000          -4833.3732         0.0000     -4833.3732     -4833.3732         0.0000           8307.7631     -3825.9051     28530.9519      8307.7631     -3825.9051
+
+LINE MINIMIZER BRACKET: DX 0.00158192 0.00158192 DU -4.23879 140.193 DUDX -48482.5 43087.3 133620 
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      80         5.4092         9.6941        21.5764         0.0000          -5659.2901       632.9904         0.0000         0.0000         0.0000          -4989.6199         0.0000     -4989.6199     -4989.6199         0.0000           8399.4111     -3446.9871     28530.9519      8399.4111     -3446.9871
+
+LINE MINIMIZER BRACKET: DX 0.000837268 0.00074465 DU -20.2922 16.0534 DUDX -48482.5 -237.353 43087.3 
+ENERGY:      81         6.5801         9.9212        21.6061         0.0000          -5661.1734       633.5883         0.0000         0.0000         0.0000          -4989.4777         0.0000     -4989.4777     -4989.4777         0.0000           8400.0910     -3455.1486     28530.9519      8400.0910     -3455.1486
+
+LINE MINIMIZER BRACKET: DX 0.000837268 7.4465e-05 DU -20.2922 0.142254 DUDX -48482.5 -237.353 4077.45 
+ENERGY:      82         5.5164         9.7142        21.5793         0.0000          -5659.4795       633.0497         0.0000         0.0000         0.0000          -4989.6199         0.0000     -4989.6199     -4989.6199         0.0000           8399.5008     -3447.7793     28530.9519      8399.5008     -3447.7793
+
+LINE MINIMIZER BRACKET: DX 7.4465e-06 6.70185e-05 DU -1.58509e-05 0.14227 DUDX -237.353 194.057 4077.45 
+LINE MINIMIZER REDUCING GRADIENT FROM 35200.2 TO 35.2002
+ENERGY:      83        14.6874         9.2321        19.5012         0.0000          -5704.0477       647.7806         0.0000         0.0000         0.0000          -5012.8463         0.0000     -5012.8463     -5012.8463         0.0000           8357.4080     -3620.5577     28530.9519      8357.4080     -3620.5577
+
+ENERGY:      84        74.0911        34.9509        22.0118         0.0000          -5737.9551       670.3070         0.0000         0.0000         0.0000          -4936.5942         0.0000     -4936.5942     -4936.5942         0.0000           8258.2852     -3852.9961     28530.9519      8258.2852     -3852.9961
+
+LINE MINIMIZER BRACKET: DX 0.00203912 0.00203912 DU -23.2264 76.2521 DUDX -35200.2 12688.6 61857.8 
+ENERGY:      85         7.4702         6.7577        19.5938         0.0000          -5693.2786       643.1934         0.0000         0.0000         0.0000          -5016.2634         0.0000     -5016.2634     -5016.2634         0.0000           8374.4970     -3568.3393     28530.9519      8374.4970     -3568.3393
+
+LINE MINIMIZER BRACKET: DX 0.00150185 0.000537262 DU -26.6435 3.41709 DUDX -35200.2 -228.7 12688.6 
+ENERGY:      86         8.0336         6.9148        19.5698         0.0000          -5694.3873       643.6299         0.0000         0.0000         0.0000          -5016.2392         0.0000     -5016.2392     -5016.2392         0.0000           8373.0056     -3573.3038     28530.9519      8373.0056     -3573.3038
+
+LINE MINIMIZER BRACKET: DX 0.00150185 5.37262e-05 DU -26.6435 0.0242565 DUDX -35200.2 -228.7 1046.3 
+ENERGY:      87         7.5625         6.7829        19.5896         0.0000          -5693.4656       643.2675         0.0000         0.0000         0.0000          -5016.2632         0.0000     -5016.2632     -5016.2632         0.0000           8374.2974     -3569.1234     28530.9519      8374.2974     -3569.1234
+
+LINE MINIMIZER BRACKET: DX 0.00150185 9.03225e-06 DU -26.6435 0.000238617 DUDX -35200.2 -228.7 -14.4592 
+ENERGY:      88         7.4702         6.7577        19.5938         0.0000          -5693.2786       643.1934         0.0000         0.0000         0.0000          -5016.2634         0.0000     -5016.2634     -5016.2634         0.0000           8374.4971     -3568.3392     28530.9519      8374.4971     -3568.3392
+
+LINE MINIMIZER REDUCING GRADIENT FROM 32100.8 TO 32.1008
+ENERGY:      89        14.4889         6.2176        20.0179         0.0000          -5734.2683       659.7701         0.0000         0.0000         0.0000          -5033.7738         0.0000     -5033.7738     -5033.7738         0.0000           8496.0937     -3364.0503     28530.9519      8496.0937     -3364.0503
+
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:      90        74.5185        16.6458        24.9367         0.0000          -5767.5655       682.2379         0.0000         0.0000         0.0000          -4969.2266         0.0000     -4969.2266     -4969.2266         0.0000           8552.2223     -3248.3020     28530.9519      8552.2223     -3248.3020
+
+LINE MINIMIZER BRACKET: DX 0.00186943 0.00186943 DU -17.5104 64.5472 DUDX -32100.8 13282.5 56480.2 
+ENERGY:      91         6.7332         5.1547        19.4474         0.0000          -5722.9954       654.3178         0.0000         0.0000         0.0000          -5037.3422         0.0000     -5037.3422     -5037.3422         0.0000           8467.7130     -3422.1573     28530.9519      8467.7130     -3422.1573
+
+LINE MINIMIZER BRACKET: DX 0.00132127 0.000548159 DU -21.0788 3.56841 DUDX -32100.8 57.0776 13282.5 
+ENERGY:      92         5.5634         5.0505        19.3668         0.0000          -5720.1854       653.0781         0.0000         0.0000         0.0000          -5037.1267         0.0000     -5037.1267     -5037.1267         0.0000           8459.9272     -3435.6645     28530.9519      8459.9272     -3435.6645
+
+LINE MINIMIZER BRACKET: DX 0.000132127 0.000548159 DU -0.215561 3.56841 DUDX -3136.74 57.0776 13282.5 
+ENERGY:      93         6.6040         5.1417        19.4384         0.0000          -5722.7156       654.1914         0.0000         0.0000         0.0000          -5037.3401         0.0000     -5037.3401     -5037.3401         0.0000           8466.8986     -3423.5409     28530.9519      8466.8986     -3423.5409
+
+LINE MINIMIZER BRACKET: DX 1.32127e-05 0.000548159 DU -0.00210562 3.56841 DUDX -261.997 57.0776 13282.5 
+ENERGY:      94         6.7160         5.1530        19.4462         0.0000          -5722.9585       654.3012         0.0000         0.0000         0.0000          -5037.3421         0.0000     -5037.3421     -5037.3421         0.0000           8467.6120     -3422.3337     28530.9519      8467.6120     -3422.3337
+
+LINE MINIMIZER BRACKET: DX 1.74217e-06 0.000548159 DU -0.000133405 3.56841 DUDX 14.9046 57.0776 13282.5 
+ENERGY:      95         6.7332         5.1547        19.4474         0.0000          -5722.9953       654.3178         0.0000         0.0000         0.0000          -5037.3422         0.0000     -5037.3422     -5037.3422         0.0000           8467.7131     -3422.1575     28530.9519      8467.7131     -3422.1575
+
+LINE MINIMIZER REDUCING GRADIENT FROM 29548 TO 29.548
+ENERGY:      96        13.9359         8.9812        19.7309         0.0000          -5760.4538       670.0456         0.0000         0.0000         0.0000          -5047.7602         0.0000     -5047.7602     -5047.7602         0.0000           8572.5198     -3452.5300     28530.9519      8572.5198     -3452.5300
+
+ENERGY:      97        66.5415        30.5361        20.6882         0.0000          -5792.8304       689.7433         0.0000         0.0000         0.0000          -4985.3212         0.0000     -4985.3212     -4985.3212         0.0000           8608.7616     -3546.1453     28530.9519      8608.7616     -3546.1453
+
+LINE MINIMIZER BRACKET: DX 0.00157669 0.00157669 DU -10.418 62.4391 DUDX -29548 16445.4 62690.7 
+ENERGY:      98         6.1252         5.6054        19.5629         0.0000          -5747.6312       663.9907         0.0000         0.0000         0.0000          -5052.3470         0.0000     -5052.3470     -5052.3470         0.0000           8543.2545     -3434.0487     28530.9519      8543.2545     -3434.0487
+
+LINE MINIMIZER BRACKET: DX 0.0010143 0.000562384 DU -15.0048 4.58676 DUDX -29548 -39.3212 16445.4 
+ENERGY:      99         6.6449         5.8404        19.5763         0.0000          -5748.9398       664.5736         0.0000         0.0000         0.0000          -5052.3045         0.0000     -5052.3045     -5052.3045         0.0000           8546.5522     -3435.5432     28530.9519      8546.5522     -3435.5432
+
+LDB: ============= START OF LOAD BALANCING ============== 11.6266
+LDB: Largest compute 91 load 0.012954 is 7.8% of average load 0.165536
+LDB: Average compute 0.002459 is 1.5% of average load 0.165536
+LDB: TIME 11.6273 LOAD: AVG 0.165536 MAX 0.187406  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 None MEM: 179.984 MB
+LDB: TIME 11.6281 LOAD: AVG 0.165536 MAX 0.181807  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 TorusLB MEM: 179.984 MB
+LDB: ============== END OF LOAD BALANCING =============== 11.6288
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 11.6337
+LINE MINIMIZER BRACKET: DX 0.0010143 5.62384e-05 DU -15.0048 0.0424559 DUDX -29548 -39.3212 1604.48 
+Info: Initial time: 2 CPUs 0.00592121 s/step 0.0342663 days/ns 179.984 MB memory
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:     100         6.1252         5.6054        19.5629         0.0000          -5747.6311       663.9907         0.0000         0.0000         0.0000          -5052.3470         0.0000     -5052.3470     -5052.3470         0.0000           8543.2545      8577.3177     28530.9519      8543.2545      8577.3177
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 100
+The last position output (seq=100) takes 0.023 seconds, 179.984 MB of memory in use
+REINITIALIZING VELOCITIES AT STEP 100 TO 300 KELVIN.
+TCL: Running for 500 steps
+ENERGY:     100         6.1252         5.6054        19.5629         0.0000          -5747.6311       663.9907         0.0000         0.0000       995.6339          -4056.7131       296.0270     -5052.3470     -4058.2873       296.0270          -2892.1700     -2890.3124     28530.9519     -2892.1700     -2890.3124
+
+LDB: ============= START OF LOAD BALANCING ============== 11.8486
+LDB: Largest compute 91 load 0.014701 is 8.3% of average load 0.177850
+LDB: Average compute 0.002931 is 1.6% of average load 0.177850
+LDB: TIME 11.8494 LOAD: AVG 0.17785 MAX 0.187825  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 None MEM: 179.984 MB
+LDB: TIME 11.85 LOAD: AVG 0.17785 MAX 0.187825  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 RefineTorusLB MEM: 179.984 MB
+LDB: TIME 11.8507 LOAD: AVG 0.17785 MAX 0.183734  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 RefineTorusLB MEM: 179.984 MB
+LDB: ============== END OF LOAD BALANCING =============== 11.8516
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 11.8531
+Info: Initial time: 2 CPUs 0.00437263 s/step 0.0253046 days/ns 179.984 MB memory
+ENERGY:     150         8.0320        14.8790        21.9096         0.0000          -5734.6768       826.0625         0.0000         0.0000       831.7946          -4031.9991       247.3135     -4863.7937     -4031.9976       228.7033           -603.3412      -605.3593     26201.9945       -78.0751       -79.0908
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 150
+The last position output (seq=150) takes 0.014 seconds, 179.984 MB of memory in use
+LDB: ============= START OF LOAD BALANCING ============== 12.0446
+LDB: Largest compute 91 load 0.013852 is 8.5% of average load 0.163276
+LDB: Average compute 0.002842 is 1.7% of average load 0.163276
+LDB: TIME 12.0452 LOAD: AVG 0.163276 MAX 0.174815  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 None MEM: 180.145 MB
+LDB: TIME 12.0464 LOAD: AVG 0.163276 MAX 0.174815  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 RefineTorusLB MEM: 180.145 MB
+LDB: TIME 12.0471 LOAD: AVG 0.163276 MAX 0.168712  PROXIES: TOTAL 4 MAXPE 2 MAXPATCH 1 RefineTorusLB MEM: 180.145 MB
+LDB: ============== END OF LOAD BALANCING =============== 12.0479
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 12.0494
+Info: Benchmark time: 2 CPUs 0.00380642 s/step 0.0220279 days/ns 180.145 MB memory
+ENERGY:     200         6.1417        13.2567        24.3712         0.0000          -5833.2697       876.0251         0.0000         0.0000       888.6186          -4024.8564       264.2087     -4913.4750     -4024.0237       264.2860            242.8574       239.5306     24978.3737        71.1172        72.5001
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 200
+The last position output (seq=200) takes 0.011 seconds, 180.145 MB of memory in use
+Info: Benchmark time: 2 CPUs 0.00356455 s/step 0.0206282 days/ns 180.281 MB memory
+ENERGY:     250         5.1639        16.4778        23.2129         0.0000          -5859.5103       841.5102         0.0000         0.0000       951.9143          -4021.2312       283.0281     -4973.1455     -4019.5552       275.3647             41.3372        41.8470     24561.8459        -1.2136        -1.0715
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 250
+The last position output (seq=250) takes 0.014 seconds, 180.281 MB of memory in use
+Info: Benchmark time: 2 CPUs 0.0035985 s/step 0.0208246 days/ns 180.281 MB memory
+ENERGY:     300         6.6013        13.3982        27.5017         0.0000          -5889.6124       857.7339         0.0000         0.0000       950.9273          -4033.4499       282.7346     -4984.3772     -4030.9735       282.2454            244.8255       232.2782     23813.9498        19.3150        18.4217
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 300
+The last position output (seq=300) takes 0.013 seconds, 180.281 MB of memory in use
+Info: Benchmark time: 2 CPUs 0.00367212 s/step 0.0212507 days/ns 180.281 MB memory
+ENERGY:     350         3.9074        12.7526        26.6458         0.0000          -5873.2614       846.3506         0.0000         0.0000       932.1637          -4051.4413       277.1558     -4983.6050     -4051.2298       272.5395            291.5077       291.1222     23076.5069        -9.6918        -8.6940
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 350
+The last position output (seq=350) takes 0.037 seconds, 180.281 MB of memory in use
+Info: Benchmark time: 2 CPUs 0.00420208 s/step 0.0243176 days/ns 180.281 MB memory
+ENERGY:     400         1.5276        13.7766        23.4940         0.0000          -5853.5916       827.7787         0.0000         0.0000       950.3451          -4036.6696       282.5615     -4987.0146     -4034.1145       285.3944            126.2125       116.2436     22712.3830       -41.7052       -39.7180
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 400
+The last position output (seq=400) takes 0.014 seconds, 180.281 MB of memory in use
+Info: Benchmark time: 2 CPUs 0.00364565 s/step 0.0210975 days/ns 180.281 MB memory
+ENERGY:     450         5.7181        12.2492        25.6850         0.0000          -5862.8514       829.5371         0.0000         0.0000       947.9311          -4041.7309       281.8438     -4989.6620     -4040.3621       283.7231            222.1376       224.0459     21837.0398        86.5086        88.0293
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 450
+The last position output (seq=450) takes 0.014 seconds, 180.281 MB of memory in use
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:     500         4.8062        16.1815        26.6072         0.0000          -5891.3634       815.2633         0.0000         0.0000       982.8495          -4045.6558       292.2259     -5028.5053     -4042.8063       289.0589            215.2932       202.0742     21217.6411       -20.6637       -22.3229
+
+WRITING EXTENDED SYSTEM TO RESTART FILE AT STEP 500
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 500
+WRITING COORDINATES TO RESTART FILE AT STEP 500
+FINISHED WRITING RESTART COORDINATES
+The last position output (seq=500) takes 0.016 seconds, 180.281 MB of memory in use
+WRITING VELOCITIES TO RESTART FILE AT STEP 500
+FINISHED WRITING RESTART VELOCITIES
+The last velocity output (seq=500) takes 0.003 seconds, 180.281 MB of memory in use
+ENERGY:     550         5.7844        14.8913        22.9849         0.0000          -5843.0458       740.6685         0.0000         0.0000       998.2324          -4060.4841       296.7997     -5058.7165     -4057.5822       292.9888           -978.6079      -989.3847     20984.9277       -79.8290       -77.6239
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 550
+ENERGY:     600         7.0333        14.4348        23.4579         0.0000          -5906.6324       787.2021         0.0000         0.0000       994.3932          -4080.1111       295.6581     -5074.5043     -4079.7121       293.9784           -358.9282      -363.7729     20443.1069         6.2121         4.6925
+
+WRITING COORDINATES TO DCD FILE md.dcd AT STEP 600
+WRITING EXTENDED SYSTEM TO OUTPUT FILE AT STEP 600
+CLOSING EXTENDED SYSTEM TRAJECTORY FILE
+WRITING COORDINATES TO OUTPUT FILE AT STEP 600
+CLOSING COORDINATE DCD FILE md.dcd
+WRITING VELOCITIES TO OUTPUT FILE AT STEP 600
+The last velocity output (seq=-2) takes 0.003 seconds, 180.438 MB of memory in use
+====================================================
+
+WallClock: 13.548550  CPUTime: 12.947369  Memory: 180.437500 MB
+[Partition 0][Node 0] End of program

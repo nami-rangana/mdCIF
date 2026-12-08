@@ -1,0 +1,2429 @@
+      :-) GROMACS - gmx mdrun, 2026.0-dev-20260119-4ac0b1a023-unknown (-:
+
+Copyright 1991-2026 The GROMACS Authors.
+GROMACS is free software; you can redistribute it and/or modify it
+under the terms of the GNU Lesser General Public License
+as published by the Free Software Foundation; either version 2.1
+of the License, or (at your option) any later version.
+
+                         Current GROMACS contributors:
+       Mark Abraham           Andrey Alekseenko           Brian Andrews       
+        Paul Bauer              Cathrine Bergh              Hugh Bird         
+      Eliane Briand               Ania Brown                Yiqi Chen         
+      Mahesh Doijade            Giacomo Fiorin          Stefan Fleischmann    
+      Sergey Gorelov         Gilles Gouaillardet            Alan Gray         
+   Farzaneh Jalalypour         Petter Johansson          Carsten Kutzner      
+    Grzegorz Łazarski         Justin A. Lemkul          Magnus Lundborg      
+        Julio Maia               Pascal Merz             Vedran Miletić      
+      Dmitry Morozov           Lukas Müllender           Szilárd Páll      
+ Andrea Pasquadibisceglie     Michele Pellegrino         Nicola Piasentin     
+     Daniele Rapetti         Muhammad Umair Sadiq         Hubert Santuz       
+      Michael Shirts           Tatiana Shugaeva          Alexey Shvetsov      
+     Bálint Soproni            Philip Turner            Alessandra Villa     
+        Yang Zhang        
+
+                         Previous GROMACS contributors:
+        Emile Apol             Rossen Apostolov           James Barnett       
+      Vladimir Basov        Herman J.C. Berendsen          Par Bjelkmar       
+      Christian Blau          Viacheslav Bolnykh            Kevin Boyd        
+    Aldert van Buuren          Carlo Camilloni           Rudi van Drunen      
+      Anton Feenstra           Oliver Fleetwood            Vytas Gapsys       
+       Gaurav Garg             Gerrit Groenhof            Bert de Groot       
+      Anca Hamuraru           Vincent Hindriksen          Victor Holanda      
+     M. Eric Irrgang           Aleksei Iupinov              Joe Jordan        
+    Christoph Junghans        Prashanth Kanduri        Dimitrios Karkoulis    
+       Peter Kasson             Sebastian Kehl           Sebastian Keller     
+        Jiri Kraus               Per Larsson              Viveca Lindahl      
+      Erik Marklund           Pieter Meulenhoff           Teemu Murtola       
+       Julien Nabet              Sander Pronk             Roland Schulz       
+      Alfons Sijbers         David van der Spoel          Peter Tieleman      
+      Carsten Uphoff             Jon Vincent             Teemu Virolainen     
+    Christian Wennberg     Sebastian Wingbermühle         Maarten Wolf       
+      Artem Zhmurov       
+
+                  Coordinated by the GROMACS project leaders:
+                           Berk Hess and Erik Lindahl
+
+GROMACS:      gmx mdrun, version 2026.0-dev-20260119-4ac0b1a023-unknown
+Executable:   /apps/intel/2025.1.0/openmpi/5.0.7/gromacs/2026.0/bin/gmx
+Data prefix:  /apps/intel/2025.1.0/openmpi/5.0.7/gromacs/2026.0
+Working dir:  /blue/alberto.perezant/t.desilva/mdcif/scratch/remd_src/gromacs/trem/rep0
+Process ID:   3070070
+Command line:
+  gmx mdrun -multidir rep0 rep1 rep2 rep3 -replex 250 -ntomp 2 -s topol.tpr
+
+GROMACS version:     2026.0-dev-20260119-4ac0b1a023-unknown
+GIT SHA1 hash:       4ac0b1a023f964748ef645690f1869ccb3a06bea
+Branched from:       unknown
+Precision:           mixed
+Memory model:        64 bit
+MPI library:         MPI
+MPI version:         Open MPI v5.0.7, package: Open MPI perera@support2.ufhpc Distribution, ident: 5.0.7, repo rev: v5.0.7, Feb 14, 2025
+OpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)
+GPU support:         disabled
+SIMD instructions:   AVX2_256
+CPU FFT library:     Intel MKL version 2025.0.1 Build 20250306
+GPU FFT library:     none
+Multi-GPU FFT:       none
+RDTSCP:              enabled
+TNG support:         enabled
+Hwloc support:       disabled
+Tracing support:     disabled
+Colvars support:     enabled (version 2025-10-13)
+CP2K support:        disabled
+Torch support:       disabled
+Plumed support:      enabled
+C compiler:          /apps/mpi/intel/2025.1.0/openmpi/5.0.7/bin/mpicc IntelLLVM 2025.1.0
+C compiler flags:    -mavx2 -mfma -Wall -Wno-unused -Wunused-value -Wunused-parameter -Wpointer-arith -Wshadow-all -Wno-missing-field-initializers -O3 -DNDEBUG
+C++ compiler:        /apps/mpi/intel/2025.1.0/openmpi/5.0.7/bin/mpicxx IntelLLVM 2025.1.0
+C++ compiler flags:  -mavx2 -mfma -Wall -Wextra -Wpointer-arith -Wmissing-prototypes -Wpedantic -Wdeprecated -Wshadow-all -Wno-unused-function -Wno-reserved-identifier -Wno-missing-field-initializers -Weverything -Wno-c++98-compat -Wno-c++98-compat-pedantic -Wno-source-uses-openmp -Wno-c++17-extensions -Wno-documentation-unknown-command -Wno-covered-switch-default -Wno-switch-enum -Wno-switch-default -Wno-extra-semi-stmt -Wno-weak-vtables -Wno-shadow -Wno-padded -Wno-reserved-id-macro -Wno-double-promotion -Wno-exit-time-destructors -Wno-global-constructors -Wno-documentation -Wno-format-nonliteral -Wno-used-but-marked-unused -Wno-float-equal -Wno-conditional-uninitialized -Wno-conversion -Wno-disabled-macro-expansion -Wno-unused-macros -Wno-unsafe-buffer-usage -fno-finite-math-only -Wno-old-style-cast -Wno-cast-qual -Wno-suggest-override -Wno-suggest-destructor-override -Wno-zero-as-null-pointer-constant -Wno-cast-function-type-strict SHELL:-fiopenmp -O3 -DNDEBUG
+BLAS library:        Intel MKL version 2025.0.1 Build 20250306
+LAPACK library:      Intel MKL version 2025.0.1 Build 20250306
+
+
+Running on 2 nodes with total 8 cores, 8 processing units
+  Cores per node:            2 -  6
+  Logical processing units per node:    2 -  6
+  OS CPU Limit / recommended threads to start per node:    2 -  6
+Hardware detected on host c0712a-s3.ufhpc (the node of MPI rank 0):
+  CPU info:
+    Vendor: AMD
+    Brand:  AMD EPYC 75F3 32-Core Processor                
+    Family: 25   Model: 1   Stepping: 1
+    Features: aes amd apic avx avx2 clfsh cmov cx8 cx16 f16c fma htt lahf misalignsse mmx msr nonstop_tsc pcid pclmuldq pdpe1gb popcnt pse rdrnd rdtscp sha sse2 sse3 sse4a sse4.1 sse4.2 ssse3
+  Hardware topology: Basic
+    Packages, cores, and logical processors:
+    [indices refer to OS logical processors]
+      Package  1: [  41] [  61]
+    CPU limit set by OS: -1   Recommended max number of threads: 2
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+M. J. Abraham, T. Murtola, R. Schulz, S. Páll, J. C. Smith, B. Hess, E.
+Lindahl
+GROMACS: High performance molecular simulations through multi-level
+parallelism from laptops to supercomputers
+SoftwareX (2015)
+https://doi.org/10.1016/j.softx.2015.06.001
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Páll, M. J. Abraham, C. Kutzner, B. Hess, E. Lindahl
+Tackling Exascale Software Challenges in Molecular Dynamics Simulations with
+GROMACS
+In S. Markidis & E. Laure (Eds.), Solving Software Challenges for Exascale (2015)
+https://doi.org/10.1007/978-3-319-15976-8_1
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Pronk, S. Páll, R. Schulz, P. Larsson, P. Bjelkmar, R. Apostolov, M. R.
+Shirts, J. C. Smith, P. M. Kasson, D. van der Spoel, B. Hess, E. Lindahl
+GROMACS 4.5: a high-throughput and highly parallel open source molecular
+simulation toolkit
+Bioinformatics (2013)
+https://doi.org/10.1093/bioinformatics/btt055
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+B. Hess, C. Kutzner, D. van der Spoel, E. Lindahl
+GROMACS 4: Algorithms for highly efficient, load-balanced, and scalable
+molecular simulation
+J. Chem. Theory Comput. (2008)
+https://doi.org/10.1021/ct700301q
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+D. van der Spoel, E. Lindahl, B. Hess, G. Groenhof, A. E. Mark, H. J. C.
+Berendsen
+GROMACS: Fast, Flexible and Free
+J. Comp. Chem. (2005)
+https://doi.org/10.1002/jcc.20291
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+E. Lindahl, B. Hess, D. van der Spoel
+GROMACS 3.0: A package for molecular simulation and trajectory analysis
+J. Mol. Mod. (2001)
+https://doi.org/10.1007/s008940100045
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+H. J. C. Berendsen, D. van der Spoel and R. van Drunen
+GROMACS: A message-passing parallel molecular dynamics implementation
+Comp. Phys. Comm. (1995)
+https://doi.org/10.1016/0010-4655(95)00042-E
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE CITE THE DOI FOR THIS VERSION OF GROMACS ++++
+https://doi.org/10.5281/zenodo.18299929
+-------- -------- --- Thank You --- -------- --------
+
+Input Parameters:
+   integrator                     = md
+   tinit                          = 0
+   dt                             = 0.002
+   nsteps                         = 25000
+   init-step                      = 0
+   simulation-part                = 1
+   mts                            = false
+   mass-repartition-factor        = 1
+   comm-mode                      = Linear
+   nstcomm                        = 100
+   bd-fric                        = 0
+   ld-seed                        = -11567626
+   emtol                          = 10
+   emstep                         = 0.01
+   niter                          = 20
+   fcstep                         = 0
+   nstcgsteep                     = 1000
+   nbfgscorr                      = 10
+   rtpi                           = 0.05
+   nstxout                        = 0
+   nstvout                        = 0
+   nstfout                        = 0
+   nstlog                         = 250
+   nstcalcenergy                  = 50
+   nstenergy                      = 50
+   nstxout-compressed             = 250
+   compressed-x-precision         = 1000
+   cutoff-scheme                  = Verlet
+   nstlist                        = 10
+   pbc                            = xyz
+   periodic-molecules             = false
+   verlet-buffer-tolerance        = 0.005
+   verlet-buffer-pressure-tolerance = 0.5
+   rlist                          = 1
+   coulombtype                    = PME
+   coulomb-modifier               = Potential-shift
+   rcoulomb-switch                = 0
+   rcoulomb                       = 1
+   epsilon-r                      = 1
+   epsilon-rf                     = inf
+   vdw-type                       = Cut-off
+   vdw-modifier                   = Potential-shift
+   rvdw-switch                    = 0
+   rvdw                           = 1
+   DispCorr                       = No
+   table-extension                = 1
+   fourierspacing                 = 0.12
+   fourier-nx                     = 28
+   fourier-ny                     = 28
+   fourier-nz                     = 28
+   pme-order                      = 4
+   ewald-rtol                     = 1e-05
+   ewald-rtol-lj                  = 0.001
+   lj-pme-comb-rule               = Geometric
+   ewald-geometry                 = 3d
+   epsilon-surface                = 0
+   ensemble-temperature-setting   = constant
+   ensemble-temperature           = 300
+   tcoupl                         = V-rescale
+   nsttcouple                     = 10
+   nh-chain-length                = 0
+   print-nose-hoover-chain-variables = false
+   pcoupl                         = No
+   refcoord-scaling               = No
+   posres-com: not available
+   posres-comB: not available
+   QMMM                           = false
+qm-opts:
+   ngQM                           = 0
+   constraint-algorithm           = Lincs
+   continuation                   = false
+   Shake-SOR                      = false
+   shake-tol                      = 0.0001
+   lincs-order                    = 4
+   lincs-iter                     = 1
+   lincs-warnangle                = 30
+   nwall                          = 0
+   wall-type                      = 9-3
+   wall-r-linpot                  = -1
+   wall-atomtype[0]               = -1
+   wall-atomtype[1]               = -1
+   wall-density[0]                = 0
+   wall-density[1]                = 0
+   wall-ewald-zfac                = 3
+   pull                           = false
+   awh                            = false
+   rotation                       = false
+   interactiveMD                  = false
+   disre                          = No
+   disre-weighting                = Conservative
+   disre-mixed                    = false
+   dr-fc                          = 1000
+   dr-tau                         = 0
+   nstdisreout                    = 100
+   orire-fc                       = 0
+   orire-tau                      = 0
+   nstorireout                    = 100
+   free-energy                    = no
+   cos-acceleration               = 0
+   deform (3x3):
+      deform[    0]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+      deform[    1]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+      deform[    2]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+   simulated-tempering            = false
+   swapcoords                     = no
+   userint1                       = 0
+   userint2                       = 0
+   userint3                       = 0
+   userint4                       = 0
+   userreal1                      = 0
+   userreal2                      = 0
+   userreal3                      = 0
+   userreal4                      = 0
+   applied-forces:
+     electric-field:
+       x:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+       y:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+       z:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+     density-guided-simulation:
+       active                     = false
+       group                      = protein
+       similarity-measure         = inner-product
+       atom-spreading-weight      = unity
+       force-constant             = 1e+09
+       gaussian-transform-spreading-width = 0.2
+       gaussian-transform-spreading-range-in-multiples-of-width = 4
+       reference-density-filename = reference.mrc
+       nst                        = 1
+       normalize-densities        = true
+       adaptive-force-scaling     = false
+       adaptive-force-scaling-time-constant = 4
+       shift-vector               = 
+       transformation-matrix      = 
+     qmmm-cp2k:
+       active                     = false
+       qmgroup                    = System
+       qmmethod                   = PBE
+       qmfilenames                = 
+       qmcharge                   = 0
+       qmmultiplicity             = 1
+     colvars:
+       active                     = false
+       configfile                 = 
+       seed                       = -1
+     nnpot:
+       active                     = false
+       modelfile                  = model.pt
+       input-group                = System
+       link-type                  = H
+       link-distance              = 0.1
+       pair-cutoff                = 0
+       embedding                  = mechanical
+       nnp-charge                 = 0
+       model-input1               = 
+       model-input2               = 
+       model-input3               = 
+       model-input4               = 
+       model-input5               = 
+       model-input6               = 
+       model-input7               = 
+       model-input8               = 
+       model-input9               = 
+   fast-multipole-method:
+     fmm:
+       backend                    = inactive
+       exafmm-order               = 6
+       exafmm-direct-range        = 2
+       exafmm-direct-provider     = GROMACS
+       exafmm-tree-type           = uniform
+       exafmm-tree-depth          = 0
+       exafmm-max-particles-per-cell = 0
+       fmsolvr-order              = 8
+       fmsolvr-direct-range       = 1
+       fmsolvr-direct-provider    = FMM
+       fmsolvr-dipole-compensation = true
+       fmsolvr-tree-depth         = 3
+       fmsolvr-sparse             = false
+grpopts:
+   nrdf:        6304
+   ref-t:         300
+   tau-t:         0.1
+annealing:          No
+annealing-npoints:           0
+   acc:	           0           0           0
+   nfreeze:           N           N           N
+   energygrp-flags[  0]: 0
+
+Changing nstlist from 10 to 50, rlist from 1 to 1.11
+
+
+Initializing Domain Decomposition on 1 ranks
+Dynamic load balancing: auto
+Using update groups, nr 1054, average size 3.0 atoms, max. radius 0.104 nm
+Minimum cell size due to atom displacement: 0.377 nm
+Initial maximum distances in bonded interactions:
+    two-body bonded interactions: 0.389 nm, LJ-14, atoms 9 19
+  multi-body bonded interactions: 0.389 nm, Proper Dih., atoms 9 19
+Minimum cell size due to bonded interactions: 0.428 nm
+Using 0 separate PME ranks because: there are too few total ranks for efficient splitting
+Optimizing the DD grid for 1 cells with a minimum initial size of 0.428 nm
+The maximum allowed number of cells is: X 7 Y 7 Z 7
+Domain decomposition grid 1 x 1 x 1, separate PME ranks 0
+PME domain decomposition: 1 x 1 x 1
+
+The initial number of communication pulses is:
+The initial domain decomposition cell size is:
+
+The maximum allowed distance for atom groups involved in interactions is:
+                 non-bonded interactions           1.318 nm
+            two-body bonded interactions  (-rdd)   1.318 nm
+          multi-body bonded interactions  (-rdd)   1.318 nm
+
+When dynamic load balancing gets turned on, these settings will change to:
+The maximum number of communication pulses is:
+The minimum size for domain decomposition cells is 1.318 nm
+The requested allowed shrink of DD cells (option -dds) is: 0.80
+The allowed shrink of domain decomposition cells is:
+The maximum allowed distance for atom groups involved in interactions is:
+                 non-bonded interactions           1.318 nm
+            two-body bonded interactions  (-rdd)   1.318 nm
+          multi-body bonded interactions  (-rdd)   1.318 nm
+
+Local state does not use filler particles
+
+This is simulation 0 out of 4 running as a composite GROMACS
+multi-simulation job. Setup for this simulation:
+
+Using 1 MPI process
+
+Non-default thread affinity set, disabling internal thread affinity
+
+Using 2 OpenMP threads 
+
+System total charge: -0.000
+Will do PME sum in reciprocal space for electrostatic interactions.
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+U. Essmann, L. Perera, M. L. Berkowitz, T. Darden, H. Lee, L. G. Pedersen 
+A smooth particle mesh Ewald method
+J. Chem. Phys. (1995)
+https://doi.org/10.1063/1.470117
+-------- -------- --- Thank You --- -------- --------
+
+Using a Gaussian width (1/beta) of 0.320163 nm for Ewald
+Potential shift: LJ r^-12: -1.000e+00 r^-6: -1.000e+00, Ewald -1.000e-05
+Initialized non-bonded Coulomb Ewald tables, spacing: 9.33e-04 size: 1073
+
+Generated table with 1055 data points for 1-4 COUL.
+Tabscale = 500 points/nm
+Generated table with 1055 data points for 1-4 LJ6.
+Tabscale = 500 points/nm
+Generated table with 1055 data points for 1-4 LJ12.
+Tabscale = 500 points/nm
+
+
+Using SIMD4xM 4x8 nonbonded short-range kernels
+
+Using a dual 4x8 pair-list setup updated with dynamic pruning:
+  outer list: updated every 50 steps, buffer 0.110 nm, rlist 1.110 nm
+  inner list: updated every 10 steps, buffer 0.000 nm, rlist 1.000 nm
+At tolerance 0.005 kJ/mol/ps per atom, equivalent classical 1x1 list would be:
+  outer list: updated every 50 steps, buffer 0.236 nm, rlist 1.236 nm
+  inner list: updated every 10 steps, buffer 0.035 nm, rlist 1.035 nm
+
+The average pressure is off by at most 0.35 bar due to missing LJ interactions
+
+Using Lorentz-Berthelot Lennard-Jones combination rule
+Removing pbc first time
+
+Linking all bonded interactions to atoms
+
+
+Initializing LINear Constraint Solver
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+B. Hess, H. Bekker, H. J. C. Berendsen, J. G. E. M. Fraaije
+LINCS: A Linear Constraint Solver for molecular simulations
+J. Comp. Chem. (1997)
+https://doi.org/10.1002/(sici)1096-987x(199709)18:12<1463::aid-jcc4>3.0.co;2-h
+-------- -------- --- Thank You --- -------- --------
+
+The number of constraints is 20
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Miyamoto, P. A. Kollman
+SETTLE: An Analytical Version of the SHAKE and RATTLE Algorithms for Rigid
+Water Models
+J. Comp. Chem. (1992)
+https://doi.org/10.1002/jcc.540130805
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+G. Bussi, D. Donadio, M. Parrinello
+Canonical sampling through velocity rescaling
+J. Chem. Phys. (2007)
+https://doi.org/10.1063/1.2408420
+-------- -------- --- Thank You --- -------- --------
+
+There are: 3144 Atoms
+
+Atom distribution over 1 domains: av 3144 stddev 0 min 3144 max 3144
+
+Initializing Replica Exchange
+Repl  There are 4 replicas:
+Multi-checking the number of atoms ... OK
+Multi-checking the integrator ... OK
+Multi-checking init_step+nsteps ... OK
+Multi-checking first exchange step: init_step/-replex ... OK
+Multi-checking the temperature coupling ... OK
+Multi-checking the number of temperature coupling groups ... OK
+Multi-checking the pressure coupling ... OK
+Multi-checking free energy ... OK
+Multi-checking number of lambda states ... OK
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+Y. Sugita, Y. Okamoto
+Replica-exchange molecular dynamics method for protein folding
+Chem. Phys. Lett. (1999)
+https://doi.org/10.1016/S0009-2614(99)01123-9
+-------- -------- --- Thank You --- -------- --------
+
+
+Replica exchange in temperature
+ 300.0 310.0 320.0 330.0
+
+Replica exchange interval: 250
+
+Replica random seed: 2080112125
+Replica exchange information below: ex and x = exchange, pr = probability
+
+Constraining the starting coordinates (step 0)
+
+Constraining the coordinates at t0-dt (step 0)
+Center of mass motion removal mode is Linear
+We have the following groups for center of mass motion removal:
+  0:  rest
+RMS relative constraint deviation after constraining: 2.20e-06
+Initial temperature: 298.706 K
+
+Started mdrun on rank 0 Sat Nov 28 21:41:05 2026
+
+           Step           Time
+              0        0.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.75341e+01    8.42598e+01    9.13141e+01    3.94440e+00    2.19504e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.48972e+02    6.29358e+03   -4.84915e+04    2.65771e+02   -4.09541e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.91255e+03   -3.30416e+04   -3.30416e+04    3.01923e+02   -4.54390e+02
+   Constr. rmsd
+    2.22523e-06
+
+           Step           Time
+            250        0.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.10981e+01    7.71528e+01    8.71342e+01    3.58941e+00    3.21670e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.69421e+02    6.30745e+03   -4.84811e+04    2.56310e+02   -4.09168e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.86571e+03   -3.30511e+04   -3.30376e+04    3.00136e+02   -3.96121e+02
+   Constr. rmsd
+    1.21326e-06
+
+Replica exchange at step 250 time 0.50000
+Repl 0 <-> 1  dE_term =  6.905e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+            500        1.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.96641e+01    5.71121e+01    9.48988e+01    6.81212e+00    3.51530e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.51284e+02    6.34589e+03   -4.90100e+04    3.00082e+02   -4.13991e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.15206e+03   -3.32470e+04   -3.30400e+04    3.11062e+02   -2.11122e+02
+   Constr. rmsd
+    1.12746e-06
+
+Replica exchange at step 500 time 1.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+            750        1.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.36822e+01    6.49179e+01    8.53882e+01    7.59339e+00    2.84929e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.66163e+02    6.27263e+03   -4.82961e+04    2.57066e+02   -4.08001e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.01965e+03   -3.27805e+04   -3.30407e+04    3.06010e+02   -6.22367e+01
+   Constr. rmsd
+    2.32512e-06
+
+Replica exchange at step 750 time 1.50000
+Repl 0 <-> 1  dE_term =  4.487e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .09
+
+           Step           Time
+           1000        2.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.12316e+01    7.72710e+01    8.70879e+01    1.58254e+00    2.39119e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.55027e+02    6.04304e+03   -4.83547e+04    2.87731e+02   -4.10578e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.78940e+03   -3.32684e+04   -3.30358e+04    2.97224e+02   -7.83577e+02
+   Constr. rmsd
+    1.71625e-06
+
+Replica exchange at step 1000 time 2.00000
+Repl ex  0    1    2    3
+Repl pr        .02     
+
+           Step           Time
+           1250        2.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.30766e+01    5.39108e+01    8.25364e+01    2.18107e+00    2.42213e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.46870e+02    6.24221e+03   -4.82175e+04    2.57846e+02   -4.07647e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.64526e+03   -3.31194e+04   -3.30369e+04    2.91724e+02   -2.73836e+02
+   Constr. rmsd
+    1.26177e-06
+
+Replica exchange at step 1250 time 2.50000
+Repl 0 <-> 1  dE_term =  5.474e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+           1500        3.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.72811e+01    7.38759e+01    9.99959e+01    3.75034e+00    2.94726e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.28903e+02    6.03592e+03   -4.83879e+04    2.69551e+02   -4.11191e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.05200e+03   -3.30671e+04   -3.30402e+04    3.07244e+02   -7.21956e+02
+   Constr. rmsd
+    3.10347e-06
+
+Replica exchange at step 1500 time 3.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           1750        3.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.85646e+01    5.74204e+01    9.61739e+01    5.69125e+00    2.30047e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.77165e+02    6.55658e+03   -4.86464e+04    2.91075e+02   -4.08107e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.13701e+03   -3.26737e+04   -3.30396e+04    3.10488e+02    1.86835e+02
+   Constr. rmsd
+    2.14194e-06
+
+Replica exchange at step 1750 time 3.50000
+Repl 0 <-> 1  dE_term =  8.982e-01 (kT)
+Repl ex  0 x  1    2 x  3
+Repl pr   .41       .75
+
+Atom distribution over 1 domains: av 3144 stddev 0 min 3144 max 3144
+           Step           Time
+           2000        4.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.09286e+01    5.96533e+01    9.76697e+01    4.77786e+00    2.49465e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.66534e+02    6.37054e+03   -4.81554e+04    2.76698e+02   -4.05236e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.89319e+03   -3.26304e+04   -3.30829e+04    3.01184e+02    1.40002e+02
+   Constr. rmsd
+    2.55716e-06
+
+Replica exchange at step 2000 time 4.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           2250        4.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.74978e+01    5.99524e+01    9.23135e+01    6.92147e+00    2.73676e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.59807e+02    6.18172e+03   -4.82887e+04    2.83096e+02   -4.08400e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.80496e+03   -3.30351e+04   -3.30820e+04    2.97817e+02   -4.00973e+02
+   Constr. rmsd
+    2.40448e-06
+
+Replica exchange at step 2250 time 4.50000
+Repl 0 <-> 1  dE_term =  6.172e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+           2500        5.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.40013e+01    7.58182e+01    9.44488e+01    5.71411e+00    2.20495e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.59274e+02    6.36989e+03   -4.88263e+04    2.56173e+02   -4.12189e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.91255e+03   -3.33064e+04   -3.30823e+04    3.01923e+02   -4.01846e+02
+   Constr. rmsd
+    1.81648e-06
+
+Replica exchange at step 2500 time 5.00000
+Repl ex  0    1    2    3
+Repl pr        .03     
+
+           Step           Time
+           2750        5.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.29945e+01    7.43793e+01    8.21476e+01    3.08400e+00    3.30664e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.73900e+02    6.34737e+03   -4.86227e+04    2.76915e+02   -4.09889e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.68634e+03   -3.33025e+04   -3.30788e+04    2.93291e+02   -1.93088e+02
+   Constr. rmsd
+    2.25259e-06
+
+Replica exchange at step 2750 time 5.50000
+Repl 0 <-> 1  dE_term =  6.599e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .01
+
+           Step           Time
+           3000        6.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.11372e+01    1.01716e+02    8.31299e+01    2.14719e+00    2.52981e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.50375e+02    6.68232e+03   -4.89575e+04    2.71185e+02   -4.10202e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.82628e+03   -3.31940e+04   -3.30752e+04    2.98631e+02    4.88411e+02
+   Constr. rmsd
+    2.10932e-06
+
+Replica exchange at step 3000 time 6.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           3250        6.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.08236e+01    5.47732e+01    8.95738e+01    5.53466e+00    3.39553e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.77331e+02    6.42621e+03   -4.87925e+04    2.69414e+02   -4.11149e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.77328e+03   -3.33417e+04   -3.30835e+04    2.96609e+02   -1.11878e+02
+   Constr. rmsd
+    2.40005e-06
+
+Replica exchange at step 3250 time 6.50000
+Repl 0 <-> 1  dE_term =  1.018e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .01
+
+           Step           Time
+           3500        7.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.59906e+01    7.38026e+01    1.02163e+02    3.13573e+00    2.89842e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.51574e+02    6.42625e+03   -4.91001e+04    2.50204e+02   -4.14279e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.76836e+03   -3.36596e+04   -3.30807e+04    2.96421e+02   -5.42019e+02
+   Constr. rmsd
+    2.02161e-06
+
+Replica exchange at step 3500 time 7.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           3750        7.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.96277e+01    6.74511e+01    8.96880e+01    9.35843e+00    2.57734e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.75344e+02    6.50196e+03   -4.87235e+04    2.80124e+02   -4.09542e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.91338e+03   -3.30408e+04   -3.30792e+04    3.01954e+02    9.87103e+01
+   Constr. rmsd
+    5.24601e-06
+
+Replica exchange at step 3750 time 7.50000
+Repl 0 <-> 1  dE_term =  5.052e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .02
+
+           Step           Time
+           4000        8.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.36138e+01    6.23870e+01    9.73385e+01    3.45317e+00    2.95210e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.84343e+02    6.73685e+03   -4.91779e+04    2.83665e+02   -4.11567e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.65246e+03   -3.35042e+04   -3.30790e+04    2.91999e+02    2.17740e+02
+   Constr. rmsd
+    2.61021e-06
+
+Replica exchange at step 4000 time 8.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           4250        8.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.99256e+01    8.74261e+01    9.23474e+01    1.93307e+00    2.23901e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.75569e+02    6.34148e+03   -4.87122e+04    2.98944e+02   -4.10621e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.95577e+03   -3.31064e+04   -3.30806e+04    3.03572e+02   -3.30683e+02
+   Constr. rmsd
+    1.70977e-06
+
+Replica exchange at step 4250 time 8.50000
+Repl 0 <-> 1  dE_term =  4.785e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .09
+
+           Step           Time
+           4500        9.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.27061e+01    7.50653e+01    1.01774e+02    5.31363e+00    2.56905e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.66627e+02    6.53176e+03   -4.86906e+04    2.59064e+02   -4.08926e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.86737e+03   -3.30252e+04   -3.30800e+04    3.00199e+02    1.99349e+02
+   Constr. rmsd
+    1.86134e-06
+
+Replica exchange at step 4500 time 9.00000
+Repl ex  0    1    2    3
+Repl pr        .02     
+
+           Step           Time
+           4750        9.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.96857e+01    8.17835e+01    9.13969e+01    3.85002e+00    3.38172e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.85866e+02    6.74164e+03   -4.93249e+04    2.82095e+02   -4.12848e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.85418e+03   -3.34306e+04   -3.30802e+04    2.99695e+02    2.35818e+02
+   Constr. rmsd
+    3.75269e-06
+
+Replica exchange at step 4750 time 9.50000
+Repl 0 <-> 1  dE_term =  1.067e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .02
+
+           Step           Time
+           5000       10.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.63494e+01    5.73493e+01    9.11478e+01    4.51173e+00    2.71049e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.71989e+02    6.26740e+03   -4.89150e+04    2.40994e+02   -4.14382e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.66809e+03   -3.37701e+04   -3.30807e+04    2.92595e+02   -5.33667e+02
+   Constr. rmsd
+    3.95877e-06
+
+Replica exchange at step 5000 time 10.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           5250       10.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.28416e+01    8.06323e+01    1.01332e+02    1.76915e+01    2.80352e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.71022e+02    6.51550e+03   -4.87306e+04    2.72245e+02   -4.09213e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.63998e+03   -3.32813e+04   -3.30781e+04    2.91522e+02    1.38530e+02
+   Constr. rmsd
+    1.52897e-06
+
+Replica exchange at step 5250 time 10.50000
+Repl 0 <-> 1  dE_term =  2.707e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .07       .02
+
+           Step           Time
+           5500       11.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.90932e+01    6.29951e+01    9.15620e+01    1.12668e+01    2.33424e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.77776e+02    6.53468e+03   -4.90127e+04    2.60652e+02   -4.12313e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.77413e+03   -3.34572e+04   -3.30796e+04    2.96641e+02   -2.20244e+02
+   Constr. rmsd
+    1.38331e-06
+
+Replica exchange at step 5500 time 11.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           5750       11.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.90123e+01    5.66896e+01    8.88507e+01    4.87270e+00    2.17498e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.62058e+02    6.21576e+03   -4.85794e+04    2.43607e+02   -4.11668e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.87259e+03   -3.32942e+04   -3.30825e+04    3.00398e+02   -5.63418e+02
+   Constr. rmsd
+    2.21531e-06
+
+Replica exchange at step 5750 time 11.50000
+Repl 0 <-> 1  dE_term =  8.933e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+           6000       12.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.16190e+01    7.10688e+01    9.50611e+01    5.71064e+00    2.53481e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.69864e+02    5.82463e+03   -4.81248e+04    2.81914e+02   -4.10396e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.76482e+03   -3.32747e+04   -3.30804e+04    2.96286e+02   -1.11081e+03
+   Constr. rmsd
+    1.84117e-06
+
+Replica exchange at step 6000 time 12.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           6250       12.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.34674e+01    8.16982e+01    8.31863e+01    7.10409e+00    3.07809e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.64808e+02    6.30017e+03   -4.83962e+04    2.86143e+02   -4.08289e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.81017e+03   -3.30187e+04   -3.30763e+04    2.98016e+02   -9.79004e+01
+   Constr. rmsd
+    2.15877e-06
+
+Replica exchange at step 6250 time 12.50000
+Repl 0 <-> 1  dE_term =  1.849e+00 (kT)
+Repl ex  0    1    2 x  3
+Repl pr   .16       1.0
+
+           Step           Time
+           6500       13.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.09839e+01    6.23717e+01    8.54004e+01    4.13881e+00    2.66450e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.68119e+02    6.60377e+03   -4.88306e+04    2.87189e+02   -4.09620e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.66008e+03   -3.33019e+04   -3.30747e+04    2.92289e+02    1.13744e+02
+   Constr. rmsd
+    1.54334e-06
+
+Replica exchange at step 6500 time 13.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           6750       13.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.76346e+01    5.56669e+01    7.88980e+01    1.34570e+00    3.79975e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.83320e+02    6.68880e+03   -4.87968e+04    2.49279e+02   -4.08839e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.65407e+03   -3.32298e+04   -3.30759e+04    2.92060e+02    5.55449e+02
+   Constr. rmsd
+    2.23465e-06
+
+Replica exchange at step 6750 time 13.50000
+Repl 0 <-> 1  dE_term =  2.130e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .12       .03
+
+           Step           Time
+           7000       14.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.12946e+01    7.61868e+01    9.45687e+01    5.28793e+00    2.13236e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.63146e+02    6.57973e+03   -4.89235e+04    2.63535e+02   -4.10984e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.10077e+03   -3.29976e+04   -3.30740e+04    3.09105e+02    9.65351e+01
+   Constr. rmsd
+    1.36041e-06
+
+Replica exchange at step 7000 time 14.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           7250       14.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.26345e+01    8.18944e+01    9.04656e+01    3.67604e+00    1.95030e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.62296e+02    6.44410e+03   -4.89393e+04    2.75620e+02   -4.12391e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.72432e+03   -3.35148e+04   -3.30718e+04    2.94741e+02   -2.60909e+02
+   Constr. rmsd
+    2.02680e-06
+
+Replica exchange at step 7250 time 14.50000
+Repl 0 <-> 1  dE_term =  1.273e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .01
+
+           Step           Time
+           7500       15.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.64964e+01    5.24495e+01    8.77188e+01    1.04848e+00    2.82281e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.62440e+02    6.41029e+03   -4.90501e+04    2.57822e+02   -4.14236e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.68162e+03   -3.37420e+04   -3.30773e+04    2.93111e+02   -3.78899e+02
+   Constr. rmsd
+    1.81213e-06
+
+Replica exchange at step 7500 time 15.00000
+Repl ex  0    1    2    3
+Repl pr        .07     
+
+           Step           Time
+           7750       15.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.41740e+01    5.63203e+01    1.02544e+02    4.21923e+00    2.25455e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.51461e+02    6.38411e+03   -4.89064e+04    2.63531e+02   -4.12875e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.84808e+03   -3.34394e+04   -3.30751e+04    2.99463e+02   -2.54197e+02
+   Constr. rmsd
+    3.51849e-06
+
+Replica exchange at step 7750 time 15.50000
+Repl 0 <-> 1  dE_term =  1.632e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .04
+
+           Step           Time
+           8000       16.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.19356e+01    7.33072e+01    8.44940e+01    4.83000e+00    2.29704e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.43192e+02    6.21652e+03   -4.85284e+04    2.77617e+02   -4.10835e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.92185e+03   -3.31616e+04   -3.30732e+04    3.02278e+02   -4.87028e+02
+   Constr. rmsd
+    2.15872e-06
+
+Replica exchange at step 8000 time 16.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           8250       16.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.63142e+01    4.85833e+01    8.07510e+01    4.37420e+00    2.85196e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.78931e+02    6.23603e+03   -4.83979e+04    2.84312e+02   -4.09200e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.50836e+03   -3.34117e+04   -3.30728e+04    2.86500e+02   -3.71753e+02
+   Constr. rmsd
+    2.21344e-06
+
+Replica exchange at step 8250 time 16.50000
+Repl 0 <-> 1  dE_term =  9.658e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+           8500       17.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.49422e+01    8.07058e+01    8.76875e+01    4.87961e+00    2.75135e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.59854e+02    6.45632e+03   -4.88145e+04    2.80193e+02   -4.11024e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.62151e+03   -3.34809e+04   -3.30749e+04    2.90817e+02   -1.55585e+02
+   Constr. rmsd
+    2.61252e-06
+
+Replica exchange at step 8500 time 17.00000
+Repl ex  0    1    2    3
+Repl pr        .03     
+
+           Step           Time
+           8750       17.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.04482e+01    7.82586e+01    8.91259e+01    2.63475e+00    3.40397e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.84666e+02    6.26444e+03   -4.87395e+04    2.53346e+02   -4.12025e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.67322e+03   -3.35293e+04   -3.30710e+04    2.92791e+02   -5.16304e+02
+   Constr. rmsd
+    3.04165e-06
+
+Replica exchange at step 8750 time 17.50000
+Repl 0 <-> 1  dE_term =  4.673e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .02
+
+           Step           Time
+           9000       18.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.38448e+01    5.23105e+01    9.30077e+01    3.51591e+00    2.59398e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.81779e+02    6.24233e+03   -4.83414e+04    2.95169e+02   -4.08235e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.69398e+03   -3.31295e+04   -3.30718e+04    2.93583e+02   -4.22298e+02
+   Constr. rmsd
+    2.15988e-06
+
+Replica exchange at step 9000 time 18.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+           9250       18.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.24703e+01    7.56735e+01    9.94280e+01    5.40579e+00    2.98643e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.86474e+02    6.72258e+03   -4.92870e+04    2.58370e+02   -4.12967e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.82126e+03   -3.34755e+04   -3.30713e+04    2.98440e+02    2.08451e+02
+   Constr. rmsd
+    2.95342e-06
+
+Replica exchange at step 9250 time 18.50000
+Repl 0 <-> 1  dE_term =  1.176e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+           9500       19.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.73726e+01    7.17748e+01    9.14190e+01    4.20199e+00    2.85639e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.74276e+02    6.55346e+03   -4.87497e+04    2.67446e+02   -4.09312e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.98053e+03   -3.29507e+04   -3.30741e+04    3.04517e+02    2.38668e+02
+   Constr. rmsd
+    1.99367e-06
+
+Replica exchange at step 9500 time 19.00000
+Repl ex  0    1    2    3
+Repl pr        .17     
+
+           Step           Time
+           9750       19.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.24293e+01    7.47599e+01    9.59448e+01    2.67720e+00    2.95010e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.63513e+02    6.53871e+03   -4.91295e+04    2.28219e+02   -4.13738e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.86522e+03   -3.35086e+04   -3.30732e+04    3.00117e+02   -9.81199e+01
+   Constr. rmsd
+    3.24673e-06
+
+Replica exchange at step 9750 time 19.50000
+Repl 0 <-> 1  dE_term =  1.745e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .13
+
+           Step           Time
+          10000       20.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.22575e+01    6.20394e+01    8.80242e+01    4.84740e+00    2.89652e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.60522e+02    6.72947e+03   -4.91993e+04    2.80446e+02   -4.12127e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.72071e+03   -3.34920e+04   -3.30714e+04    2.94603e+02    7.64233e+01
+   Constr. rmsd
+    2.61760e-06
+
+Replica exchange at step 10000 time 20.00000
+Repl ex  0    1 x  2    3
+Repl pr        1.0     
+
+           Step           Time
+          10250       20.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.72550e+01    6.47128e+01    9.13319e+01    4.01907e+00    3.24072e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.69842e+02    6.37955e+03   -4.87322e+04    2.76599e+02   -4.10965e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.90269e+03   -3.31938e+04   -3.30722e+04    3.01547e+02   -2.12937e+02
+   Constr. rmsd
+    3.78018e-06
+
+Replica exchange at step 10250 time 20.50000
+Repl 0 <-> 1  dE_term =  6.432e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .22
+
+           Step           Time
+          10500       21.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.68748e+01    1.04721e+02    9.24266e+01    8.98438e+00    3.01293e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.66937e+02    6.58240e+03   -4.87628e+04    2.57919e+02   -4.08925e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.77425e+03   -3.31182e+04   -3.30706e+04    2.96646e+02    3.10865e+02
+   Constr. rmsd
+    3.18174e-06
+
+Replica exchange at step 10500 time 21.00000
+Repl ex  0    1    2    3
+Repl pr        .03     
+
+           Step           Time
+          10750       21.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.17113e+01    9.13240e+01    1.02498e+02    6.03700e+00    3.03710e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.89288e+02    6.17788e+03   -4.83605e+04    2.65954e+02   -4.08654e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.77718e+03   -3.30882e+04   -3.30665e+04    2.96758e+02   -5.47757e+02
+   Constr. rmsd
+    6.61068e-06
+
+Replica exchange at step 10750 time 21.50000
+Repl 0 <-> 1  dE_term =  5.004e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .49
+
+           Step           Time
+          11000       22.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.33130e+01    8.00896e+01    9.06048e+01    2.94584e+00    2.63310e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.64818e+02    6.15243e+03   -4.85809e+04    2.83699e+02   -4.11567e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.84106e+03   -3.33156e+04   -3.30685e+04    2.99195e+02   -7.72834e+02
+   Constr. rmsd
+    3.68238e-06
+
+Replica exchange at step 11000 time 22.00000
+Repl ex  0    1    2    3
+Repl pr        .01     
+
+           Step           Time
+          11250       22.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.48872e+01    1.29772e+02    8.04429e+01    4.43274e+00    2.70615e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.62712e+02    6.31599e+03   -4.86714e+04    2.58903e+02   -4.10772e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.90894e+03   -3.31683e+04   -3.30650e+04    3.01785e+02   -3.51644e+02
+   Constr. rmsd
+    2.52127e-06
+
+Replica exchange at step 11250 time 22.50000
+Repl 0 <-> 1  dE_term =  8.611e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .22
+
+           Step           Time
+          11500       23.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.08246e+01    5.13486e+01    9.38039e+01    3.96152e+00    2.58775e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.45040e+02    6.32038e+03   -4.85022e+04    2.86647e+02   -4.09344e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.84949e+03   -3.30849e+04   -3.30701e+04    2.99517e+02   -2.60443e+02
+   Constr. rmsd
+    8.68470e-06
+
+Replica exchange at step 11500 time 23.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          11750       23.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.49196e+01    7.47038e+01    8.77410e+01    3.95541e+00    2.88205e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.89186e+02    6.52375e+03   -4.84721e+04    2.73771e+02   -4.06653e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.10684e+03   -3.25585e+04   -3.30696e+04    3.09336e+02    3.11700e+02
+   Constr. rmsd
+    4.39559e-06
+
+Replica exchange at step 11750 time 23.50000
+Repl 0 <-> 1  dE_term =  1.657e-01 (kT)
+Repl ex  0 x  1    2    3
+Repl pr   .85       .00
+
+Atom distribution over 1 domains: av 3144 stddev 0 min 3144 max 3144
+           Step           Time
+          12000       24.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.55406e+01    4.25060e+01    9.46730e+01    8.41911e+00    3.02244e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.63779e+02    6.66620e+03   -4.85786e+04    2.70320e+02   -4.06769e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.89509e+03   -3.27818e+04   -3.30574e+04    3.01257e+02    4.28863e+02
+   Constr. rmsd
+    3.22040e-06
+
+Replica exchange at step 12000 time 24.00000
+Repl ex  0    1    2    3
+Repl pr        .12     
+
+           Step           Time
+          12250       24.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.94599e+01    7.58133e+01    9.55086e+01    4.95511e+00    2.14917e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.58027e+02    6.35625e+03   -4.85020e+04    2.76065e+02   -4.08944e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.93746e+03   -3.29569e+04   -3.30534e+04    3.02873e+02   -1.54831e+02
+   Constr. rmsd
+    2.60853e-06
+
+Replica exchange at step 12250 time 24.50000
+Repl 0 <-> 1  dE_term =  3.741e+00 (kT)
+Repl ex  0    1    2 x  3
+Repl pr   .02       1.0
+
+           Step           Time
+          12500       25.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.46423e+01    6.14089e+01    9.68613e+01    6.49512e+00    2.48426e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.59785e+02    6.26831e+03   -4.83041e+04    2.60956e+02   -4.08108e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.92874e+03   -3.28821e+04   -3.30555e+04    3.02541e+02   -1.58214e+02
+   Constr. rmsd
+    1.76509e-06
+
+Replica exchange at step 12500 time 25.00000
+Repl ex  0    1    2    3
+Repl pr        .46     
+
+           Step           Time
+          12750       25.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.61098e+01    6.48337e+01    8.74224e+01    5.62236e+00    2.02159e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.61613e+02    5.95170e+03   -4.78271e+04    2.62247e+02   -4.06374e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.08134e+03   -3.25560e+04   -3.30516e+04    3.08363e+02   -6.82712e+02
+   Constr. rmsd
+    4.66854e-06
+
+Replica exchange at step 12750 time 25.50000
+Repl 0 <-> 1  dE_term = -2.253e+00 (kT)
+Repl ex  0 x  1    2    3
+Repl pr   1.0       .05
+
+Atom distribution over 1 domains: av 3144 stddev 0 min 3144 max 3144
+           Step           Time
+          13000       26.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.46199e+01    6.89064e+01    9.59899e+01    5.05773e+00    1.99748e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.55302e+02    6.47654e+03   -4.87089e+04    2.59451e+02   -4.09930e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.82543e+03   -3.31676e+04   -3.30631e+04    2.98599e+02   -1.85306e+02
+   Constr. rmsd
+    3.71248e-06
+
+Replica exchange at step 13000 time 26.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          13250       26.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.47105e+01    6.69185e+01    8.73484e+01    4.54245e+00    3.01602e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.82963e+02    6.46108e+03   -4.87242e+04    2.75631e+02   -4.09908e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.81017e+03   -3.31807e+04   -3.30629e+04    2.98016e+02    2.34944e+02
+   Constr. rmsd
+    3.64528e-06
+
+Replica exchange at step 13250 time 26.50000
+Repl 0 <-> 1  dE_term =  1.050e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .05
+
+           Step           Time
+          13500       27.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.11161e+01    6.74238e+01    8.21224e+01    6.09565e+00    3.37990e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.80042e+02    6.48943e+03   -4.89727e+04    2.76439e+02   -4.12163e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.64913e+03   -3.35671e+04   -3.30604e+04    2.91871e+02   -1.19731e+02
+   Constr. rmsd
+    2.69940e-06
+
+Replica exchange at step 13500 time 27.00000
+Repl ex  0    1 x  2    3
+Repl pr        1.0     
+
+           Step           Time
+          13750       27.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.47455e+01    5.39578e+01    9.51181e+01    1.01195e+01    3.08474e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.81270e+02    6.59550e+03   -4.92831e+04    2.66678e+02   -4.14249e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.85068e+03   -3.35742e+04   -3.30638e+04    2.99562e+02    2.66532e+01
+   Constr. rmsd
+    5.92918e-06
+
+Replica exchange at step 13750 time 27.50000
+Repl 0 <-> 1  dE_term =  1.313e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+          14000       28.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.00527e+01    9.28124e+01    7.95396e+01    2.31894e+00    3.66285e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.78016e+02    6.02853e+03   -4.85630e+04    2.77744e+02   -4.12573e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.72450e+03   -3.35328e+04   -3.30590e+04    2.94747e+02   -1.02133e+03
+   Constr. rmsd
+    3.57992e-06
+
+Replica exchange at step 14000 time 28.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          14250       28.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.61836e+01    6.56010e+01    9.27601e+01    5.06123e+00    2.97740e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.52463e+02    6.51539e+03   -4.90854e+04    2.91082e+02   -4.13171e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.91394e+03   -3.34031e+04   -3.30615e+04    3.01976e+02   -3.22971e+01
+   Constr. rmsd
+    9.84436e-06
+
+Replica exchange at step 14250 time 28.50000
+Repl 0 <-> 1  dE_term =  8.633e+00 (kT)
+Repl ex  0    1    2 x  3
+Repl pr   .00       1.0
+
+           Step           Time
+          14500       29.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.33662e+01    8.52082e+01    9.89668e+01    4.63256e+00    3.06759e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.66326e+02    6.50259e+03   -4.87672e+04    2.86620e+02   -4.09688e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.98852e+03   -3.29803e+04   -3.30552e+04    3.04822e+02    7.04505e+01
+   Constr. rmsd
+    2.76972e-06
+
+Replica exchange at step 14500 time 29.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          14750       29.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.08804e+01    6.89739e+01    8.93227e+01    5.92299e+00    2.51975e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.62095e+02    5.74162e+03   -4.78400e+04    2.63259e+02   -4.08627e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.68117e+03   -3.31815e+04   -3.30587e+04    2.93094e+02   -1.20058e+03
+   Constr. rmsd
+    5.30076e-06
+
+Replica exchange at step 14750 time 29.50000
+Repl 0 <-> 1  dE_term =  5.085e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .01
+
+           Step           Time
+          15000       30.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.20276e+01    1.14667e+02    8.45558e+01    7.30075e+00    2.63162e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.53877e+02    6.31781e+03   -4.87434e+04    2.62010e+02   -4.11649e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.76203e+03   -3.34029e+04   -3.30574e+04    2.96179e+02   -2.93932e+02
+   Constr. rmsd
+    1.03307e-06
+
+Replica exchange at step 15000 time 30.00000
+Repl ex  0    1    2    3
+Repl pr        .04     
+
+           Step           Time
+          15250       30.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.48200e+01    5.08783e+01    9.18734e+01    1.30201e+01    2.85885e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.94564e+02    6.20802e+03   -4.85015e+04    2.98557e+02   -4.10012e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.60710e+03   -3.33941e+04   -3.30630e+04    2.90268e+02   -4.05860e+02
+   Constr. rmsd
+    4.78522e-06
+
+Replica exchange at step 15250 time 30.50000
+Repl 0 <-> 1  dE_term =  5.338e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+          15500       31.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.67860e+01    6.71116e+01    8.96396e+01    5.59692e+00    3.66565e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.88745e+02    6.27332e+03   -4.84020e+04    2.60741e+02   -4.08434e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.56063e+03   -3.32827e+04   -3.30598e+04    2.88495e+02   -4.81430e+02
+   Constr. rmsd
+    1.64728e-06
+
+Replica exchange at step 15500 time 31.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          15750       31.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.50003e+01    5.80605e+01    1.02643e+02    1.13446e+01    2.27977e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.81327e+02    6.23067e+03   -4.85364e+04    2.75062e+02   -4.10194e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.75293e+03   -3.32665e+04   -3.30610e+04    2.95832e+02   -4.87608e+02
+   Constr. rmsd
+    4.73575e-06
+
+Replica exchange at step 15750 time 31.50000
+Repl 0 <-> 1  dE_term =  6.413e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .05
+
+           Step           Time
+          16000       32.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.85402e+01    7.58321e+01    1.01173e+02    5.24599e+00    2.43672e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.51366e+02    6.65796e+03   -4.88993e+04    2.82069e+02   -4.09727e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.72234e+03   -3.32504e+04   -3.30567e+04    2.94665e+02    3.14995e+02
+   Constr. rmsd
+    1.90425e-06
+
+Replica exchange at step 16000 time 32.00000
+Repl ex  0    1    2    3
+Repl pr        .65     
+
+           Step           Time
+          16250       32.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.61595e+01    6.99014e+01    1.00312e+02    3.07196e+00    3.19166e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.74226e+02    6.43915e+03   -4.91623e+04    2.91172e+02   -4.14164e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.15890e+03   -3.32575e+04   -3.30614e+04    3.11323e+02   -1.68602e+02
+   Constr. rmsd
+    1.19968e-06
+
+Replica exchange at step 16250 time 32.50000
+Repl 0 <-> 1  dE_term =  1.466e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .01
+
+           Step           Time
+          16500       33.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.03074e+01    5.90122e+01    9.33170e+01    1.07338e+01    2.94298e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.81684e+02    6.07787e+03   -4.86471e+04    2.42089e+02   -4.13126e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.76580e+03   -3.35468e+04   -3.30586e+04    2.96323e+02   -8.99886e+02
+   Constr. rmsd
+    3.57765e-06
+
+Replica exchange at step 16500 time 33.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          16750       33.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.62072e+01    6.91374e+01    9.34032e+01    8.37841e+00    2.40171e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.59262e+02    6.42028e+03   -4.84150e+04    2.63219e+02   -4.07511e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.56417e+03   -3.31869e+04   -3.30567e+04    2.88630e+02    1.03493e+02
+   Constr. rmsd
+    1.29896e-06
+
+Replica exchange at step 16750 time 33.50000
+Repl 0 <-> 1  dE_term =  4.892e-01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .61       .09
+
+           Step           Time
+          17000       34.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.31490e+01    5.99358e+01    9.59301e+01    6.23658e+00    2.51268e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.96596e+02    6.78847e+03   -4.93416e+04    3.03107e+02   -4.12430e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.06592e+03   -3.31771e+04   -3.30606e+04    3.07775e+02    6.07873e+02
+   Constr. rmsd
+    2.08199e-06
+
+Replica exchange at step 17000 time 34.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          17250       34.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.22354e+01    6.70481e+01    9.71630e+01    1.04626e+01    2.29400e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.71225e+02    6.11354e+03   -4.84950e+04    2.60996e+02   -4.11294e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.80525e+03   -3.33242e+04   -3.30565e+04    2.97829e+02   -7.90808e+02
+   Constr. rmsd
+    1.85966e-06
+
+Replica exchange at step 17250 time 34.50000
+Repl 0 <-> 1  dE_term =  7.961e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .21
+
+           Step           Time
+          17500       35.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.54993e+01    5.40076e+01    9.99640e+01    3.65654e+00    2.66229e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.77267e+02    6.47189e+03   -4.89520e+04    2.76628e+02   -4.12165e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.83954e+03   -3.33769e+04   -3.30541e+04    2.99137e+02   -1.63170e+02
+   Constr. rmsd
+    3.44454e-06
+
+Replica exchange at step 17500 time 35.00000
+Repl ex  0    1    2    3
+Repl pr        .07     
+
+           Step           Time
+          17750       35.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.30351e+01    6.39070e+01    9.87069e+01    1.86488e+00    3.78711e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.69060e+02    6.54261e+03   -4.90267e+04    2.55300e+02   -4.12244e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.80529e+03   -3.34191e+04   -3.30536e+04    2.97830e+02   -8.17206e+01
+   Constr. rmsd
+    3.10891e-06
+
+Replica exchange at step 17750 time 35.50000
+Repl 0 <-> 1  dE_term =  1.141e+01 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .02
+
+           Step           Time
+          18000       36.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.25549e+01    5.87378e+01    9.40734e+01    3.00868e+00    3.18128e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.85230e+02    6.50032e+03   -4.86453e+04    2.63554e+02   -4.08860e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.91555e+03   -3.29705e+04   -3.30556e+04    3.02037e+02    1.90968e+01
+   Constr. rmsd
+    2.54955e-06
+
+Replica exchange at step 18000 time 36.00000
+Repl ex  0    1    2    3
+Repl pr        .01     
+
+           Step           Time
+          18250       36.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.40345e+01    8.03818e+01    9.13613e+01    7.26134e+00    2.81147e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.75676e+02    6.06019e+03   -4.82171e+04    2.80621e+02   -4.08694e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.15464e+03   -3.27148e+04   -3.30581e+04    3.11161e+02   -4.47287e+02
+   Constr. rmsd
+    2.80697e-06
+
+Replica exchange at step 18250 time 36.50000
+Repl 0 <-> 1  dE_term =  2.730e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .07       .00
+
+           Step           Time
+          18500       37.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.44486e+01    5.37358e+01    9.11534e+01    5.08477e+00    3.24730e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.92783e+02    6.29951e+03   -4.85254e+04    2.77435e+02   -4.09388e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.71383e+03   -3.32250e+04   -3.30546e+04    2.94340e+02   -2.76094e+02
+   Constr. rmsd
+    1.40023e-06
+
+Replica exchange at step 18500 time 37.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          18750       37.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.11716e+01    6.31662e+01    9.52953e+01    3.07951e+00    1.94918e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.60555e+02    6.14805e+03   -4.85603e+04    2.78244e+02   -4.11612e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.69013e+03   -3.34711e+04   -3.30548e+04    2.93436e+02   -7.32892e+02
+   Constr. rmsd
+    3.77726e-06
+
+Replica exchange at step 18750 time 37.50000
+Repl 0 <-> 1  dE_term =  8.562e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+          19000       38.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.74219e+01    5.63811e+01    9.06096e+01    4.47074e+00    2.16682e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.55245e+02    6.43017e+03   -4.87194e+04    2.80686e+02   -4.10427e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.89083e+03   -3.31519e+04   -3.30527e+04    3.01094e+02   -1.51083e+02
+   Constr. rmsd
+    1.23354e-06
+
+Replica exchange at step 19000 time 38.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          19250       38.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.54187e+01    3.19606e+01    9.04994e+01    3.93906e+00    2.55913e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.90302e+02    6.56909e+03   -4.87961e+04    2.71730e+02   -4.09876e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.81164e+03   -3.31760e+04   -3.30512e+04    2.98072e+02    2.21988e+02
+   Constr. rmsd
+    1.67950e-06
+
+Replica exchange at step 19250 time 38.50000
+Repl 0 <-> 1  dE_term =  2.162e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .12       .10
+
+           Step           Time
+          19500       39.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.06170e+01    6.13848e+01    9.34249e+01    2.61788e+00    2.89589e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.52573e+02    6.66802e+03   -4.89302e+04    2.71272e+02   -4.10113e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.78677e+03   -3.32245e+04   -3.30464e+04    2.97123e+02    3.99891e+02
+   Constr. rmsd
+    1.23927e-06
+
+Replica exchange at step 19500 time 39.00000
+Repl ex  0    1    2    3
+Repl pr        .01     
+
+           Step           Time
+          19750       39.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.55793e+01    5.06210e+01    9.70180e+01    9.56046e+00    2.25363e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.60898e+02    6.35815e+03   -4.89291e+04    2.49705e+02   -4.13550e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.00723e+03   -3.33478e+04   -3.30523e+04    3.05536e+02   -5.07098e+02
+   Constr. rmsd
+    3.21830e-06
+
+Replica exchange at step 19750 time 39.50000
+Repl 0 <-> 1  dE_term =  8.859e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .04
+
+           Step           Time
+          20000       40.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.03560e+01    6.43817e+01    1.05986e+02    6.11450e+00    2.17130e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.65623e+02    6.51795e+03   -4.90749e+04    2.54318e+02   -4.13284e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.77854e+03   -3.35499e+04   -3.30516e+04    2.96810e+02   -1.73479e+02
+   Constr. rmsd
+    1.36339e-06
+
+Replica exchange at step 20000 time 40.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          20250       40.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.81107e+01    5.90124e+01    9.51249e+01    6.10409e+00    2.45336e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.67635e+02    6.27060e+03   -4.86221e+04    2.64230e+02   -4.11167e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.03824e+03   -3.30785e+04   -3.30501e+04    3.06719e+02   -3.47405e+02
+   Constr. rmsd
+    1.77313e-06
+
+Replica exchange at step 20250 time 40.50000
+Repl 0 <-> 1  dE_term =  9.422e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+          20500       41.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.35551e+01    5.48537e+01    1.03004e+02    6.88553e+00    2.80156e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.79021e+02    6.15699e+03   -4.86249e+04    2.70053e+02   -4.12025e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.81459e+03   -3.33879e+04   -3.30517e+04    2.98185e+02   -7.51729e+02
+   Constr. rmsd
+    1.50375e-06
+
+Replica exchange at step 20500 time 41.00000
+Repl ex  0    1    2    3
+Repl pr        .02     
+
+           Step           Time
+          20750       41.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.34729e+01    6.11852e+01    1.01045e+02    4.15302e+00    2.61173e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.82273e+02    6.24785e+03   -4.87424e+04    2.82391e+02   -4.12239e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.93822e+03   -3.32857e+04   -3.30535e+04    3.02902e+02   -4.38032e+02
+   Constr. rmsd
+    1.26706e-06
+
+Replica exchange at step 20750 time 41.50000
+Repl 0 <-> 1  dE_term =  8.819e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+          21000       42.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.22496e+01    5.19728e+01    9.91206e+01    3.60728e+00    3.24907e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.75290e+02    6.58542e+03   -4.87835e+04    2.86097e+02   -4.09173e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.85125e+03   -3.30660e+04   -3.30510e+04    2.99584e+02    1.58144e+02
+   Constr. rmsd
+    1.80288e-06
+
+Replica exchange at step 21000 time 42.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          21250       42.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.12100e+01    5.42333e+01    1.13779e+02    3.13045e+00    1.89403e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.51026e+02    6.36696e+03   -4.86965e+04    2.83212e+02   -4.10840e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.94743e+03   -3.31365e+04   -3.30510e+04    3.03254e+02   -3.55227e+02
+   Constr. rmsd
+    2.02050e-06
+
+Replica exchange at step 21250 time 42.50000
+Repl 0 <-> 1  dE_term =  6.797e+00 (kT)
+Repl ex  0    1    2 x  3
+Repl pr   .00       .21
+
+           Step           Time
+          21500       43.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.23722e+01    5.08440e+01    1.08417e+02    7.37882e+00    2.32645e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.81634e+02    6.74017e+03   -4.89995e+04    2.93130e+02   -4.09723e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.95404e+03   -3.30183e+04   -3.30494e+04    3.03506e+02    4.01204e+02
+   Constr. rmsd
+    2.51130e-06
+
+Replica exchange at step 21500 time 43.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          21750       43.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.64720e+01    6.61559e+01    1.00427e+02    2.94638e+00    2.60600e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.41159e+02    6.25723e+03   -4.78338e+04    2.80911e+02   -4.03325e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.79595e+03   -3.25365e+04   -3.30492e+04    2.97474e+02    3.91690e+01
+   Constr. rmsd
+    1.82919e-06
+
+Replica exchange at step 21750 time 43.50000
+Repl 0 <-> 1  dE_term = -2.314e+00 (kT)
+Repl ex  0 x  1    2    3
+Repl pr   1.0       .00
+
+Atom distribution over 1 domains: av 3144 stddev 0 min 3144 max 3144
+           Step           Time
+          22000       44.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.23102e+01    6.62243e+01    8.62640e+01    1.14780e+00    3.22086e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.52000e+02    6.46550e+03   -4.89633e+04    2.43618e+02   -4.12740e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.93787e+03   -3.33362e+04   -3.30559e+04    3.02889e+02    1.22759e+01
+   Constr. rmsd
+    2.58617e-06
+
+Replica exchange at step 22000 time 44.00000
+Repl ex  0    1    2    3
+Repl pr        .01     
+
+           Step           Time
+          22250       44.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.06075e+01    7.17493e+01    8.77784e+01    1.90489e+00    3.03638e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.79447e+02    6.63260e+03   -4.88608e+04    2.83745e+02   -4.09326e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.64773e+03   -3.32848e+04   -3.30499e+04    2.91818e+02    1.02284e+02
+   Constr. rmsd
+    2.43930e-06
+
+Replica exchange at step 22250 time 44.50000
+Repl 0 <-> 1  dE_term =  4.238e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .01       .00
+
+           Step           Time
+          22500       45.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.24850e+01    6.06945e+01    9.66479e+01    7.27035e+00    2.19755e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.41537e+02    6.46457e+03   -4.87101e+04    2.79165e+02   -4.09958e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.99344e+03   -3.30024e+04   -3.30520e+04    3.05010e+02   -1.25690e+01
+   Constr. rmsd
+    1.62922e-06
+
+Replica exchange at step 22500 time 45.00000
+Repl ex  0    1    2    3
+Repl pr        .05     
+
+           Step           Time
+          22750       45.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.58152e+01    7.60264e+01    8.86883e+01    6.93848e+00    3.24757e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.41284e+02    6.58832e+03   -4.88574e+04    2.70010e+02   -4.10178e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.73233e+03   -3.32855e+04   -3.30508e+04    2.95046e+02    2.24165e+02
+   Constr. rmsd
+    3.23838e-06
+
+Replica exchange at step 22750 time 45.50000
+Repl 0 <-> 1  dE_term =  8.985e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .52
+
+           Step           Time
+          23000       46.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.48907e+01    7.55535e+01    9.74795e+01    8.78741e+00    1.88173e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.62208e+02    6.46137e+03   -4.81882e+04    2.72463e+02   -4.04566e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.93493e+03   -3.25217e+04   -3.30506e+04    3.02777e+02    3.10975e+02
+   Constr. rmsd
+    2.85067e-06
+
+Replica exchange at step 23000 time 46.00000
+Repl ex  0    1    2    3
+Repl pr        .00     
+
+           Step           Time
+          23250       46.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.46165e+01    6.80251e+01    9.07001e+01    4.69264e+00    2.76589e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.78319e+02    6.46965e+03   -4.84768e+04    2.56196e+02   -4.07669e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.78227e+03   -3.29847e+04   -3.30514e+04    2.96952e+02    2.15954e+02
+   Constr. rmsd
+    1.27150e-06
+
+Replica exchange at step 23250 time 46.50000
+Repl 0 <-> 1  dE_term =  3.706e+00 (kT)
+Repl ex  0    1    2 x  3
+Repl pr   .02       1.0
+
+           Step           Time
+          23500       47.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.70866e+01    6.62049e+01    9.28254e+01    5.87258e+00    2.65130e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.76270e+02    6.43640e+03   -4.87399e+04    2.63784e+02   -4.10549e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.72873e+03   -3.33262e+04   -3.30479e+04    2.94909e+02   -9.24546e+01
+   Constr. rmsd
+    2.60133e-06
+
+Replica exchange at step 23500 time 47.00000
+Repl ex  0    1    2    3
+Repl pr        .02     
+
+           Step           Time
+          23750       47.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.39125e+01    7.61236e+01    1.03762e+02    3.92274e+00    2.60848e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.47966e+02    6.21648e+03   -4.85181e+04    2.78440e+02   -4.10514e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.77549e+03   -3.32760e+04   -3.30501e+04    2.96693e+02   -4.44827e+02
+   Constr. rmsd
+    3.04886e-06
+
+Replica exchange at step 23750 time 47.50000
+Repl 0 <-> 1  dE_term =  6.523e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .00
+
+           Step           Time
+          24000       48.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    3.12474e+01    7.64076e+01    9.27699e+01    2.78664e+00    2.08414e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.59499e+02    6.31699e+03   -4.86262e+04    2.69146e+02   -4.10565e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.76869e+03   -3.32878e+04   -3.30470e+04    2.96434e+02   -6.31339e+02
+   Constr. rmsd
+    2.71584e-06
+
+Replica exchange at step 24000 time 48.00000
+Repl ex  0    1    2    3
+Repl pr        .18     
+
+           Step           Time
+          24250       48.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.39684e+01    5.83823e+01    9.82706e+01    2.50278e+00    3.59755e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.43986e+02    6.39701e+03   -4.84133e+04    2.90757e+02   -4.07624e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    8.11166e+03   -3.26507e+04   -3.30516e+04    3.09521e+02    1.31731e+02
+   Constr. rmsd
+    3.91605e-06
+
+Replica exchange at step 24250 time 48.50000
+Repl 0 <-> 1  dE_term =  3.208e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .04       .00
+
+           Step           Time
+          24500       49.00000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.12734e+01    5.12838e+01    9.13061e+01    6.37213e+00    2.37887e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.58449e+02    6.12962e+03   -4.86458e+04    2.82886e+02   -4.12809e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.87438e+03   -3.34065e+04   -3.30507e+04    3.00467e+02   -7.78881e+02
+   Constr. rmsd
+    2.44330e-06
+
+Replica exchange at step 24500 time 49.00000
+Repl ex  0    1    2    3
+Repl pr        .06     
+
+           Step           Time
+          24750       49.50000
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    4.11772e+01    6.19152e+01    9.40064e+01    4.66238e+00    2.35401e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.65483e+02    6.43464e+03   -4.88890e+04    2.95050e+02   -4.11685e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.82397e+03   -3.33445e+04   -3.30495e+04    2.98543e+02   -3.79191e+02
+   Constr. rmsd
+    1.83823e-06
+
+Replica exchange at step 24750 time 49.50000
+Repl 0 <-> 1  dE_term =  9.583e+00 (kT)
+Repl ex  0    1    2    3
+Repl pr   .00       .05
+
+           Step           Time
+          25000       50.00000
+
+Writing checkpoint, step 25000 at Sat Nov 28 21:41:37 2026
+
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    1.06968e+01    5.72680e+01    1.05556e+02    3.82409e+00    2.45142e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.86869e+02    6.51733e+03   -4.90850e+04    2.67568e+02   -4.13113e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.73667e+03   -3.35747e+04   -3.30500e+04    2.95212e+02   -1.89840e+02
+   Constr. rmsd
+    1.49687e-06
+
+
+Cannot report drift of the conserved energy quantity because simulations share state
+
+
+	<======  ###############  ==>
+	<====  A V E R A G E S  ====>
+	<==  ###############  ======>
+
+	Statistics over 25001 steps using 501 frames
+
+   Energies (kJ/mol)
+           Bond          Angle    Proper Dih. Per. Imp. Dih.          LJ-14
+    2.51793e+01    6.64056e+01    9.38371e+01    5.30533e+00    2.71556e+01
+     Coulomb-14        LJ (SR)   Coulomb (SR)   Coul. recip.      Potential
+    7.68876e+02    6.40045e+03   -4.87124e+04    2.73004e+02   -4.10522e+04
+    Kinetic En.   Total Energy  Conserved En.    Temperature Pressure (bar)
+    7.83825e+03   -3.32140e+04   -3.30623e+04    2.99088e+02   -1.69728e+02
+   Constr. rmsd
+    0.00000e+00
+
+   Total Virial (kJ/mol)
+    2.78688e+03   -1.04764e+01   -3.51079e+01
+   -1.04914e+01    2.77209e+03    2.77451e+00
+   -3.50115e+01    2.86426e+00    2.77774e+03
+
+   Pressure (bar)
+   -1.81996e+02    1.55440e+01    2.49725e+01
+    1.55592e+01   -1.60417e+02   -3.91823e+00
+    2.48741e+01   -4.00991e+00   -1.66771e+02
+
+
+       P P   -   P M E   L O A D   B A L A N C I N G
+
+ PP/PME load balancing changed the cut-off and PME settings:
+           particle-particle                    PME
+            rcoulomb  rlist            grid      spacing   1/beta
+   initial  1.000 nm  1.000 nm      28  28  28   0.114 nm  0.320 nm
+   final    1.000 nm  1.000 nm      28  28  28   0.114 nm  0.320 nm
+ cost-ratio           1.00             1.00
+ (note that these numbers concern only part of the total PP and PME load)
+
+
+Replica exchange statistics
+Repl  99 attempts, 50 odd, 49 even
+Repl  average probabilities:
+Repl     0    1    2    3
+Repl      .09  .08  .15
+Repl  number of exchanges:
+Repl     0    1    2    3
+Repl        4    2    6
+Repl  average number of exchanges:
+Repl     0    1    2    3
+Repl      .08  .04  .12
+
+
+Repl                Empirical Transition Matrix
+Repl       1       2       3       4
+Repl  0.9596  0.0404  0.0000  0.0000  0
+Repl  0.0404  0.9394  0.0202  0.0000  1
+Repl  0.0000  0.0202  0.9192  0.0606  2
+Repl  0.0000  0.0000  0.0606  0.9394  3
+
+	M E G A - F L O P S   A C C O U N T I N G
+
+ NB=Group-cutoff nonbonded kernels    NxN=N-by-N cluster Verlet kernels
+ RF=Reaction-Field  VdW=Van der Waals  QSTab=quadratic-spline table
+ W3=SPC/TIP3p  W4=TIP4p (single or pairs)
+ V&F=Potential and force  V=Potential only  F=Force only
+
+ Computing:                               M-Number         M-Flops  % Flops
+-----------------------------------------------------------------------------
+ Pair Search distance check             638.804354        5749.239     0.2
+ NxN Ewald Elec. + LJ [F]             22320.241664     1473135.950    47.8
+ NxN Ewald Elec. + LJ [V&F]             456.419152       48836.849     1.6
+ NxN Ewald Elec. [F]                  21510.015296     1312110.933    42.6
+ NxN Ewald Elec. [V&F]                  439.873840       36949.403     1.2
+ 1,4 nonbonded interactions               2.050082         184.507     0.0
+ Calc Weights                           235.809432        8489.140     0.3
+ Spread Q Bspline                      5030.601216       10061.202     0.3
+ Gather F Bspline                      5030.601216       30183.607     1.0
+ 3D-FFT                               15830.283186      126642.265     4.1
+ Solve PME                              294.011760       18816.753     0.6
+ Reset In Box                             1.587720           4.763     0.0
+ CG-CoM                                   1.603440           4.810     0.0
+ Bonds                                    0.450018          26.551     0.0
+ Angles                                   1.650066         277.211     0.0
+ Propers                                  1.975079         452.293     0.0
+ Impropers                                0.200008          41.602     0.0
+ Virial                                   1.597689          28.758     0.0
+ Stop-CM                                  0.792288           7.923     0.0
+ Calc-Ekin                               15.738864         424.949     0.0
+ Lincs                                    0.500060          30.004     0.0
+ Lincs-Mat                                3.900468          15.602     0.0
+ Constraint-V                            78.631290         707.682     0.0
+ Constraint-Vir                           1.565625          37.575     0.0
+ Settle                                  25.878105        9574.899     0.3
+-----------------------------------------------------------------------------
+ Total                                                 3082794.471   100.0
+-----------------------------------------------------------------------------
+
+
+    D O M A I N   D E C O M P O S I T I O N   S T A T I S T I C S
+
+ av. #atoms communicated per step for force:  2 x 0.0
+
+
+      R E A L   C Y C L E   A N D   T I M E   A C C O U N T I N G
+
+On 1 MPI rank, each using 2 OpenMP threads
+
+ Activity:              Num   Num      Call    Wall time         Giga-Cycles
+                        Ranks Threads  Count      (s)         total sum    %
+--------------------------------------------------------------------------------
+ Domain decomp.            1    2        509       0.183          1.075   0.6
+ Neighbor search           1    2        505       0.855          5.038   2.6
+ Force                     1    2      25001      22.962        135.224  70.3
+ PME mesh                  1    2      25001       7.264         42.780  22.2
+ NB X/F buffer ops.        1    2      50002       0.408          2.404   1.3
+ Write traj.               1    2        101       0.172          1.015   0.5
+ Update                    1    2      25001       0.179          1.054   0.5
+ Constraints               1    2      25003       0.409          2.407   1.3
+ Kinetic energy            1    2       5005       0.019          0.111   0.1
+ Inter-sim. signal.        1    2        126       0.003          0.019   0.0
+ Rest                                              0.199          1.173   0.6
+--------------------------------------------------------------------------------
+ Total                                            32.654        192.299 100.0
+--------------------------------------------------------------------------------
+ Breakdown of PME mesh activities
+--------------------------------------------------------------------------------
+ PME spread                1    2      25001       1.940         11.427   5.9
+ PME gather                1    2      25001       1.302          7.669   4.0
+ PME 3D-FFT                1    2      50002       3.705         21.818  11.3
+ PME solve Elec            1    2      25001       0.294          1.733   0.9
+--------------------------------------------------------------------------------
+
+               Core t (s)   Wall t (s)        (%)
+       Time:       65.308       32.654      200.0
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:      132.301        0.181        1.306            2.407 
+Finished mdrun on rank 0 Sat Nov 28 21:41:37 2026
+

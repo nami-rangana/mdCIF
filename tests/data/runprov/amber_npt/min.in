@@ -1,0 +1,6 @@
+Minimization with restraints on the peptide
+ &cntrl
+   imin=1, maxcyc=200, ncyc=100,
+   ntb=1, cut=9.0,
+   ntr=1, restraint_wt=10.0, restraintmask=':1-5',
+ /

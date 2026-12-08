@@ -5,6 +5,7 @@ py3Dmol does still works on them (``rotate``, ``zoom``, ``show``, ``write_html``
 
     viewer = MdcifViewer("gb1_meld_300K.cif")
     viewer.show()                                # all models, coloured as in the landscape plot
+    viewer.models(reference="3GB1").show()       # over the entry the file was built with
     viewer.porcupine(1).show()                   # model 1, one panel per mode
     viewer.porcupine(1, mode=1, scope="global")  # one panel: global mode 1 drawn on model 1
     viewer.movie(1).show()                       # model 1 swinging along each of its modes
@@ -35,6 +36,7 @@ from .reader import MdcifData, read_mdcif
 Atom = namedtuple("Atom", "name resname chain resnum element")
 BACKBONE = ("N", "CA", "C", "O")       # enough for a cartoon; keeps the movies small
 SCOPES = ("cluster", "global")
+REFERENCE = "#b4b2ab"                  # cartoon of the reference entry under the models
 
 # Chrome (or Chromium, or Edge) for save_png, when neither `chrome` nor $CHROME names one
 CHROME_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
@@ -85,6 +87,28 @@ def pdb_text(atoms, xyz, model=None):
                      f"{int(resnum):4d}    {x:8.3f}{y:8.3f}{z:8.3f}  1.00  0.00          "
                      f"{element:>2s}\n")
     return "".join(lines) + ("ENDMDL\n" if model is not None else "END\n")
+
+
+def reference_atoms(reference):
+    """``(atoms, xyz, label)`` of the first model of a PDB entry (ID or mmCIF file).
+
+    The polymer atoms without hydrogens, as ``Atom``s with their ``(n, 3)`` coordinates;
+    ``label`` names it ("PDB 3GB1 model 1"). The entry is read as ``--reference`` reads it.
+    """
+    from .reference import load_reference
+
+    ref = load_reference(reference)
+    atoms, xyz = [], []
+    for a in ref.first_model().get_atoms():
+        if (a.type_symbol or "").upper() in ("H", "D") or not a.asym_unit.entity.is_polymeric():
+            continue
+        res = a.asym_unit.residue(a.seq_id)
+        atoms.append(Atom(a.atom_id, res.comp.id, a.asym_unit.strand_id, res.auth_seq_id,
+                          a.type_symbol))
+        xyz.append((a.x, a.y, a.z))
+    if not atoms:
+        raise ValueError(f"{ref.label}: no polymer atoms in its first model")
+    return atoms, np.array(xyz, float), f"{ref.label} model 1"
 
 
 class MdcifViewer:
@@ -210,19 +234,30 @@ class MdcifViewer:
 
     # ------------------------------------------------------------------ views
 
-    def models(self, *models, width=640, height=360, legend=True):
+    def models(self, *models, width=640, height=360, legend=True, reference=None):
         """All models (or the given ones) together as cartoons, one colour each.
 
         The models of a file share one frame (that of the reference entry, if it was built
-        with one), so they can be compared as they are.
+        with one), so they can be compared as they are. ``reference``: a PDB ID or mmCIF file
+        whose first model is drawn underneath as a grey, see-through cartoon. Give the entry
+        the file was built with (``reference=`` of ``save_mdcif``, ``--reference``): the
+        models were superposed on its first model, so they line up with it.
         """
         models = [self._model(m) for m in models] or self.model_ids
         view = _py3dmol().view(width=width, height=height)
+        first = 0
+        if reference is not None:
+            atoms, xyz, label = reference_atoms(reference)
+            view.addModel(pdb_text(atoms, xyz), "pdb")
+            view.setStyle({"model": 0}, {"cartoon": {"color": REFERENCE, "opacity": 0.7}})
+            first = 1
         for i, m in enumerate(models):
             view.addModel(pdb_text(self._atoms[m], self._xyz[m]), "pdb")
-            view.setStyle({"model": i}, {"cartoon": {"color": self.color(m)}})
+            view.setStyle({"model": first + i}, {"cartoon": {"color": self.color(m)}})
             if legend:
                 _label(view, f"model {m}", y=8 + 24 * i, color=self.color(m))
+        if reference is not None and legend:
+            _label(view, label, y=8 + 24 * len(models), color=TEXT_2)
         view.zoomTo()
         return view
 

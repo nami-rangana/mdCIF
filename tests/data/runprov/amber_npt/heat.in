@@ -1,0 +1,11 @@
+Heating 0 -> 300 K, NVT, restrained
+ &cntrl
+   imin=0, irest=0, ntx=1,
+   nstlim=500, dt=0.002,
+   ntc=2, ntf=2, ntb=1, cut=9.0,
+   ntt=3, gamma_ln=2.0, tempi=0.0, temp0=300.0, ig=12345,
+   ntr=1, restraint_wt=10.0, restraintmask=':1-5',
+   nmropt=1, ntpr=100, ntwx=0, ntwr=500,
+ /
+ &wt type='TEMP0', istep1=0, istep2=500, value1=0.0, value2=300.0 /
+ &wt type='END' /

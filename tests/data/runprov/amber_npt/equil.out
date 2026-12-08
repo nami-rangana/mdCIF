@@ -1,0 +1,326 @@
+
+          -------------------------------------------------------
+          Amber 26 SANDER                              2026
+          -------------------------------------------------------
+
+| Run on 11/27/2026 at 12:22:28
+
+|   Executable path: /opt/amber/bin/sander
+| Working directory: /home/user/run
+|          Hostname: node01
+
+  [-O]verwriting output
+
+File Assignments:
+|  MDIN: equil.in                                                              
+| MDOUT: equil.out                                                             
+|INPCRD: heat.rst7                                                             
+|  PARM: pep.prmtop                                                            
+|RESTRT: equil.rst7                                                            
+|  REFC: heat.rst7                                                             
+| MDVEL: mdvel                                                                 
+| MDFRC: mdfrc                                                                 
+|  MDEN: mden                                                                  
+| MDCRD: mdcrd                                                                 
+|MDINFO: mdinfo                                                                
+|  MTMD: mtmd                                                                  
+|INPDIP: inpdip                                                                
+|RSTDIP: rstdip                                                                
+|INPTRA: inptraj                                                               
+
+
+ Here is the input file:
+
+Equilibration NPT, restrained                                                  
+ &cntrl                                                                        
+   imin=0, irest=1, ntx=5,                                                     
+   nstlim=500, dt=0.002,                                                       
+   ntc=2, ntf=2, ntb=2, ntp=1, barostat=2, pres0=1.0, cut=9.0,                 
+   ntt=3, gamma_ln=2.0, temp0=300.0, ig=23456,                                 
+   ntr=1, restraint_wt=2.0, restraintmask=':1-5',                              
+   ntpr=100, ntwx=0, ntwr=500,                                                 
+ /                                                                             
+
+--------------------------------------------------------------------------------
+   1.  RESOURCE   USE: 
+--------------------------------------------------------------------------------
+
+| Flags:                                                                        
+ getting box info from netcdf restart file
+| NetCDF restart box info found
+|Largest sphere to fit in unit cell has radius =    12.699
+| New format PARM file being parsed.
+| Version =    1.000 Date = 11/27/26 Time = 12:02:39
+ NATOM  =    1683 NTYPES =       9 NBONH =    1664 MBONA  =      18
+ NTHETH =      43 MTHETA =      23 NPHIH =      81 MPHIA  =      57
+ NHPARM =       0 NPARM  =       0 NNB   =    2379 NRES   =     553
+ NBONA  =      18 NTHETA =      23 NPHIA =      57 NUMBND =      13
+ NUMANG =      22 NPTRA  =      20 NATYP =      10 NPHB   =       0
+ IFBOX  =       1 NMXRS  =      10 IFCAP =       0 NEXTRA =       0
+ NCOPY  =       0
+
+
+|     Memory Use     Allocated
+|     Real              753989
+|     Hollerith           5604
+|     Integer            64945
+|     Max Pairs         746691
+|     nblistReal         20196
+|     nblist Int         79596
+|       Total             9551 kbytes
+
+| Note: 1-4 EEL scale factors are being read from the topology file.
+
+| Note: 1-4 VDW scale factors are being read from the topology file.
+| Duplicated    0 dihedrals
+| Duplicated    0 dihedrals
+
+     BOX TYPE: RECTILINEAR
+
+--------------------------------------------------------------------------------
+   2.  CONTROL  DATA  FOR  THE  RUN
+--------------------------------------------------------------------------------
+
+ACE                                                                             
+
+General flags:
+     imin    =       0, nmropt  =       0
+
+Nature and format of input:
+     ntx     =       5, irest   =       1, ntrx    =       1
+
+Nature and format of output:
+     ntxo    =       2, ntpr    =     100, ntrx    =       1, ntwr    =     500
+     iwrap   =       0, ntwx    =       0, ntwv    =       0, ntwe    =       0
+     ioutfm  =       1, ntwprt  =       0, idecomp =       0, rbornstat=      0
+
+Potential function:
+     ntf     =       2, ntb     =       2, igb     =       0, nsnb    =      25
+     ipol    =       0, gbsa    =       0, iesp    =       0
+     dielc   =   1.00000, cut     =   9.00000, intdiel =   1.00000
+
+Frozen or restrained atoms:
+     ibelly  =       0, ntr     =       1
+     restraint_wt =   2.00000
+
+Molecular dynamics:
+     nstlim  =       500, nscm    =         0, nrespa  =         1
+     t       =   0.00000, dt      =   0.00200, vlimit  =  20.00000
+
+Langevin dynamics temperature regulation:
+     ig      =   23456
+     temp0   = 300.00000, tempi   =   0.00000, gamma_ln=   2.00000
+
+Pressure regulation:
+     ntp     =       1
+     pres0   =   1.00000, comp    =  44.60000, taup    =   1.00000
+     Monte-Carlo Barostat:
+     mcbarint  =     100
+
+SHAKE:
+     ntc     =       2, jfastw  =       0
+     tol     =   0.00001
+
+Ewald parameters:
+     verbose =       0, ew_type =       0, nbflag  =       1, use_pme =       1
+     vdwmeth =       1, eedmeth =       1, netfrc  =       0
+     Box X =   31.398   Box Y =   35.779   Box Z =   25.397
+     Alpha =   90.000   Beta  =   90.000   Gamma =   90.000
+     NFFT1 =   32       NFFT2 =   36       NFFT3 =   25
+     Cutoff=    9.000   Tol   =0.100E-04
+     Ewald Coefficient =  0.30768
+     Interpolation order =    4
+|  INFO: Old style inpcrd file read
+
+
+    LOADING THE CONSTRAINED ATOMS AS GROUPS
+
+
+   5.  REFERENCE ATOM COORDINATES
+
+  ACE 
+     Mask :1-5; matches    39 atoms
+
+--------------------------------------------------------------------------------
+   3.  ATOMIC COORDINATES AND VELOCITIES
+--------------------------------------------------------------------------------
+
+ACE                                                                             
+ begin time read from input coords =     1.000 ps
+
+ Number of triangulated 3-point waters found:      548
+
+     Sum of charges from parm topology file =  -0.00000000
+     Forcing neutrality...
+
+--------------------------------------------------------------------------------
+   4.  RESULTS
+--------------------------------------------------------------------------------
+
+|  # of SOLUTE  degrees of freedom (RNDFP):    3385.
+|  # of SOLVENT degrees of freedom (RNDFS):       0.
+|  NDFMIN =    3385.     NUM_NOSHAKE =      0     CORRECTED RNDFP =    3385.
+|  TOTAL # of degrees of freedom (RNDF) =    3385.
+ ---------------------------------------------------
+ APPROXIMATING switch and d/dx switch using CUBIC SPLINE INTERPOLATION
+ using   5000.0 points per unit in tabled values
+ TESTING RELATIVE ERROR over r ranging from 0.0 to cutoff
+| CHECK switch(x): max rel err =   0.2738E-14   at   2.422500
+| CHECK d/dx switch(x): max rel err =   0.8314E-11   at   2.736960
+ ---------------------------------------------------
+| Local SIZE OF NONBOND LIST =     311878
+| TOTAL SIZE OF NONBOND LIST =     311878
+
+ NSTEP =      100   TIME(PS) =       1.200  TEMP(K) =   210.40  PRESS =  -396.9
+ Etot   =     -4637.1587  EKtot   =       707.6533  EPtot      =     -5344.8121
+ BOND   =         6.2456  ANGLE   =        13.8272  DIHED      =        21.9589
+ 1-4 NB =         6.8492  1-4 EEL =       184.9172  VDWAALS    =       933.0535
+ EELEC  =     -6517.8276  EHBOND  =         0.0000  RESTRAINT  =         6.1639
+ EAMBER (non-restraint)  =     -5350.9759
+ EKCMT  =       347.2653  VIRIAL  =       592.6777  VOLUME     =     28641.1066
+                                                    Density    =         0.5882
+ Ewald error estimate:   0.9766E-04
+ ------------------------------------------------------------------------------
+
+
+ NSTEP =      200   TIME(PS) =       1.400  TEMP(K) =   235.66  PRESS =  -240.1
+ Etot   =     -4425.8399  EKtot   =       792.6145  EPtot      =     -5218.4543
+ BOND   =         5.0328  ANGLE   =        16.9147  DIHED      =        22.7324
+ 1-4 NB =         9.3977  1-4 EEL =       187.4332  VDWAALS    =       903.1362
+ EELEC  =     -6369.9520  EHBOND  =         0.0000  RESTRAINT  =         6.8506
+ EAMBER (non-restraint)  =     -5225.3049
+ EKCMT  =       380.4630  VIRIAL  =       528.6436  VOLUME     =     28578.8285
+                                                    Density    =         0.5895
+ Ewald error estimate:   0.2410E-03
+ ------------------------------------------------------------------------------
+
+
+ NSTEP =      300   TIME(PS) =       1.600  TEMP(K) =   253.92  PRESS =   -38.6
+ Etot   =     -4308.2612  EKtot   =       854.0166  EPtot      =     -5162.2779
+ BOND   =         4.1228  ANGLE   =        13.5450  DIHED      =        24.7761
+ 1-4 NB =         7.1860  1-4 EEL =       183.8566  VDWAALS    =       907.8784
+ EELEC  =     -6309.1669  EHBOND  =         0.0000  RESTRAINT  =         5.5242
+ EAMBER (non-restraint)  =     -5167.8021
+ EKCMT  =       430.5735  VIRIAL  =       454.3491  VOLUME     =     28516.9249
+                                                    Density    =         0.5908
+ Ewald error estimate:   0.3842E-03
+ ------------------------------------------------------------------------------
+
+
+ NSTEP =      400   TIME(PS) =       1.800  TEMP(K) =   269.63  PRESS =  -148.7
+ Etot   =     -4191.3249  EKtot   =       906.8391  EPtot      =     -5098.1641
+ BOND   =         4.9584  ANGLE   =        17.5842  DIHED      =        21.9818
+ 1-4 NB =         7.2609  1-4 EEL =       184.1567  VDWAALS    =       876.6084
+ EELEC  =     -6215.0545  EHBOND  =         0.0000  RESTRAINT  =         4.3401
+ EAMBER (non-restraint)  =     -5102.5041
+ EKCMT  =       428.0282  VIRIAL  =       519.3200  VOLUME     =     28433.7740
+                                                    Density    =         0.5925
+ Ewald error estimate:   0.2747E-03
+ ------------------------------------------------------------------------------
+
+
+ NSTEP =      500   TIME(PS) =       2.000  TEMP(K) =   269.50  PRESS =  -162.6
+ Etot   =     -4089.0064  EKtot   =       906.4092  EPtot      =     -4995.4156
+ BOND   =         5.2147  ANGLE   =        20.1898  DIHED      =        24.5217
+ 1-4 NB =         6.1024  1-4 EEL =       181.8554  VDWAALS    =       838.2132
+ EELEC  =     -6077.5812  EHBOND  =         0.0000  RESTRAINT  =         6.0683
+ EAMBER (non-restraint)  =     -5001.4839
+ EKCMT  =       439.7857  VIRIAL  =       539.2649  VOLUME     =     28342.5378
+                                                    Density    =         0.5944
+ Ewald error estimate:   0.1680E-03
+ ------------------------------------------------------------------------------
+
+
+      A V E R A G E S   O V E R     500 S T E P S
+
+
+ NSTEP =      500   TIME(PS) =       2.000  TEMP(K) =   239.21  PRESS =  -157.0
+ Etot   =     -4409.3936  EKtot   =       804.5564  EPtot      =     -5213.9500
+ BOND   =         5.7764  ANGLE   =        14.7132  DIHED      =        22.3068
+ 1-4 NB =         7.3287  1-4 EEL =       184.5525  VDWAALS    =       915.6884
+ EELEC  =     -6370.0437  EHBOND  =         0.0000  RESTRAINT  =         5.7276
+ EAMBER (non-restraint)  =     -5219.6776
+ EKCMT  =       395.0533  VIRIAL  =       491.7646  VOLUME     =     28539.9403
+                                                    Density    =         0.5903
+ Ewald error estimate:   0.2125E-03
+ ------------------------------------------------------------------------------
+
+
+      R M S  F L U C T U A T I O N S
+
+
+ NSTEP =      500   TIME(PS) =       2.000  TEMP(K) =    23.76  PRESS =   198.8
+ Etot   =       216.6356  EKtot   =        79.9023  EPtot      =       138.8830
+ BOND   =         2.1330  ANGLE   =         3.7482  DIHED      =         1.3991
+ 1-4 NB =         1.1728  1-4 EEL =         2.7892  VDWAALS    =        61.5197
+ EELEC  =       192.2286  EHBOND  =         0.0000  RESTRAINT  =         1.6065
+ EAMBER (non-restraint)  =       137.2765
+ EKCMT  =        34.0113  VIRIAL  =       136.9907  VOLUME     =        69.3074
+                                                    Density    =         0.0014
+ Ewald error estimate:   0.1497E-03
+ ------------------------------------------------------------------------------
+
+| MC Barostat:          5 volume changes attempted.
+| MC Barostat:          5 changes successful (100.00%)
+ ------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+   5.  TIMINGS
+--------------------------------------------------------------------------------
+
+|    Read coords time           0.00 ( 0.04% of Total)
+|                Build the list             0.36 (98.25% of List )
+|                Other                      0.01 ( 1.75% of List )
+|             List time                  0.37 ( 8.09% of Nonbo)
+|                   Short_ene time             3.30 (99.30% of Direc)
+|                   Other                      0.02 ( 0.70% of Direc)
+|                Direct Ewald time          3.32 (79.41% of Ewald)
+|                Adjust Ewald time          0.03 ( 0.79% of Ewald)
+|                   Fill Bspline coeffs        0.04 ( 4.34% of Recip)
+|                   Fill charge grid           0.08 ( 9.60% of Recip)
+|                   Scalar sum                 0.23 (27.45% of Recip)
+|                   Grad sum                   0.16 (19.98% of Recip)
+|                   FFT time                   0.32 (38.62% of Recip)
+|                   Other                      0.00 ( 0.01% of Recip)
+|                Recip Ewald time           0.82 (19.70% of Ewald)
+|                Virial junk                0.00 ( 0.05% of Ewald)
+|                Other                      0.00 ( 0.04% of Ewald)
+|             Ewald time                 4.18 (91.91% of Nonbo)
+|          Nonbond force              4.55 (99.73% of Force)
+|          Bond/Angle/Dihedral        0.01 ( 0.25% of Force)
+|          Other                      0.00 ( 0.01% of Force)
+|       Force time                 4.56 (92.77% of Runmd)
+|       Shake time                 0.03 ( 0.69% of Runmd)
+|       Verlet update time         0.31 ( 6.40% of Runmd)
+|       Ekcmr time                 0.00 ( 0.06% of Runmd)
+|       Other                      0.00 ( 0.08% of Runmd)
+|    Runmd Time                 4.92 (99.27% of Total)
+|    Other                      0.03 ( 0.69% of Total)
+| Total time                 4.95 (100.0% of ALL  )
+
+| Number of list builds   :         39
+
+| Highest rstack allocated:     112227
+| Highest istack allocated:       1683
+
+| Final Performance Info:
+| -----------------------------------------------------
+| Average timings for all steps:
+|     Elapsed(s) =       4.92 Per Step(ms) =       9.84
+|         ns/day =      17.56   seconds/ns =    4919.36
+| -----------------------------------------------------
+
+|           Job began  at 12:22:28.960  on 11/27/2026
+|           Setup done at 12:22:28.995  on 11/27/2026
+|           Run   done at 12:22:33.913  on 11/27/2026
+|     wallclock() was called   23476 times
+
+|3D-RISM memory allocation summary
+|Type          Maximum        Current   
+|Integer       0.00000 GB     0.00000 GB
+|Real          0.00000 GB     0.00000 GB
+|Logical       0.00000 GB     0.00000 GB
+|Character     0.00000 GB     0.00000 GB
+|---------------------------------------
+|Total         0.00000 GB     0.00000 GB

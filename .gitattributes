@@ -1,0 +1,29 @@
+# Normalize line endings in the repo; check out text files with LF.
+* text=auto
+
+*.py     text eol=lf
+*.cif    text eol=lf
+*.dic    text eol=lf
+*.pdb    text eol=lf
+*.md     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.toml   text eol=lf
+*.ipynb  text eol=lf
+
+*.bcif   binary
+*.png    binary
+*.gif    binary
+*.mp4    binary
+*.nc     binary
+*.nc.*   binary
+*.dcd    binary
+*.xtc    binary
+
+# Uncomment if example trajectories are ever tracked with git-lfs:
+# *.xtc filter=lfs diff=lfs merge=lfs -text
+# *.dcd filter=lfs diff=lfs merge=lfs -text
+
+# Replica-exchange fixtures are kept byte for byte (fixture.json records their sha256 sums;
+# the readers under test must see the engines' own bytes), so no line-ending conversion.
+tests/data/remd_*/** -text

@@ -44,9 +44,11 @@ def adk_mdcif(adk_files, tmp_path_factory):
     from mdcif.provenance import Provenance
 
     out = tmp_path_factory.mktemp("mdcif") / "adk_hdbscan.cif"
-    # 98 frames: too few for the default (at least 25 frames per cluster) to find any
+    # 98 frames: too few for the default (at least 25 frames per cluster) to find any, and
+    # clusters below the default 50 frames for cluster modes: 10 (the earlier minimum) keeps
+    # a mode set per model for the readers and viewers tested on this file
     summary = build_mdcif(*adk_files, Provenance(name="AdK test"), out, anm=False,
-                          min_cluster_size=5)
+                          min_cluster_size=5, min_cluster_frames=10)
     return out, summary
 
 
@@ -61,5 +63,6 @@ def adk_mdcif_mw(adk_files, tmp_path_factory):
     out = tmp_path_factory.mktemp("mdcif") / "adk_qha.cif"
     labels = (np.arange(98) >= 60).astype(int)  # closed half / open half of the transition
     summary = build_mdcif(*adk_files, Provenance(name="AdK test"), out, labels=labels,
-                          method="by hand", mass_weighted=True)
+                          method="by hand", mass_weighted=True,
+                          min_cluster_frames=10)    # cluster 2 has 38 frames (default 50)
     return out, summary

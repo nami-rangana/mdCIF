@@ -1,0 +1,7 @@
+source leaprc.protein.ff14SB
+source leaprc.water.tip3p
+pep = sequence { ACE ALA GLY ALA NME }
+solvateBox pep TIP3PBOX 8.0
+saveamberparm pep pep.prmtop pep.inpcrd
+savepdb pep pep.pdb
+quit

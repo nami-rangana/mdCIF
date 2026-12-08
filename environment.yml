@@ -2,6 +2,7 @@
 #   mamba env create -f environment.yml     (or: conda env create -f environment.yml)
 #   conda activate mdcif
 #   pip install -e . --no-deps              (deps come from conda; see note below)
+#   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb"  (see below)
 # Update after editing this file:
 #   mamba env update -f environment.yml --prune
 name: mdcif
@@ -22,6 +23,9 @@ dependencies:
   # MD trajectories & analysis
   - mdanalysis>=2.8
   - scikit-learn>=1.3        # HDBSCAN (and any other clustering you bring)
+  # replica exchange: MBAR reweighting (mdcif.remd)
+  - pymbar-core>=4.2         # pymbar 4 without JAX (JAX failed to converge on MELD data)
+  - netcdf4                  # per-frame temp0 / remd_crdidx of Amber NetCDF trajectories
   # mmCIF / PDB-IHM
   - gemmi
   - ihm>=2.0                 # python-ihm: read/write/validate IHM mmCIF + BinaryCIF
@@ -43,3 +47,7 @@ dependencies:
   - pre-commit
 # mdcif itself is installed separately with `pip install -e . --no-deps`, so that
 # pip never re-resolves (and replaces) the conda-provided dependencies.
+# `mdcif provenance` (mdcif.runprov) and replica exchange (mdcif.remd) need mddbmeta's run-file
+# parsers, pinned and without its openmm/parmed dependencies (only its MELD topology export
+# imports openmm):
+#   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"

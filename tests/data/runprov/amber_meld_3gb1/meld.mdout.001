@@ -1,0 +1,344 @@
+
+          -------------------------------------------------------
+          Amber 24 PMEMD                              2024
+          -------------------------------------------------------
+
+| PMEMD implementation of SANDER, Release 26
+
+|  Compiled date/time: Thu Mar 19 22:48:39 2026
+| Run on 09/25/2026 at 15:25:37
+
+|   Executable path: /opt/amber/bin/pmemd.cuda.MPI
+| Working directory: /home/user/run
+|          Hostname: node01
+
+  [-O]verwriting output
+
+File Assignments:
+|   MDIN: meld.mdin.001                                                         
+|  MDOUT: meld.mdout.001                                                        
+| INPCRD: min.rst                                                               
+|   PARM: 3gb1_HMR.prmtop                                                       
+| RESTRT: meld.rst.001                                                          
+|   REFC: refc                                                                  
+|  MDVEL: mdvel.000                                                             
+|   MDEN: mden.000                                                              
+|  MDCRD: meld.nc.001                                                           
+| MDINFO: meld.mdinfo.001                                                       
+|LOGFILE: logfile.000                                                           
+|  MDFRC: mdfrc.000                                                             
+
+
+ Here is the input file:
+
+Replica Exchange MELD (500 ns)                                                 
+ &cntrl                                                                        
+   irest=0, ntx=1,                                                             
+   nstlim=12500, dt=0.004, numexchg=10000,   ! 50ps blocks * 10000 = 500ns     
+   ntt=3, gamma_ln=2.0,                     ! Langevin, 2.0/ps (implicit solven
+   temp0=300.00, ig=815175,                                                    
+   ntc=2, ntf=2,                            ! SHAKE on H                       
+   ntb=0, igb=8,                            ! implicit solvent                 
+   cut=999.0, rgbmax=999.0,                                                    
+   ntpr=500, ntwx=500, ntwr=12500,                                             
+   nmropt=1, meld=1, indxf='restraints.indxf',   ! MELD flags                  
+ /                                                                             
+ &wt TYPE='END'                                                                
+ /                                                                             
+DISANG=restraints.disang                                                       
+                                                                               
+
+
+| irandom = 1, using AMBER's internal random number generator (default).
+MELD is enabled and using given NMR restraints
+ 
+|--------------------- INFORMATION ----------------------
+| GPU (CUDA) Version of PMEMD in use: NVIDIA GPU IN USE.
+|                    Version 18.0.0
+| 
+|                      03/25/2018
+| 
+| Implementation by:
+|                    Ross C. Walker     (SDSC)
+|                    Scott Le Grand     (nVIDIA)
+| 
+| Version 18 performance extensions by:
+|                    David Cerutti     (Rutgers)
+| 
+| Precision model in use:
+|      [SPFP] - Single Precision Forces, 64-bit Fixed Point
+|               Accumulation. (Default)
+| 
+|--------------------------------------------------------
+ 
+|----------------- CITATION INFORMATION -----------------
+|
+|    When publishing work that utilized the CUDA version
+|    of AMBER, please cite the following in addition to
+|    the regular AMBER citations:
+|
+|  - Andreas W. Goetz; Mark J. Williamson; Dong Xu;
+|    Duncan Poole; Scott Le Grand; Ross C. Walker
+|    "Routine microsecond molecular dynamics simulations
+|    with AMBER - Part I: Generalized Born", J. Chem.
+|    Theory Comput., 2012, 8 (5), pp1542-1555.
+|
+|  - Scott Le Grand; Andreas W. Goetz; Ross C. Walker
+|    "SPFP: Speed without compromise - a mixed precision
+|    model for GPU accelerated molecular dynamics
+|    simulations.", Comp. Phys. Comm., 2013, 184
+|    pp374-380, DOI: 10.1016/j.cpc.2012.09.022
+|
+|--------------------------------------------------------
+ 
+|------------------- GPU DEVICE INFO --------------------
+|
+|                         Task ID:      0
+|            CUDA_VISIBLE_DEVICES: 0,1,2
+|   CUDA Capable Devices Detected:      3
+|           CUDA Device ID in use:      0
+|                CUDA Device Name: NVIDIA L4
+|     CUDA Device Global Mem Size:  22563 MB
+| CUDA Device Num Multiprocessors:     58
+|           CUDA Device Core Freq:   2.04 GHz
+|
+|--------------------------------------------------------
+ 
+|---------------- GPU PEER TO PEER INFO -----------------
+|
+|   Peer to Peer support: ENABLED
+|
+|   NCCL support: ENABLED
+|
+|--------------------------------------------------------
+ 
+| Conditional Compilation Defines Used:
+| MPI
+| PUBFFT
+| BINTRAJ
+| CUDA
+| EMIL
+
+| New format PARM file being parsed.
+| Version =    1.000 Date = 09/22/26 Time = 14:28:27
+
+| Note: 1-4 EEL scale factors are being read from the topology file.
+
+| Note: 1-4 VDW scale factors are being read from the topology file.
+| INFO:    Reading atomic numbers from topology file.
+| Duplicated    0 dihedrals
+
+| Duplicated    0 dihedrals
+
+--------------------------------------------------------------------------------
+   1.  RESOURCE   USE: 
+--------------------------------------------------------------------------------
+
+ NATOM  =     852 NTYPES =      13 NBONH =     417 MBONA  =     441
+ NTHETH =     946 MTHETA =     598 NPHIH =    1973 MPHIA  =    1906
+ NHPARM =       0 NPARM  =       0 NNB   =    4679 NRES   =      56
+ NBONA  =     441 NTHETA =     598 NPHIA =    1906 NUMBND =      47
+ NUMANG =     107 NPTRA  =     147 NATYP =      26 NPHB   =       0
+ IFBOX  =       0 NMXRS  =      24 IFCAP =       0 NEXTRA =       0
+ NCOPY  =       0
+
+ Implicit solvent radii are ArgH and AspGluO modified Bondi2 radii (mbondi3)                                
+ Replacing prmtop screening parameters with GBn2 (igb=8) values
+--------------------------------------------------------------------------------
+   2.  CONTROL  DATA  FOR  THE  RUN
+--------------------------------------------------------------------------------
+
+MET                                                                             
+
+General flags:
+     imin    =       0, nmropt  =       1
+| MELD Status = 1
+
+Replica exchange
+     numexchg=   10000, rem=       6
+
+Nature and format of input:
+     ntx     =       1, irest   =       0, ntrx    =       1
+
+Nature and format of output:
+     ntxo    =       2, ntpr    =     500, ntrx    =       1, ntwr    =   12500
+     iwrap   =       0, ntwx    =     500, ntwv    =       0, ntwe    =       0
+     ioutfm  =       1, ntwprt  =       0, idecomp =       0, rbornstat=      0
+
+Potential function:
+     ntf     =       2, ntb     =       0, igb     =       8, nsnb    =      25
+     ipol    =       0, gbsa    =       0, iesp    =       0
+     dielc   =   1.00000, cut     = 999.00000, intdiel =   1.00000
+     saltcon =   0.00000, offset  =   0.19514, surften =   0.00500
+     rdt     =   0.00000, rgbmax  = 999.00000  extdiel =  78.50000
+     alpb  =        0
+     gbalphaH  =   0.78844, gbbetaH   =   0.79870,  gbgammaH  =    0.43733
+     gbalphaC  =   0.73376, gbbetaC   =   0.50638,  gbgammaC  =    0.20584
+     gbalphaN  =   0.50336, gbbetaN   =   0.31683,  gbgammaN  =    0.19292
+     gbalphaOS =   0.86781, gbbetaOS  =   0.87664,  gbgammaOS =    0.38788
+     gbalphaP  =   0.41836, gbbetaP   =   0.29005,  gbgammaP  =    0.10642
+     gb_alpha_hnu  =   0.53705, gb_beta_hnu   =   0.36286,  gb_gamma_hnu  =    0.11670
+     gb_alpha_cnu  =   0.33167, gb_beta_cnu   =   0.19684,  gb_gamma_cnu  =    0.09342
+     gb_alpha_nnu  =   0.68631, gb_beta_nnu   =   0.46319,  gb_gamma_nnu  =    0.13872
+     gb_alpha_onu  =   0.60634, gb_beta_onu   =   0.46301,  gb_gamma_onu  =    0.14226
+     gb_alpha_pnu  =   0.41836, gb_beta_pnu   =   0.29005,  gb_gamma_pnu  =    0.10642
+
+Frozen or restrained atoms:
+     ibelly  =       0, ntr     =       0
+
+Molecular dynamics:
+     nstlim  =     12500, nscm    =      1000, nrespa  =         1
+     t       =   0.00000, dt      =   0.00400, vlimit  =  -1.00000
+
+Langevin dynamics temperature regulation:
+     ig      =  815175
+     temp0   = 300.00000, tempi   =   0.00000, gamma_ln=   2.00000
+
+SHAKE:
+     ntc     =       2, jfastw  =       0
+     tol     =   0.00001
+
+NMR refinement options:
+     iscale  =       0, noeskp  =       1, ipnlty  =       1, mxsub   =       1
+     scalm   = 100.00000, pencut  =   0.10000, tausw   =   0.10000
+
+| Intermolecular bonds treatment:
+|     no_intermolecular_bonds =       1
+
+| Energy averages sample interval:
+|     ene_avg_sampling =     500
+
+--------------------------------------------------------------------------------
+   3.  ATOMIC COORDINATES AND VELOCITIES
+--------------------------------------------------------------------------------
+
+MET                                                                             
+ begin time read from input coords =     0.000 ps
+
+
+
+           Begin reading energy term weight changes/NMR restraints
+ WEIGHT CHANGES:
+                         ** No weight changes given **
+
+ RESTRAINTS:
+ Requested file redirections:
+  DISANG    = restraints.disang
+ Restraints will be read from file: restraints.disang
+Here are comments from the DISANG input file:
+# MELD restraints, written by gen_restraints.py                                 
+# topology  : 3gb1_HMR.prmtop                                                   
+# structure : ss.dat                                                            
+# parameters: ../common/meld_params.in                                          
+# residues  : ss 1-56  ->  prmtop 1-56   (whole topology)                       
+#                                                                               
+# DISANG    : restraints.disang                                                 
+# index     : restraints.indxf                                                  
+# The two files describe the same restraints and must be used together.         
+#                                                                               
+#                                                                               
+# ====================================================================          
+# collection SS -- secondary structure: helix and extended windows, 6 phi/psi to
+# 28 groups, 252 restraints, DISANG 1-252                                       
+# ====================================================================          
+#                                                                               
+# SS group 1: helix window 22-26 (9 restraints, keep all)                       
+#  1: torsion phi res 23                                                        
+
+                       Number of restraints read =  3149
+
+                  Done reading weight changes/NMR restraints
+
+
+| MELD ladder (from the indxf, overriding the mdin):
+|   run  =    1 of   30
+|   alpha =   0.00000
+|   temp0 =    300.00 K
+|   The alpha ladder is fixed for the whole run: this replica keeps this
+|   temperature and these restraint force constants from start to finish.
+|   MELD exchange moves coordinates between runs, so this output file is
+|   one fixed condition throughout. Follow a single configuration with the
+|   coordinate index (remd_crdidx), not with this file.
+ 
+| MELD REMD: combined temperature + Hamiltonian exchange
+|   Coordinates are exchanged; temp0 and the restraint set stay with the replica.
+|   Replicas may share a temperature (their MELD Hamiltonians still differ).
+|   This replica temp0 =     300.00
+ Number of triangulated 3-point waters found:        0
+| Dynamic Memory, Types Used:
+| Reals              120464
+| Integers           370774
+
+| GPU memory information (estimate):
+| KB of GPU memory in use:      4696
+| KB of CPU memory in use:      2104
+
+| Running AMBER/MPI version on    1 MPI task
+
+ 
+--------------------------------------------------------------------------------
+   4.  RESULTS
+--------------------------------------------------------------------------------
+
+
+ NSTEP =        0   TIME(PS) =       0.000  TEMP(K) =     0.00  PRESS =     0.0
+ Etot   =     -2010.5281  EKtot   =         0.0000  EPtot      =     -2010.5281
+ BOND   =        31.4918  ANGLE   =        62.8849  DIHED      =       212.5848
+ UB     =         0.0000  IMP     =         0.0000  CMAP       =       -13.9724
+ 1-4 NB =       152.9009  1-4 EEL =      3022.4219  VDWAALS    =      -167.0653
+ EELEC  =     -3609.7852  EGB     =     -1706.3408  RESTRAINT  =         4.3512
+ EAMBER (non-restraint)  =     -2014.8793
+ TEMP0  =       300.0000  REPNUM  =              1  EXCHANGE#  =              0
+ ------------------------------------------------------------------------------
+
+ NMR restraints: Bond =    2.397   Angle =     0.000   Torsion =     1.954
+===============================================================================
+
+ NSTEP =      500   TIME(PS) =       2.000  TEMP(K) =   295.12  PRESS =     0.0
+ Etot   =      -695.4702  EKtot   =       627.2231  EPtot      =     -1322.6933
+ BOND   =       209.1356  ANGLE   =       418.0728  DIHED      =       313.5113
+ UB     =         0.0000  IMP     =         0.0000  CMAP       =       -11.7822
+ 1-4 NB =       182.1782  1-4 EEL =      3018.5240  VDWAALS    =      -141.0471
+ EELEC  =     -3590.1570  EGB     =     -1725.5405  RESTRAINT  =         4.4116
+ EAMBER (non-restraint)  =     -1327.1049
+ TEMP0  =       300.0000  REPNUM  =              1  EXCHANGE#  =              1
+ ------------------------------------------------------------------------------
+
+ NMR restraints: Bond =    2.393   Angle =     0.000   Torsion =     2.019
+===============================================================================
+
+ NSTEP =     1000   TIME(PS) =       4.000  TEMP(K) =   312.33  PRESS =     0.0
+ Etot   =      -616.3910  EKtot   =       663.7896  EPtot      =     -1280.1806
+ BOND   =       220.0966  ANGLE   =       416.3604  DIHED      =       319.4745
+ UB     =         0.0000  IMP     =         0.0000  CMAP       =        -1.5759
+ 1-4 NB =       178.5269  1-4 EEL =      3042.4148  VDWAALS    =      -140.9761
+ EELEC  =     -3606.8680  EGB     =     -1711.9918  RESTRAINT  =         4.3580
+ EAMBER (non-restraint)  =     -1284.5386
+ TEMP0  =       300.0000  REPNUM  =              1  EXCHANGE#  =              1
+ ------------------------------------------------------------------------------
+
+ NMR restraints: Bond =    2.339   Angle =     0.000   Torsion =     2.019
+===============================================================================
+
+ NSTEP =     1500   TIME(PS) =       6.000  TEMP(K) =   300.28  PRESS =     0.0
+ Etot   =      -609.8755  EKtot   =       638.1802  EPtot      =     -1248.0556
+ BOND   =       225.1558  ANGLE   =       439.8930  DIHED      =       314.4410
+ UB     =         0.0000  IMP     =         0.0000  CMAP       =         7.7468
+ 1-4 NB =       179.4415  1-4 EEL =      3023.4545  VDWAALS    =      -145.7246
+ EELEC  =     -3589.2897  EGB     =     -1707.4183  RESTRAINT  =         4.2444
+ EAMBER (non-restraint)  =     -1252.3000
+ TEMP0  =       300.0000  REPNUM  =              1  EXCHANGE#  =              1
+ EELEC  =     -4068.1704  EGB     =     -1220.9477  RESTRAINT  =         3.3714
+ EAMBER (non-restraint)  =     -1461.1641
+ TEMP0  =       300.0000  REPNUM  =              1  EXCHANGE#  =           8073
+ ------------------------------------------------------------------------------
+
+ NMR restraints: Bond =    1.125   Angle =     0.000   Torsion =     2.246
+===============================================================================
+
+ NSTEP =100912000   TIME(PS) =  403648.000  TEMP(K) =   289.93  PRESS =     0.0
+ Etot   =      -856.6662  EKtot   =       616.1868  EPtot      =     -1472.8531
+ BOND   =       237.0594  ANGLE   =       407.5947  DIHED      =       311.1955
+ UB     =         0.0000  IMP     =         0.0000  CMAP       =        31.4754
+ 1-4 NB =       185.3520  1-4 EEL =      2969.0969  VDWAALS    =      -348.5384
+ EELEC  =     -4021.4408  EGB     =     -1247.5711  RESTRAINT  =         2.9233
