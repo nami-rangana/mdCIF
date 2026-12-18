@@ -45,8 +45,9 @@ From Python:
 ```python
 from mdcif.runprov import extract
 ex = extract(["RUN_DIR"])           # ExtractionError if no engine, or two
-ex.values()                         # the simulation block (None = unknown)
-ex.results["length_ns"].chosen      # Evidence: value, source, locator, method, confidence
+ex.values()                         # the simulation block, dictionary values (None = unknown)
+ex.labels()                         # the same fields as the run files name them
+ex.results["length"].chosen         # Evidence: value, source, locator, method, confidence
 ex.write_yaml("provenance.yaml"); ex.write_report("report.md")
 ```
 
@@ -100,28 +101,44 @@ assumes a value that file would have given.
 
 ## Field mapping
 
-Values go into the schema of `SimulationInfo` (`src/mdcif/provenance.py`), in its units:
-temperature in K, pressure in bar, timestep in fs, length in ns per replica, save interval in
-ps. Sources are listed in order of preference.
+The run files are read for the fields below, in Amber units (temperature in K, pressure in bar,
+timestep, length and frame interval in ps, cutoff in Å; `mdcif.units` converts nm, fs, ns and
+atm). Sources are listed in order of preference.
+
+Each value is kept as the files name it (the *label*: `LangevinMiddleIntegrator`, `V-rescale`,
+`amber14-all.xml`), and the YAML gets the dictionary's value for it (`Langevin-BAOAB`, `Bussi`,
+`ff14SB`; see [spec/dictionary.md](spec/dictionary.md)). The terminal shows both when they
+differ: `thermostat  Bussi (V-rescale)`. A label that matches no dictionary value is written as
+`other` with the label as its `*_details`, and the report lists it for review.
 
 | field | AMBER | GROMACS | NAMD | OpenMM | MELD (OpenMM) |
 |---|---|---|---|---|---|
 | `engine`, `engine_version` | mdout banner `Amber 24 PMEMD`, executable basename, `multipmemd` / `multisander` for groupfile runs: e.g. `24 (pmemd.cuda.MPI, multipmemd)` | log `GROMACS version` (verbatim); tpr header (low) | `Info: NAMD 2.14b1 for <platform>` | XML `openmmVersion` | `Meld version is …` |
-| `force_field` | leaprc names (`source`, `> source` echo, the leaprc header comment) in tleap files | `#include "<ff>.ff/forcefield.itp"` | `Info: PARAMETERS` / config `parameters` → CHARMM36m … | `ForceField(...)` XMLs; `CharmmParameterSet`; template generators | `AmberOptions(forcefield=)` → leaprc |
-| `water_model` | `leaprc.water.*`, `solvateBox … XBOX`; `igb` → `implicit: GB-Neck2 (igb=8, mbondi3 radii)` (radii from the mdout, or `set default PBradii`); `igb=6` → `none (vacuum)` | water `.itp` include; `implicit-solvent` | psf `TIP3` (+ water stream file) → `TIP3P (CHARMM)`; `GBIS` → implicit | water XML (`tip3pfb` → TIP3P-FB); `implicit/*.xml` or `implicitSolvent=` → implicit | `solvent_forcefield`, or `implicit_solvent_model` → implicit |
+| `force_field` → `force_fields` rows | leaprc names (`source`, `> source` echo, the leaprc header comment) in tleap files | `#include "<ff>.ff/forcefield.itp"` | `Info: PARAMETERS` / config `parameters` → CHARMM36m … | `ForceField(...)` XMLs; `CharmmParameterSet`; template generators | `AmberOptions(forcefield=)` → leaprc |
+| `water_model` → `solvent_type` + `water_model` or `implicit_solvent_model` | `leaprc.water.*`, `solvateBox … XBOX`; `igb` → implicit `GB-Neck2` (details `igb=8, mbondi3 radii`; radii from the mdout, or `set default PBradii`); `igb=6` → vacuum | water `.itp` include; `implicit-solvent` | psf `TIP3` (+ water stream file) → `TIP3P-CHARMM`; `GBIS` → implicit | water XML (`tip3pfb` → TIP3P-FB); `implicit/*.xml` or `implicitSolvent=` → implicit | `solvent_forcefield`, or `implicit_solvent_model` → implicit |
+| `sampling_method` | `-rem 1` T-REMD, `3` H-REMD, `-1` multidimensional, `6` + `meld=1` MELD; `igamd` GaMD; `iamd` aMD; `plumed=1` | `-replex` (T-REMD / λ), `-plumed` (metadynamics / OPES / PLUMED), `awh` | `accelMD` (aMD / GaMD), colvars metadynamics | `Metadynamics`, `AMDIntegrator`; PLUMED / CustomCVForce / openmmtools only flagged | MELD |
 | `ensemble` | `ntt`, `ntb`, `ntp` (NVT, NPT, NVE, NPH) | integrator, `tcoupl`, `pcoupl`; semi-isotropic with zero xy compressibility → NPAT | thermostat/barostat `Info` flags; `useConstantArea` → NPAT | integrator class + barostat (membrane barostat: left empty, flagged) | Langevin; NPT if `enable_pressure_coupling` |
-| `temperature_K` | `temp0` (only with `ntt>0`) | `ref-t` (when every group agrees) | `LANGEVIN TEMPERATURE` etc. | integrator / Integrator XML temperature | `ConstantTemperatureScaler` |
-| `pressure_bar` | `pres0` with `ntp>0` (bar) | `ref-p` 3×3 diagonal (bar) | `TARGET PRESSURE IS x BAR`, `langevinPistonTarget` (bar) | `MonteCarloBarostat` pressure (script `1*atmosphere` → 1.01325 bar; XML in bar) | `pressure` when coupling is on |
-| `timestep_fs` | `dt` (ps) × 1000 | `dt` (ps) × 1000 | `timestep` (fs) | `stepSize` (ps) × 1000; ΔTime/ΔStep from the CSV | `use_big_timestep` → 3.5, `use_bigger_timestep` → 4.5, both False → 2.0 (MELD's builder table) |
-| `length_ns` | achieved: last frame time / mdinfo / last mdout record, minus the begin time (`begin time read from input coords`) | last energy record or last frame minus `tinit` / checkpoint time | completed `run` steps × timestep | last CSV `Time (ps)` minus the start | last exchange step × `timesteps` × dt |
-| `n_replicas` | `rem.log` ladder rows / first exchange block; groupfile lines; `-ng` | `-multidir` count | — | — | `N_REPLICAS`; data-store dimension |
-| `enhanced_sampling` | `-rem 1` T-REMD, `3` H-REMD, `-1` multidimensional, `6` + `meld=1` MELD; `igamd` GaMD; `iamd` aMD; `plumed=1` | `-replex` (T-REMD / λ), `-plumed` (metadynamics / OPES / PLUMED), `awh` | `accelMD` (aMD / GaMD), colvars metadynamics | `Metadynamics`, `AMDIntegrator`; PLUMED / CustomCVForce / openmmtools only flagged | MELD: temperature + Hamiltonian replica exchange |
-| `save_interval_ps` | `ntwx` × dt; median Δt of the NetCDF | `nstxout-compressed` (else `nstxout`) × dt; median Δt of the xtc | `dcdfreq` × timestep; DCD header NSAVC × DELTA | reporter interval × dt; DCD header | `timesteps` × dt (one frame per exchange) |
+| `temperature` (K) | `temp0` (only with `ntt>0`) | `ref-t` (when every group agrees) | `LANGEVIN TEMPERATURE` etc. | integrator / Integrator XML temperature | `ConstantTemperatureScaler` |
+| `pressure` (bar) | `pres0` with `ntp>0` | `ref-p` 3×3 diagonal | `TARGET PRESSURE IS x BAR`, `langevinPistonTarget` | `MonteCarloBarostat` pressure (script `1*atmosphere` → 1.01325 bar; XML in bar) | `pressure` when coupling is on |
+| `timestep` (ps) | `dt` | `dt` | `timestep` (fs) × 0.001 | `stepSize`; ΔTime/ΔStep from the CSV | `use_big_timestep` → 0.0035, `use_bigger_timestep` → 0.0045, both False → 0.002 (MELD's builder table) |
+| `length` (ps) | achieved: last frame time / mdinfo / last mdout record, minus the begin time (`begin time read from input coords`) | last energy record or last frame minus `tinit` / checkpoint time | completed `run` steps × timestep | last CSV `Time (ps)` minus the start | last exchange step × `timesteps` × dt |
+| `frame_interval` (ps) | `ntwx` × dt; median Δt of the NetCDF | `nstxout-compressed` (else `nstxout`) × dt; median Δt of the xtc | `dcdfreq` × timestep; DCD header NSAVC × DELTA | reporter interval × dt; DCD header | `timesteps` × dt (one frame per exchange) |
+| `num_replicas` | `rem.log` ladder rows / first exchange block; groupfile lines; `-ng` | `-multidir` count | — | — | `N_REPLICAS`; data-store dimension |
+| `thermostat` | `ntt` (0 none, 1 Berendsen, 2 Andersen, 3 Langevin, 9 OIN, 10 SINR, 11 Bussi) | `tcoupl`; `integrator = sd` → Langevin | `Info` flags (Langevin, velocity reassignment, …) | integrator class (`LangevinMiddleIntegrator` → Langevin-BAOAB), `AndersenThermostat` | Langevin |
+| `barostat` | `barostat` (1 Berendsen, 2 Monte Carlo) with `ntp>0` | `pcoupl` | `Info` flags (Langevin piston, Berendsen) | barostat class (`MonteCarloBarostat` → Monte-Carlo) | — |
+| `electrostatics`, `nonbonded_cutoff` (Å) | `ntb` → PME, `igb` → generalized Born; `cut` | `coulombtype`; `rcoulomb` (nm × 10) | `Info: PME`; `Info: CUTOFF` | `createSystem(nonbondedMethod=, nonbondedCutoff=)`; `implicitSolvent` → generalized Born | — |
+| `constraints` | `ntc` (1 none, 2 h-bonds, 3 all-bonds) | `constraints` (mdp) | `rigidBonds` | `createSystem(constraints=)` | — |
+| `hydrogen_mass_repartitioning` | ParmEd `hmassrepartition` that made the run's topology | — | — | `createSystem(hydrogenMass=)` | — |
+| `box_type` | prmtop `IFBOX` | — | — | — | — |
 
-`details` is built only from extracted facts: thermostat, barostat, constraints, electrostatics
-and box, hydrogen mass repartitioning, exchange period, temperature ladder, MELD restraint files,
-integrator. Run scripts are never copied into it, so, for example, a `--mail-user` address in a
-batch script stays out of the outputs.
+The settings behind a structured item go to its `*_details` key when they add something:
+`thermostat_details: Langevin thermostat (ntt=3, gamma_ln=2 ps^-1)`,
+`constraints_details: SHAKE on bonds to hydrogen (ntc=2)`. Text that only names the value
+again (`MonteCarloBarostat`, `constraints=HBonds`) is dropped. The free-text `details`, which
+becomes the IHM step's description, keeps what has no item: the exchange period, the
+temperature ladder, the MELD restraint files. It is built only from extracted facts. Run
+scripts are never copied into it, so, for example, a `--mail-user` address in a batch script
+stays out of the outputs.
 
 The tool never fills `dataset` (title, authors, DOI or accession) or `system` (name, source
 structure, reference PDB entry, composition). The analysis, clustering and modes choices stay
@@ -132,7 +149,7 @@ falls back to its defaults.
 
 Every value is recorded as an *evidence* item:
 
-- the value, in mdcif units;
+- the value, in Amber units;
 - the value as stated, with its own unit (`raw`);
 - the file and the place in it (`locator`);
 - the method: `trajectory`, `log`, `computed`, `input` or `inferred`;
@@ -142,7 +159,7 @@ Every value is recorded as an *evidence* item:
 |---|---|
 | high | stated by a file the engine wrote (log, serialized XML, trajectory header), or computed only from such values |
 | medium | stated in an input, control file or script: what was requested |
-| low | heuristics: a stage chosen by file name, a water model guessed from residue names, `n_replicas = 1` because a single run was found, a frame spacing in a post-processed (e.g. cpptraj) copy |
+| low | heuristics: a stage chosen by file name, a water model guessed from residue names, `num_replicas = 1` because a single run was found, a frame spacing in a post-processed (e.g. cpptraj) copy |
 
 The rules for resolving them:
 
@@ -150,7 +167,7 @@ The rules for resolving them:
   the field stays empty and the report notes it. For example, `ntt` missing from an mdin with
   no mdout does not become Amber's default of 0.
 - **Conflicts.** Values are compared after unit conversion: within 1e-6 relative, and for
-  `length_ns` within one output interval.
+  `length` within one output interval.
   - When the confidences differ, the higher one wins, and the case is listed for review as a
     *resolved* conflict ("310 from prod1.in overruled by prod1.out").
   - When the top confidences are equal and the values differ, the field stays empty: an
@@ -159,12 +176,13 @@ The rules for resolving them:
     log, then computed, then input.
 - **Planned vs achieved length.** A planned length (nstlim × dt × numexchg, nsteps × dt, `run`
   steps, `step()`) is never written. It appears as a note ("the run reached 403.65 of 500 ns
-  planned"). With no log or trajectory, `length_ns` stays empty and the plan is shown.
-- **`enhanced_sampling: none`** is written only when a file that would show a method was read
+  planned"). With no log or trajectory, `length` stays empty and the plan is shown.
+- **`sampling_method: unbiased`** is written only when a file that would show a method was read
   (an mdout, md.log, NAMD config, or the OpenMM script). A bare mdin cannot show `-rem`.
 - **Replica exchange temperature.** When the replicas run at different temperatures,
-  `temperature_K` stays empty. The ladder goes into details and is listed for review: the right
-  value depends on the replica analysed, or on reweighting to a reference temperature.
+  `temperature` stays empty. The ladder goes into details and is listed for review: the right
+  value depends on the replica analysed, or on reweighting to a reference temperature
+  (`mdcif reweight`, which offers 300 K).
 - **Stages.** Each run segment is classified from its settings:
   - minimization: `imin=1`, `integrator = steep`, `minimize`;
   - heating: a `&wt TEMP0` ramp, `tempi` below `temp0`, annealing, or temperature changes;
@@ -224,50 +242,60 @@ A header comment points to the report.
 
 ## Verified examples
 
-These were run on HiPerGator on 2026-11-27. The tiny runs are a solvated ACE-ALA-GLY-ALA-NME
-made for this check (scripts in the git-ignored `scratch/runprov/src/`):
+The extractors were first checked on HiPerGator on 2026-11-27, on the full GB1 MELD run and on
+tiny runs made for the purpose: a solvated ACE-ALA-GLY-ALA-NME with sander (min → heat → equil
+→ prod1 → prod2), GROMACS 2022.3 (em → nvt with position restraints → md), NAMD 2.14b1 with
+`amber on`, and OpenMM 7.7. The outputs below are from the trimmed copies of those runs in
+`tests/data/runprov/` (see its README), run on 2026-12-17 with the 1.0 fields.
 
-- sander (AmberTools): min → heat → equil → prod1 → prod2;
-- GROMACS 2022.3 (NGC container on hpg-turin): em → nvt (position restraints) → md;
-- NAMD 2.14b1 with `amber on`;
-- OpenMM 7.7 in the `meld` env.
-
-**GB1 MELD run** (pmemd.cuda.MPI, `-rem 6`, 30 rungs, `/blue/.../meld-amber/3GB1`, 200 files
-plus the aborted `100cont/`; 2.6 s):
+**GB1 MELD run** (pmemd.cuda.MPI, `-rem 6`, 30 rungs, plus the aborted `100cont/`; the copy
+keeps the logs, not the trajectories):
 
 ```
-$ mdcif provenance /blue/alberto.perezant/t.desilva/meld-amber/3GB1 -o gb1_run.yaml
-engine: AMBER (154 control/log file(s) of amber: meld.groupfile (groupfile), ...)
+$ mdcif provenance tests/data/runprov/amber_meld_3gb1 -o gb1_run.yaml
+engine: AMBER (66 control/log file(s) of amber: meld.groupfile (groupfile), meld.mdin.001 (mdin), ...)
 production: one production candidate: meld.groupfile
 simulation:
-  engine             AMBER                                      high   meld.mdout.001 [banner]
-  engine_version     24 (pmemd.cuda.MPI, multipmemd)            high   meld.mdout.001 [banner / Executable path]
-  force_field        ff19SB                                     high   leap.log [source leaprc]
-  water_model        implicit: GB-Neck2 (igb=8, mbondi3 radii)  high   meld.mdout.001 [CONTROL DATA]
-  ensemble           NVT                                        high   meld.mdout.001 [CONTROL DATA]
-  temperature_K      —
-  pressure_bar       —
-  timestep_fs        4 fs                                       high   meld.mdout.001 [CONTROL DATA]
-  length_ns          403.65 ns                                  high   meld.nc.001 [last frame time]
-  n_replicas         30                                         high   rem.log [ladder rows]
-  enhanced_sampling  MELD: temperature + Hamiltonian replica ex high   meld.mdout.001 [CONTROL DATA]
-  save_interval_ps   2 ps                                       high   meld.nc.001 [median time step between frames]
-  details            Langevin thermostat (ntt=3, gamma_ln=2 ps^-1); SHAKE on bonds to hydrogen (ntc=2);
-                     generalized Born, no cutoff; hydrogen mass repartitioning (ParmEd hmassrepartition,
-                     HMR.in); exchange attempts every 50 ps; temperature ladder 300.00-550.00 K over 30
-                     rungs (geometric, TSCALE alpha 0-0.3, restraints.indxf); MELD restraints
-                     (restraints.indxf, restraints.disang)
-10/12 fields filled, 2 empty, 1 item(s) to review
-  review: replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature_K is left empty; ...
-wrote gb1_run.yaml and gb1_run_report.md
+  engine                       AMBER                                      high   meld.mdout.001 [banner]
+  engine_version               24 (pmemd.cuda.MPI, multipmemd)            high   meld.mdout.001 [banner / Executable path]
+  force_field                  ff19SB                                     high   leap.log [source leaprc]
+  water_model                  implicit: GB-Neck2 (igb=8, mbondi3 radii)  high   meld.mdout.001 [CONTROL DATA]
+  sampling_method              MELD: temperature + Hamiltonian replica ex high   meld.mdout.001 [CONTROL DATA]
+  ensemble                     NVT                                        high   meld.mdout.001 [CONTROL DATA]
+  temperature                  —
+  pressure                     —
+  timestep                     0.004 ps (4 fs)                            high   meld.mdout.001 [CONTROL DATA]
+  length                       403650 ps (403.65 ns)                      high   meld.mdinfo.001 [NSTEP/TIME(PS)]
+  frame_interval               2 ps                                       high   meld.mdout.001 [CONTROL DATA]
+  num_replicas                 30                                         high   rem.log [ladder rows]
+  thermostat                   Langevin                                   high   meld.mdout.001 [ntt]
+  barostat                     —
+  electrostatics               generalized-Born                           high   meld.mdout.001 [igb]
+  nonbonded_cutoff             —
+  constraints                  h-bonds                                    high   meld.mdout.001 [ntc]
+  hydrogen_mass_repartitioning True                                       medium HMR.in [hmassrepartition]
+  box_type                     —
+  details                      exchange attempts every 50 ps; temperature ladder 300.00-550.00 K over 30 rungs (geometric, TSCALE alpha 0-0.3, restraints.indxf); MELD restraints (restraints.indxf, restraints.disang)
+14/19 fields filled, 5 empty, 1 item(s) to review
+  review: replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature is left empty; it depends on the replica you analyse or on reweighting to a reference temperature
+...
 ```
 
-- Apart from `temperature_K`, every value equals the hand-written
-  `examples/create/1_basic/provenance.yaml`.
+The YAML gets the dictionary values: `sampling_method: MELD`, `solvent_type: implicit`,
+`implicit_solvent_model: GB-Neck2` with details `igb=8, mbondi3 radii`, a `force_fields` row
+`ff19SB`, `thermostat_details: Langevin thermostat (ntt=3, gamma_ln=2 ps^-1)`.
+
+- Every value equals the hand-written `examples/create/1_basic/provenance.yaml`, except:
+  - `temperature`, which is left empty for a ladder;
+  - the wording of the details;
+  - `electrostatics`, which only the draft fills.
 - The force field is high confidence because `leap.log` saved `3gb1.prmtop`, and `HMR.in`
   turned that into `3gb1_HMR.prmtop`, the run's topology.
-- The report records the plan: "the run reached 403.65 of 500 ns planned".
-- `100cont/` is listed as a continuation with no MD records.
+- The report records the plan: "the run reached 403650 ps (403.65 ns) of 500000 ps (500 ns)
+  planned".
+- `100cont/` is listed as a continuation with no MD records, and is not counted.
+- On the full run (HiPerGator, 200 files), the length came from the last frame of
+  `meld.nc.001`, with the same value.
 
 **Copy of the GB1 run** (`examples/data/3gb1/meld`: only `meld.mdin.001`, the groupfile, the
 `rem.log` header, `leap.in` and `meld.nc.001`):
@@ -277,41 +305,33 @@ wrote gb1_run.yaml and gb1_run_report.md
 - `engine_version` stays empty, because there is no mdout;
 - the length comes from the trajectory, whose first frame sits one interval after t = 0.
 
-**Tiny runs:**
+**Tiny runs** (the terminal lines that differ between engines; the run files' own names in
+parentheses):
 
-```
-$ mdcif provenance scratch/runprov/src/amber -o tiny_amber.yaml
-production: 2 contiguous segments combined: prod1.out, prod2.out
-  engine AMBER | engine_version 26 (sander) | force_field ff14SB (leap.log, high) | water_model TIP3P
-  ensemble NPT | 300 K | 1 bar | 2 fs | 0.004 ns (sum of prod1 + prod2) | n_replicas 1 (low) | none | 0.2 ps
-12/12 fields filled, 0 empty, 0 item(s) to review
-
-$ mdcif provenance scratch/runprov/src/gromacs -o tiny_gromacs.yaml
-production: one production candidate: md.log          (em.log minimization, nvt.log equilibration)
-  GROMACS | 2022.3-dev-20220902-47c9856-dirty-unknown | ff99SB-ILDN, TIP3P (topol.top, medium)
-  NPT | 300 K | 1 bar (ref-p 3x3, high) | 2 fs | 0.002 ns (md.xtc) | none | 0.2 ps
-12/12 fields filled, 0 empty, 0 item(s) to review
-
-$ mdcif provenance scratch/runprov/src/namd -o tiny_namd.yaml
-  NAMD | 2.14b1 (Linux-x86_64-verbs-smp) | force_field — | water_model — (amber on: no tleap files given)
-  NPT | 300 K | 1.01325 bar (TARGET PRESSURE IS 1.01325 BAR) | 2 fs | 0.001 ns | none | 0.1 ps (DCD header)
-10/12 fields filled, 2 empty, 0 item(s) to review
-
-$ mdcif provenance scratch/runprov/src/openmm -o tiny_openmm.yaml
-  OpenMM | 7.7 (State XML) | ff14SB, TIP3P-FB (script, medium) | NPT | 300 K | 1.01325 bar (System XML)
-  4 fs (Integrator XML) | 0.004 ns (log.csv) | none (script) | 0.4 ps (DCD header)
-12/12 fields filled, 0 empty, 0 item(s) to review
-```
+| field | AMBER (sander) | GROMACS | NAMD | OpenMM |
+|---|---|---|---|---|
+| production | prod1 + prod2 (contiguous) | md.log | md.log | run_md.py |
+| engine_version | 26 (sander) | 2022.3-dev-20220902-… | 2.14b1 (Linux-x86_64-verbs-smp) | 7.7 (state.xml) |
+| force_field, water_model | ff14SB, TIP3P (leap.log, high) | ff99SB-ILDN, TIP3P (topol.top, medium) | — (`amber on`, no tleap files) | ff14SB, TIP3P-FB (script, medium) |
+| sampling_method | unbiased (none) | unbiased (none) | unbiased (none) | unbiased (none) |
+| ensemble, temperature, pressure | NPT, 300 K, 1 bar | NPT, 300 K, 1 bar (ref-p 3×3) | NPT, 300 K, 1.01325 bar | NPT, 300 K, 1.01325 bar (system.xml) |
+| timestep, length, frame_interval | 0.002 ps, 4 ps (prod1 + prod2), 0.2 ps | 0.002 ps, 2 ps (md.xtc), 0.2 ps | 0.002 ps, 1 ps, 0.1 ps (DCD header) | 0.004 ps, 4 ps (log.csv), 0.4 ps (DCD header) |
+| thermostat | Langevin | Bussi (V-rescale) | Langevin | Langevin-BAOAB (LangevinMiddleIntegrator) |
+| barostat | Monte-Carlo (Monte Carlo) | C-rescale | Langevin-piston (Langevin piston) | Monte-Carlo (MonteCarloBarostat) |
+| electrostatics, cutoff | PME, 9 Å | PME, 10 Å | PME, 9 Å | PME, 9 Å |
+| constraints | h-bonds | h-bonds | h-bonds | h-bonds (HBonds) |
+| hydrogen_mass_repartitioning | — | — | — | True (createSystem hydrogenMass) |
+| filled | 17/19 | 17/19 | 15/19 | 18/19 |
 
 **Sander T-REMD fixture** (`tests/data/remd_trem_2f4k`: mdins, groupfile, `rem.log`, cpptraj
 copies of the trajectories, no mdout):
 
 - AMBER (medium); T-REMD and 6 replicas (from `rem.log`, high); `implicit: GB-OBC(II)
-  (igb=5)`; NVT; 2 fs;
-- `save_interval_ps` 0.5: the mdin's `ntwx` × dt overrules the 20 ps spacing of the cpptraj
+  (igb=5)`; NVT; 0.002 ps; Langevin; generalized Born; h-bonds;
+- `frame_interval` 0.5 ps: the mdin's `ntwx` × dt overrules the 20 ps spacing of the cpptraj
   copy (low), and the report lists this as a resolved conflict;
-- `temperature_K` stays empty (ladder of 300–345 K);
-- `engine_version`, `force_field` and `length_ns` stay empty, and the report names the missing
+- `temperature` stays empty (ladder of 300–345 K);
+- `engine_version`, `force_field` and `length` stay empty, and the report names the missing
   mdout and tleap files.
 
 **Two engines in one folder:**
@@ -358,9 +378,8 @@ $ echo $?
     from the script (medium).
 - **Replicas:** independent replicas kept in separate folders are listed as unconnected
   production candidates, not counted. Only a groupfile without `-rem` (multisander) counts them.
-- **Schema wording:** the dictionary text of `_mdcif_simulation.num_replicas` says "independent
-  replicas". The tool follows the hand-written GB1 example instead and writes the
-  replica-exchange replica count there. Settle this in the spec.
+- **`num_replicas`** is the replica-exchange replica count, or the copies of a multisander
+  groupfile ("Number of replicas (replica exchange) or independent copies" in the dictionary).
 
 ## Relation to mddbmeta
 
@@ -385,7 +404,8 @@ $ echo $?
 - tleap logs written by `tleap -f` (which echo `> source` and the leaprc header) and ParmEd
   `parm` / `outparm` chains;
 - NPAT detection, enhanced-sampling markers, stage and production selection, contiguity;
-- the mdcif field mapping, the confidence and conflict rules, and the YAML and report writers.
+- the mdcif field mapping, the conversion to Amber units and to the dictionary's values, the
+  confidence and conflict rules, and the YAML and report writers.
 
 ## Tests
 

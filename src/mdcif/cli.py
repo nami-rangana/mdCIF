@@ -332,18 +332,115 @@ def provenance_cmd(
 
 
 @app.command()
-def validate(path: Path) -> None:
-    """Validate a file against the PDBx, IHM and mdcif dictionaries."""
+def validate(
+    path: Path,
+    context: str = typer.Option(
+        "deposition", help="Rule context: 'deposition' (strict) or 'archive' (some checks "
+        "become notes)."),
+) -> None:
+    """Validate a file: PDBx + IHM + mdcif dictionaries, the mdcif data rules and the
+    procedural mode checks."""
     from .validate import MdcifValidationError, validate_mdcif
 
     try:
-        validate_mdcif(path)
+        report = validate_mdcif(path, context=context)
     except MdcifValidationError as exc:
         typer.echo(f"{path}: {len(exc.problems)} problem(s)")
         for p in exc.problems:
             typer.echo(f"  {p}")
+        for w in exc.warnings:
+            typer.echo(f"  {w}")
         raise typer.Exit(1) from None
-    typer.echo(f"{path}: valid (PDBx + IHM + mdcif_ext, mode checks)")
+    rules = (f"{report.rules_checked} data rules" if report.rules_checked
+             else "data rules skipped (needs python-ihm with ihm.data_rules)")
+    typer.echo(f"{path}: valid (PDBx + IHM + mdcif dictionaries, {rules}, mode checks)")
+    for w in report.warnings:
+        typer.echo(f"  warning: {w}")
+    for n in report.notes:
+        typer.echo(f"  {n}")
+
+
+@app.command("upgrade")
+def upgrade_cmd(
+    sources: list[Path] = typer.Argument(..., help="mdcif files written before 1.0."),
+    output: Path = typer.Option(None, "--output", "-o", help="Where to write (one source)."),
+    out_dir: Path = typer.Option(None, "--out-dir", help="Write each upgraded file here."),
+    in_place: bool = typer.Option(False, "--in-place", help="Replace each source."),
+    check: bool = typer.Option(True, "--validate/--no-validate",
+                               help="Validate each upgraded file."),
+) -> None:
+    """Convert files written before mdCIF 1.0 (atom_site ids, model_id keys, fs/ns) to 1.0."""
+    import os
+    import tempfile
+
+    from .upgrade import UpgradeError, upgrade
+    from .validate import MdcifValidationError, validate_mdcif
+
+    if sum(x is not None and x is not False for x in (output, out_dir, in_place or None)) != 1:
+        typer.echo("give exactly one of --output, --out-dir or --in-place", err=True)
+        raise typer.Exit(2)
+    if output is not None and len(sources) != 1:
+        typer.echo("--output takes one source; use --out-dir for several", err=True)
+        raise typer.Exit(2)
+    failed = 0
+    for src in sources:
+        if in_place:
+            fd, tmp = tempfile.mkstemp(suffix=src.suffix, dir=src.parent)
+            os.close(fd)
+            dst = Path(tmp)
+        else:
+            dst = output if output is not None else Path(out_dir) / src.name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            report = upgrade(src, dst)
+        except (UpgradeError, ValueError) as exc:
+            typer.echo(f"{src}: not upgraded: {exc}", err=True)
+            if in_place:
+                dst.unlink(missing_ok=True)
+            failed += 1
+            continue
+        if in_place:
+            os.replace(dst, src)
+            dst = report.output = src
+        typer.echo(str(report))
+        if check:
+            try:
+                validate_mdcif(dst)
+                typer.echo("  valid")
+            except MdcifValidationError as exc:
+                failed += 1
+                for p in exc.problems:
+                    typer.echo(f"  {p}")
+    if failed:
+        raise typer.Exit(1)
+
+
+def _simulation_line(sim: dict) -> str:
+    """'AMBER 22, T-REMD, ff19SB, implicit GB-Neck2, NVT, 300 K, 0.002 ps (2 fs), ...'."""
+    from . import units
+    from .provenance import QUANTITIES
+
+    def val(key):
+        v = sim.get(key)
+        return sim.get(f"{key}_details") if v == "other" else v
+
+    parts = [" ".join(str(x) for x in (sim.get("engine"), sim.get("engine_version")) if x),
+             val("sampling_method"),
+             ", ".join(d if n == "other" else n for n, d in sim.get("force_fields", [])),
+             {"explicit": f"{val('water_model') or ''} water".strip(),
+              "implicit": f"implicit {val('implicit_solvent_model') or ''}".strip(),
+              "vacuum": "vacuum"}.get(sim.get("solvent_type"), ""),
+             val("ensemble")]
+    for key, quantity in QUANTITIES.items():
+        if sim.get(key) is not None:
+            parts.append(f"{key} {units.describe(sim[key], quantity)}")
+    for key in ("num_replicas", "thermostat", "barostat", "electrostatics", "constraints",
+                "box_type"):
+        if sim.get(key) not in (None, ""):
+            parts.append(f"{key} {val(key)}")
+    if sim.get("hydrogen_mass_repartitioning") == "YES":
+        parts.append("HMR")
+    return ", ".join(p for p in parts if p)
 
 
 def _var(ms):
@@ -359,18 +456,31 @@ def info(path: Path) -> None:
     system = data.system
     typer.echo(f"{path}: {system.title}")
     if data.simulation:
-        typer.echo("  simulation: " + ", ".join(f"{k}={v}" for k, v in data.simulation.items()
-                                                 if k != "details"))
+        typer.echo("  simulation: " + _simulation_line(data.simulation))
+    c = data.clustering
+    if c:
+        method = c.get("method_details") if c.get("method") == "other" else c.get("method")
+        feature = c.get("feature", "")
+        if c.get("num_feature_dimensions"):
+            feature += f" ({c['num_feature_dimensions']} dimensions)"
+        params = ", ".join(f"{k}={v}" for k, v in c.get("parameters", {}).items())
+        typer.echo(f"  clustering: {method} on {feature}"
+                   + (f" [{params}]" if params else "")
+                   + (f", atoms '{c['atom_selection']}'" if c.get("atom_selection") else ""))
     g = data.global_modes
     if g is not None:
         typer.echo(f"  global: {g.n_modes} {g.method} modes of {g.n_frames} frames on "
                    f"{len(g.atom_indices)} atoms, var% {_var(g)}")
     r = data.reweighting
     if r:
-        typer.echo(f"  reweighting: {r.get('method')} ({r.get('remd_type', '')}) to "
-                   f"{r.get('target', '?')}, {r.get('num_frames_used', '?')} frames from "
-                   f"{r.get('num_states', '?')} states, ESS "
-                   f"{r.get('effective_sample_size', float('nan')):.0f}")
+        target = r.get("target_state") or (f"{r['temperature']:g} K"
+                                            if r.get("temperature") is not None else "?")
+        quality = ", ".join(f"{label} {r[k]:{fmt}}" for k, label, fmt in (
+            ("effective_sample_size", "ESS", ".0f"), ("overlap_scalar", "overlap", ".3f"),
+            ("min_neighbour_overlap", "min neighbour overlap", ".3f")) if r.get(k) is not None)
+        typer.echo(f"  reweighting: {r.get('method')} ({r.get('sampling_method', '')}) to "
+                   f"{target}, {r.get('num_frames_used', '?')} frames from "
+                   f"{r.get('num_states', '?')} states" + (f", {quality}" if quality else ""))
     p = data.projection
     if p is not None:
         noise = (p["model_id"] == 0).mean()

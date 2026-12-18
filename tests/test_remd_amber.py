@@ -61,8 +61,9 @@ def test_build_from_the_fixture(tmp_path):
     build_mdcif(None, None, Provenance(name="2F4K T-REMD"), out, reweighting=rw,
                 min_cluster_size=5, min_samples=2, min_population=0.0)
     data = read_mdcif(out)
-    assert data.reweighting["engine"] == "amber"
-    assert data.simulation["temperature_K"] == 300.0
+    assert data.simulation["engine"] == "AMBER"              # from the run when unstated
+    assert data.simulation["temperature"] == 300.0           # the reference temperature
+    assert data.simulation["sampling_method"] == "T-REMD"
     assert check_modes(out) == []
 
 

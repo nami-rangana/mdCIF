@@ -19,16 +19,22 @@ system:
 simulation:
   engine: AMBER
   engine_version: 26 (sander.MPI, multisander, 0-0.292 ns; pmemd.cuda.MPI, 0.292-250.3 ns)
-  force_field: null
-  water_model: 'implicit: GB-OBC(II) (igb=5, mbondi2 radii)'
+  sampling_method: T-REMD
+  solvent_type: implicit
+  implicit_solvent_model: GB-OBC(II)
+  implicit_solvent_model_details: igb=5, mbondi2 radii
   ensemble: NVT
-  temperature_K: null          # set from the reweighting target (300 K)
-  pressure_bar: null
-  timestep_fs: 2.0
-  length_ns: 250.292
-  n_replicas: 6
-  enhanced_sampling: T-REMD
-  save_interval_ps: 10.0
+  temperature: null                     # set from the reweighting target (300 K)
+  timestep: 0.002                       # ps
+  length: 250292                        # ps
+  num_replicas: 6
+  frame_interval: 10                    # ps
+  thermostat: Langevin
+  thermostat_details: Langevin thermostat (ntt=3, gamma_ln=1 ps^-1)
+  electrostatics: generalized-Born
+  electrostatics_details: generalized Born
+  constraints: h-bonds
+  constraints_details: SHAKE on bonds to hydrogen (ntc=2)
   details: Langevin thermostat (ntt=3, gamma_ln=1 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized
     Born, no cutoff; exchange attempts every 1 ps; temperature ladder 300.00-345.00 K over 6 rungs.
     Started from an extended chain built by tleap. The first 292 ps ran on CPUs (sander.MPI, a

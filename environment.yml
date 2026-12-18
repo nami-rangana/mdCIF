@@ -3,6 +3,7 @@
 #   conda activate mdcif
 #   pip install -e . --no-deps              (deps come from conda; see note below)
 #   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb"  (see below)
+#   pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"  (see below)
 # Update after editing this file:
 #   mamba env update -f environment.yml --prune
 name: mdcif
@@ -28,7 +29,8 @@ dependencies:
   - netcdf4                  # per-frame temp0 / remd_crdidx of Amber NetCDF trajectories
   # mmCIF / PDB-IHM
   - gemmi
-  - ihm>=2.0                 # python-ihm: read/write/validate IHM mmCIF + BinaryCIF
+  - ihm>=2.0                 # python-ihm: read/write/validate IHM mmCIF + BinaryCIF (replaced
+                             # by the pinned main below, for ihm.data_rules)
   # provenance, CLI, utilities
   - pyyaml
   - typer
@@ -51,3 +53,8 @@ dependencies:
 # parsers, pinned and without its openmm/parmed dependencies (only its MELD topology export
 # imports openmm):
 #   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"
+# `mdcif validate` runs the mdcif data rules with python-ihm's ihm.data_rules, which is on
+# python-ihm main but not in a release yet (2.13 lacks it). Until it is released, install main
+# at a fixed commit over the conda package (without it the data rules are skipped and reported
+# as such; the dictionary and procedural checks still run):
+#   pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"

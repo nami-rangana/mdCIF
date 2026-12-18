@@ -37,7 +37,7 @@ FORMAT_ROLES = {
     "groupfile": "replica_exchange", "remlog": "replica_exchange", "meld_adapt": "replica_exchange",
     "mdinfo": "info", "meld_indxf": "restraints", "disang": "restraints", "parmed": "build",
     "job_script": "job_script", "pickle": "pickle", "edr": "energy", "openmm_chk": "checkpoint",
-    "plumed": "enhanced_sampling",
+    "plumed": "sampling_method",
 }  # fmt: skip
 SHARED = {"prmtop", "rst7", "netcdf_traj", "netcdf_restart", "mdcrd", "leap", "top", "gro",
           "xtc", "trr", "psf", "dcd", "pdb", "parmed", "plumed"}
@@ -290,7 +290,7 @@ def _extra(info: FileInfo) -> list[Claim]:
                 out.append(Claim(eng, "job_script", "job_script", 0.6,
                                  f"shell/batch script that runs {label}"))
     if _PLUMED.search(text) and ("ARG=" in text or "LABEL=" in text):
-        out.append(Claim("any", "plumed", "enhanced_sampling", 0.8, "PLUMED input"))
+        out.append(Claim("any", "plumed", "sampling_method", 0.8, "PLUMED input"))
     return out
 
 

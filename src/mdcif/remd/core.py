@@ -62,6 +62,10 @@ def _parse_temperature(text):
     return t
 
 
+# reference temperature offered for T-REMD (_mdcif_simulation.temperature, mdCIF 1.0)
+DEFAULT_TEMPERATURE = 300.0
+
+
 def choose_target(run, *, temperature=None, target_state=None, mode=None, assume_yes=False,
                   log=print):
     """The target as a dict: label, temperature_K, state (1-based or None), alpha."""
@@ -71,7 +75,7 @@ def choose_target(run, *, temperature=None, target_state=None, mode=None, assume
             ladder = ", ".join(f"{t:.2f}" for t in temps)
             temperature = prompt.ask(
                 "Reference temperature for the reweighted ensemble (K)",
-                parse=_parse_temperature, default=f"{np.nanmin(temps):g}",
+                parse=_parse_temperature, default=f"{DEFAULT_TEMPERATURE:g}",
                 flag="--temperature / temperature=", mode=mode, out=log, required=True,
                 choices=f"Temperature ladder ({len(temps)} states, K): {ladder}")
         temperature = float(temperature)

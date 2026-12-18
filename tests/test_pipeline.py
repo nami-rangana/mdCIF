@@ -5,7 +5,12 @@ import numpy as np
 import pytest
 
 from mdcif.modes import cluster_modes, cumulative_overlap, overlap_matrix, project
-from mdcif.provenance import Provenance, provenance_from_dict, provenance_to_dict
+from mdcif.provenance import (
+    Provenance,
+    ProvenanceError,
+    provenance_from_dict,
+    provenance_to_dict,
+)
 from mdcif.trajectory import apply_transform, element_masses, guess_format, load_universe, superpose
 
 
@@ -216,12 +221,29 @@ def test_provenance_dict_round_trip():
     prov = provenance_from_dict({
         "dataset": {"title": "t", "authors": ["A, B."], "trajectory_accession": "MD-X"},
         "system": {"name": "n", "source_structure": "1ABC", "reference_PDB_id": "2ABC"},
-        "simulation": {"engine": "GROMACS", "temperature_K": 300, "unknown_key": 1},
+        "simulation": {"engine": "gmx mdrun", "temperature": "27 C", "timestep": "2 fs",
+                       "force_fields": ["amber99sb-ildn"], "water_model": "tip3p"},
         "modes": {"n_modes": 5},
     })
-    assert prov.simulation.temperature_K == 300 and prov.modes.n_modes == 5
-    assert prov.reference_PDB_id == "2ABC"
+    s = prov.simulation
+    assert (s.engine, s.temperature, s.timestep) == ("GROMACS", pytest.approx(300.15), 0.002)
+    assert [f.name for f in s.force_fields] == ["ff99SB-ILDN"] and s.solvent_type == "explicit"
+    assert prov.modes.n_modes == 5 and prov.reference_PDB_id == "2ABC"
     assert provenance_from_dict(provenance_to_dict(prov)) == prov
+    # pre-1.0 keys still load (converted, with a deprecation warning)
+    with pytest.warns(DeprecationWarning):
+        old = provenance_from_dict({"simulation": {"temperature_K": 300, "length_ns": 1,
+                                                   "force_field": "ff14SB, GAFF2"}})
+    assert (old.simulation.temperature, old.simulation.length) == (300, 1000)
+    assert [f.name for f in old.simulation.force_fields] == ["ff14SB", "GAFF2"]
+    # a key mdcif does not know is an error, not silently dropped
+    with pytest.raises(ProvenanceError, match="unknown keys unknown_key"):
+        provenance_from_dict({"simulation": {"unknown_key": 1}})
+    # a value outside the vocabulary names the nearest match and the way out
+    with pytest.raises(ProvenanceError, match="Did you mean 'NPT'"):
+        provenance_from_dict({"simulation": {"ensemble": "NPTT"}})
+    with pytest.raises(ProvenanceError, match="thermostat_details"):
+        provenance_from_dict({"simulation": {"thermostat": "other"}})
 
 
 def test_hdbscan_build_stores_global_modes_and_projections(adk_mdcif):
@@ -268,7 +290,8 @@ def test_build_and_read_round_trip(adk_files, tmp_path, suffix):
                           min_cluster_frames=10)    # cluster 2 has 38 frames (default 50)
     assert summary.clusters.n_clusters == 2 and list(summary.clusters.populations) == [60, 38]
     assert summary.clusters.populations.sum() == summary.n_frames == 98
-    assert summary.clusters.method == "by hand" and summary.clusters.ihm_method == "Other"
+    c = summary.clusters
+    assert (c.method, c.method_details, c.ihm_method) == ("other", "by hand", "Other")
 
     data = read_mdcif(out)
     models = [m for _, m in data.system._all_models()]
@@ -464,9 +487,10 @@ def test_any_clustering_can_be_used(adk_files, tmp_path):
     traj = load_trajectory(*adk_files)
     assert traj.projections.shape == (98, 3) and traj.n_frames == 98
     c = cluster(traj, AgglomerativeClustering(n_clusters=3))
-    assert c.n_clusters == 3 and c.method == "AgglomerativeClustering"
+    assert c.n_clusters == 3 and c.method == "Ward"      # AgglomerativeClustering, ward linkage
     assert c.ihm_method == "Hierarchical" and c.software[0] == "sklearn"
-    assert c.params["n_clusters"] == 3 and c.params["n_pcs"] == 3
+    assert c.params["n_clusters"] == 3 and "n_pcs" not in c.params
+    assert (c.feature, c.num_feature_dimensions) == ("PCA-projection", 3)
     c2 = cluster(traj, labels=np.where(np.arange(98) < 49, 0, -1), method="half")
     assert c2.n_clusters == 1 and c2.noise_fraction == pytest.approx(0.5)
     with pytest.raises(ValueError, match="one label per analysed frame"):

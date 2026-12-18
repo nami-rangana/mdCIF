@@ -8,6 +8,7 @@ port (``-rem 6``) is an AMBER run and handled in :mod:`.amber`.
 
 from __future__ import annotations
 
+from ..units import to_amber
 from .common import Files, clean, num
 from .evidence import Confidence, Evidence, Facts
 from .names import MELD_GB, MELD_SAMPLING, implicit, short_ff
@@ -65,9 +66,9 @@ def collect(file_infos, inv) -> Facts:
             ev.append(Evidence(field, value, rel, loc, method, conf, raw=raw, note=note))
 
         add("engine", "MELD", "import meld")
-        add("enhanced_sampling", MELD_SAMPLING, "LeaderReplicaExchangeRunner / temperature scaler")
+        add("sampling_method", MELD_SAMPLING, "LeaderReplicaExchangeRunner / temperature scaler")
         if s.n_replicas:
-            add("n_replicas", s.n_replicas, "N_REPLICAS / LeaderReplicaExchangeRunner",
+            add("num_replicas", s.n_replicas, "N_REPLICAS / LeaderReplicaExchangeRunner",
                 raw=str(s.n_replicas))
             seg.replicas = s.n_replicas
         o = s.options
@@ -115,7 +116,7 @@ def collect(file_infos, inv) -> Facts:
         elif "use_big_timestep" in o or "use_bigger_timestep" in o:
             dt_fs, why = MELD_TIMESTEP_FS["default"], "use_big(ger)_timestep=False"
         if dt_fs:
-            add("timestep_fs", dt_fs, why, raw=why, method="computed",
+            add("timestep", to_amber(dt_fs, "fs"), why, raw=why, method="computed",
                 note="MELD's builders: 2.0 fs, 3.5 fs (use_big_timestep), 4.5 fs "
                      "(use_bigger_timestep)")
         else:
@@ -124,7 +125,7 @@ def collect(file_infos, inv) -> Facts:
         # temperature scaler -> ladder or one temperature
         sc = s.temperature_scaler
         if sc and sc.get("kind") == "constant" and sc.get("temperature"):
-            add("temperature_K", clean(sc["temperature"]), "ConstantTemperatureScaler")
+            add("temperature", clean(sc["temperature"]), "ConstantTemperatureScaler")
         elif sc and sc.get("t_min") and sc.get("t_max") and sc["t_min"] != sc["t_max"]:
             from mddbmeta.engines.meld.files import temperature_of
             n = s.n_replicas or (alpha.n_replicas if alpha else None)
@@ -141,8 +142,8 @@ def collect(file_infos, inv) -> Facts:
                                  f"({sc['kind']} scaler, alpha {sc['alpha_min']:g}-"
                                  f"{sc['alpha_max']:g}; {src})", rel, "TemperatureScaler", M)
             seg.flag("review", f"MELD temperature ladder {sc['t_min']:g}-{sc['t_max']:g} K: "
-                               "temperature_K is left empty; it depends on the replica you "
-                               "analyse or on reweighting", "temperature_K")
+                               "temperature is left empty; it depends on the replica you "
+                               "analyse or on reweighting", "temperature")
         # pressure / ensemble (MELD integrates with a Langevin integrator)
         coupling = o.get("enable_pressure_coupling") is True
         if coupling:
@@ -150,7 +151,7 @@ def collect(file_infos, inv) -> Facts:
             if p is None and hasattr(o.get("pressure"), "value"):
                 p = o["pressure"].value
             if p is not None:
-                add("pressure_bar", clean(p), "pressure", raw=str(o.get("pressure")))
+                add("pressure", clean(p), "pressure", raw=str(o.get("pressure")))
             else:
                 seg.notes.append("pressure coupling on, pressure not stated (default not "
                                  "assumed)")
@@ -160,17 +161,19 @@ def collect(file_infos, inv) -> Facts:
                 method="computed", note="MELD integrates with a Langevin thermostat")
         steps_per = s.timesteps
         if steps_per and dt_fs:
-            add("save_interval_ps", clean(steps_per * dt_fs / 1000.0),
+            add("frame_interval", clean(steps_per * dt_fs / 1000.0),
                 "RunOptions(timesteps=)", raw=f"{steps_per} steps x {dt_fs:g} fs",
                 method="computed", note="one stored frame per exchange step")
             seg.interval_ps = steps_per * dt_fs / 1000.0
             if s.n_steps:
-                seg.planned.append(Evidence("length_ns", clean(s.n_steps * steps_per * dt_fs / 1e6),
+                seg.planned.append(Evidence("length", to_amber(s.n_steps * steps_per * dt_fs, "fs"),
                                             rel, "N_STEPS x timesteps x dt", "computed", M,
                                             raw=f"{s.n_steps} x {steps_per} x {dt_fs:g} fs"))
         if s.adaptor:
             seg.detail("adapt", f"ladder adaptor {s.adaptor}", rel, s.adaptor, M)
         seg.detail("integrator", "MELD on OpenMM, Langevin integrator", rel, "import meld", M)
+        seg.setting("thermostat", "Langevin", rel, "import meld", M, "input",
+                    "MELD runs a Langevin integrator")
         if s.block_size:
             seg.detail("other", f"data store blocks of {s.block_size} steps", rel, "BLOCK_SIZE",
                        M)
@@ -181,7 +184,7 @@ def collect(file_infos, inv) -> Facts:
             done = lg.finished_steps or lg.last_step
             if done:
                 seg.length.append(Evidence(
-                    "length_ns", clean(done * steps_per * dt_fs / 1e6), lf.rel,
+                    "length", to_amber(done * steps_per * dt_fs, "fs"), lf.rel,
                     "Finished N steps" if lg.finished_steps else "Running replica exchange step",
                     "computed", M, raw=f"{done} steps x {steps_per} x {dt_fs:g} fs",
                     note="steps from the log (high); MD steps per exchange and dt from the "
@@ -189,7 +192,7 @@ def collect(file_infos, inv) -> Facts:
                 seg.begin_ps, seg.end_ps = 0.0, done * steps_per * dt_fs / 1000.0
         if alpha is not None and s.n_replicas and alpha.n_replicas != s.n_replicas:
             seg.flag("review", f"setup says {s.n_replicas} replicas, the data store holds "
-                               f"{alpha.n_replicas}", "n_replicas")
+                               f"{alpha.n_replicas}", "num_replicas")
     for f, lg in logs:
         if lg.meld_version:
             facts.add("engine_version", str(lg.meld_version), f.rel, "Meld version is", "log", H)
@@ -200,7 +203,7 @@ def collect(file_infos, inv) -> Facts:
             facts.detail("other", f"OpenMM {lg.platform} platform", f.rel, "Using ... platform",
                          H, "log")
     if alpha is not None:
-        facts.add("n_replicas", alpha.n_replicas, blocks[0].rel, "alphas dimension",
+        facts.add("num_replicas", alpha.n_replicas, blocks[0].rel, "alphas dimension",
                   "trajectory", H, raw=f"{alpha.n_frames} stored frames in {alpha.blocks} "
                                        "block(s)")
     facts.segments = segments

@@ -187,6 +187,7 @@ def test_meld_build(tmp_path):
     build_mdcif(None, None, Provenance(name="MELD fixture"), out, reweighting=rw,
                 min_cluster_size=10, min_population=0.0)
     data = read_mdcif(out)
-    assert data.reweighting["remd_type"] == "MELD"
+    assert data.reweighting["sampling_method"] == "MELD"
+    assert data.reweighting["target_state"] == "alpha 0 (restrained ensemble)"
     assert "RAMP ends at step" in data.reweighting["details"]
     assert check_modes(out) == []

@@ -4,8 +4,10 @@ Identical copies live in viewers/pymol-mdcif/pymol/ and viewers/chimerax/src/ (t
 viewers run in their host's own Python and must stay self-contained); keep them in
 sync - tests/test_viewers.py checks that they are identical.
 
-Reads text mmCIF only (not BinaryCIF). Atoms are matched between the file and the
-viewer by (auth chain ID, auth residue number, atom name), as strings.
+Reads text mmCIF only (not BinaryCIF), mdCIF 1.0 (older files: ``mdcif upgrade``). Atoms are
+matched between the file and the viewer by (auth chain ID, auth residue number, atom name),
+as strings; the file's mode vectors name their atoms by (asym_id, seq_id, atom_id), the
+label_* columns of _atom_site, and a cluster by its ensemble_id (-> its model).
 
 Display conventions (docs/spec/mdcif_spec.md): displacement = k * sigma * v, k in
 standard deviations, sigma in angstroms: sqrt(eigenvalue) for PCA; for
@@ -16,8 +18,10 @@ component (side chains when the modes are on CA atoms) move with the vector of
 their residue's mode atom.
 
 Items the file leaves out are derived here: the global set is the one without
-an ensemble_id, mode 1 is the largest eigenvalue of its set, and the variance
-fraction is eigenvalue / total_variance.
+an ensemble_id, mode 1 is the largest eigenvalue of its set, the variance
+fraction is eigenvalue / total_variance, the frames of a set are its ensemble's
+(or, for the global set, the cluster step's) and its atom selection is the
+clustering's.
 
 File information (the File info windows and 'mdcif info'): ``info_sections`` turns the
 file's provenance and the results of 'mdcif build' into sections (``INFO_SECTIONS``: the
@@ -36,7 +40,7 @@ import numpy as np
 
 CATEGORIES = ("_atom_site", "_ihm_model_list", "_mdcif_mode_set", "_mdcif_mode",
               "_mdcif_mode_vector", "_mdcif_mode_origin", "_mdcif_projection",
-              "_mdcif_reweighting")
+              "_mdcif_reweighting", "_mdcif_clustering")
 # Read along with CATEGORIES (in the same pass) and kept for the file information
 INFO_CATEGORIES = (
     "_entry", "_struct", "_audit_conform", "_audit_author", "_citation", "_citation_author",
@@ -47,7 +51,8 @@ INFO_CATEGORIES = (
     "_ihm_external_files", "_ihm_external_reference_info", "_ihm_modeling_protocol",
     "_ihm_modeling_protocol_details", "_ihm_modeling_post_process", "_ihm_model_group",
     "_ihm_model_group_link", "_ihm_model_representative", "_ihm_ensemble_info",
-    "_mdcif_simulation", "_mdcif_reweighting", "_mdcif_ensemble_population")
+    "_mdcif_simulation", "_mdcif_force_field", "_mdcif_reweighting", "_mdcif_ensemble",
+    "_mdcif_clustering", "_mdcif_clustering_parameter")
 
 # Standard atomic masses (amu), the values mdcif computes quasi-harmonic modes with
 MASSES = {"H": 1.008, "C": 12.011, "N": 14.007, "O": 15.999, "S": 32.06, "P": 30.974,
@@ -165,14 +170,16 @@ def _floats(col):
 class ModeSet:
     """One mode set: eigenvalues, variance fractions and per-atom vectors."""
 
-    def __init__(self, info):
+    def __init__(self, info, model, n_frames=None, selection=""):
         self.id = int(info["id"])
         self.scope = "global" if info.get("ensemble_id") is None else "cluster"
-        self.model = int(info["model_id"])
+        self.model = model                      # the cluster's model (global: the first)
         self.method = info.get("method") or "PCA"
+        if self.method == "other" and info.get("method_details"):
+            self.method = info["method_details"]
         self.mass_weighted = self.method == "quasi-harmonic"
-        self.selection = info.get("atom_selection") or ""
-        self.n_frames = int(info["num_frames"]) if info.get("num_frames") else None
+        self.selection = selection or ""
+        self.n_frames = int(n_frames) if n_frames else None
         tv = info.get("total_variance")
         self.total_variance = float(tv) if tv is not None else np.nan
         self.eigenvalues = np.zeros(0)
@@ -229,21 +236,36 @@ class MdcifFile:
         resnum = site.get("auth_seq_id") or site.get("label_seq_id")
         name = site.get("label_atom_id") or site.get("auth_atom_id")
         element = site.get("type_symbol") or [None] * len(site["id"])
-        self.atom_key = {}                      # _atom_site.id -> (chain, resnum, name)
-        self.atom_model = {}                    # _atom_site.id -> model number
-        self.atom_element = {}                  # _atom_site.id -> element symbol
+        l_asym = site.get("label_asym_id") or chain
+        l_seq = site.get("label_seq_id") or resnum
+        l_atom = site.get("label_atom_id") or name
+        self.label_key = {}                     # (asym_id, seq_id, atom_id) -> viewer key
+        self.label_order = {}                   # (asym_id, seq_id, atom_id) -> file order
+        self.key_element = {}                   # viewer key -> element symbol
         self.model_keys = {}                    # model number -> keys in file order
-        for i, aid in enumerate(site["id"]):
+        first = None
+        for i in range(len(site["id"])):
             m = int(model_col[i])
+            first = m if first is None else first
             key = (str(chain[i]), str(resnum[i]), str(name[i]))
-            self.atom_key[aid] = key
-            self.atom_model[aid] = m
-            self.atom_element[aid] = element[i]
+            if m == first:                      # every model has the same atoms
+                label = (str(l_asym[i]), str(l_seq[i]), str(l_atom[i]))
+                self.label_key.setdefault(label, key)
+                self.label_order.setdefault(label, len(self.label_order))
+                self.key_element.setdefault(key, element[i])
             self.model_keys.setdefault(m, []).append(key)
         self.models = sorted(self.model_keys)
         ml = t.get("_ihm_model_list", {})
         self.model_names = {int(i): n for i, n in zip(ml.get("model_id", []),
                                                        ml.get("model_name", []), strict=True)}
+        self.ensemble_model = {}                # ensemble_id -> model number
+        for eid, mid in _ensemble_models(t).items():
+            try:
+                self.ensemble_model[eid] = int(mid)
+            except (TypeError, ValueError):
+                pass
+        clu = t.get("_mdcif_clustering") or {}
+        self.clustering = {k: v[0] for k, v in clu.items()} if clu else None
         self.mode_sets = self._mode_sets(t)
         self.projection = self._projection(t)
         rw = t.get("_mdcif_reweighting")
@@ -256,8 +278,27 @@ class MdcifFile:
             if t.get("_mdcif_mode"):
                 raise ValueError(f"{self.path}: mdcif v0.1 file (no _mdcif_mode_set); rebuild it")
             return {}
+        if "model_id" in info or "asym_id" not in t.get("_mdcif_mode_vector", {"asym_id": 0}):
+            raise ValueError(f"{self.path}: written before mdCIF 1.0; convert it with "
+                             "'mdcif upgrade OLD.cif -o NEW.cif'")
         rows = [dict(zip(info, vals, strict=True)) for vals in zip(*info.values(), strict=True)]
-        sets = {int(r["id"]): ModeSet(r) for r in rows}
+        frames = {r.get("ensemble_id"): r.get("num_ensemble_models")
+                  for r in _rows(t, "_ihm_ensemble_info")}
+        step = next((r for r in _rows(t, "_ihm_modeling_post_process")
+                     if (r.get("type") or "").lower() == "cluster"), {})
+        selection = (self.clustering or {}).get("atom_selection") or ""
+        sets = {}
+        for r in rows:
+            eid = r.get("ensemble_id")
+            if eid is None:
+                sets[int(r["id"])] = ModeSet(r, self.models[0] if self.models else 1,
+                                             step.get("num_models_begin"), selection)
+            else:
+                if eid not in self.ensemble_model:
+                    raise ValueError(f"{self.path}: mode set {r['id']}: ensemble {eid} has "
+                                     "no model")
+                sets[int(r["id"])] = ModeSet(r, self.ensemble_model[eid], frames.get(eid),
+                                             selection)
         modes = t.get("_mdcif_mode", {})
         mode_of = {}                            # mode id -> (set id, mode index)
         per_set = {}
@@ -271,30 +312,41 @@ class MdcifFile:
             ms.variance_fraction = ms.eigenvalues / ms.total_variance
             for k, r in enumerate(rows):
                 mode_of[r[2]] = (sid, k)
+        def label(asym, seq, atom, what):
+            lab = (str(asym), str(seq), str(atom))
+            if lab not in self.label_key:
+                raise ValueError(f"{self.path}: {what} atom {' '.join(lab)} is not in "
+                                 "_atom_site")
+            return lab
+
         vec = t.get("_mdcif_mode_vector", {})
         comps = {}
-        for mid, aid, dx, dy, dz in zip(vec.get("mode_id", []), vec.get("atom_id", []),
-                                        _floats(vec.get("dx", [])), _floats(vec.get("dy", [])),
-                                        _floats(vec.get("dz", [])), strict=True):
+        for mid, asym, seq, atom, dx, dy, dz in zip(
+                vec.get("mode_id", []), vec.get("asym_id", []), vec.get("seq_id", []),
+                vec.get("atom_id", []), _floats(vec.get("dx", [])), _floats(vec.get("dy", [])),
+                _floats(vec.get("dz", [])), strict=True):
             sid, k = mode_of[mid]
-            comps.setdefault(sid, {}).setdefault(aid, {})[k] = (dx, dy, dz)
+            lab = label(asym, seq, atom, f"mode {mid}")
+            comps.setdefault(sid, {}).setdefault(lab, {})[k] = (dx, dy, dz)
         for sid, by_atom in comps.items():
             ms = sets[sid]
-            aids = sorted(by_atom, key=int)
-            ms.keys = [self.atom_key[a] for a in aids]
-            ms.vectors = np.array([[by_atom[a][k] for a in aids] for k in range(ms.n_modes)])
+            labs = sorted(by_atom, key=self.label_order.get)
+            ms.keys = [self.label_key[a] for a in labs]
+            ms.vectors = np.array([[by_atom[a][k] for a in labs] for k in range(ms.n_modes)])
         for ms in sets.values():
             ms.cartesian_variance = ms.eigenvalues.astype(float)
             if ms.mass_weighted and ms.keys:
-                masses = np.array([MASSES.get(str(self.atom_element.get(a)).upper(), np.nan)
-                                   for a in sorted(comps.get(ms.id, {}), key=int)])
+                masses = np.array([MASSES.get(str(self.key_element.get(k)).upper(), np.nan)
+                                   for k in ms.keys])
                 ms.cartesian_variance = ms.eigenvalues / ((ms.vectors ** 2).sum(axis=2) @ masses)
         org = t.get("_mdcif_mode_origin", {})
         origins = {}
-        for sid, aid, x, y, z in zip(org.get("mode_set_id", []), org.get("atom_id", []),
-                                     _floats(org.get("x", [])), _floats(org.get("y", [])),
-                                     _floats(org.get("z", [])), strict=True):
-            origins.setdefault(int(sid), {})[self.atom_key[aid]] = (x, y, z)
+        for sid, asym, seq, atom, x, y, z in zip(
+                org.get("mode_set_id", []), org.get("asym_id", []), org.get("seq_id", []),
+                org.get("atom_id", []), _floats(org.get("x", [])), _floats(org.get("y", [])),
+                _floats(org.get("z", [])), strict=True):
+            lab = label(asym, seq, atom, f"mode set {sid} origin")
+            origins.setdefault(int(sid), {})[self.label_key[lab]] = (x, y, z)
         for sid, xyz in origins.items():
             ms = sets[sid]
             ms.origin = np.array([xyz[k] for k in ms.keys])
@@ -306,7 +358,8 @@ class MdcifFile:
             return None
         out = {"frame": np.array([int(v) for v in p["frame"]]),
                "time": _floats(p.get("time", [None] * len(p["frame"]))),
-               "model": np.array([int(v) if v is not None else 0 for v in p["model_id"]]),
+               "model": np.array([self.ensemble_model.get(v, 0) if v is not None else 0
+                                  for v in p["ensemble_id"]]),
                "coords": np.column_stack([_floats(p.get(f"proj_{i}", [None] * len(p["frame"])))
                                           for i in (1, 2, 3)])}
         if p.get("weight"):  # reweighted frames: weight at the target state, sum 1; rows
@@ -362,8 +415,8 @@ class MdcifFile:
             lines.append("  " + g.summary())
         if self.reweighting:
             r = self.reweighting
-            lines.append(f"  frames reweighted ({r.get('method')}, {r.get('remd_type')}) to "
-                         f"{r.get('target')}")
+            lines.append(f"  frames reweighted ({r.get('method')}) to "
+                         f"{r.get('target_state') or 'the reference temperature'}")
         what = "of the weight" if self.projection and "weight" in self.projection else \
             "of frames"
         if self.projection is not None:
@@ -765,6 +818,38 @@ def _info_system(data, model, sec):
             ["Entity", "Database entry", "Residues here", "Residues in the entry"], refs))
 
 
+def _ps(v):
+    """A time in ps (mdcif's unit) with a readable echo: ``0.002 ps (2 fs)``."""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None if v is None else str(v)
+    text = _num(v, "ps")
+    for scale, unit in ((1e6, "µs"), (1e3, "ns")):
+        if abs(x) >= scale:
+            return f"{text} ({_num(f'{x / scale:.6g}', unit)})"
+    if 0 < abs(x) < 1:
+        return f"{text} ({_num(f'{x * 1000:.6g}', 'fs')})"
+    return text
+
+
+def _choice(row, key):
+    """An enumerated item as read: 'other' shows its description, a listed value its
+    description when there is one (``Langevin (gamma 2/ps)``)."""
+    v, d = row.get(key), row.get(f"{key}_details")
+    if v is None:
+        return None
+    if v == "other":
+        return d or "other"
+    return f"{v} ({d})" if d and d.lower() != "none" else v
+
+
+def _md_step(meta, sim):
+    return next((r for r in _rows(meta, "_ihm_modeling_protocol_details")
+                 if r.get("protocol_id") == sim.get("protocol_id")
+                 and r.get("step_id") == sim.get("step_id")), None)
+
+
 def _info_md(data, model, sec):
     meta = data.meta
     sims = _rows(meta, "_mdcif_simulation")
@@ -774,23 +859,38 @@ def _info_md(data, model, sec):
     s = sims[0]
     if len(sims) > 1:
         sec.note(f"The file describes {len(sims)} simulations; this is the first.")
-    sec.item("Engine", _software_text(_software(meta).get(s.get("software_id"))))
-    sec.item("Force field", s.get("force_field"))
-    sec.item("Water model", s.get("water_model"))
-    sec.item("Ensemble", s.get("ensemble"))
-    sec.item("Temperature", _num(s.get("temperature"), "K"))
+    step = _md_step(meta, s) or {}
+    sec.item("Engine", _software_text(_software(meta).get(step.get("software_id"))))
+    sec.item("Sampling", _choice(s, "sampling_method"))
+    ffs = [f for f in _rows(meta, "_mdcif_force_field") if f.get("simulation_id") == s.get("id")]
+    ffs.sort(key=lambda f: int(f.get("ordinal") or 0))
+    sec.item("Force fields", "; ".join(_choice(f, "name") if f.get("name") != "other"
+                                       else (f.get("details") or "other") for f in ffs) or None)
+    solvent = s.get("solvent_type")
+    if solvent == "explicit":
+        sec.item("Solvent", "explicit, " + (_choice(s, "water_model") or "water model not given"))
+    elif solvent == "implicit":
+        sec.item("Solvent", "implicit, " + (_choice(s, "implicit_solvent_model")
+                                            or "model not given"))
+    else:
+        sec.item("Solvent", solvent)
+    sec.item("Ensemble", _choice(s, "ensemble"))
+    sec.item("Reference temperature", _num(s.get("temperature"), "K"))
     sec.item("Pressure", _num(s.get("pressure"), "bar"))
-    sec.item("Timestep", _num(s.get("timestep"), "fs"))
-    sec.item("Simulated time", _num(s.get("length"), "ns per replica"))
+    sec.item("Timestep", _ps(s.get("timestep")))
+    sec.item("Simulated time", (_ps(s.get("length")) or "") + " per replica"
+             if s.get("length") else None)
     sec.item("Replicas", s.get("num_replicas"))
-    sec.item("Frame interval", _num(s.get("frame_interval"), "ps"))
-    sec.item("Enhanced sampling", s.get("enhanced_sampling"))
-    step = next((r for r in _rows(meta, "_ihm_modeling_protocol_details")
-                 if r.get("protocol_id") == s.get("protocol_id")
-                 and (r.get("step_method") or "").lower() == "molecular dynamics"), None)
-    if step is not None:
-        sec.item("Frames analysed", step.get("num_models_end"))
-    sec.item("Details", s.get("details"))
+    sec.item("Frame interval", _ps(s.get("frame_interval")))
+    sec.item("Thermostat", _choice(s, "thermostat"))
+    sec.item("Barostat", _choice(s, "barostat"))
+    sec.item("Electrostatics", _choice(s, "electrostatics"))
+    sec.item("Nonbonded cutoff", _num(s.get("nonbonded_cutoff"), "Å"))
+    sec.item("Constraints", _choice(s, "constraints"))
+    sec.item("Hydrogen mass repartitioning", s.get("hydrogen_mass_repartitioning"))
+    sec.item("Box", s.get("box_type"))
+    sec.item("Frames analysed", step.get("num_models_end"))
+    sec.item("Details", step.get("description"))
 
 
 def _info_sources(data, model, sec):
@@ -860,10 +960,37 @@ def _info_cluster(data, model, sec):
                  "_ihm_ensemble_info).")
         return
     software = _software(meta)
+    c = next(iter(_rows(meta, "_mdcif_clustering")), {})
+    if c:
+        method = _choice(c, "method")
+        feature = _choice(c, "feature")
+        if c.get("num_feature_dimensions"):
+            feature = f"{feature}, {c['num_feature_dimensions']} dimensions"
+        sec.item("Method", method)
+        sec.item("Feature", feature)
+        sec.item("Distance", _choice(c, "distance_metric"))
+        params = [f"{p.get('name')} = {p.get('value')}"
+                  for p in _rows(meta, "_mdcif_clustering_parameter")
+                  if p.get("clustering_id") == c.get("id")]
+        sec.item("Parameters", ", ".join(params) or None)
+        if c.get("atom_selection"):
+            sec.item("Atoms", f"{c['atom_selection']} ({c.get('selection_syntax') or '?'})")
+        if c.get("first_frame") or c.get("last_frame"):
+            sec.item("Frames", f"{c.get('first_frame')}-{c.get('last_frame')}"
+                     + (f", every {c['frame_stride']}" if c.get("frame_stride") else ""))
+        sec.item("Fitted on", f"{c['fitted_frames']} frames drawn"
+                 + (f" (seed {c['random_seed']})" if c.get("random_seed") else "")
+                 if c.get("fitted_frames") else None)
+        try:
+            sec.item("Noise", _percent(float(c["noise_fraction"]))
+                     if c.get("noise_fraction") is not None else None)
+        except ValueError:
+            pass
     if step is not None:
         sec.item("Clustering", step.get("details"))
         sec.item("Software", _software_text(software.get(step.get("software_id"))))
-        sec.item("Feature", step.get("feature"))
+        if not c:
+            sec.item("Feature", step.get("feature"))
         sec.item("Frames clustered", step.get("num_models_begin"))
         sec.item("Clusters found", step.get("num_models_end"))
     sec.item("Models deposited", str(len(ensembles)) if ensembles else None)
@@ -880,7 +1007,13 @@ def _info_cluster(data, model, sec):
         if (r.get("type") or "").lower() == "validation" and "RMSD" in (r.get("details") or ""):
             rmsd = {int(m): v for m, v in
                     re.findall(r"model (\d+) ([-0-9.]+) A\b", r.get("details") or "")}
-    weighted = {r.get("ensemble_id"): r for r in _rows(meta, "_mdcif_ensemble_population")}
+    weighted = {r.get("ensemble_id"): r for r in _rows(meta, "_mdcif_ensemble")}
+    for eid, r in weighted.items():
+        if r.get("reference_rmsd") is not None:
+            try:
+                rmsd[int(data.ensemble_model.get(eid))] = _num(r["reference_rmsd"])
+            except (TypeError, ValueError):
+                pass
     models = _ensemble_models(meta)
     try:
         total = int(step.get("num_models_begin")) if step is not None else None
@@ -899,9 +1032,10 @@ def _info_cluster(data, model, sec):
             share = None
         w = weighted.get(e.get("ensemble_id"), {})
         try:
-            wpop = _percent(float(w["population"])) if w.get("population") else None
+            wpop = (_percent(float(w["weighted_population"]))
+                    if w.get("weighted_population") else None)
         except ValueError:
-            wpop = w.get("population")
+            wpop = w.get("weighted_population")
         if mid is not None and mid == model:
             highlight = len(rows)
         rows.append([str(mid) if mid is not None else "?",
@@ -1008,29 +1142,35 @@ def _info_reweighting(data, model, sec):
                  "Replica-exchange runs reweighted to one state (MBAR) have this section.")
         return
     r = rows[0]
-    sec.item("Method", r.get("method"))
-    sec.item("Software", _software_text(_software(meta).get(r.get("software_id"))))
-    sec.item("Replica exchange", r.get("remd_type"))
-    sec.item("Engine", r.get("engine"))
+    step = next((p for p in _rows(meta, "_ihm_modeling_post_process")
+                 if p.get("id") == r.get("post_process_id")), {})
+    sim = next(iter(_rows(meta, "_mdcif_simulation")), {})
+    sec.item("Method", _choice(r, "method"))
+    sec.item("Software", _software_text(_software(meta).get(step.get("software_id"))))
+    sec.item("Sampling", _choice(sim, "sampling_method"))
     sec.item("Energies from", r.get("energy_source"))
-    sec.item("Target state", r.get("target"))
-    sec.item("Target temperature", _num(r.get("target_temperature"), "K"))
+    sec.item("Target state", r.get("target_state"))
+    sec.item("Reference temperature", _num(sim.get("temperature"), "K"))
     sec.item("States", r.get("num_states"))
     sec.item("Sections", r.get("num_sections"))
-    sec.item("Frames read", r.get("num_frames_read"))
-    sec.item("Frames used", r.get("num_frames_used"))
+    sec.item("Frames read", step.get("num_models_begin"))
+    sec.item("Frames used", step.get("num_models_end"))
     sec.item("Effective sample size", _num(r.get("effective_sample_size")))
+    sec.item("Overlap (spectral gap)", _num(r.get("overlap_scalar")))
+    sec.item("Smallest neighbour overlap", _num(r.get("min_neighbour_overlap")))
     sec.item("Details", r.get("details"))
     names = {e.get("ensemble_id"): e.get("ensemble_name")
              for e in _rows(meta, "_ihm_ensemble_info")}
     models = _ensemble_models(meta)
     pops, highlight = [], None
-    for p in _rows(meta, "_mdcif_ensemble_population"):
+    for p in _rows(meta, "_mdcif_ensemble"):
         eid = p.get("ensemble_id")
+        if p.get("weighted_population") is None:
+            continue
         try:
-            pop = _percent(float(p.get("population")))
+            pop = _percent(float(p.get("weighted_population")))
         except (TypeError, ValueError):
-            pop = p.get("population")
+            pop = p.get("weighted_population")
         if model is not None and str(model) == str(models.get(eid)):
             highlight = len(pops)
         pops.append([names.get(eid) or f"ensemble {eid}", models.get(eid), pop,

@@ -56,7 +56,7 @@ def test_weighted_build_round_trip(adk_files, tmp_path):
                          min_population=0.0)
     assert "at the target" in summary.report()
     data = read_mdcif(out)
-    assert data.reweighting["method"] == "user-supplied weights"
+    assert data.reweighting["method"] == "user-supplied"
     pops = [data.populations[int(m._id)][0] for _, m in data.system._all_models()]
     assert np.allclose(pops, clusters.weighted_population[:len(pops)], atol=1e-5)
     assert np.isclose(data.projection["weight"].sum(), 1, atol=1e-4)
@@ -186,10 +186,13 @@ def test_reweight_then_build(adk_files, tmp_path):
     assert summary.n_frames == 98
     data = read_mdcif(out)
     assert data.reweighting["method"] == "MBAR"
-    assert data.reweighting["remd_type"] == "T-REMD"
-    assert data.reweighting["target_temperature"] == 300.0
-    assert data.simulation["temperature_K"] == 300.0
-    assert data.simulation["n_replicas"] == 2
+    assert data.reweighting["sampling_method"] == "T-REMD"
+    assert data.reweighting["temperature"] == 300.0
+    assert data.simulation["temperature"] == 300.0
+    assert data.simulation["num_replicas"] == 2
+    assert 0 < data.reweighting["min_neighbour_overlap"] <= 1
+    assert 0 < data.reweighting["overlap_scalar"] <= 1
+    assert data.reweighting["effective_sample_size"] > 1
     assert check_modes(out) == []
     assert "MBAR reweighting of 98 frames from 2 states to 300 K" in out.read_text()
 

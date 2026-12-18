@@ -12,6 +12,7 @@ from __future__ import annotations
 import posixpath
 import re
 
+from ..units import to_amber
 from .common import Files, clean, leap_evidence, num, water_from_residues
 from .evidence import Confidence, Evidence, Facts
 from .names import implicit
@@ -161,7 +162,7 @@ def _from_log(seg: Segment, facts: Facts, f, log, text: str):
     dt = num(log.one("TIMESTEP"))
     dyn, mini = log.dynamics_steps, log.minimization_steps
     if dt:
-        add("timestep_fs", clean(dt), "Info: TIMESTEP", f"{dt:g} fs")
+        add("timestep", to_amber(dt, "fs"), "Info: TIMESTEP", f"{dt:g} fs")
     if not dyn:
         seg.stage = "minimization" if mini else "unknown"
         seg.stage_reason = "minimize only" if mini else "no run command in the log"
@@ -178,17 +179,19 @@ def _from_log(seg: Segment, facts: Facts, f, log, text: str):
     if thermo:
         t = num(changes[-1][1]) if changes else num(log.one(temp_key))
         if t is not None and not ramp:
-            add("temperature_K", clean(t), "TCL: Setting parameter (last)" if changes
+            add("temperature", clean(t), "TCL: Setting parameter (last)" if changes
                 else f"Info: {temp_key}", f"{t:g} K")
         seg.detail("thermostat", f"{thermo} thermostat" + (
             f" (damping {log.one('LANGEVIN DAMPING COEFFICIENT IS')})"
             if log.one("LANGEVIN DAMPING COEFFICIENT IS") else ""), rel, "Info flags", H, "log")
+        seg.setting("thermostat", thermo, rel, "Info flags", H, "log", thermo)
     baro = next((name for flag, name in _BARO if flag in log.flags), None)
     if baro:
         m = _PRESSURE.search(text)
         if m:
-            add("pressure_bar", clean(float(m.group(1))), "TARGET PRESSURE IS", m.group(0))
+            add("pressure", clean(float(m.group(1))), "TARGET PRESSURE IS", m.group(0))
         seg.detail("barostat", f"{baro} barostat", rel, "Info flags", H, "log")
+        seg.setting("barostat", baro, rel, "Info flags", H, "log", baro)
     if thermo is not None or baro is not None or "Info: LANGEVIN" in text:
         ens = ("NPT" if baro else "NVT") if thermo else ("NPH" if baro else "NVE")
         if baro and re.search(r"CONSTANT AREA|USE CONSTANT AREA", text):
@@ -196,7 +199,7 @@ def _from_log(seg: Segment, facts: Facts, f, log, text: str):
         add("ensemble", ens, "Info flags", f"thermostat={thermo}, barostat={baro}")
     freq = num(log.one("DCD FREQUENCY"))
     if freq and dt:
-        add("save_interval_ps", clean(freq * dt / 1000.0), "Info: DCD FREQUENCY",
+        add("frame_interval", to_amber(freq * dt, "fs"), "Info: DCD FREQUENCY",
             f"{freq:g} steps x {dt:g} fs")
     for p in log.all("PARAMETERS"):
         for label in charmm_ff([p]):
@@ -207,8 +210,12 @@ def _from_log(seg: Segment, facts: Facts, f, log, text: str):
         seg.detail("electrostatics", "PME" + (f", cutoff {log.one('CUTOFF')} A"
                                               if log.one("CUTOFF") else ""), rel, "Info: PME",
                    H, "log")
+        seg.setting("electrostatics", "PME", rel, "Info: PME", H, "log", "PME ACTIVE")
+        if num(log.one("CUTOFF")):
+            seg.setting("nonbonded_cutoff", to_amber(num(log.one("CUTOFF")), "angstrom"), rel,
+                        "Info: CUTOFF", H, "log", f"CUTOFF {log.one('CUTOFF')}")
     if re.search(r"ACCELERATED MD ACTIVE", text):
-        add("enhanced_sampling", "GaMD" if "GAUSSIAN" in text.upper() else "aMD",
+        add("sampling_method", "GaMD" if "GAUSSIAN" in text.upper() else "aMD",
             "ACCELERATED MD ACTIVE")
     # stage
     restr = "HARMONIC CONSTRAINTS ACTIVE" in log.flags
@@ -235,7 +242,7 @@ def _from_log(seg: Segment, facts: Facts, f, log, text: str):
             seg.ran = False
         if steps is not None and steps > 0:
             seg.end_ps = clean(seg.begin_ps + steps * dt / 1000.0)
-            seg.length.append(Evidence("length_ns", clean(steps * dt / 1e6), rel, how, "log", H,
+            seg.length.append(Evidence("length", to_amber(steps * dt, "fs"), rel, how, "log", H,
                                        raw=f"{steps:g} steps x {dt:g} fs"))
     if "+replicas" in text or "REPLICA" in " ".join(log.flags):
         seg.flag("review", f"{rel}: multi-copy NAMD run: replicas not modelled")
@@ -253,15 +260,15 @@ def _from_config(seg: Segment, facts: Facts, f, cfg, files: Files):
         ev.append(Evidence(field, value, rel, loc, "input", M, raw=raw, note=note))
 
     add("engine", "NAMD", "config keywords")
-    fields = {"timestep": "timestep_fs", "langevintemp": "temperature_K",
-              "tcoupletemp": "temperature_K", "langevinpistontarget": "pressure_bar",
-              "berendsenpressuretarget": "pressure_bar", "dcdfreq": "save_interval_ps"}
+    fields = {"timestep": "timestep", "langevintemp": "temperature",
+              "tcoupletemp": "temperature", "langevinpistontarget": "pressure",
+              "berendsenpressuretarget": "pressure", "dcdfreq": "frame_interval"}
     for key in sorted(cfg.unresolved):
         seg.flag("review", f"{rel}: '{key}' needs Tcl evaluation (variables / [expr ...]); "
                            "not used", fields.get(key))
     dt = num(cfg.get("timestep"))
     if dt:
-        add("timestep_fs", clean(dt), "timestep", f"timestep {cfg.get('timestep')} fs")
+        add("timestep", to_amber(dt, "fs"), "timestep", f"timestep {cfg.get('timestep')} fs")
     dyn = sum(n for k, n in cfg.runs if k == "run")
     mini = sum(n for k, n in cfg.runs if k == "minimize")
     langevin = _on(cfg.get("langevin"))
@@ -273,19 +280,19 @@ def _from_config(seg: Segment, facts: Facts, f, cfg, files: Files):
     for key in ("langevintemp", "tcoupletemp"):
         t = num(cfg.get(key))
         if t is not None and (langevin if key == "langevintemp" else tcouple):
-            add("temperature_K", clean(t), key, f"{key} {cfg.get(key)} K")
+            add("temperature", clean(t), key, f"{key} {cfg.get(key)} K")
             break
         if cfg.get(key) is not None and t is None:
-            add("temperature_K", None, key)
+            add("temperature", None, key)
     target = cfg.get("langevinpistontarget") if piston else (
         cfg.get("berendsenpressuretarget") if beren else (
             cfg.get("montecarlopressuretarget") if mc else None))
     if target is not None:
         p = num(target)
         if p is not None:
-            add("pressure_bar", clean(p), "pressure target", f"{target} bar")
+            add("pressure", clean(p), "pressure target", f"{target} bar")
         else:
-            add("pressure_bar", None, "langevinpistontarget" if piston else "pressure target")
+            add("pressure", None, "langevinpistontarget" if piston else "pressure target")
     if dyn:
         if cfg.get("langevin") is not None or cfg.get("langevinpiston") is not None:
             baro = piston or beren or mc
@@ -296,10 +303,10 @@ def _from_config(seg: Segment, facts: Facts, f, cfg, files: Files):
                 f"langevinPiston={cfg.get('langevinpiston')}")
         freq = num(cfg.get("dcdfreq"))
         if freq and dt:
-            add("save_interval_ps", clean(freq * dt / 1000.0), "dcdfreq",
+            add("frame_interval", to_amber(freq * dt, "fs"), "dcdfreq",
                 f"dcdfreq {cfg.get('dcdfreq')} x {dt:g} fs")
         if dt:
-            seg.planned.append(Evidence("length_ns", clean(dyn * dt / 1e6), rel, "run N steps",
+            seg.planned.append(Evidence("length", to_amber(dyn * dt, "fs"), rel, "run N steps",
                                         "computed", M, raw=f"{dyn} steps x {dt:g} fs"))
     if _on(cfg.get("gbis")):
         add("water_model", implicit("GBIS (NAMD)"), "GBIS")
@@ -309,21 +316,25 @@ def _from_config(seg: Segment, facts: Facts, f, cfg, files: Files):
     if _on(cfg.get("amber")):
         seg.notes.append("amber on: force field from the prmtop (see the tleap files)")
     if _on(cfg.get("accelmd")):
-        add("enhanced_sampling", "GaMD" if _on(cfg.get("accelmdg")) else "aMD", "accelMD")
+        add("sampling_method", "GaMD" if _on(cfg.get("accelmdg")) else "aMD", "accelMD")
     if _on(cfg.get("colvars")):
         cv = files.ref(f, cfg.get("colvarsconfig")) if cfg.get("colvarsconfig") else None
         text = cv.path.read_text(errors="replace") if cv is not None else ""
         if re.search(r"^\s*metadynamics\b", text, re.M | re.I):
-            add("enhanced_sampling", "metadynamics (colvars)", "colvars / colvarsConfig")
+            add("sampling_method", "metadynamics (colvars)", "colvars / colvarsConfig")
             facts.used.add(cv.rel)
         else:
             seg.flag("review", f"{rel}: colvars module on" + (f" ({cv.rel})" if cv else "")
-                     + "; check enhanced_sampling", "enhanced_sampling")
+                     + "; check enhanced_sampling", "sampling_method")
     elif dyn and not _on(cfg.get("accelmd")):
-        add("enhanced_sampling", "none", "no accelMD / colvars")
+        add("sampling_method", "none", "no accelMD / colvars")
     rb = cfg.get("rigidbonds")
     if rb and str(rb).lower() != "none":
         seg.detail("constraints", f"rigidBonds {rb}", rel, "rigidBonds", M, "input")
+    if rb:
+        # NAMD rigidBonds: 'all' = bonds to hydrogen, 'water' = only water rigid
+        seg.setting("constraints", {"all": "h-bonds", "none": "none"}.get(
+            str(rb).lower(), f"rigidBonds {rb}"), rel, "rigidBonds", M, "input", f"rigidBonds {rb}")
     if cfg.has_tcl_blocks:
         seg.flag("info", f"{rel}: Tcl blocks (loops / procs) not evaluated; the log is the "
                          "authority for what ran")
@@ -358,8 +369,8 @@ def _dcd(seg: Segment, facts: Facts, files: Files, logf, log, cfg_f, cfg):
             continue
         seg.files.append(tf.rel)
         if d.timestep_fs and d.step_interval:
-            seg.evidence.append(Evidence("save_interval_ps",
-                                         clean(d.step_interval * d.timestep_fs / 1000.0, 6),
+            seg.evidence.append(Evidence("frame_interval",
+                                         clean(to_amber(d.step_interval * d.timestep_fs, "fs"), 6),
                                          tf.rel, "DCD header NSAVC x DELTA", "trajectory", H,
                                          raw=f"NSAVC={d.step_interval}, "
                                              f"DELTA={d.timestep_fs:.4g} fs"))

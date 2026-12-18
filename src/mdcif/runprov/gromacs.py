@@ -13,6 +13,7 @@ import posixpath
 import re
 from pathlib import Path
 
+from ..units import to_amber
 from .common import Files, clean, num
 from .evidence import Confidence, Evidence, Facts
 from .names import short_ff
@@ -110,7 +111,7 @@ def collect(file_infos, inv) -> Facts:
         seg = _segment(files, facts, f, log, mdps, claimed)
         seg.replicas = len(dirs)
         seg.name = f"{f.rel} (+{len(members) - 1} replica logs)"
-        seg.evidence.append(Evidence("n_replicas", len(dirs), f.rel, "-multidir", "log", H,
+        seg.evidence.append(Evidence("num_replicas", len(dirs), f.rel, "-multidir", "log", H,
                                      raw=f"-multidir {' '.join(dirs)}"))
         temps = []
         for mf, mlog in members:
@@ -120,12 +121,12 @@ def collect(file_infos, inv) -> Facts:
                 temps.append(num(t[0]))
         if len({round(t, 4) for t in temps if t is not None}) > 1:
             seg.ladder = [t for t in temps if t is not None]
-            seg.evidence = [e for e in seg.evidence if e.field != "temperature_K"]
+            seg.evidence = [e for e in seg.evidence if e.field != "temperature"]
             seg.detail("ladder", f"temperature ladder {min(seg.ladder):g}-{max(seg.ladder):g} K "
                                  f"over {len(seg.ladder)} replicas", f.rel, "ref-t", H, "log")
             seg.flag("review", f"replica exchange temperature ladder {min(seg.ladder):g}-"
-                               f"{max(seg.ladder):g} K: temperature_K is left empty",
-                     "temperature_K")
+                               f"{max(seg.ladder):g} K: temperature is left empty",
+                     "temperature")
         if len(members) < len(dirs):
             seg.flag("review", f"{len(dirs)} -multidir replicas but {len(members)} logs found")
         segments.append(seg)
@@ -212,11 +213,11 @@ def _segment(files: Files, facts: Facts, f, log, mdps: dict, claimed: set) -> Se
     if pc not in ("no", "false", "") and ref_p:
         if len({round(x, 6) for x in ref_p}) == 1 or str(params.get("pcoupltype", "")).lower() \
                 .startswith("semi") and abs(ref_p[0] - ref_p[2]) < 1e-9:
-            seg.evidence.append(Evidence("pressure_bar", clean(ref_p[2]), f.rel, "ref-p (3x3)",
+            seg.evidence.append(Evidence("pressure", clean(ref_p[2]), f.rel, "ref-p (3x3)",
                                          "log", H, raw=f"ref-p diagonal {ref_p} bar"))
         else:
             seg.flag("review", f"{f.rel}: anisotropic reference pressure {ref_p} bar; "
-                               "pressure_bar left empty", "pressure_bar")
+                               "pressure_bar left empty", "pressure")
     comp = _matrix_diag(text, "compress(?:ibility)?")
     if pc not in ("no", "false", "") and comp and \
             str(params.get("pcoupltype", "")).lower().startswith("semi") and comp[0] == 0 \
@@ -239,7 +240,7 @@ def _segment(files: Files, facts: Facts, f, log, mdps: dict, claimed: set) -> Se
         m = _REPLEX.search(text)
         kind = m.group(1).lower() if m else ""
         label = {"temperature": "T-REMD", "lambda": "H-REMD (lambda)"}.get(kind, "REMD")
-        seg.evidence.append(Evidence("enhanced_sampling", label, f.rel, "-replex", "log", H,
+        seg.evidence.append(Evidence("sampling_method", label, f.rel, "-replex", "log", H,
                                      raw=" ".join(cmd)))
     plumed = s1.option("-plumed")
     if plumed:
@@ -254,15 +255,15 @@ def _segment(files: Files, facts: Facts, f, log, mdps: dict, claimed: set) -> Se
                 label = "OPES (PLUMED)"
         else:
             seg.flag("review", f"{f.rel}: run with -plumed {plumed}, file not found")
-        seg.evidence.append(Evidence("enhanced_sampling", label, f.rel, "-plumed", "log", H))
+        seg.evidence.append(Evidence("sampling_method", label, f.rel, "-plumed", "log", H))
     if _on(params.get("awh")):
-        seg.evidence.append(Evidence("enhanced_sampling", "AWH", f.rel, "awh", "log", H))
+        seg.evidence.append(Evidence("sampling_method", "AWH", f.rel, "awh", "log", H))
     if _on(params.get("pull")):
         seg.flag("review", f"{f.rel}: pull code active (umbrella sampling or steered MD?); "
-                           "check enhanced_sampling", "enhanced_sampling")
-    if not any(e.field == "enhanced_sampling" for e in seg.evidence) and not _on(
+                           "check enhanced_sampling", "sampling_method")
+    if not any(e.field == "sampling_method" for e in seg.evidence) and not _on(
             params.get("pull")):
-        seg.evidence.append(Evidence("enhanced_sampling", "none", f.rel,
+        seg.evidence.append(Evidence("sampling_method", "none", f.rel,
                                      "no -replex / -plumed / awh", "log", H))
     # achieved time
     dt = num(params.get("dt"))
@@ -280,7 +281,7 @@ def _segment(files: Files, facts: Facts, f, log, mdps: dict, claimed: set) -> Se
         seg.ran = False
     if last is not None and begin is not None and seg.stage != "minimization":
         seg.end_ps = last.time_ps
-        seg.length.append(Evidence("length_ns", clean((last.time_ps - begin[0]) / 1000.0), f.rel,
+        seg.length.append(Evidence("length", to_amber(last.time_ps - begin[0], "ps"), f.rel,
                                    "last energy record", "log", H,
                                    raw=f"t {begin[0]:g} -> {last.time_ps:g} ps"
                                    + ("" if s1.finished else " (run did not finish)")))
@@ -310,7 +311,7 @@ def _settings(seg: Segment, p: dict, rel: str, method: str, conf, loc: str):
     integ = str(p.get("integrator", "")).lower()
     dt = num(p.get("dt"))
     if dt:
-        add("timestep_fs", clean(dt * 1000), f"dt={p['dt']} ps")
+        add("timestep", to_amber(dt, "ps"), f"dt={p['dt']} ps")
     if integ in MINIMIZERS:
         return
     tc = str(p.get("tcoupl", "")).lower() if "tcoupl" in p else None
@@ -319,23 +320,23 @@ def _settings(seg: Segment, p: dict, rel: str, method: str, conf, loc: str):
     if thermo and "ref-t" in p:
         temps = [num(t) for t in _list(p["ref-t"])]
         if temps and len({round(t, 4) for t in temps if t is not None}) == 1:
-            add("temperature_K", clean(temps[0]), f"ref-t={p['ref-t']} K")
+            add("temperature", clean(temps[0]), f"ref-t={p['ref-t']} K")
         elif temps:
             seg.flag("review", f"{rel}: coupling groups at different temperatures "
-                               f"({p['ref-t']}); temperature_K left empty", "temperature_K")
+                               f"({p['ref-t']}); temperature left empty", "temperature")
     pc = str(p.get("pcoupl", "")).lower() if "pcoupl" in p else None
     cp = None if pc is None else pc not in ("no", "false", "")
     if method == "input" and cp and "ref-p" in p:
         vals = [num(x) for x in _list(p["ref-p"])]
         if vals and len({round(v, 6) for v in vals if v is not None}) == 1:
-            add("pressure_bar", clean(vals[0]), f"ref-p={p['ref-p']} bar")
+            add("pressure", clean(vals[0]), f"ref-p={p['ref-p']} bar")
     if thermo is not None and cp is not None:
         ens = ("NPT" if cp else "NVT") if thermo else ("NPH" if cp else "NVE")
         add("ensemble", ens, f"integrator={integ}, tcoupl={tc}, pcoupl={pc}")
     nx = num(p.get("nstxout-compressed")) or None
     nt = num(p.get("nstxout")) or None
     if dt and (nx or nt):
-        add("save_interval_ps", clean((nx or nt) * dt),
+        add("frame_interval", clean((nx or nt) * dt),
             f"{'nstxout-compressed' if nx else 'nstxout'}={nx or nt:g} x dt={dt:g} ps")
     if str(p.get("implicit-solvent", "no")).lower() not in ("no", "false", ""):
         add("water_model", "implicit: " + str(p["implicit-solvent"]),
@@ -344,23 +345,36 @@ def _settings(seg: Segment, p: dict, rel: str, method: str, conf, loc: str):
     if integ in ("sd", "bd"):
         seg.detail("thermostat", f"{integ} integrator (tau-t {_fmt(p.get('tau-t'))} ps)", rel,
                    "integrator", conf, method)
+        seg.setting("thermostat", "Langevin" if integ == "sd" else "Brownian dynamics (bd)",
+                    rel, "integrator", conf, method, f"integrator={integ}")
     elif thermo:
         seg.detail("thermostat", f"{p.get('tcoupl')} thermostat (tau-t {_fmt(p.get('tau-t'))} ps)",
                    rel, "tcoupl", conf, method)
+        seg.setting("thermostat", p.get("tcoupl"), rel, "tcoupl", conf, method,
+                    f"tcoupl={p.get('tcoupl')}")
     if cp:
         seg.detail("barostat", f"{p.get('pcoupl')} barostat, {p.get('pcoupltype', '')} "
                                f"(tau-p {_fmt(p.get('tau-p'))} ps)".replace(", ()", ""), rel,
                    "pcoupl", conf, method)
+        seg.setting("barostat", p.get("pcoupl"), rel, "pcoupl", conf, method,
+                    f"pcoupl={p.get('pcoupl')}")
     cons = str(p.get("constraints", "")).lower()
     if cons and cons != "none":
         alg = p.get("constraint-algorithm")
         seg.detail("constraints", f"{cons} constraints" + (f" ({alg})" if alg else ""), rel,
                    "constraints", conf, method)
+    if cons:
+        seg.setting("constraints", cons, rel, "constraints", conf, method,
+                    f"constraints={p.get('constraints')}")
     ct = p.get("coulombtype")
     if ct:
         rc, rv = num(p.get("rcoulomb")), num(p.get("rvdw"))
         seg.detail("electrostatics", f"{ct}" + (f", rcoulomb {rc * 10:g} A" if rc else "")
                    + (f", rvdw {rv * 10:g} A" if rv else ""), rel, "coulombtype", conf, method)
+        seg.setting("electrostatics", ct, rel, "coulombtype", conf, method, f"coulombtype={ct}")
+        if rc:
+            seg.setting("nonbonded_cutoff", to_amber(rc, "nm"), rel, "rcoulomb", conf, method,
+                        f"rcoulomb={rc:g} nm")
     if _on(p.get("free-energy")):
         seg.detail("other", "alchemical free-energy run (free-energy = yes)", rel,
                    "free-energy", conf, method)
@@ -383,7 +397,7 @@ def _stage(seg: Segment, params: dict, mdp: dict):
 def _planned(seg: Segment, p: dict, rel: str, conf):
     dt, n = num(p.get("dt")), num(p.get("nsteps"))
     if dt and n and n > 0 and seg.stage != "minimization":
-        seg.planned.append(Evidence("length_ns", clean(n * dt / 1000.0), rel, "nsteps x dt",
+        seg.planned.append(Evidence("length", to_amber(n * dt, "ps"), rel, "nsteps x dt",
                                     "computed", conf, raw=f"{n:g} x {dt:g} ps"))
 
 
@@ -397,14 +411,14 @@ def _traj(seg: Segment, facts: Facts, tf, begin):
         return
     seg.files.append(tf.rel)
     if fr.median_interval_ps:
-        seg.evidence.append(Evidence("save_interval_ps", clean(fr.median_interval_ps, 6), tf.rel,
+        seg.evidence.append(Evidence("frame_interval", clean(fr.median_interval_ps, 6), tf.rel,
                                      "median time between frames", "trajectory", H,
                                      raw=f"{fr.n_frames} frames"))
     if fr.last_time_ps is None:
         return
     b = begin[0] if begin else fr.first_time_ps
     note = "" if begin else "start time taken from the first frame"
-    seg.length.append(Evidence("length_ns", clean((fr.last_time_ps - b) / 1000.0), tf.rel,
+    seg.length.append(Evidence("length", to_amber(fr.last_time_ps - b, "ps"), tf.rel,
                                "last frame time", "trajectory", H,
                                raw=f"t {b:g} -> {fr.last_time_ps:g} ps"
                                + (" (file truncated)" if fr.truncated else ""), note=note))

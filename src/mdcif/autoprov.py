@@ -21,6 +21,7 @@ database unless the trajectory was deposited (``mddb=``).
 
 from __future__ import annotations
 
+import dataclasses
 import difflib
 import re
 import warnings
@@ -29,18 +30,24 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .provenance import Provenance, provenance_from_dict, provenance_to_dict
+from . import units
+from .provenance import (
+    QUANTITIES,
+    Provenance,
+    SimulationInfo,
+    provenance_from_dict,
+    provenance_to_dict,
+)
 
 DATASET = ("title", "authors", "trajectory_doi", "trajectory_database", "trajectory_accession")
 SYSTEM = ("name", "source_structure", "reference_PDB_id", "composition")
-SIMULATION = ("engine", "engine_version", "force_field", "water_model", "ensemble",
-              "temperature_K", "pressure_bar", "timestep_fs", "length_ns", "n_replicas",
-              "enhanced_sampling", "save_interval_ps", "details")
+SIMULATION = tuple(f.name for f in dataclasses.fields(SimulationInfo))
+# the run-file field (runprov) each simulation key is read from
+RUN_FIELD = {"force_fields": "force_field", "solvent_type": "water_model",
+             "implicit_solvent_model": "water_model", "engine_details": "engine"}
 KEYS = ([f"dataset.{f}" for f in DATASET] + [f"system.{f}" for f in SYSTEM]
         + [f"simulation.{f}" for f in SIMULATION])
 RANK = {"high": 2, "medium": 1, "low": 0}
-UNITS = {"temperature_K": "K", "pressure_bar": "bar", "timestep_fs": "fs", "length_ns": "ns",
-         "save_interval_ps": "ps"}
 WHY_EMPTY = {
     "dataset.title": "needs a system name (pass --pdb)",
     "dataset.authors": "who ran the simulation is in no database unless the trajectory was "
@@ -145,7 +152,7 @@ class Draft:
             for name in d[block]:
                 v = self.value(f"{block}.{name}")
                 d[block][name] = v if v is not None else ([] if name == "authors" else "")
-        d["simulation"] = {name: self.value(f"simulation.{name}") for name in SIMULATION}
+        d["simulation"] = {name: self.value(f"simulation.{name}") for name in d["simulation"]}
         for block in ("analysis", "clustering", "modes"):
             d[block] = {k: None for k in d[block]}
         return d
@@ -269,8 +276,7 @@ class Draft:
         for key in KEYS:
             block, name = key.split(".")
             v = self.values.get(key)
-            val = "—" if v is None else _fmt(v.value) + (
-                f" {UNITS[name]}" if name in UNITS and v.value is not None else "")
+            val = "—" if v is None else _fmt(v.value, name)
             if len(val) > 90:
                 val = val[:88] + "…"
             L.append("| " + " | ".join(_cell(x) for x in (
@@ -294,14 +300,24 @@ def _cell(v) -> str:
     return ("" if v is None else str(v)).replace("|", "\\|").replace("\n", " ")
 
 
-def _fmt(v) -> str:
+def _fmt(v, name: str | None = None) -> str:
     if v is None:
         return "—"
+    if name in QUANTITIES and isinstance(v, (int, float)) and not isinstance(v, bool):
+        return units.describe(v, QUANTITIES[name])
     if isinstance(v, float):
         return f"{v:g}"
     if isinstance(v, list):
-        return "; ".join(str(x) for x in v) or "—"
+        return "; ".join(_ff(x) for x in v) or "—"
     return str(v)
+
+
+def _ff(x) -> str:
+    """A force-field row as one label: its name, or its description when it is 'other'."""
+    if isinstance(x, dict):
+        name, details = x.get("name"), x.get("details")
+        return str(details if name == "other" else name)
+    return str(x)
 
 
 # ---------------------------------------------------------------- live views
@@ -484,7 +500,8 @@ def _source_structure(ex) -> tuple[str, str] | None:
 
 # ---------------------------------------------------------------- composition and title
 
-def _composition(md: MdSystem | None, matches: list[ChainMatch], entry, water_model) -> str:
+def _composition(md: MdSystem | None, matches: list[ChainMatch], entry, water_model,
+                 solvent_type=None) -> str:
     parts = []
     if md is not None and md.chains:
         by_label: dict[str, list[int]] = {}
@@ -512,7 +529,7 @@ def _composition(md: MdSystem | None, matches: list[ChainMatch], entry, water_mo
             parts.append(f"{e.copies} x {text}" if e.copies > 1 else text)
     solvent = []
     wm = str(water_model or "")
-    if wm.lower().startswith("implicit"):
+    if wm.lower().startswith("implicit") or solvent_type == "implicit":
         solvent.append("implicit solvent")
     elif md is not None and md.waters:
         solvent.append(f"{md.waters:,} {wm + ' ' if wm and wm != 'none' else ''}waters")
@@ -527,9 +544,14 @@ def _composition(md: MdSystem | None, matches: list[ChainMatch], entry, water_mo
 
 
 def _title(name: str, pdb: str | None, sim: dict) -> str:
-    engine = " ".join(str(x) for x in (sim.get("engine"), sim.get("force_field")) if x)
-    sampling = sim.get("enhanced_sampling")
-    sampling = sampling if sampling and sampling != "none" else ("MD" if engine else "")
+    engine = sim.get("engine_details") if sim.get("engine") == "other" else sim.get("engine")
+    ffs = ", ".join(_ff(x) for x in sim.get("force_fields") or [])
+    engine = " ".join(str(x) for x in (engine, ffs) if x)
+    sampling = sim.get("sampling_method")
+    if sampling == "other":
+        sampling = sim.get("sampling_method_details")
+    sampling = sampling if sampling and sampling not in ("none", "unbiased") else \
+        ("MD" if engine else "")
     how = ", ".join(x for x in (engine, sampling) if x)
     return f"{name}" + (f" (PDB {pdb})" if pdb else "") + (f": {how}" if how else "")
 
@@ -587,14 +609,21 @@ def draft(paths=None, *, pdb: str | None = None, mddb: str | None = None,
         from .runprov.names import ENGINES
         d.sources.append(f"the {ENGINES.get(ex.engine, ex.engine)} run files in "
                          f"{ex.inventory.root.name}/")
+        found = ex.values()
         for name in SIMULATION:
-            if name == "details":
-                if ex.details:
-                    d.values["simulation.details"] = Value(ex.details, "medium", "run files")
+            value = found.get(name)
+            if value is None or value == "" or value == []:
                 continue
-            r = ex.results[name]
-            if r.value is not None:
-                d.values[f"simulation.{name}"] = Value(r.value, r.chosen.confidence.value,
+            if name == "details":
+                d.values["simulation.details"] = Value(value, "medium", "run files")
+                continue
+            field_ = RUN_FIELD.get(name) or (name[:-len("_details")]
+                                             if name.endswith("_details") else name)
+            r = ex.results.get(field_)
+            if r is None or r.chosen is None:
+                d.values[f"simulation.{name}"] = Value(value, "medium", "run files")
+            else:
+                d.values[f"simulation.{name}"] = Value(value, r.chosen.confidence.value,
                                                        r.chosen.where())
         view.extraction(ex)
         d.md = md_system(ex)
@@ -676,8 +705,11 @@ def draft(paths=None, *, pdb: str | None = None, mddb: str | None = None,
 
     # composition: the run's topology + the entry's names + the solvent
     water_model = d.value("simulation.water_model")
+    if water_model == "other":
+        water_model = d.value("simulation.water_model_details")
     if d.md is not None or d.entry is not None:
-        comp = _composition(d.md, matches, d.entry, water_model)
+        comp = _composition(d.md, matches, d.entry, water_model,
+                            d.value("simulation.solvent_type"))
         if comp:
             if d.md is not None:
                 src = d.md.source + (f" + RCSB {d.entry.id}" if d.entry is not None and
@@ -705,15 +737,18 @@ def draft(paths=None, *, pdb: str | None = None, mddb: str | None = None,
         put("system.source_structure", p.source_structure, "medium", f"{src} [PDBIDS]")
         put("system.composition", p.composition, "medium", f"{src} [residue counts]")
         for name in SIMULATION:
-            if name == "n_replicas":
+            if name == "num_replicas":
                 continue                # provenance_from_mddb sets 1, the MDDB does not say
             v = getattr(p.simulation, name)
-            if v is None or v == "":
+            if name == "force_fields":
+                v = [{"name": f.name, "details": f.details} for f in v]
+            if v is None or v == "" or v == []:
                 continue
             key = f"simulation.{name}"
             if key not in d.values:
                 put(key, v, "medium", src)
-            elif name != "details" and _fmt(d.values[key].value).lower() != _fmt(v).lower():
+            elif not name.endswith("details") and \
+                    _fmt(d.values[key].value).lower() != _fmt(v).lower():
                 d.checks.append(f"{key}: the run files say {_fmt(d.values[key].value)}, "
                                 f"{src} says {_fmt(v)}")
                 d.review.append(f"{key} differs between the run files and {src}")

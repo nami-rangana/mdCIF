@@ -26,18 +26,20 @@ system:
   reference_PDB_id: ''
   composition: protein (56 residues) in TIP3P water
 simulation:
-  engine: Amber
+  engine: AMBER
   engine_version: '8'
-  force_field: Amber Parm99
+  sampling_method: unbiased
+  force_fields:
+    - name: Parm99
+  solvent_type: explicit
   water_model: TIP3P
   ensemble: NPT
-  temperature_K: 300
-  pressure_bar: null
-  timestep_fs: 2
-  length_ns: 1000
-  n_replicas: 1
-  enhanced_sampling: none
-  save_interval_ps: 100.0
+  temperature: 300                      # K
+  timestep: 0.002                       # ps
+  length: 1000000                       # ps
+  num_replicas: 1
+  frame_interval: 100                   # ps
+  box_type: truncated-octahedron
   details: '10 ns simulation of 2GB1 pdb structure from MoDEL dataset; the MDDB entry says LENGTH 10 ns,
     but this MD holds 1000 ns of frames; the latter is used; box octahedral; citation: DOI: 10.1016/j.str.2010.07.013;
     This trajectory dataset is released under a Creative Commons Attribution 4.0 International Public

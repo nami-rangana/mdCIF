@@ -1,6 +1,7 @@
 # Runs the test suite on every push and pull request. The suite includes full validation of
 # built mdcif files against the PDBx, IHM and mdcif_ext dictionaries
-# (tests/test_pipeline.py::test_validate_against_dictionaries).
+# (tests/test_pipeline.py::test_validate_against_dictionaries) and every mdcif data rule
+# (tests/test_rules.py), which needs ihm.data_rules from python-ihm main.
 name: tests
 
 on:
@@ -24,10 +25,16 @@ jobs:
           cache-environment: true    # first run solves/installs, later runs reuse it
 
       - name: Install mdcif
-        run: pip install -e . --no-deps   # editable: validate.py reads docs/spec/mdcif_ext.dic
+        run: pip install -e . --no-deps   # the dictionary and rules are package data (src/mdcif/dictionary)
+
+      - name: Install python-ihm main (ihm.data_rules is not in a release yet; pinned)
+        run: pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"
 
       - name: Install mddbmeta (run-file parsers for mdcif.runprov / mdcif.remd; pinned, no openmm/parmed)
         run: pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"
 
-      - name: Tests (incl. PDBx + IHM + mdcif_ext validation)
+      - name: Data rules available
+        run: python -c "import ihm.data_rules"
+
+      - name: Tests (incl. PDBx + IHM + mdcif_ext validation and the data rules)
         run: pytest -q

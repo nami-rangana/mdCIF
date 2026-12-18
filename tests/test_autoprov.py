@@ -77,8 +77,8 @@ def test_run_files_and_pdb(offline):
     for key in ("dataset.authors", "dataset.trajectory_doi", "dataset.trajectory_accession"):
         assert key in d.missing()
     # simulation: the run files' values, untouched
-    assert d.value("simulation.length_ns") == 403.65 and d.value("simulation.n_replicas") == 30
-    assert d.value("simulation.temperature_K") is None
+    assert d.value("simulation.length") == 403650.0 and d.value("simulation.num_replicas") == 30
+    assert d.value("simulation.temperature") is None
     # related entries are listed, not copied
     assert [r.accession for r in d.related if r.database == "MDDB"][:2] == ["MD-A000CW",
                                                                             "MD-A000GI"]
@@ -103,7 +103,7 @@ def test_yaml_and_report(offline, tmp_path):
     raw = yaml.safe_load(text)
     assert raw["system"]["reference_PDB_id"] == "3GB1"
     assert raw["dataset"]["authors"] == [] and raw["dataset"]["trajectory_doi"] == ""
-    assert raw["simulation"]["temperature_K"] is None
+    assert raw["simulation"]["temperature"] is None
     assert all(v is None for v in raw["clustering"].values())
     prov = load_provenance(out)
     assert prov.name == GB1_NAME and prov.simulation.engine == "AMBER"
@@ -116,7 +116,7 @@ def test_yaml_and_report(offline, tmp_path):
     d.write_report(js)
     j = json.loads(js.read_text())
     assert j["draft"]["values"]["system.name"]["source"] == "RCSB 3GB1 [entity 1]"
-    assert j["fields"]["timestep_fs"]["chosen"]["confidence"] == "high"
+    assert j["fields"]["timestep"]["chosen"]["confidence"] == "high"
 
 
 def test_cli_prints_values_as_found(offline, tmp_path):
@@ -181,19 +181,20 @@ def test_databases_not_reached(monkeypatch, tmp_path):
 def test_trajectory_held_by_the_mddb(offline, monkeypatch):
     monkeypatch.setattr(mddb_mod, "project", lambda acc, md=None, **kw: copy.deepcopy(MD_A000GI))
     d = autoprov.draft([GB1_RUN], pdb="3GB1", mddb="MD-A000GI", related=False, show=False)
-    assert d.value("dataset.trajectory_database") == "MDDB (MDposit)"
+    assert d.value("dataset.trajectory_database") == "MDDB"
     assert d.value("dataset.trajectory_accession") == "MD-A000GI"
     assert d.value("dataset.authors") == ["Tim Meyer", "Modesto Orozco"]
     assert d.values["dataset.title"].confidence == "medium"
     assert d.value("system.name") == GB1_NAME                  # PDB (medium) over MDDB (low)
-    assert d.value("simulation.force_field") == "ff19SB"       # run files kept, the MDDB noted
-    assert any("simulation.force_field differs" in r for r in d.review)
+    ff19 = [{"name": "ff19SB", "details": "none"}]
+    assert d.value("simulation.force_fields") == ff19          # run files kept, the MDDB noted
+    assert any("simulation.force_fields differs" in r for r in d.review)
     # no run files, no --pdb: the MDDB fills the simulation and names the PDB entry (2GB1,
     # not among the recorded answers, so it is noted and not looked up)
     d = autoprov.draft(None, mddb="MD-A000GI", related=False, show=False)
-    assert d.value("simulation.force_field") == "Amber Parm99"
-    assert d.value("simulation.length_ns") == 1000
-    assert "simulation.n_replicas" not in d.values
+    assert d.value("simulation.force_fields") == [{"name": "Parm99", "details": "none"}]
+    assert d.value("simulation.length") == 1_000_000
+    assert "simulation.num_replicas" not in d.values
     assert any("2GB1, named by the MDDB entry, is not in the PDB" in e for e in d.errors)
 
 

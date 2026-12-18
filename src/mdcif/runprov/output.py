@@ -8,11 +8,15 @@ import posixpath
 import re
 from pathlib import Path
 
-from .core import FIELDS, SIM_FIELDS, Extraction
+from ..units import describe
+from .core import FIELDS, Extraction
 from .names import ENGINES
 
-UNITS = {"temperature_K": "K", "pressure_bar": "bar", "timestep_fs": "fs", "length_ns": "ns",
-         "save_interval_ps": "ps"}
+# the Amber units runprov keeps its numbers in (the mdcif dictionary's units)
+UNITS = {"temperature": "K", "pressure": "bar", "timestep": "ps", "length": "ps",
+         "frame_interval": "ps", "nonbonded_cutoff": "Å"}
+QUANTITY = {"temperature": "temperature", "pressure": "pressure", "timestep": "time",
+            "length": "time", "frame_interval": "time", "nonbonded_cutoff": "length"}
 
 LIMITS = {
     "amber": [
@@ -50,10 +54,12 @@ COMMON_LIMITS = [
     "reference PDB entry). `mdcif provenance --pdb ID` fills what the PDB holds and `--mddb ACC` "
     "what the MDDB holds (mdcif.autoprov); the rest is yours, as are the analysis, clustering "
     "and modes choices.",
-    "Replica exchange: temperature_K is left empty when the replicas run at different "
-    "temperatures (pending reweighting / per-trajectory choice).",
-    "n_replicas follows the GB1 example (replica-exchange replica count); the dictionary text "
-    "of _mdcif_simulation.num_replicas says 'independent replicas'.",
+    "Replica exchange: temperature is left empty when the replicas run at different "
+    "temperatures; it is the reference (target) temperature, which `mdcif build --reweight` "
+    "sets (300 K by default for T-REMD).",
+    "num_replicas counts the replicas of a replica-exchange run (1 for a plain run).",
+    "Labels the dictionary does not list are written as 'other' with the label in the "
+    "matching *_details key: check them before building.",
     "CHARMM (as an engine), LAMMPS, Desmond, GROMOS and ACEMD runs are not supported.",
 ]
 
@@ -65,7 +71,7 @@ def yaml_dict(ex: Extraction) -> dict:
 
     d = provenance_to_dict(Provenance())
     values = ex.values()
-    d["simulation"] = {name: values[name] for name in SIM_FIELDS}
+    d["simulation"] = {name: values.get(name) for name in d["simulation"]}
     for block in ("analysis", "clustering", "modes"):
         d[block] = {k: None for k in d[block]}
     return d
@@ -182,9 +188,11 @@ def _cell(v) -> str:
     return s.replace("|", "\\|").replace("\n", " ")
 
 
-def _fmt(v) -> str:
+def _fmt(v, name: str | None = None) -> str:
     if v is None:
         return "—"
+    if name in QUANTITY and isinstance(v, (int, float)) and not isinstance(v, bool):
+        return describe(v, QUANTITY[name])
     if isinstance(v, float):
         return f"{v:g}"
     return str(v)
@@ -207,7 +215,7 @@ def report_markdown(ex: Extraction, extra_sections=(), extra_review=(), sources=
         r = ex.results[name]
         c = r.chosen
         L.append("| " + " | ".join(_cell(x) for x in [
-            name, _fmt(r.value), UNITS.get(name, ""), r.status,
+            name, _fmt(r.value, name), UNITS.get(name, ""), r.status,
             c.confidence.value if c else "", c.method if c else "",
             c.where() if c else "", "; ".join(([c.raw] if c and c.raw else [])
                                               + ([c.note] if c and c.note else []) + r.notes)])
@@ -248,7 +256,7 @@ def report_markdown(ex: Extraction, extra_sections=(), extra_review=(), sources=
                  f"{s['replicas']} | {used} | {_cell('; '.join(s['notes']))} |")
     if ex.facts.planned:
         L += ["", "Planned length (not written): " + "; ".join(
-            f"{e.value:g} ns from {e.where()} ({e.raw})" for e in ex.facts.planned)]
+            f"{describe(e.value, 'time')} from {e.where()} ({e.raw})" for e in ex.facts.planned)]
     L += ["", "## Files", "", "| file | role | format | detected by | status |",
           "|---|---|---|---|---|"]
     for r in _compress(d["files"]):
@@ -272,18 +280,39 @@ def write_report(ex: Extraction, path) -> None:
 
 # ---------------------------------------------------------------- terminal
 
+def _written(name: str, values: dict):
+    """What the YAML holds for run-file field ``name`` (its dictionary value)."""
+    if name == "force_field":
+        rows = values.get("force_fields") or []
+        return ", ".join(str(r.get("name")) for r in rows) or None
+    if name == "water_model":
+        kind = values.get("solvent_type")
+        if kind == "implicit":
+            return f"implicit: {values.get('implicit_solvent_model')}"
+        return "vacuum" if kind == "vacuum" else values.get("water_model")
+    return values.get(name)
+
+
 def summary(ex: Extraction) -> str:
+    """One line per field: the value written to the YAML, then (when the run files name it
+    differently) their label in parentheses, the confidence and the source."""
     lines = [f"engine: {ENGINES.get(ex.engine, ex.engine)} ({ex.choice.reason})",
              f"production: {ex.selection.reason}", "simulation:"]
+    values = ex.values()
+    width = max(map(len, FIELDS))
     for name in FIELDS:
         r = ex.results[name]
         c = r.chosen
-        val = _fmt(r.value) + (f" {UNITS[name]}" if r.value is not None and name in UNITS
-                               else "")
+        val = _fmt(_written(name, values) if r.value is not None else None, name)
+        label = _fmt(r.value, name)
+        if r.value is not None and label.lower().startswith(val.lower()):
+            val = label                     # 'implicit: GB-Neck2 (igb=8, ...)'
+        elif r.value is not None:
+            val = f"{val} ({label})"
         tag = {"conflict": "CONFLICT", "resolved": "review"}.get(r.status, "")
         src = f"{c.confidence.value:6s} {c.where()}" if c else ""
-        lines.append(f"  {name:18s} {val:42.42s} {src} {tag}".rstrip())
-    lines.append(f"  {'details':18s} {ex.details or '—'}")
+        lines.append(f"  {name:{width}s} {val:42.42s} {src} {tag}".rstrip())
+    lines.append(f"  {'details':{width}s} {ex.details or '—'}")
     n_found = sum(ex.results[n].value is not None for n in FIELDS)
     review = ex.review_items()
     lines.append(f"{n_found}/{len(FIELDS)} fields filled, {len(FIELDS) - n_found} empty, "

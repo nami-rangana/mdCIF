@@ -8,7 +8,7 @@ weights, and model 1 the most populated cluster at the target.
 
 | run | read from | target |
 |---|---|---|
-| T-REMD, Amber (`-rem 1`) | groupfile, `rem.log`, replica trajectories | a reference temperature: **you are asked for it** |
+| T-REMD, Amber (`-rem 1`) | groupfile, `rem.log`, replica trajectories | a reference temperature: **you are asked for it** (300 K offered) |
 | T-REMD / λ-REMD, GROMACS (`-multidir -replex`) | each replica directory's `md.log`, `ener.edr` (T) or `dhdl.xvg` (λ), trajectory | a reference temperature (asked) or one of the λ states (asked) |
 | T-REMD / H-REMD, any engine | a table of energies (below) | a temperature (T-REMD) or one of the sampled Hamiltonians (H-REMD) |
 | MELD on OpenMM | `Data/Blocks` (no pickles), the setup script | the α = 0 state at T(α = 0): the restrained ensemble at the lowest temperature |
@@ -276,14 +276,19 @@ Recipes:
   cluster modes when the cluster has a Kish effective number of frames of at least 50
   (`--min-cluster-frames`), and leaves out clusters below `--min-population` (1%) of the
   weight;
-- writes the file (format v0.5): an IHM rescore step "MBAR reweighting of N frames from K
-  states to …", `_mdcif_reweighting`, `_mdcif_ensemble_population` (weighted population per
-  cluster), `_mdcif_projection.weight`, and `_mdcif_simulation.temperature` = the target
-  temperature. See [spec/mdcif_spec.md](spec/mdcif_spec.md) §3.6. When there are more
+- writes the file (format 1.0): an IHM rescore step "MBAR reweighting of N frames from K
+  states to …" (software pymbar, energy samples fitted and frames analysed);
+  `_mdcif_reweighting` (method, target state, energy source, states, sections, and the
+  quality of the weights: Kish effective sample size, the overlap matrix's spectral gap and
+  the smallest neighbour overlap, each the worst over the sections);
+  `_mdcif_ensemble.weighted_population` and `effective_frames` per cluster;
+  `_mdcif_projection.weight`; `_mdcif_simulation.sampling_method` (T-REMD, H-REMD, MELD) and
+  `_mdcif_simulation.temperature` = the reference temperature of the target. See
+  [spec/mdcif_spec.md](spec/mdcif_spec.md) §3.6. When there are more
   weighted frames than `--max-projection-points` (5000), the stored rows are a systematic
   draw with inclusion probability πᵢ = min(1, c·wᵢ) and each stores wᵢ/πᵢ (Horvitz-Thompson),
   renormalized, so sums over the rows estimate shares of all frames; each medoid frame is
-  always a row. `mdcif landscape` takes its legend shares from `_mdcif_ensemble_population`
-  (noise / undeposited = 1 − their sum).
+  always a row. `mdcif landscape` takes its legend shares from
+  `_mdcif_ensemble.weighted_population` (noise / undeposited = 1 − their sum).
 
 Unweighted builds take none of these branches (`weights=None`).

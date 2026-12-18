@@ -21,17 +21,24 @@ system:
 
 simulation:
   engine: AMBER
-  engine_version: "24 (pmemd.cuda.MPI, multipmemd)"
-  force_field: ff19SB
-  water_model: "implicit: GB-Neck2 (igb=8, mbondi3 radii)"
+  engine_version: 24 (pmemd.cuda.MPI, multipmemd)
+  sampling_method: MELD
+  force_fields:
+    - name: ff19SB
+  solvent_type: implicit
+  implicit_solvent_model: GB-Neck2
+  implicit_solvent_model_details: igb=8, mbondi3 radii
   ensemble: NVT
-  temperature_K: 300          # temperature of the analysed replica (ladder 300-550 K)
-  pressure_bar: null
-  timestep_fs: 4              # hydrogen mass repartitioning
-  length_ns: 403.65           # per replica (500 ns planned; stopped at the wall-time limit)
-  n_replicas: 30
-  enhanced_sampling: "MELD: temperature + Hamiltonian replica exchange"
-  save_interval_ps: 2
+  temperature: 300                      # K; temperature of the analysed replica (ladder 300-550 K)
+  timestep: 0.004                       # ps; hydrogen mass repartitioning
+  length: 403650                        # ps; per replica (500 ns planned; stopped at the wall-time limit)
+  num_replicas: 30
+  frame_interval: 2                     # ps
+  thermostat: Langevin
+  thermostat_details: Langevin thermostat (gamma 2/ps)
+  constraints: h-bonds
+  constraints_details: SHAKE on bonds to hydrogen
+  hydrogen_mass_repartitioning: true
   details: >-
     MELD (Modeling Employing Limited Data) folding from an extended chain built from sequence
     with tleap. 30 replicas, geometric temperature ladder 300-550 K over the first 30% of

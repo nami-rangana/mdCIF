@@ -47,16 +47,19 @@ def test_split_accession():
 def test_provenance_from_mddb():
     p = mddb.provenance_from_mddb(GB1, stride=100, selection="protein and not _H")
     s = p.simulation
-    assert (s.engine, s.engine_version, s.force_field, s.water_model, s.ensemble) == (
-        "Amber", "8", "Amber Parm99", "TIP3P", "NPT")
-    assert (s.temperature_K, s.timestep_fs, s.n_replicas, s.enhanced_sampling) == (
-        300, 2, 1, "none")
-    assert s.length_ns == 1000                       # this MD's frames, not the stale LENGTH
-    assert "LENGTH 10 ns" in s.details and "box octahedral" in s.details
+    assert (s.engine, s.engine_version, s.water_model, s.ensemble) == (
+        "AMBER", "8", "TIP3P", "NPT")
+    assert [(f.name, f.details) for f in s.force_fields] == [("Parm99", "none")]
+    assert s.solvent_type == "explicit"
+    assert (s.temperature, s.timestep, s.num_replicas, s.sampling_method) == (
+        300, 0.002, 1, "unbiased")                   # MDDB fs -> ps
+    assert s.length == 1_000_000                     # ps: this MD's 1000 ns, not the stale LENGTH
+    assert s.box_type == "truncated-octahedron"      # 'Octahedral' in the MDDB
+    assert "LENGTH 10 ns" in s.details and "box octahedral" not in s.details
     assert "10.1016/j.str.2010.07.013" in s.details
-    assert s.save_interval_ps == pytest.approx(100)  # 1 ps per frame x stride 100
+    assert s.frame_interval == pytest.approx(100)    # 1 ps per frame x stride 100
     assert p.trajectory_accession == "MD-A000GI"     # one MD: the entry
-    assert p.trajectory_database == "MDDB (MDposit)" and p.trajectory_doi == ""
+    assert p.trajectory_database == "MDDB" and p.trajectory_doi == ""
     assert p.source_structure == "2GB1" and p.reference_PDB_id == ""
     assert p.authors == ["Tim Meyer", "Marco D'Abramo", "Modesto Orozco"]
     assert p.composition == "protein (56 residues) in TIP3P water"
@@ -66,9 +69,9 @@ def test_provenance_from_mddb():
 
     q = mddb.provenance_from_mddb(_md7_of_25())
     assert q.trajectory_accession == "MD-A0081H.7"
-    assert q.simulation.temperature_K == 348
+    assert q.simulation.temperature == 348
     assert "MD 7 of 25 (348_rep2)" in q.simulation.details
-    assert q.simulation.save_interval_ps == 1000 and q.frames_used.startswith("every frame")
+    assert q.simulation.frame_interval == 1000 and q.frames_used.startswith("every frame")
 
 
 def test_save_provenance_round_trip(tmp_path):
@@ -127,7 +130,7 @@ def test_fetch(offline, tmp_path):
     assert info["record"]["accession"] == "MD-TEST01"
     assert load_provenance(prov_path) == dl.provenance
     assert prov_path.read_text(encoding="utf-8").startswith("# Drafted by mdcif")
-    assert dl.provenance.simulation.save_interval_ps == pytest.approx(20)
+    assert dl.provenance.simulation.frame_interval == pytest.approx(20)
     assert "MD-TEST01.1" in dl.report()
 
     mddb.fetch("MD-TEST01", tmp_path / "mddb", max_frames=100, provenance=prov_path)

@@ -25,11 +25,15 @@ from pathlib import Path
 from . import __version__
 from .provenance import (
     ClusteringInfo,
+    ForceFieldInfo,
     ModeAnalysisInfo,
     Provenance,
     SimulationInfo,
+    from_labels,
+    normalize,
     save_provenance,
 )
+from .units import to_amber
 
 API = "https://mdposit.mddbr.eu/api/rest/v1"
 DEFAULT_SELECTION = "protein and not _H"    # NGL syntax, applied by the server: protein heavy atoms
@@ -106,19 +110,33 @@ def provenance_from_mddb(record, *, stride=1, n_frames=None,
                 f"{length:g} ns of frames; the latter is used")
     method = (m.get("METHOD") or "").strip()
     citation = " ".join((m.get("CITATION") or "").split())
+    # the MDDB's own words, read leniently: a label outside the mdcif vocabulary becomes
+    # 'other' with the label as details (MDDB times are in fs and ns, mdcif keeps ps)
+    labels = {
+        "engine": m.get("PROGRAM"), "engine_version": str(m.get("VERSION") or "") or None,
+        "force_field": ", ".join(m.get("FF") or []) or None, "water_model": m.get("WAT"),
+        "ensemble": m.get("ENSEMBLE"), "temperature": m.get("TEMP"),
+        "timestep": None if m.get("TIMESTEP") is None else to_amber(m["TIMESTEP"], "fs"),
+        "length": None if not length else to_amber(length, "ns"),
+        "frame_interval": round(to_amber(m["FRAMESTEP"] * stride, "ns"), 6)
+        if m.get("FRAMESTEP") else None,
+        "box_type": m.get("BOXTYPE"), "num_replicas": 1,
+        "sampling_method": "unbiased" if not method or "classical" in method.lower()
+        else method}
+    values, _ = from_labels({k: v for k, v in labels.items() if v not in (None, "")})
     details = "; ".join(x for x in (
         m.get("DESCRIPTION"),
         f"MD {md} of {record.get('mdcount')} ({m.get('mdName')})" if several else None,
         note,
-        f"box {m['BOXTYPE'].lower()}" if m.get("BOXTYPE") else None,
+        f"box {m['BOXTYPE'].lower()}" if m.get("BOXTYPE") and not values.get("box_type")
+        else None,
         f"citation: {citation}" if citation and citation.lower() != "unpublished" else None,
         m.get("LICENSE")) if x)
-    framestep_ns = m.get("FRAMESTEP")
     every = "every frame" if stride == 1 else f"1 frame in {stride}"
-    return Provenance(
+    return normalize(Provenance(
         title=f"{name} (MDDB {label}): MD cluster representatives and essential modes",
         authors=list(m.get("AUTHORS") or []),
-        trajectory_database="MDDB (MDposit)",
+        trajectory_database="MDDB",
         trajectory_accession=label,
         name=name,
         source_structure=(m.get("PDBIDS") or [""])[0],
@@ -126,20 +144,12 @@ def provenance_from_mddb(record, *, stride=1, n_frames=None,
         frames_used=(f"{every} of the {total} frames of {label}, {n_frames} frames, strided "
                      f"by the MDDB server; atoms: {selection}"),
         simulation=SimulationInfo(
-            engine=m.get("PROGRAM") or "",
-            engine_version=str(m.get("VERSION") or ""),
-            force_field=", ".join(m.get("FF") or []),
-            water_model=m.get("WAT") or "",
-            ensemble=m.get("ENSEMBLE") or "",
-            temperature_K=m.get("TEMP"),
-            timestep_fs=m.get("TIMESTEP"),
-            length_ns=length,
-            n_replicas=1,
-            enhanced_sampling="none" if not method or "classical" in method.lower() else method,
-            save_interval_ps=round(framestep_ns * 1000 * stride, 6) if framestep_ns else None,
+            **{k: v for k, v in values.items() if k != "force_fields"},
+            force_fields=[ForceFieldInfo(f["name"], f["details"])
+                          for f in values.get("force_fields", [])],
             details=details),
         clustering=ClusteringInfo(),
-        modes=ModeAnalysisInfo())
+        modes=ModeAnalysisInfo()))
 
 
 @dataclass

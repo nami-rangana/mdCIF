@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import vocab
 from .clustering import ClusterResult, clusters_from_labels, hdbscan_labels, hdbscan_subset
 from .modes import ModeSet, anm_modes, cluster_modes, cumulative_overlap, project, weighted_modes
 from .provenance import Provenance
@@ -195,18 +196,17 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
     if features == "pca":
         if not 1 <= n_pcs <= traj.global_modes.n_modes:
             raise ValueError(f"n_pcs must be 1..{traj.global_modes.n_modes}")
-        X, feature = traj.projections[:, :n_pcs], f"PCA projection (global PCs 1-{n_pcs})"
-        ihm_feature = "other"
+        X, feature, dims = traj.projections[:, :n_pcs], "PCA-projection", n_pcs
+        feature_text = f"PCA projection (global PCs 1-{n_pcs})"
     else:
-        X, feature = traj.aligned.reshape(traj.n_frames, -1), "aligned Cartesian coordinates"
-        ihm_feature = "RMSD"
+        X, feature, dims = traj.aligned.reshape(traj.n_frames, -1), "Cartesian", None
+        feature_text = "aligned Cartesian coordinates"
     params = {}
     if isinstance(software, str):
         software = (software, None, None)
     if labels is not None:
         if clusterer is not None:
             raise ValueError("give either clusterer or labels, not both")
-        method = method or "user-supplied labels"
     elif clusterer is None:
         if traj.weights is not None:
             labels, params = hdbscan_subset(X, traj.weights, subset, seed, min_cluster_size,
@@ -229,13 +229,13 @@ def cluster(traj: Trajectory, clusterer=None, *, labels=None, n_pcs=3, features=
     if "subset" in params and traj.weights is None:
         text += (f" (HDBSCAN on {params['subset']} frames drawn at random, every frame "
                  "labelled by its nearest drawn frame)")
-    details = "; ".join(x for x in (f"{method} on {feature}" + (f", {text}" if text else ""),
+    name = method or "user-supplied labels"
+    details = "; ".join(x for x in (f"{name} on {feature_text}" + (f", {text}" if text else ""),
                                     details) if x)
     return clusters_from_labels(traj.aligned, labels, method=method, feature=feature,
-                                ihm_feature=ihm_feature, software=software, details=details,
-                                params={**params, **({"n_pcs": n_pcs} if features == "pca"
-                                                     else {})},
-                                weights=traj.weights, n_jobs=n_jobs)
+                                num_feature_dimensions=dims, software=software,
+                                details=details, params=params, weights=traj.weights,
+                                n_jobs=n_jobs)
 
 
 @dataclass
@@ -353,18 +353,21 @@ def _weighted_rows(weights, max_points, certain=()):
 
 
 def _reweighting_record(rw, traj, clusters):
-    """What the file says about the reweighting (``_mdcif_reweighting``)."""
+    """What the file says about the reweighting: ``_mdcif_reweighting`` items and the IHM
+    rescore step (software, frames read and used). The sampling method and the target
+    temperature go to ``_mdcif_simulation`` (see :func:`save_mdcif`)."""
     params = clusters.params
     sub = (f"; HDBSCAN on {params['subset']} frames drawn by weight (the Kish effective "
            f"number of frames, capped; seed {params['seed']}), every frame labelled by its "
            "nearest drawn frame" if "subset" in params else "")
     ess = float(traj.weights.sum() ** 2 / np.dot(traj.weights, traj.weights))
     if rw is None:
-        return {"method": "user-supplied weights", "software": None, "remd_type": None,
-                "engine": None, "energy_source": None, "target": None,
-                "target_temperature": None, "num_states": None, "num_sections": None,
-                "num_frames_read": None, "num_frames_used": traj.n_frames,
-                "effective_sample_size": ess, "details": sub.lstrip("; ") or None}
+        return {"method": "user-supplied", "method_details": "none", "software": None,
+                "target": None, "target_state": None, "energy_source": None,
+                "num_states": None, "num_sections": None, "num_frames_read": None,
+                "num_frames_used": traj.n_frames, "effective_sample_size": ess,
+                "overlap_scalar": None, "min_neighbour_overlap": None,
+                "details": sub.lstrip("; ") or None}
     try:
         version = metadata.version("pymbar")
     except metadata.PackageNotFoundError:
@@ -380,14 +383,29 @@ def _reweighting_record(rw, traj, clusters):
     mix = ("; sections combined with shares proportional to ESS/g"
            if len(rw.sections) > 1 else "")
     states = {k for r in rw.sections for g in r.groups for k in g}
-    return {"method": "MBAR", "software": ("pymbar", version,
-                                            "https://github.com/choderalab/pymbar"),
-            "remd_type": rw.kind, "engine": rw.engine, "energy_source": rw.energy_source,
-            "target": rw.target["label"], "target_temperature": rw.target_temperature,
-            "num_states": len(states), "num_sections": len(rw.sections),
+    # the worst value over the sections: the weakest fit decides how far the weights hold
+    gaps = [r.overlap_scalar for r in rw.sections if r.overlap_scalar is not None]
+    links = [min(r.neighbour_overlap) for r in rw.sections if r.neighbour_overlap]
+    return {"method": "MBAR", "method_details": "none",
+            "software": ("pymbar", version, "https://github.com/choderalab/pymbar"),
+            "target": rw.target["label"], "target_state": _target_state(rw),
+            "energy_source": rw.energy_source, "num_states": len(states),
+            "num_sections": len(rw.sections),
             "num_frames_read": int(sum(r.n_samples for r in rw.sections)),
             "num_frames_used": traj.n_frames, "effective_sample_size": ess,
+            "overlap_scalar": float(min(gaps)) if gaps else None,
+            "min_neighbour_overlap": float(min(links)) if links else None,
             "details": f"{secs}{ramp}{mix}{sub}"}
+
+
+def _target_state(rw):
+    """The target state besides its temperature (None for a temperature alone)."""
+    t = rw.target
+    if rw.kind == "MELD":
+        return "alpha 0 (restrained ensemble)" if t.get("alpha") == 0 else t["label"]
+    if rw.kind == "T-REMD":
+        return None
+    return t["label"]
 
 
 def _rigid(ms, r, centre, ref_centre):
@@ -441,13 +459,17 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
         rw = reweighting if reweighting is not None else traj.reweighting
         rw_record = _reweighting_record(rw, traj, clusters)
         if rw is not None:
+            # the reference temperature of the file is the target the frames were weighted
+            # to; the sampling method is the replica-exchange kind
             sim = dataclasses.replace(provenance.simulation)
             if rw.target_temperature is not None:
-                sim.temperature_K = float(rw.target_temperature)
-            if (sim.enhanced_sampling or "none").lower() == "none":
-                sim.enhanced_sampling = "MELD" if rw.kind == "MELD" else rw.kind
-            if (sim.n_replicas or 1) <= 1:
-                sim.n_replicas = len(rw.sections[-1].states)
+                sim.temperature = float(rw.target_temperature)
+            if (sim.sampling_method or "unbiased") == "unbiased":
+                sim.sampling_method = rw.kind
+            if (sim.num_replicas or 1) <= 1:
+                sim.num_replicas = len(rw.sections[-1].states)
+            if not sim.engine and rw.engine in ("amber", "gromacs", "meld"):
+                sim.engine = vocab.md_engine(rw.engine)
             provenance = dataclasses.replace(provenance, simulation=sim)
     reps = clusters.representatives[:n_models]
     model_coords = np.array([traj.deposit_coordinates(f) for f in reps])
@@ -524,7 +546,7 @@ def save_mdcif(output, traj: Trajectory, clusters: ClusterResult, provenance: Pr
     write_mdcif(output, traj.deposit, model_coords, clusters, mode_sets, provenance,
                 traj.mode_atoms, n_frames_analysed=traj.n_frames, frame_labels=labels,
                 global_modes=global_modes, projection=projection, reference=ref,
-                reference_rmsd=ref_rmsd, reweighting=rw_record)
+                reference_rmsd=ref_rmsd, reweighting=rw_record, frames=traj.frames)
     t["write"] = time.perf_counter() - t0
     return BuildSummary(output=Path(output), n_frames=traj.n_frames,
                         n_analysis_atoms=len(traj.analysis), n_deposited_atoms=len(traj.deposit),

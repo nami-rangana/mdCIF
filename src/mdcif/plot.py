@@ -74,7 +74,7 @@ def landscape_figure(coords, model_ids, medoids, variance_fraction, title="", su
     model (1-based) of each frame's cluster, 0 for noise; ``medoids`` ``{model: (k,)}``.
     ``weights`` (reweighted frames): legend shares are shares of the weight, and frames fade
     with their weight. ``populations`` ``{model: share of the weight}`` (all frames, e.g.
-    ``_mdcif_ensemble_population``): the legend shares then come from it, and noise /
+    ``_mdcif_ensemble.weighted_population``): the legend shares then come from it, and noise /
     undeposited = 1 - their sum, instead of from the stored rows' weights. Works in
     notebooks and headless (no pyplot state, no backend switch).
     """
@@ -182,7 +182,10 @@ def plot_landscape(path, output=None, reference=None, unweighted=False):
                    if weights is not None else None)
     target = ""
     if weights is not None and data.reweighting:
-        target = f"; reweighted to {data.reweighting.get('target')} (shares of the weight)"
+        r = data.reweighting
+        to = r.get("target_state") or (f"{r['temperature']:g} K"
+                                       if r.get("temperature") is not None else "the target")
+        target = f"; reweighted to {to} (shares of the weight)"
     fig = landscape_figure(
         p["coords"], p["model_id"], model_projections(data), g.variance_fraction,
         subtitle=f"{data.system.title} — {len(p['frame'])} frames stored, {g.n_frames} "

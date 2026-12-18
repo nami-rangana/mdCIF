@@ -48,6 +48,10 @@ mdcif = "mdcif.cli:app"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# the mdCIF dictionary and its data rules ship with the package (mdcif.vocab, mdcif.validate)
+mdcif = ["dictionary/*.dic", "dictionary/*.cif"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

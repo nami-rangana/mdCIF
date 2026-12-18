@@ -40,8 +40,8 @@ class Segment:
     replicas: int = 1                       # rungs of a replica-exchange group
     interval_ps: float | None = None        # output interval, for time tolerances
     evidence: list[Evidence] = field(default_factory=list)   # settings of this segment
-    length: list[Evidence] = field(default_factory=list)     # achieved length (ns)
-    planned: list[Evidence] = field(default_factory=list)    # planned length (ns)
+    length: list[Evidence] = field(default_factory=list)     # achieved length (ps)
+    planned: list[Evidence] = field(default_factory=list)    # planned length (ps)
     notes: list[str] = field(default_factory=list)
     details: list[Evidence] = field(default_factory=list)    # pieces of simulation.details
     flags: list[Flag] = field(default_factory=list)          # raised only if the segment is used
@@ -56,6 +56,16 @@ class Segment:
     def flag(self, level: str, message: str, field: str | None = None) -> None:
         if not any(f.message == message for f in self.flags):
             self.flags.append(Flag(level, message, field))
+
+    def setting(self, field: str, value, source: str, locator: str = "",
+                confidence: Confidence = Confidence.MEDIUM, method: str = "input",
+                raw: str = "") -> None:
+        """Evidence for a structured simulation item (thermostat, barostat, constraints,
+        electrostatics, nonbonded_cutoff, box_type, hydrogen_mass_repartitioning): the
+        engine's own label, turned into the dictionary value when the YAML is written."""
+        if value is not None and value != "":
+            self.evidence.append(Evidence(field, value, source, locator, method, confidence,
+                                          raw=raw))
 
     def name_hint(self) -> str | None:
         text = " ".join([self.name] + self.files)
@@ -129,7 +139,7 @@ def select_production(segments: list[Segment], facts: Facts) -> Selection:
 
 
 def length_evidence(sel: Selection) -> list[Evidence]:
-    """Achieved length per replica (ns) of the selected segments."""
+    """Achieved length per replica (ps) of the selected segments."""
     if not sel.chosen:
         return []
     if sel.mode in ("single", "ambiguous", "name") and (sel.mode != "name" or len(sel.chosen) == 1):
@@ -140,13 +150,13 @@ def length_evidence(sel: Selection) -> list[Evidence]:
     # a chain (or several name-chosen contiguous segments): sum the best length of each
     total, parts, conf = 0.0, [], Confidence.HIGH
     for s in sel.chosen:
-        tol = (s.interval_ps or 1.0) / 1000.0
-        r = resolve("length_ns", s.length, tol)
+        tol = s.interval_ps or 1.0
+        r = resolve("length", s.length, tol)
         if r.value is None:
             return []
         total += r.value
-        parts.append(f"{s.name}: {r.value:g} ns")
+        parts.append(f"{s.name}: {r.value:g} ps")
         if r.chosen.confidence.rank < conf.rank:
             conf = r.chosen.confidence
-    return [Evidence("length_ns", round(total, 6), ", ".join(s.name for s in sel.chosen),
+    return [Evidence("length", round(total, 6), ", ".join(s.name for s in sel.chosen),
                      "sum of contiguous segments", "computed", conf, raw="; ".join(parts))]

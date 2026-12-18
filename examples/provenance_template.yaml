@@ -1,13 +1,14 @@
 # mdcif provenance template: copy and fill in for each dataset.
-# Fields map onto IHM categories or the _mdcif_simulation extension
-# (see docs/spec/category_mapping.md).
+# Fields map onto IHM categories or the _mdcif_ extension categories (mdCIF 1.0; see
+# docs/spec/category_mapping.md). Files written for mdCIF 0.5 (temperature_K, timestep_fs,
+# length_ns, force_field, ...) still load, converted, with a deprecation warning.
 
 dataset:
   title: ""
   authors: []                 # ["Last, F.", ...]
   trajectory_doi: ""          # DOI of the full trajectory (e.g. Zenodo)
-  trajectory_database: ""     # if there is no DOI: database name (e.g. MDposit) ...
-  trajectory_accession: ""    # ... and accession in it (e.g. MD-A00142)
+  trajectory_database: ""     # if there is no DOI: MDDB | MoDEL | mdCATH | GPCRmd | ATLAS | ...
+  trajectory_accession: ""    # ... and the accession in it (MDDB: MD-A007ZX or MD-A007ZX.1)
 
 system:
   name: ""
@@ -17,19 +18,39 @@ system:
   composition: ""             # protein / ligands / membrane / ions
 
 simulation:
-  engine: ""                  # GROMACS | AMBER | OpenMM | NAMD | CHARMM | ...
+  # Enumerated items take the values of the mdcif dictionary (docs/spec/dictionary.md);
+  # common spellings are accepted (pmemd.cuda -> AMBER, tip3p -> TIP3P, amber99sb-ildn ->
+  # ff99SB-ILDN). A value the dictionary does not list is an error naming the nearest one:
+  # give 'other' and describe it in the matching *_details key instead.
+  # Numbers are in Amber units (K, bar, ps, angstrom); a number with a unit is converted:
+  # "2 fs", "1 us", "1 atm", "0.9 nm", "27 C".
+  engine: ""                  # AMBER | GROMACS | NAMD | OpenMM | CHARMM | LAMMPS | Desmond |
+                              # ACEMD | GENESIS | Tinker | ... | other (+ engine_details)
   engine_version: ""
-  force_field: ""             # e.g. CHARMM36m, ff19SB
-  water_model: ""             # e.g. TIP3P, OPC
-  ensemble: ""                # NVE | NVT | NPT | NPAT
-  temperature_K: null
-  pressure_bar: null
-  timestep_fs: null
-  length_ns: null             # per replica
-  n_replicas: 1
-  enhanced_sampling: none     # none | REMD | metadynamics | GaMD | ...
-  save_interval_ps: null
-  details: ""                 # free text (box, ions, thermostat, ...)
+  sampling_method: unbiased   # unbiased | T-REMD | H-REMD | REST2 | MELD | metadynamics |
+                              # OPES | AWH | GaMD | aMD | umbrella-sampling | ... | other
+  force_fields:               # one entry per force field (protein, nucleic, lipid, ligand, ions)
+    - name: ""                # e.g. ff19SB, ff14SB, CHARMM36m, OPLS-AA/M, GAFF2, Lipid21 | other
+      details: none           # none for a listed force field; the description for 'other'
+  solvent_type: ""            # explicit | implicit | vacuum
+  water_model: ""             # explicit: TIP3P | TIP3P-CHARMM | TIP4P-Ew | OPC | SPC/E | ...
+  implicit_solvent_model: ""  # implicit: GB-HCT | GB-OBC(I) | GB-OBC(II) | GBn | GB-Neck2 | ...
+  ensemble: ""                # NVE | NVT | NPT | NPAT | NPgammaT | NPH | muVT | other
+  temperature: null           # K; for REMD / biased runs the reference (target) temperature
+  pressure: null              # bar (NPT, NPAT, ...)
+  timestep: null              # ps (0.002 = 2 fs)
+  length: null                # ps per replica
+  num_replicas: 1
+  frame_interval: null        # ps between the analysed frames
+  thermostat: ""              # Langevin | Langevin-BAOAB | Bussi | Nose-Hoover | Berendsen | ...
+  barostat: ""                # Monte-Carlo | Parrinello-Rahman | C-rescale | Berendsen | none
+  electrostatics: ""          # PME | Ewald | PPPM | reaction-field | cutoff | generalized-Born
+  nonbonded_cutoff: null      # angstrom
+  constraints: ""             # none | h-bonds | all-bonds | h-angles | other
+  hydrogen_mass_repartitioning: null   # true | false
+  box_type: ""                # cubic | rectangular | truncated-octahedron | rhombic-dodecahedron
+                              # | triclinic | none
+  details: ""                 # free text: the IHM step description (system build, protocol)
 
 analysis:
   frames_used: ""             # e.g. "every 10th frame after 50 ns equilibration"
@@ -37,8 +58,10 @@ analysis:
 
 clustering:
   software: ""                # only needed for your own labels (mdcif build --labels)
-  method: ""                  # e.g. HDBSCAN (built in), or the algorithm behind --labels
-  feature: RMSD
+  method: ""                  # HDBSCAN (built in), or the algorithm behind --labels: a value of
+                              # _mdcif_clustering.method (k-means, GMM, gromos, Ward, ...);
+                              # other text is written as 'other' with this text as details
+  feature: ""                 # set by mdcif build (PCA-projection | Cartesian)
   selection: "name CA"
   n_clusters: null
   cutoff_angstrom: null

@@ -19,7 +19,7 @@ pytest.importorskip("mddbmeta")
 from typer.testing import CliRunner  # noqa: E402
 
 from mdcif.cli import app  # noqa: E402
-from mdcif.provenance import load_provenance  # noqa: E402
+from mdcif.provenance import load_provenance, provenance_from_dict  # noqa: E402
 from mdcif.runprov import ExtractionError, extract  # noqa: E402
 from mdcif.runprov.evidence import Confidence, Evidence, resolve  # noqa: E402
 
@@ -56,18 +56,19 @@ def copy(src: Path, dst: Path, names=None) -> Path:
 # ---------------------------------------------------------------- evidence rules
 
 def test_resolve_rules():
-    hi = Evidence("timestep_fs", 4.0, "a.out", method="log", confidence=Confidence.HIGH)
-    md = Evidence("timestep_fs", 2.0, "a.in", method="input", confidence=Confidence.MEDIUM)
-    r = resolve("timestep_fs", [md, hi])
-    assert (r.value, r.status) == (4.0, "resolved") and r.chosen is hi and "overruled" in r.notes[0]
-    md2 = Evidence("timestep_fs", 3.0, "b.in", method="input", confidence=Confidence.MEDIUM)
-    r = resolve("timestep_fs", [md, md2])
+    hi = Evidence("timestep", 0.004, "a.out", method="log", confidence=Confidence.HIGH)
+    md = Evidence("timestep", 0.002, "a.in", method="input", confidence=Confidence.MEDIUM)
+    r = resolve("timestep", [md, hi])
+    assert (r.value, r.status) == (0.004, "resolved") and r.chosen is hi
+    assert "overruled" in r.notes[0]
+    md2 = Evidence("timestep", 0.003, "b.in", method="input", confidence=Confidence.MEDIUM)
+    r = resolve("timestep", [md, md2])
     assert r.value is None and r.status == "conflict"
-    r = resolve("length_ns", [Evidence("length_ns", 403.65, "x", method="log",
-                                       confidence=Confidence.HIGH),
-                              Evidence("length_ns", 403.648, "y", method="log",
-                                       confidence=Confidence.HIGH)], tol=0.002 + 1e-9)
-    assert r.value == 403.65 and r.status == "found"
+    r = resolve("length", [Evidence("length", 403650.0, "x", method="log",
+                                    confidence=Confidence.HIGH),
+                           Evidence("length", 403648.0, "y", method="log",
+                                    confidence=Confidence.HIGH)], tol=2.0 + 1e-9)
+    assert r.value == 403650.0 and r.status == "found"
     assert resolve("engine", []).status == "missing"
 
 
@@ -78,14 +79,16 @@ def test_gb1_meld_amber_matches_the_hand_written_yaml():
     YAML states, except temperature (a 300-550 K ladder: left empty on purpose)."""
     ex = extract([RP / "amber_meld_3gb1"])
     hand = load_provenance(REPO / "examples/create/1_basic/provenance.yaml").simulation
-    for name in ("engine", "engine_version", "force_field", "water_model", "ensemble",
-                 "timestep_fs", "length_ns", "n_replicas", "enhanced_sampling",
-                 "save_interval_ps"):
-        assert v(ex, name) == getattr(hand, name), name
-    assert v(ex, "temperature_K") is None and v(ex, "pressure_bar") is None
+    found = provenance_from_dict({"simulation": ex.values()}).simulation
+    for name in ("engine", "engine_version", "force_fields", "solvent_type",
+                 "implicit_solvent_model", "ensemble", "timestep", "length", "num_replicas",
+                 "sampling_method", "frame_interval"):
+        assert getattr(found, name) == getattr(hand, name), name
+    assert v(ex, "temperature") is None and v(ex, "pressure") is None
     assert any("ladder 300.00-550.00 K" in f.message for f in ex.flags if f.level == "review")
     assert conf(ex, "force_field") == "high"          # leap.log linked through HMR.in
-    assert "reached 403.65 of 500 ns planned" in " ".join(ex.results["length_ns"].notes)
+    assert "reached 403650 ps (403.65 ns) of 500000 ps (500 ns) planned" in \
+        " ".join(ex.results["length"].notes)
     assert "MELD restraints (restraints.indxf, restraints.disang)" in ex.details
     cont = [s for s in ex.facts.segments if s.name.startswith("100cont")]
     assert cont and cont[0].ran is False and cont[0] not in ex.selection.chosen
@@ -114,13 +117,16 @@ def test_amber_multistage_pipeline(tmp_path):
                       "equil.out": "equilibration", "prod1.out": "production",
                       "prod2.out": "production"}
     assert ex.selection.mode == "chain"
-    assert (v(ex, "engine"), v(ex, "ensemble"), v(ex, "temperature_K"), v(ex, "pressure_bar"),
-            v(ex, "timestep_fs"), v(ex, "length_ns")) == ("AMBER", "NPT", 300.0, 1.0, 2.0, 0.004)
+    assert (v(ex, "engine"), v(ex, "ensemble"), v(ex, "temperature"), v(ex, "pressure"),
+            v(ex, "timestep"), v(ex, "length")) == ("AMBER", "NPT", 300.0, 1.0, 0.002, 4.0)
     assert (v(ex, "force_field"), v(ex, "water_model")) == ("ff14SB", "TIP3P")
-    assert v(ex, "save_interval_ps") == 0.2
-    assert ex.results["save_interval_ps"].chosen.method == "trajectory"
-    assert v(ex, "enhanced_sampling") == "none" and conf(ex, "n_replicas") == "low"
-    assert "Monte Carlo barostat" in ex.details and "PME" in ex.details
+    assert v(ex, "frame_interval") == 0.2
+    assert ex.results["frame_interval"].chosen.method == "trajectory"
+    assert v(ex, "sampling_method") == "none" and conf(ex, "num_replicas") == "low"
+    values = ex.values()
+    assert (values["barostat"], values["electrostatics"]) == ("Monte-Carlo", "PME")
+    assert "Monte Carlo barostat" in values["barostat_details"]
+    assert "barostat" not in ex.details                    # said once, in its own item
     assert "mdinfo" in " ".join(n for s in ex.facts.segments for n in s.notes)  # shared: unused
 
 
@@ -131,7 +137,7 @@ def test_amber_conflicts(tmp_path):
         p = d / name
         p.write_text(p.read_text().replace("temp0=300.0", "temp0=310.0"))
     ex = extract([d])
-    r = ex.results["temperature_K"]
+    r = ex.results["temperature"]
     assert r.value == 300.0 and r.status == "resolved" and r.chosen.method == "log"
     assert any("310" in x for x in ex.review_items())
     # two production inputs, no logs, different dt: unresolved, left empty
@@ -140,11 +146,11 @@ def test_amber_conflicts(tmp_path):
     p.write_text(p.read_text().replace("dt=0.002", "dt=0.004"))
     ex = extract([d])
     assert ex.selection.mode == "ambiguous"
-    assert v(ex, "timestep_fs") is None and ex.results["timestep_fs"].status == "conflict"
-    assert v(ex, "temperature_K") == 300.0                 # agreed by both
+    assert v(ex, "timestep") is None and ex.results["timestep"].status == "conflict"
+    assert v(ex, "temperature") == 300.0                 # agreed by both
     assert v(ex, "engine_version") is None                 # no mdout: no version
-    assert v(ex, "length_ns") is None                      # planned only
-    assert v(ex, "enhanced_sampling") is None              # a bare mdin cannot show -rem
+    assert v(ex, "length") is None                      # planned only
+    assert v(ex, "sampling_method") is None              # a bare mdin cannot show -rem
 
 
 def test_sander_trem_fixture_read_only():
@@ -152,13 +158,16 @@ def test_sander_trem_fixture_read_only():
     before = snapshot(d)
     ex = extract([d])
     assert snapshot(d) == before
-    assert (v(ex, "engine"), v(ex, "timestep_fs"), v(ex, "n_replicas"),
-            v(ex, "enhanced_sampling"), v(ex, "ensemble")) == ("AMBER", 2.0, 6, "T-REMD", "NVT")
+    assert (v(ex, "engine"), v(ex, "timestep"), v(ex, "num_replicas"),
+            v(ex, "sampling_method"), v(ex, "ensemble")) == ("AMBER", 0.002, 6, "T-REMD", "NVT")
     assert v(ex, "water_model") == "implicit: GB-OBC(II) (igb=5)"
-    assert v(ex, "temperature_K") is None and ex.facts.ladder[:2] == [300.0, 308.5]
+    values = ex.values()
+    assert (values["solvent_type"], values["implicit_solvent_model"],
+            values["implicit_solvent_model_details"]) == ("implicit", "GB-OBC(II)", "igb=5")
+    assert v(ex, "temperature") is None and ex.facts.ladder[:2] == [300.0, 308.5]
     assert v(ex, "engine_version") is None and v(ex, "force_field") is None
-    assert v(ex, "length_ns") is None                      # cpptraj copies, no mdout
-    r = ex.results["save_interval_ps"]                     # ntwx x dt beats the cpptraj copy
+    assert v(ex, "length") is None                      # cpptraj copies, no mdout
+    r = ex.results["frame_interval"]                     # ntwx x dt beats the cpptraj copy
     assert r.value == 0.5 and r.status == "resolved"
     missing = {role for _, role, _ in ex.missing_files}
     assert {"log", "build"} <= missing
@@ -166,9 +175,9 @@ def test_sander_trem_fixture_read_only():
 
 def test_pmemd_meld_fixture():
     ex = extract([DATA / "remd_meld_2n2u"])
-    assert (v(ex, "timestep_fs"), v(ex, "n_replicas"), v(ex, "save_interval_ps")) == \
-        (3.5, 30, 50.001)
-    assert v(ex, "enhanced_sampling").startswith("MELD")
+    assert (v(ex, "timestep"), v(ex, "num_replicas"), v(ex, "frame_interval")) == \
+        (0.0035, 30, 50.001)
+    assert v(ex, "sampling_method").startswith("MELD")
     assert "adaptive ladder" in ex.details
 
 
@@ -179,12 +188,12 @@ def test_gromacs_run():
     stages = {s.name: s.stage for s in ex.facts.segments}
     assert stages["em.log"] == "minimization" and stages["nvt.log"] == "equilibration"
     assert [s.name for s in ex.selection.chosen] == ["md.log"]
-    assert (v(ex, "engine"), v(ex, "ensemble"), v(ex, "temperature_K"), v(ex, "pressure_bar"),
-            v(ex, "timestep_fs"), v(ex, "length_ns"), v(ex, "save_interval_ps")) == \
-        ("GROMACS", "NPT", 300.0, 1.0, 2.0, 0.002, 0.2)
+    assert (v(ex, "engine"), v(ex, "ensemble"), v(ex, "temperature"), v(ex, "pressure"),
+            v(ex, "timestep"), v(ex, "length"), v(ex, "frame_interval")) == \
+        ("GROMACS", "NPT", 300.0, 1.0, 0.002, 2.0, 0.2)
     assert v(ex, "engine_version").startswith("2022.3")
     assert (v(ex, "force_field"), v(ex, "water_model")) == ("ff99SB-ILDN", "TIP3P")
-    assert conf(ex, "pressure_bar") == "high"              # ref-p matrix in md.log
+    assert conf(ex, "pressure") == "high"              # ref-p matrix in md.log
 
 
 def test_gromacs_mdp_only_is_partial(tmp_path):
@@ -192,9 +201,9 @@ def test_gromacs_mdp_only_is_partial(tmp_path):
     ex = extract([d])
     assert (v(ex, "engine"), conf(ex, "engine")) == ("GROMACS", "medium")
     assert v(ex, "engine_version") is None and v(ex, "force_field") is None
-    assert v(ex, "length_ns") is None
-    assert "planned 0.002 ns" in " ".join(ex.results["length_ns"].notes)
-    assert v(ex, "pressure_bar") == 1.0 and conf(ex, "pressure_bar") == "medium"
+    assert v(ex, "length") is None
+    assert "planned 2 ps" in " ".join(ex.results["length"].notes)
+    assert v(ex, "pressure") == 1.0 and conf(ex, "pressure") == "medium"
     roles = {role for _, role, _ in ex.missing_files}
     assert {"log", "topology", "trajectory"} <= roles
 
@@ -204,9 +213,9 @@ def test_gromacs_mdp_only_is_partial(tmp_path):
 def test_namd_amber_mode():
     ex = extract([RP / "namd_amber"])
     assert (v(ex, "engine"), v(ex, "engine_version"), v(ex, "ensemble"),
-            v(ex, "temperature_K"), v(ex, "pressure_bar"), v(ex, "timestep_fs"),
-            v(ex, "length_ns"), v(ex, "save_interval_ps")) == \
-        ("NAMD", "2.14b1 (Linux-x86_64-verbs-smp)", "NPT", 300.0, 1.01325, 2.0, 0.001, 0.1)
+            v(ex, "temperature"), v(ex, "pressure"), v(ex, "timestep"),
+            v(ex, "length"), v(ex, "frame_interval")) == \
+        ("NAMD", "2.14b1 (Linux-x86_64-verbs-smp)", "NPT", 300.0, 1.01325, 0.002, 1.0, 0.1)
     assert v(ex, "force_field") is None                   # amber on, no tleap files given
     assert "build" in {role for _, role, _ in ex.missing_files}
 
@@ -254,11 +263,12 @@ def test_namd_charmm_config_only(tmp_path):
     (d / "sys.psf").write_text(PSF)
     ex = extract([d])
     assert (v(ex, "force_field"), v(ex, "water_model"), v(ex, "ensemble"),
-            v(ex, "temperature_K"), v(ex, "pressure_bar"), v(ex, "timestep_fs"),
-            v(ex, "save_interval_ps")) == \
-        ("CHARMM36m", "TIP3P (CHARMM)", "NPAT", 310.0, 1.01325, 2.0, 10.0)
-    assert conf(ex, "temperature_K") == "medium"
-    assert v(ex, "length_ns") is None and v(ex, "engine_version") is None
+            v(ex, "temperature"), v(ex, "pressure"), v(ex, "timestep"),
+            v(ex, "frame_interval")) == \
+        ("CHARMM36m", "TIP3P (CHARMM)", "NPAT", 310.0, 1.01325, 0.002, 10.0)
+    assert ex.values()["water_model"] == "TIP3P-CHARMM"
+    assert conf(ex, "temperature") == "medium"
+    assert v(ex, "length") is None and v(ex, "engine_version") is None
 
 
 def test_namd_unresolved_tcl(tmp_path):
@@ -266,7 +276,7 @@ def test_namd_unresolved_tcl(tmp_path):
     d.mkdir()
     (d / "md.namd").write_text(NAMD_CONF.format(temp="[expr $temp*1.0]"))
     ex = extract([d])
-    assert v(ex, "temperature_K") is None
+    assert v(ex, "temperature") is None
     assert any("Tcl" in f.message for f in ex.flags)
 
 
@@ -275,22 +285,23 @@ def test_namd_unresolved_tcl(tmp_path):
 def test_openmm_run():
     ex = extract([RP / "openmm_npt"])
     assert (v(ex, "engine"), v(ex, "engine_version"), v(ex, "force_field"),
-            v(ex, "water_model"), v(ex, "ensemble"), v(ex, "temperature_K"),
-            v(ex, "pressure_bar"), v(ex, "timestep_fs"), v(ex, "length_ns"),
-            v(ex, "save_interval_ps")) == \
-        ("OpenMM", "7.7", "ff14SB", "TIP3P-FB", "NPT", 300.0, 1.01325, 4.0, 0.004, 0.4)
-    assert conf(ex, "pressure_bar") == "high"             # serialized barostat
-    assert "hydrogen mass 1.5 amu" in ex.details
+            v(ex, "water_model"), v(ex, "ensemble"), v(ex, "temperature"),
+            v(ex, "pressure"), v(ex, "timestep"), v(ex, "length"),
+            v(ex, "frame_interval")) == \
+        ("OpenMM", "7.7", "ff14SB", "TIP3P-FB", "NPT", 300.0, 1.01325, 0.004, 4.0, 0.4)
+    assert conf(ex, "pressure") == "high"             # serialized barostat
+    assert v(ex, "hydrogen_mass_repartitioning") is True
+    assert "hydrogen mass" not in ex.details           # the structured item says it
     assert "state.chk" in ex.facts.not_read
 
 
 def test_openmm_script_only(tmp_path):
     d = copy(RP / "openmm_npt", tmp_path / "o", names={"run_md.py"})
     ex = extract([d])
-    assert v(ex, "pressure_bar") == 1.01325               # 1 * atmosphere, converted
-    assert ex.results["pressure_bar"].chosen.raw.startswith("MonteCarloBarostat(1 * atmosphere")
-    assert conf(ex, "timestep_fs") == "medium" and v(ex, "timestep_fs") == 4.0
-    assert v(ex, "engine_version") is None and v(ex, "length_ns") is None
+    assert v(ex, "pressure") == 1.01325               # 1 * atmosphere, converted
+    assert ex.results["pressure"].chosen.raw.startswith("MonteCarloBarostat(1 * atmosphere")
+    assert conf(ex, "timestep") == "medium" and v(ex, "timestep") == 0.004
+    assert v(ex, "engine_version") is None and v(ex, "length") is None
 
 
 # ---------------------------------------------------------------- MELD (OpenMM) and safety
@@ -352,13 +363,13 @@ def test_meld_openmm_never_runs_or_unpickles(tmp_path):
     assert not sentinel.exists() and not unpickled.exists()
     assert set(ex.facts.not_read) >= {"Data/system.dat", "Data/data_store.dat"}
     assert (v(ex, "engine"), v(ex, "engine_version"), v(ex, "force_field"),
-            v(ex, "water_model"), v(ex, "timestep_fs"), v(ex, "n_replicas"),
+            v(ex, "water_model"), v(ex, "timestep"), v(ex, "num_replicas"),
             v(ex, "ensemble")) == \
         ("MELD", "0.6.1", "ff14SBonlysc", "implicit: GB-Neck2 (implicit_solvent_model=gbNeck2)",
-         3.5, 8, "NVT")
-    assert v(ex, "temperature_K") is None                 # 300-450 K ladder
-    assert v(ex, "length_ns") == round(1500 * 11111 * 3.5 / 1e6, 6)
-    assert v(ex, "save_interval_ps") == round(11111 * 3.5 / 1000, 6)
+         0.0035, 8, "NVT")
+    assert v(ex, "temperature") is None                 # 300-450 K ladder
+    assert v(ex, "length") == pytest.approx(1500 * 11111 * 0.0035)
+    assert v(ex, "frame_interval") == pytest.approx(11111 * 0.0035)
 
 
 def test_meld_data_store(tmp_path):
@@ -373,7 +384,7 @@ def test_meld_data_store(tmp_path):
         for t in range(5):
             a[:, t] = [i / 7 for i in range(8)]
     ex = extract([d])
-    assert v(ex, "n_replicas") == 8 and conf(ex, "n_replicas") == "high"
+    assert v(ex, "num_replicas") == 8 and conf(ex, "num_replicas") == "high"
     assert not (tmp_path / "EXECUTED").exists()
 
 
@@ -448,12 +459,13 @@ def test_cli_writes_yaml_and_report(tmp_path):
     text = out.read_text()
     assert text.startswith("# Drafted by `mdcif provenance`")
     raw = yaml.safe_load(text)
-    assert raw["simulation"]["temperature_K"] is None     # nulls kept in the file
-    assert raw["simulation"]["length_ns"] == 403.65
+    assert raw["simulation"]["temperature"] is None     # nulls kept in the file
+    assert raw["simulation"]["length"] == 403650.0       # ps (Amber units)
+    assert raw["simulation"]["force_fields"] == [{"name": "ff19SB", "details": "none"}]
     assert all(x is None for x in raw["modes"].values())  # no analysis choice pre-filled
     assert raw["dataset"]["authors"] == [] and raw["system"]["name"] == ""
     prov = load_provenance(out)                           # loads with mdcif's own reader
-    assert prov.simulation.engine == "AMBER" and prov.simulation.n_replicas == 30
+    assert prov.simulation.engine == "AMBER" and prov.simulation.num_replicas == 30
     report = rep.read_text()
     for word in ("## Values", "## For review", "## Not found", "## Run segments", "## Files",
                  "## Limits", "never executed"):
@@ -467,8 +479,8 @@ def test_cli_writes_yaml_and_report(tmp_path):
                                  "--force"])
     assert r.exit_code == 0
     d = json.loads(js.read_text())
-    assert d["fields"]["timestep_fs"]["chosen"]["confidence"] == "high"
-    assert d["fields"]["timestep_fs"]["unit"] == "fs"
+    assert d["fields"]["timestep"]["chosen"]["confidence"] == "high"
+    assert d["fields"]["timestep"]["unit"] == "ps"
 
 
 def test_cli_exclude_and_missing_path(tmp_path):

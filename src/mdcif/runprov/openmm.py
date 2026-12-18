@@ -13,6 +13,7 @@ import ast
 import posixpath
 import re
 
+from ..units import to_amber
 from .common import Files, clean, leap_evidence, num
 from .evidence import Confidence, Evidence, Facts
 from .names import OPENMM_IMPLICIT, implicit, short_ff
@@ -125,11 +126,11 @@ def collect(file_infos, inv) -> Facts:
             it = x.integrator
             dt = num(it.get("stepSize"))
             if dt:
-                facts.add("timestep_fs", clean(dt * 1000), rel, "Integrator stepSize", "log", H,
+                facts.add("timestep", to_amber(dt, "ps"), rel, "Integrator stepSize", "log", H,
                           raw=f"stepSize={it.get('stepSize')} ps")
             t = num(it.get("temperature"))
             if t is not None and str(it.get("type", "")).startswith(THERMOSTATTED):
-                facts.add("temperature_K", clean(t), rel, "Integrator temperature", "log", H,
+                facts.add("temperature", clean(t), rel, "Integrator temperature", "log", H,
                           raw=f"{it.get('type')} temperature={it.get('temperature')} K")
         if x.kind == "System":
             for force in x.forces:
@@ -137,7 +138,7 @@ def collect(file_infos, inv) -> Facts:
                 if "Barostat" in ftype:
                     p = num(force.get("pressure") or force.get("defaultPressure"))
                     if p is not None and ftype == "MonteCarloBarostat":
-                        facts.add("pressure_bar", clean(p), rel, f"<Force {ftype}> pressure",
+                        facts.add("pressure", clean(p), rel, f"<Force {ftype}> pressure",
                                   "log", H, raw=f"pressure={p:g} bar")
                     if ftype == "MonteCarloBarostat":
                         facts.add("ensemble", "NPT", rel, f"<Force {ftype}>", "log", H)
@@ -148,7 +149,7 @@ def collect(file_infos, inv) -> Facts:
                 if ftype == "AndersenThermostat":
                     t = num(force.get("temperature") or force.get("defaultTemperature"))
                     if t is not None:
-                        facts.add("temperature_K", clean(t), rel, "<Force AndersenThermostat>",
+                        facts.add("temperature", clean(t), rel, "<Force AndersenThermostat>",
                                   "log", H)
     if run_tops:
         leap_evidence(files, run_tops, facts, implicit=False)
@@ -212,12 +213,12 @@ def _script_segment(files: Files, facts: Facts, f, info, lines, claimed) -> Segm
         itype = integ.get("type", "")
         dt = _q(integ.get("dt"), "time")
         if dt:
-            add("timestep_fs", clean(dt * 1000), itype)
+            add("timestep", to_amber(dt, "ps"), itype)
         t = _q(integ.get("temperature"), "temperature")
         if t is not None and itype.startswith(THERMOSTATTED):
-            add("temperature_K", clean(t), itype)
+            add("temperature", clean(t), itype)
         elif thermo and _q(thermo.get("temperature"), "temperature") is not None:
-            add("temperature_K", clean(_q(thermo["temperature"], "temperature")),
+            add("temperature", clean(_q(thermo["temperature"], "temperature")),
                 "AndersenThermostat")
         thermo_on = itype.startswith(THERMOSTATTED) or thermo is not None
         if baro and baro.get("type") == "MonteCarloMembraneBarostat":
@@ -229,29 +230,46 @@ def _script_segment(files: Files, facts: Facts, f, info, lines, claimed) -> Segm
         frv = getattr(fr, "value", None)
         seg.detail("integrator", f"{itype}" + (f" (friction {frv:g} ps^-1)" if frv else ""),
                    rel, loc(itype), M, "input")
+        if itype.startswith(THERMOSTATTED):
+            seg.setting("thermostat", itype, rel, loc(itype), M, "input", itype)
+        elif thermo is not None:
+            seg.setting("thermostat", thermo.get("type", "Andersen"), rel, "thermostat", M,
+                        "input", str(thermo.get("type")))
     if baro:
         p = _q(baro.get("pressure"), "pressure")
         if p is not None and baro.get("type") == "MonteCarloBarostat":
-            add("pressure_bar", clean(p), baro["type"])
+            add("pressure", clean(p), baro["type"])
         seg.detail("barostat", f"{baro.get('type')}", rel, loc(baro.get("type")), M, "input")
+        seg.setting("barostat", baro.get("type"), rel, loc(baro.get("type")), M, "input",
+                    str(baro.get("type")))
     if opts.get("constraints"):
         seg.detail("constraints", f"constraints={opts['constraints']}", rel, "createSystem", M,
                    "input")
+        seg.setting("constraints", str(opts["constraints"]).split(".")[-1], rel, "createSystem",
+                    M, "input", f"constraints={opts['constraints']}")
     hm = _q(opts.get("hydrogenMass"), "mass")
     if hm:
         seg.detail("hmr", f"hydrogen mass {hm:g} amu (hydrogen mass repartitioning)", rel,
                    "createSystem hydrogenMass", M, "input")
+        seg.setting("hydrogen_mass_repartitioning", True, rel, "createSystem hydrogenMass", M,
+                    "input", f"hydrogenMass={hm:g} amu")
     if opts.get("nonbondedMethod"):
         cut = _q(opts.get("nonbondedCutoff"), "length")
         seg.detail("electrostatics", f"{opts['nonbondedMethod']}" + (
             f", cutoff {cut * 10:g} A" if cut else ""), rel, "createSystem", M, "input")
+        method = str(opts["nonbondedMethod"]).split(".")[-1]
+        seg.setting("electrostatics", "generalized-Born" if opts.get("implicitSolvent")
+                    else method, rel, "createSystem", M, "input", f"nonbondedMethod={method}")
+        if cut:
+            seg.setting("nonbonded_cutoff", to_amber(cut, "nm"), rel, "createSystem", M,
+                        "input", f"nonbondedCutoff={cut:g} nm")
     # trajectory reporters -> save interval; steps -> planned length
     steps = sum((e.data.get("n") or 0) * ((e.loop[1] or 1) if e.loop else 1)
                 for e in info.events if e.kind == "step")
     traj = [e.data for e in info.events if e.kind == "trajectory" and e.data.get("interval")]
     if traj and dt:
         t0 = traj[0]
-        add("save_interval_ps", clean(t0["interval"] * dt), f"{t0['fmt'].upper()}Reporter")
+        add("frame_interval", clean(t0["interval"] * dt), f"{t0['fmt'].upper()}Reporter")
         for t in traj:
             tmpl = t.get("file")
             for tf in files.of("dcd", "xtc"):
@@ -262,20 +280,20 @@ def _script_segment(files: Files, facts: Facts, f, info, lines, claimed) -> Segm
                     seg.files.append(tf.rel)
                     _dcd(seg, facts, tf)
     if steps and dt:
-        seg.planned.append(Evidence("length_ns", clean(steps * dt / 1000.0), rel, "step(N)",
+        seg.planned.append(Evidence("length", to_amber(steps * dt, "ps"), rel, "step(N)",
                                     "computed", M, raw=f"{steps} steps x {dt:g} ps"))
     # enhanced sampling markers (the script is the only source)
     found = None
     for name, label in _MARKERS:
         if name in lines:
             found = label
-            add("enhanced_sampling", label, name)
+            add("sampling_method", label, name)
     for name, msg in _FLAG_MARKERS:
         if name in lines:
             found = found or "flag"
-            seg.flag("review", f"{rel}: {msg}", "enhanced_sampling")
+            seg.flag("review", f"{rel}: {msg}", "sampling_method")
     if found is None:
-        add("enhanced_sampling", "none", "script",
+        add("sampling_method", "none", "script",
             note="no metadynamics, aMD, PLUMED or replica-exchange calls in the script")
     # stage
     s = info.segments[-1] if info.segments else None
@@ -305,7 +323,7 @@ def _state_log(seg: Segment, rel: str, sl, interval):
     dt_eff = None
     if "Step" in first and last.get("Step", 0) > first.get("Step", 0):
         dt_eff = (t1 - t0) / (last["Step"] - first["Step"])
-        seg.evidence.append(Evidence("timestep_fs", clean(dt_eff * 1000, 6), rel,
+        seg.evidence.append(Evidence("timestep", clean(to_amber(dt_eff, "ps"), 6), rel,
                                      "dTime / dStep", "log", H,
                                      raw=f"({t1:g} - {t0:g}) ps / {last['Step'] - first['Step']:g}"
                                          " steps"))
@@ -318,7 +336,7 @@ def _state_log(seg: Segment, rel: str, sl, interval):
         begin = clean(begin, 9)
         seg.begin_ps, seg.end_ps = begin, t1
         seg.interval_ps = interval * dt_eff
-        seg.length.append(Evidence("length_ns", clean((t1 - begin) / 1000.0, 9), rel,
+        seg.length.append(Evidence("length", clean(to_amber(t1 - begin, "ps"), 9), rel,
                                    "last row Time (ps)", "log", H,
                                    raw=f"t {begin:g} -> {t1:g} ps ({sl.n_rows} rows)", note=how))
 
@@ -334,7 +352,7 @@ def _dcd(seg: Segment, facts: Facts, tf):
         facts.ignored[tf.rel] = f"DCD not readable: {exc}"
         return
     if d.timestep_fs and d.step_interval:
-        seg.evidence.append(Evidence("save_interval_ps",
+        seg.evidence.append(Evidence("frame_interval",
                                      clean(d.step_interval * d.timestep_fs / 1000.0, 6), tf.rel,
                                      "DCD header NSAVC x DELTA", "trajectory", H,
                                      raw=f"{d.n_frames} frames, NSAVC={d.step_interval}"))

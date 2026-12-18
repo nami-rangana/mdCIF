@@ -96,6 +96,8 @@ def leap_evidence(files: Files, run_topologies: set[str], facts: Facts, *, impli
                 if Path(out).name in run_topologies:
                     facts.detail("hmr", f"hydrogen mass repartitioning (ParmEd hmassrepartition, "
                                         f"{f.rel})", f.rel, "hmassrepartition")
+                    facts.add("hydrogen_mass_repartitioning", True, f.rel, "hmassrepartition",
+                              "input", Confidence.MEDIUM, raw="HMassRepartition")
         facts.used.add(f.rel)
     linked_names = set(run_topologies)
     chain_note: dict[str, str] = {}

@@ -18,6 +18,7 @@ import shlex
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..units import to_amber
 from .common import Files, clean, leap_evidence, num, water_from_residues
 from .evidence import Confidence, Evidence, Facts
 from .names import AMBER_BAROSTATS, AMBER_GB, AMBER_REM, AMBER_THERMOSTATS, implicit
@@ -433,6 +434,10 @@ def collect(file_infos, inv) -> Facts:
         if top.ifbox:
             facts.detail("box", {1: "rectangular box", 2: "truncated octahedron"}.get(
                 top.ifbox, f"IFBOX={top.ifbox}"), p.rel, "%FLAG POINTERS IFBOX", H, "log")
+            box = {1: "rectangular", 2: "truncated-octahedron"}.get(top.ifbox)
+            if box:
+                facts.add("box_type", box, p.rel, "%FLAG POINTERS IFBOX", "log", H,
+                          raw=f"IFBOX={top.ifbox}")
     for f in files.of("meld_adapt"):
         facts.used.add(f.rel)
         facts.detail("adapt", f"adaptive ladder ({f.rel})", f.rel, "# MELD ADAPT history",
@@ -462,7 +467,7 @@ def _group_segment(c: _Collector, g, entries: list[dict], rungs: list[Rung]) -> 
     src = g.rel if g is not None else name
     # replica count and exchange type
     if g is not None:
-        seg.evidence.append(Evidence("n_replicas", len(rungs), g.rel, "groupfile lines", "input",
+        seg.evidence.append(Evidence("num_replicas", len(rungs), g.rel, "groupfile lines", "input",
                                      M, raw=f"{len(rungs)} lines"))
     remlog = None
     for e in entries[:1]:
@@ -477,12 +482,12 @@ def _group_segment(c: _Collector, g, entries: list[dict], rungs: list[Rung]) -> 
         facts.used.add(remlog.rel)
         n = len(rl.ladder) if rl.ladder else rl.n_rows
         if n:
-            seg.evidence.append(Evidence("n_replicas", n, remlog.rel,
+            seg.evidence.append(Evidence("num_replicas", n, remlog.rel,
                                          "ladder rows" if rl.ladder else "first exchange block",
                                          "log", H))
         if rl.kind:
             label = AMBER_REM[6] if rl.kind == "MELD" else rl.kind
-            seg.evidence.append(Evidence("enhanced_sampling", label, remlog.rel, "header", "log",
+            seg.evidence.append(Evidence("sampling_method", label, remlog.rel, "header", "log",
                                          H, raw=rl.kind))
     for f in files.of("job_script", engine="amber"):
         if g is None or posixpath.dirname(f.rel) != posixpath.dirname(g.rel):
@@ -490,12 +495,12 @@ def _group_segment(c: _Collector, g, entries: list[dict], rungs: list[Rung]) -> 
         text = f.path.read_text(errors="replace")
         m = _NG.search(text)
         if m and g.path.name in text:
-            seg.evidence.append(Evidence("n_replicas", int(m.group(1)), f.rel, "-ng", "input",
+            seg.evidence.append(Evidence("num_replicas", int(m.group(1)), f.rel, "-ng", "input",
                                          M, raw=f"-ng {m.group(1)}"))
             facts.used.add(f.rel)
     if rem is not None and rem != 0:
         label = AMBER_REM.get(rem, f"replica exchange (-rem {rem})")
-        seg.evidence.append(Evidence("enhanced_sampling", label, src, "-rem", "input", M,
+        seg.evidence.append(Evidence("sampling_method", label, src, "-rem", "input", M,
                                      raw=f"-rem {rem}"))
         rep_mdin = _cntrl(c.parse_mdin(present[0].mdin))
         if (num(rep_mdin.get("numexchg")) or 0) > 0:
@@ -521,7 +526,7 @@ def _group_segment(c: _Collector, g, entries: list[dict], rungs: list[Rung]) -> 
     values = sorted({round(t, 4) for t, _, _ in temps})
     if len(values) > 1:
         seg.ladder = [t for t, _, _ in temps]
-        seg.evidence = [e for e in seg.evidence if e.field != "temperature_K"]
+        seg.evidence = [e for e in seg.evidence if e.field != "temperature"]
         seg.notes.append(f"temperature ladder {min(values):.2f}-{max(values):.2f} K over "
                          f"{len(temps)} rungs ({temps[0][1]})")
         scale = None
@@ -538,9 +543,9 @@ def _group_segment(c: _Collector, g, entries: list[dict], rungs: list[Rung]) -> 
         seg.detail("ladder", text, temps[0][1], temps[0][2], H if rl and rl.ladder else M,
                    "log" if rl and rl.ladder else "input")
         seg.flag("review", f"replica exchange temperature ladder {min(values):.2f}-"
-                             f"{max(values):.2f} K ({len(temps)} rungs): temperature_K is left "
+                             f"{max(values):.2f} K ({len(temps)} rungs): temperature is left "
                              "empty; it depends on the replica you analyse or on reweighting to "
-                             "a reference temperature", "temperature_K")
+                             "a reference temperature", "temperature")
     # other rungs must agree with rung 1 on everything except temp0
     ref = _cntrl(c.parse_mdin(present[0].mdin))
     diffs = set()
@@ -592,17 +597,17 @@ def _segment(c: _Collector, name: str, rungs: list[Rung], group=None) -> Segment
 
         dt = num(d.get("dt"))
         if dt:
-            add("timestep_fs", clean(dt * 1000), f"dt={d['dt']} ps")
+            add("timestep", to_amber(dt, "ps"), f"dt={d['dt']} ps")
         imin = num(d.get("imin"))
         ntt, ntp, ntb, igb = (num(d.get(k)) for k in ("ntt", "ntp", "ntb", "igb"))
         if imin == 1:
             continue
         if ntt is not None and ntt > 0 and num(d.get("temp0")) is not None:
-            add("temperature_K", clean(num(d["temp0"])), f"temp0={d['temp0']} K (ntt={ntt:g})")
+            add("temperature", clean(num(d["temp0"])), f"temp0={d['temp0']} K (ntt={ntt:g})")
         cp = True if (ntp or 0) > 0 or ntb == 2 else (
             False if ntp == 0 or ntb in (0, 1) or (igb or 0) > 0 else None)
         if cp and num(d.get("pres0")) is not None:
-            add("pressure_bar", clean(num(d["pres0"])), f"pres0={d['pres0']} bar")
+            add("pressure", clean(num(d["pres0"])), f"pres0={d['pres0']} bar")
         if ntt is not None and cp is not None:
             ens = ("NPT" if cp else "NVT") if ntt > 0 else ("NPH" if cp else "NVE")
             add("ensemble", ens, f"ntt={ntt:g}, ntb={ntb if ntb is None else f'{ntb:g}'}, "
@@ -610,7 +615,7 @@ def _segment(c: _Collector, name: str, rungs: list[Rung], group=None) -> Segment
         ntwx = num(d.get("ntwx"))
         if dt and ntwx is not None:
             if ntwx > 0:
-                add("save_interval_ps", clean(ntwx * dt), f"ntwx={ntwx:g} x dt={dt:g} ps")
+                add("frame_interval", clean(ntwx * dt), f"ntwx={ntwx:g} x dt={dt:g} ps")
             else:
                 seg.notes.append(f"ntwx=0 in {rel}: no trajectory written")
         if igb is not None and igb > 0:
@@ -626,17 +631,17 @@ def _segment(c: _Collector, name: str, rungs: list[Rung], group=None) -> Segment
         for key, label in (("igamd", "GaMD"), ("iamd", "aMD")):
             v = num(d.get(key))
             if v:
-                add("enhanced_sampling", label, f"{key}={v:g}")
+                add("sampling_method", label, f"{key}={v:g}")
         if num(d.get("plumed")) == 1:
-            add("enhanced_sampling", "PLUMED", "plumed=1",
+            add("sampling_method", "PLUMED", "plumed=1",
                 note="method in the PLUMED input (plumedfile)")
         rem = num(d.get("rem"))
         if meth == "log" and rem:
-            add("enhanced_sampling", AMBER_REM.get(int(rem), f"replica exchange (rem={rem:g})"),
+            add("sampling_method", AMBER_REM.get(int(rem), f"replica exchange (rem={rem:g})"),
                 f"rem={rem:g}")
         if meth == "log" and not rem and not d.get("igamd") and not d.get("iamd") and \
                 num(d.get("plumed")) != 1 and group is None:
-            add("enhanced_sampling", "none", "no rem/igamd/iamd/plumed in CONTROL DATA")
+            add("sampling_method", "none", "no rem/igamd/iamd/plumed in CONTROL DATA")
 
     # stage
     d0 = srcs[0][0] if srcs else {}
@@ -672,7 +677,7 @@ def _segment(c: _Collector, name: str, rungs: list[Rung], group=None) -> Segment
         n_ex = numexchg[0] if numexchg and numexchg[0] else 1
         planned = nstlim[0] * dtv * n_ex
         seg.planned.append(Evidence(
-            "length_ns", clean(planned / 1000.0), nstlim[1], "nstlim x dt" + (
+            "length", to_amber(planned, "ps"), nstlim[1], "nstlim x dt" + (
                 " x numexchg" if n_ex > 1 else ""), "computed", nstlim[3],
             raw=f"{nstlim[0]:g} x {dtv:g} ps" + (f" x {n_ex:g}" if n_ex > 1 else "")))
     begin = None
@@ -689,7 +694,7 @@ def _segment(c: _Collector, name: str, rungs: list[Rung], group=None) -> Segment
             and seg.stage != "minimization":
         seg.end_ps = mdout.last_record.time_ps
         seg.length.append(Evidence(
-            "length_ns", clean((mdout.last_record.time_ps - begin[0]) / 1000.0), rep.mdout.rel,
+            "length", to_amber(mdout.last_record.time_ps - begin[0], "ps"), rep.mdout.rel,
             "last energy record", "log", H,
             raw=f"TIME(PS) {begin[0]:g} -> {mdout.last_record.time_ps:g}"
                 + ("" if mdout.completed else " (run did not finish)")))
@@ -703,7 +708,7 @@ def _segment(c: _Collector, name: str, rungs: list[Rung], group=None) -> Segment
             seg.ran = True if seg.ran is False else seg.ran
             seg.end_ps = max(seg.end_ps or rec[1], rec[1])
             # first: mdinfo is rewritten every ntpr steps, the mdout may lag behind its buffer
-            seg.length.insert(0, Evidence("length_ns", clean((rec[1] - begin[0]) / 1000.0),
+            seg.length.insert(0, Evidence("length", to_amber(rec[1] - begin[0], "ps"),
                                           rep.info.rel, "NSTEP/TIME(PS)", "log", H,
                                           raw=f"TIME(PS) {begin[0]:g} -> {rec[1]:g}",
                                           note="latest progress record (mdinfo)"))
@@ -746,7 +751,7 @@ def _traj_evidence(seg, rung, info, begin, dt, rung_no, multi):
     note = "" if written_by_engine else (f"written by {info.program} (a post-processed copy): "
                                          "frame times may not be the run's output")
     if info.median_dt_ps:
-        seg.evidence.append(Evidence("save_interval_ps", clean(info.median_dt_ps, 6), rel,
+        seg.evidence.append(Evidence("frame_interval", clean(info.median_dt_ps, 6), rel,
                                      "median time step between frames", "trajectory", conf,
                                      raw=f"{info.n_frames} frames{label}", note=note))
     if not written_by_engine or info.last_time_ps is None:
@@ -765,7 +770,7 @@ def _traj_evidence(seg, rung, info, begin, dt, rung_no, multi):
     seg.end_ps = max(seg.end_ps or info.last_time_ps, info.last_time_ps)
     if seg.begin_ps is None:
         seg.begin_ps = b
-    seg.length.append(Evidence("length_ns", clean((info.last_time_ps - b) / 1000.0), rel,
+    seg.length.append(Evidence("length", to_amber(info.last_time_ps - b, "ps"), rel,
                                "last frame time", "trajectory", H,
                                raw=f"t {b:g} -> {info.last_time_ps:g} ps{label}",
                                note=how if not begin else ""))
@@ -781,6 +786,10 @@ def _details(c: _Collector, seg: Segment, d: dict, rel: str, conf):
         g = num(d.get("gamma_ln"))
         text += f", gamma_ln={g:g} ps^-1)" if g and ntt == 3 else ")"
         seg.detail("thermostat", text, rel, "ntt", conf, method)
+        seg.setting("thermostat", AMBER_THERMOSTATS.get(int(ntt)), rel, "ntt", conf, method,
+                    f"ntt={ntt:g}")
+    elif ntt == 0 and "ntt" in d:
+        seg.setting("thermostat", "none", rel, "ntt", conf, method, "ntt=0")
     ntp, ntb = num(d.get("ntp")), num(d.get("ntb"))
     if (ntp or 0) > 0 or ntb == 2:
         b = num(d.get("barostat"))
@@ -789,19 +798,34 @@ def _details(c: _Collector, seg: Segment, d: dict, rel: str, conf):
         seg.detail("barostat", f"{name} barostat" + (f", {aniso} (ntp={ntp:g})" if aniso
                                                         else ""), rel, "barostat/ntp", conf,
                      method)
+        if b:
+            seg.setting("barostat", AMBER_BAROSTATS.get(int(b)), rel, "barostat", conf, method,
+                        f"barostat={b:g}")
     ntc = num(d.get("ntc"))
     if ntc in (2, 3):
         seg.detail("constraints", "SHAKE on bonds to hydrogen (ntc=2)" if ntc == 2
                      else "SHAKE on all bonds (ntc=3)", rel, "ntc", conf, method)
+    if ntc is not None and "ntc" in d:
+        seg.setting("constraints", {1: "none", 2: "h-bonds", 3: "all-bonds"}.get(int(ntc)), rel,
+                    "ntc", conf, method, f"ntc={ntc:g}")
     igb, cut = num(d.get("igb")), num(d.get("cut"))
     if igb and igb > 0:
         seg.detail("electrostatics", "generalized Born, no cutoff" if cut and cut >= 999
                      else f"generalized Born, cutoff {cut:g} A" if cut else "generalized Born",
                      rel, "igb/cut", conf, method)
+        seg.setting("electrostatics", "generalized-Born" if igb != 6 else "cutoff", rel, "igb",
+                    conf, method, f"igb={igb:g}")
+        if cut and cut < 999:
+            seg.setting("nonbonded_cutoff", to_amber(cut, "angstrom"), rel, "cut", conf, method,
+                        f"cut={cut:g}")
     elif ntb and ntb > 0:
         seg.detail("electrostatics", "PME, periodic box" + (f", cutoff {cut:g} A" if cut
                                                                else ""), rel, "ntb/cut", conf,
                      method)
+        seg.setting("electrostatics", "PME", rel, "ntb", conf, method, f"ntb={ntb:g}")
+        if cut:
+            seg.setting("nonbonded_cutoff", to_amber(cut, "angstrom"), rel, "cut", conf, method,
+                        f"cut={cut:g}")
     if num(d.get("meld")) == 1:
         mdin = c.parse_mdin(next((c.files.rel.get(f) for f in seg.files
                                   if c.files.rel.get(f) and c.files.rel[f].fmt == "mdin"), None))

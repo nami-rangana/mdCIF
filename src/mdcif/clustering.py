@@ -16,17 +16,52 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import vocab
 from .trajectory import rmsd_to
 
-DENSITY = "Density based threshold-clustering"
-# ihm_ensemble_info.ensemble_clustering_method for well-known algorithms (by class name);
-# anything else is "Other"
-IHM_METHODS = {
-    "HDBSCAN": DENSITY, "DBSCAN": DENSITY, "OPTICS": DENSITY,
-    "KMeans": "Partitioning (k-means)", "MiniBatchKMeans": "Partitioning (k-means)",
-    "BisectingKMeans": "Partitioning (k-means)",
-    "AgglomerativeClustering": "Hierarchical", "Birch": "Hierarchical",
+METHOD_ITEM = "_mdcif_clustering.method"
+FEATURE_ITEM = "_mdcif_clustering.feature"
+
+# scikit-learn (and scikit-learn-extra) estimator class -> _mdcif_clustering.method;
+# AgglomerativeClustering depends on its linkage
+ESTIMATORS = {
+    "HDBSCAN": "HDBSCAN", "DBSCAN": "DBSCAN", "OPTICS": "OPTICS", "MeanShift": "mean-shift",
+    "KMeans": "k-means", "MiniBatchKMeans": "mini-batch-k-means",
+    "BisectingKMeans": "bisecting-k-means", "KMedoids": "k-medoids", "CLARA": "CLARA",
+    "Birch": "BIRCH", "SpectralClustering": "spectral",
+    "AffinityPropagation": "affinity-propagation", "GaussianMixture": "GMM",
+    "BayesianGaussianMixture": "Bayesian-GMM",
 }
+LINKAGES = {"ward": "Ward", "complete": "complete-linkage", "average": "average-linkage",
+            "single": "single-linkage"}
+
+
+def method_of(name, params=None):
+    """``(method, method_details)`` for an algorithm name or estimator class name.
+
+    A name outside the dictionary becomes ``('other', name)``, so the file still says what
+    was run.
+    """
+    params = params or {}
+    if not name:
+        return vocab.OTHER, "labels computed outside mdcif; algorithm not stated"
+    if name == "AgglomerativeClustering":
+        return LINKAGES.get(str(params.get("linkage", "ward")), vocab.OTHER), vocab.NONE
+    if name in ESTIMATORS:
+        return ESTIMATORS[name], vocab.NONE
+    try:
+        return vocab.normalize(METHOD_ITEM, name), vocab.NONE
+    except vocab.VocabularyError:
+        return vocab.OTHER, str(name)
+
+
+def feature_of(name):
+    """``(feature, feature_details)``; a name outside the dictionary becomes 'other'."""
+    try:
+        value = vocab.normalize(FEATURE_ITEM, name)
+    except vocab.VocabularyError:
+        return vocab.OTHER, str(name)
+    return (value, vocab.NONE) if value else (vocab.OTHER, "not stated")
 
 
 @dataclass
@@ -35,10 +70,12 @@ class ClusterResult:
     representatives: np.ndarray   # (n_clusters,) frame index of each medoid
     populations: np.ndarray       # (n_clusters,) number of frames per cluster
     precision: np.ndarray         # (n_clusters,) mean RMSD of members to the medoid (angstrom)
-    method: str                   # algorithm name, e.g. "HDBSCAN"
-    feature: str                  # what was clustered, e.g. "PCA projection (PCs 1-3)"
-    ihm_method: str = "Other"     # ihm_ensemble_info.ensemble_clustering_method
-    ihm_feature: str = "other"    # ihm_ensemble_info.ensemble_clustering_feature
+    method: str                   # _mdcif_clustering.method, e.g. "HDBSCAN"
+    feature: str                  # _mdcif_clustering.feature, e.g. "PCA-projection"
+    method_details: str = vocab.NONE    # what 'other' is
+    feature_details: str = vocab.NONE
+    num_feature_dimensions: int | None = None   # e.g. 3 PCs
+    distance_metric: str | None = "euclidean"   # _mdcif_clustering.distance_metric
     software: tuple | None = None  # (name, version, url) of the clustering software
     details: str = ""
     params: dict = field(default_factory=dict)  # algorithm parameters actually used
@@ -47,6 +84,21 @@ class ClusterResult:
     weighted_population: np.ndarray | None = None
     effective_frames: np.ndarray | None = None
     noise_weight: float | None = None
+
+    @property
+    def ihm_method(self):
+        """ihm_ensemble_info.ensemble_clustering_method: the IHM class of ``method``."""
+        return vocab.ihm_class(METHOD_ITEM, self.method)
+
+    @property
+    def ihm_feature(self):
+        """ihm_ensemble_info.ensemble_clustering_feature: the IHM class of ``feature``."""
+        return vocab.ihm_class(FEATURE_ITEM, self.feature)
+
+    @property
+    def method_label(self):
+        """The algorithm for people: the method, or its description when it is 'other'."""
+        return self.method_details if self.method == vocab.OTHER else self.method
 
     @property
     def n_clusters(self):
@@ -232,8 +284,8 @@ def medoid(X, n_atoms, exact_max=2000, n_candidates=256, n_jobs=None, block=2000
     return int(cand[np.argmin(total)])
 
 
-def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
-                         ihm_feature="other", software=None, details="",
+def clusters_from_labels(coords, labels, *, method, feature, num_feature_dimensions=None,
+                         distance_metric="euclidean", software=None, details="",
                          params=None, weights=None, n_jobs=None) -> ClusterResult:
     """Clusters, medoids and precision from per-frame ``labels`` (-1 = noise).
 
@@ -241,12 +293,18 @@ def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
     used for medoids and precision whatever was clustered. Clusters are
     renumbered by decreasing population. With frame ``weights`` (MBAR), see
     :func:`_weighted_clusters`. ``n_jobs``: threads for medoid distances.
+
+    ``method`` and ``feature`` are names of the dictionary vocabularies
+    (``_mdcif_clustering.method`` / ``.feature``), estimator class names, or any text, which
+    is then recorded as 'other' with that text as its description.
     """
+    m, md = method_of(method, params)
+    f, fd = feature_of(feature)
+    meta = dict(method=m, method_details=md, feature=f, feature_details=fd,
+                num_feature_dimensions=num_feature_dimensions, distance_metric=distance_metric,
+                software=software, details=details, params=dict(params or {}))
     if weights is not None:
-        return _weighted_clusters(coords, labels, weights, method=method, feature=feature,
-                                  ihm_method=ihm_method, ihm_feature=ihm_feature,
-                                  software=software, details=details, params=params,
-                                  n_jobs=n_jobs)
+        return _weighted_clusters(coords, labels, weights, meta, n_jobs=n_jobs)
     coords = np.asarray(coords, dtype=np.float64)
     labels = np.asarray(labels).astype(int)
     n_frames, n_atoms, _ = coords.shape
@@ -269,11 +327,7 @@ def clusters_from_labels(coords, labels, *, method, feature, ihm_method=None,
         pops.append(len(idx))
         prec.append(float(rmsd_to(coords[idx], coords[rep]).mean()))
     return ClusterResult(labels=labels, representatives=np.array(reps),
-                         populations=np.array(pops), precision=np.array(prec),
-                         method=method, feature=feature,
-                         ihm_method=ihm_method or IHM_METHODS.get(method, "Other"),
-                         ihm_feature=ihm_feature, software=software, details=details,
-                         params=dict(params or {}))
+                         populations=np.array(pops), precision=np.array(prec), **meta)
 
 
 def _renumber(labels, order):
@@ -286,8 +340,7 @@ def _renumber(labels, order):
     return out
 
 
-def _weighted_clusters(coords, labels, weights, *, method, feature, ihm_method, ihm_feature,
-                       software, details, params, n_jobs=None) -> ClusterResult:
+def _weighted_clusters(coords, labels, weights, meta, n_jobs=None) -> ClusterResult:
     """Clusters of weighted frames: ordered by summed weight (cluster 0 = most populated at the
     target), weighted medoid, precision = weighted mean RMSD to the medoid; ``populations``
     stays the number of frames."""
@@ -317,10 +370,7 @@ def _weighted_clusters(coords, labels, weights, *, method, feature, ihm_method, 
         r = rmsd_to(coords[idx], coords[rep])
         prec.append(float(np.dot(wc, r) / wc.sum()) if wc.sum() > 0 else float(r.mean()))
     return ClusterResult(labels=labels, representatives=np.array(reps),
-                         populations=np.array(pops), precision=np.array(prec),
-                         method=method, feature=feature,
-                         ihm_method=ihm_method or IHM_METHODS.get(method, "Other"),
-                         ihm_feature=ihm_feature, software=software, details=details,
-                         params=dict(params or {}), weighted_population=np.array(wpop),
+                         populations=np.array(pops), precision=np.array(prec), **meta,
+                         weighted_population=np.array(wpop),
                          effective_frames=np.array(eff),
                          noise_weight=float(w[labels < 0].sum()))

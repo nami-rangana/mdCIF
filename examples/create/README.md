@@ -43,8 +43,9 @@ before 3.
 ### In more detail (for MD users)
 
 - **1_basic:** the folding as a movie, PCA of the trajectory from 50 ns on, HDBSCAN states on
-  PCs 1–3, one medoid per state, each state's three largest modes, a tour of the six new
-  `_mdcif_` categories read back from the file, 3D views.
+  PCs 1–3, one medoid per state, each state's three largest modes, a tour of the `_mdcif_`
+  categories read back from the file (the saved outputs show draft 0.5; the committed `.cif`
+  files are 1.0), 3D views.
 - **2_custom_clustering:** `cluster(traj, GaussianMixture(...))` (any scikit-learn-style
   estimator) and `cluster(traj, labels=...)` from an RMSD-to-3GB1 rule.
 - **3_cli:** `mdcif build`, `info`, `validate`, `landscape`, and the main options.
