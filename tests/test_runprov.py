@@ -1,4 +1,4 @@
-"""mdcif.runprov / `mdcif provenance`: provenance from MD run files.
+"""mdsho.runprov / `mdsho provenance`: provenance from MD run files.
 
 Fixtures: tests/data/runprov/ (trimmed real runs, see its README) and the two read-only REMD
 sets in tests/data/remd_*; ambiguous, conflicting, unsafe and partial inputs are built in
@@ -18,10 +18,10 @@ pytest.importorskip("mddbmeta")
 
 from typer.testing import CliRunner  # noqa: E402
 
-from mdcif.cli import app  # noqa: E402
-from mdcif.provenance import load_provenance, provenance_from_dict  # noqa: E402
-from mdcif.runprov import ExtractionError, extract  # noqa: E402
-from mdcif.runprov.evidence import Confidence, Evidence, resolve  # noqa: E402
+from mdsho.cli import app  # noqa: E402
+from mdsho.provenance import load_provenance, provenance_from_dict  # noqa: E402
+from mdsho.runprov import ExtractionError, extract  # noqa: E402
+from mdsho.runprov.evidence import Confidence, Evidence, resolve  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 RP = DATA / "runprov"
@@ -457,14 +457,14 @@ def test_cli_writes_yaml_and_report(tmp_path):
     assert r.exit_code == 0, r.output
     assert snapshot(src) == before                        # nothing written into the run
     text = out.read_text()
-    assert text.startswith("# Drafted by `mdcif provenance`")
+    assert text.startswith("# Drafted by `mdsho provenance`")
     raw = yaml.safe_load(text)
     assert raw["simulation"]["temperature"] is None     # nulls kept in the file
     assert raw["simulation"]["length"] == 403650.0       # ps (Amber units)
     assert raw["simulation"]["force_fields"] == [{"name": "ff19SB", "details": "none"}]
     assert all(x is None for x in raw["modes"].values())  # no analysis choice pre-filled
     assert raw["dataset"]["authors"] == [] and raw["system"]["name"] == ""
-    prov = load_provenance(out)                           # loads with mdcif's own reader
+    prov = load_provenance(out)                           # loads with mdsho's own reader
     assert prov.simulation.engine == "AMBER" and prov.simulation.num_replicas == 30
     report = rep.read_text()
     for word in ("## Values", "## For review", "## Not found", "## Run segments", "## Files",
@@ -498,7 +498,7 @@ def test_docs_list_every_engine():
     doc = REPO / "docs" / "runprov.md"
     if not doc.exists():
         pytest.skip("docs/runprov.md not in this checkout")
-    from mdcif.runprov.requirements import REQUIREMENTS
+    from mdsho.runprov.requirements import REQUIREMENTS
     text = doc.read_text()
     for engine in ("AMBER", "GROMACS", "NAMD", "OpenMM", "MELD"):
         assert engine in text

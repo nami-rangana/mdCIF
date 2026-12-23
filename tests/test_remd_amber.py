@@ -1,4 +1,4 @@
-"""mdcif.remd on Amber T-REMD (tests/data/remd_trem_2f4k: sander, 6 replicas, rem.log)."""
+"""mdsho.remd on Amber T-REMD (tests/data/remd_trem_2f4k: sander, 6 replicas, rem.log)."""
 
 import json
 import shutil
@@ -11,7 +11,7 @@ pytest.importorskip("pymbar")
 pytest.importorskip("mddbmeta")
 pytest.importorskip("netCDF4")
 
-from mdcif import remd  # noqa: E402
+from mdsho import remd  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 TREM = DATA / "remd_trem_2f4k"
@@ -50,17 +50,17 @@ def test_prompt_for_the_reference_temperature(monkeypatch):
 
 
 def test_build_from_the_fixture(tmp_path):
-    from mdcif.pipeline import build_mdcif
-    from mdcif.provenance import Provenance
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import check_modes
+    from mdsho.pipeline import build_mdsho
+    from mdsho.provenance import Provenance
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import check_modes
 
     rw = remd.reweight(TREM, temperature=300.0, verbose=False)
     out = tmp_path / "2f4k.cif"
     # Kish ESS 30: HDBSCAN sees 30 frames drawn by weight
-    build_mdcif(None, None, Provenance(name="2F4K T-REMD"), out, reweighting=rw,
+    build_mdsho(None, None, Provenance(name="2F4K T-REMD"), out, reweighting=rw,
                 min_cluster_size=5, min_samples=2, min_population=0.0)
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     assert data.simulation["engine"] == "AMBER"              # from the run when unstated
     assert data.simulation["temperature"] == 300.0           # the reference temperature
     assert data.simulation["sampling_method"] == "T-REMD"
@@ -70,8 +70,8 @@ def test_build_from_the_fixture(tmp_path):
 def test_cli_asks_or_refuses(tmp_path, monkeypatch):
     from typer.testing import CliRunner
 
-    from mdcif.cli import app
-    from mdcif.remd import prompt
+    from mdsho.cli import app
+    from mdsho.remd import prompt
 
     runner = CliRunner()
     w = tmp_path / "w.npz"

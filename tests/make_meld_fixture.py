@@ -2,7 +2,7 @@
 
 Copies the run's Data/Blocks without velocities (recompressed), the first model of
 Data/trajectory.pdb and the setup script; never the pickles (Data/*.dat). fixture.json records
-what the tests check, computed here straight from the NetCDF variables, not with mdcif.remd.
+what the tests check, computed here straight from the NetCDF variables, not with mdsho.remd.
 """
 
 import hashlib

@@ -1,4 +1,4 @@
-"""mdcif.autoprov / `mdcif provenance --pdb/--mddb`, without the network.
+"""mdsho.autoprov / `mdsho provenance --pdb/--mddb`, without the network.
 
 The answers of RCSB (GraphQL, search) and the MDDB about 3GB1 were recorded on 2026-11-27 in
 tests/data/dbprov/gb1_responses.json; the run files are tests/data/runprov/amber_meld_3gb1.
@@ -15,10 +15,10 @@ pytest.importorskip("mddbmeta")
 
 from typer.testing import CliRunner  # noqa: E402
 
-from mdcif import autoprov, databases  # noqa: E402
-from mdcif import mddb as mddb_mod  # noqa: E402
-from mdcif.cli import app  # noqa: E402
-from mdcif.provenance import load_provenance  # noqa: E402
+from mdsho import autoprov, databases  # noqa: E402
+from mdsho import mddb as mddb_mod  # noqa: E402
+from mdsho.cli import app  # noqa: E402
+from mdsho.provenance import load_provenance  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 GB1_RUN = DATA / "runprov" / "amber_meld_3gb1"
@@ -99,7 +99,7 @@ def test_yaml_and_report(offline, tmp_path):
     d.write_yaml(out, report_name=rep.name)
     d.write_report(rep)
     text = out.read_text()
-    assert text.startswith("# Drafted by `mdcif provenance` from the AMBER run files")
+    assert text.startswith("# Drafted by `mdsho provenance` from the AMBER run files")
     raw = yaml.safe_load(text)
     assert raw["system"]["reference_PDB_id"] == "3GB1"
     assert raw["dataset"]["authors"] == [] and raw["dataset"]["trajectory_doi"] == ""

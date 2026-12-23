@@ -1,14 +1,14 @@
-"""mdcif.mddb without the network: MDDB records copied from the API, downloads stood in by AdK."""
+"""mdsho.mddb without the network: MDDB records copied from the API, downloads stood in by AdK."""
 
 import copy
 import json
 
 import pytest
 
-from mdcif import mddb
-from mdcif.provenance import load_provenance, save_provenance
+from mdsho import mddb
+from mdsho.provenance import load_provenance, save_provenance
 
-# The parts of the MDDB record of MD-A000GI (2026-11-27) that mdcif reads. One MD of 1 us at
+# The parts of the MDDB record of MD-A000GI (2026-11-27) that mdsho reads. One MD of 1 us at
 # 1 ps per frame, while the entry's LENGTH still says 10 ns.
 GB1 = {
     "accession": "MD-A000GI", "mdcount": 1, "mds": ["replica 1"], "mdref": 0, "mdNumber": 1,
@@ -129,7 +129,7 @@ def test_fetch(offline, tmp_path):
     assert info["request"]["frames"] == "1:196:2"
     assert info["record"]["accession"] == "MD-TEST01"
     assert load_provenance(prov_path) == dl.provenance
-    assert prov_path.read_text(encoding="utf-8").startswith("# Drafted by mdcif")
+    assert prov_path.read_text(encoding="utf-8").startswith("# Drafted by mdsho")
     assert dl.provenance.simulation.frame_interval == pytest.approx(20)
     assert "MD-TEST01.1" in dl.report()
 
@@ -139,7 +139,7 @@ def test_fetch(offline, tmp_path):
         mddb.fetch("MD-TEST01", tmp_path / "mddb", max_frames=1000, provenance=prov_path)
     assert len(calls) == 4
 
-    from mdcif.pipeline import load_trajectory
+    from mdsho.pipeline import load_trajectory
 
     traj = load_trajectory(dl.topology, dl.trajectory)   # format told from the file
     assert traj.n_frames == 98 and len(traj.analysis) == 214
@@ -148,14 +148,14 @@ def test_fetch(offline, tmp_path):
 def test_cli_fetch(offline, tmp_path):
     from typer.testing import CliRunner
 
-    from mdcif.cli import app
+    from mdsho.cli import app
 
     out = tmp_path / "mddb"
     result = CliRunner().invoke(app, ["fetch", "MD-TEST01", "--out", str(out),
                                       "--max-frames", "100"])
     assert result.exit_code == 0, result.output
     assert "98 frames, 1 in 2" in result.output
-    assert f"next: mdcif build {out / 'MD-TEST01' / 'md1.pdb'}" in result.output
+    assert f"next: mdsho build {out / 'MD-TEST01' / 'md1.pdb'}" in result.output
     assert (out / "MD-TEST01" / "md1_provenance.yaml").exists()
 
     result = CliRunner().invoke(app, ["fetch", "MD-NOPE00", "--out", str(out)])

@@ -4,9 +4,9 @@ import pytest
 
 
 def test_package_imports():
-    import mdcif
+    import mdsho
 
-    assert mdcif.__version__
+    assert mdsho.__version__
 
 
 @pytest.mark.parametrize(

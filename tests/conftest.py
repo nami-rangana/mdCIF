@@ -38,33 +38,33 @@ def adk_reference(tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
-def adk_mdcif(adk_files, tmp_path_factory):
-    """mdcif file built from AdK with the default HDBSCAN clustering (and its BuildSummary)."""
-    from mdcif.pipeline import build_mdcif
-    from mdcif.provenance import Provenance, SimulationInfo
+def adk_mdsho(adk_files, tmp_path_factory):
+    """MDShO file built from AdK with the default HDBSCAN clustering (and its BuildSummary)."""
+    from mdsho.pipeline import build_mdsho
+    from mdsho.provenance import Provenance, SimulationInfo
 
-    out = tmp_path_factory.mktemp("mdcif") / "adk_hdbscan.cif"
+    out = tmp_path_factory.mktemp("mdsho") / "adk_hdbscan.cif"
     # 98 frames: too few for the default (at least 25 frames per cluster) to find any, and
     # clusters below the default 50 frames for cluster modes: 10 (the earlier minimum) keeps
     # a mode set per model for the readers and viewers tested on this file
     # the DIMS run was made with CHARMM
     prov = Provenance(name="AdK test", simulation=SimulationInfo(engine="CHARMM"))
-    summary = build_mdcif(*adk_files, prov, out, anm=False,
+    summary = build_mdsho(*adk_files, prov, out, anm=False,
                           min_cluster_size=5, min_cluster_frames=10)
     return out, summary
 
 
 @pytest.fixture(scope="session")
-def adk_mdcif_mw(adk_files, tmp_path_factory):
-    """mdcif file from AdK with mass-weighted (quasi-harmonic) cluster modes, 2 clusters by hand."""
+def adk_mdsho_mw(adk_files, tmp_path_factory):
+    """MDShO file from AdK with mass-weighted (quasi-harmonic) cluster modes, 2 clusters by hand."""
     import numpy as np
 
-    from mdcif.pipeline import build_mdcif
-    from mdcif.provenance import Provenance
+    from mdsho.pipeline import build_mdsho
+    from mdsho.provenance import Provenance
 
-    out = tmp_path_factory.mktemp("mdcif") / "adk_qha.cif"
+    out = tmp_path_factory.mktemp("mdsho") / "adk_qha.cif"
     labels = (np.arange(98) >= 60).astype(int)  # closed half / open half of the transition
-    summary = build_mdcif(*adk_files, Provenance(name="AdK test"), out, labels=labels,
+    summary = build_mdsho(*adk_files, Provenance(name="AdK test"), out, labels=labels,
                           method="by hand", mass_weighted=True,
                           min_cluster_frames=10)    # cluster 2 has 38 frames (default 50)
     return out, summary

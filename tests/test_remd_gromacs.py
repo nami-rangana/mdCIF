@@ -1,4 +1,4 @@
-"""mdcif.remd on GROMACS -multidir replica exchange (tests/data/remd_gromacs_{trem,lambda},
+"""mdsho.remd on GROMACS -multidir replica exchange (tests/data/remd_gromacs_{trem,lambda},
 tiny runs made by tests/make_gromacs_fixtures.py: GROMACS 2026.0, 4 replicas)."""
 
 import json
@@ -10,8 +10,8 @@ import pytest
 pytest.importorskip("pymbar")
 pytest.importorskip("pyedr")
 
-from mdcif import remd  # noqa: E402
-from mdcif.remd import gromacs  # noqa: E402
+from mdsho import remd  # noqa: E402
+from mdsho.remd import gromacs  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 TREM, LAMBDA = DATA / "remd_gromacs_trem", DATA / "remd_gromacs_lambda"
@@ -45,15 +45,15 @@ def test_trem_states_frames_and_walkers(tmp_path):
 
 
 def test_trem_reweight_and_build(tmp_path):
-    from mdcif.pipeline import build_mdcif
-    from mdcif.provenance import Provenance
-    from mdcif.validate import check_modes
+    from mdsho.pipeline import build_mdsho
+    from mdsho.provenance import Provenance
+    from mdsho.validate import check_modes
 
     rw = remd.reweight(_copy(TREM, tmp_path), temperature=305.0, verbose=False)
     by_t = np.bincount(rw.frames.state, weights=rw.weights, minlength=4)
     assert by_t[0] > by_t[-1]
     out = tmp_path / "trem.cif"
-    build_mdcif(None, None, Provenance(name="GROMACS T-REMD"), out, reweighting=rw,
+    build_mdsho(None, None, Provenance(name="GROMACS T-REMD"), out, reweighting=rw,
                 min_cluster_size=5, min_population=0.0)
     assert check_modes(out) == []
 

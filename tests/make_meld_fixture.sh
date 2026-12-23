@@ -9,11 +9,11 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=$ROOT/scratch/remd_src/meld
 MELD=/blue/alberto.perezant/t.desilva/conda/envs/meld/bin
-MDCIF=/blue/alberto.perezant/t.desilva/conda/envs/mdcif/bin
+MDShO=/blue/alberto.perezant/t.desilva/conda/envs/mdcif/bin
 export PYTHONPATH= OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}
 if [ ! -d "$SRC/Data/Blocks" ]; then
     cd "$SRC"
     PATH=$MELD:$PATH $MELD/python setup_meld.py > setup.log 2>&1
     PATH=$MELD:$PATH $MELD/launch_remd_multiplex --platform Reference > run.log 2>&1
 fi
-$MDCIF/python "$ROOT/tests/make_meld_fixture.py" "$SRC" "$ROOT/tests/data/remd_openmm_meld"
+$MDShO/python "$ROOT/tests/make_meld_fixture.py" "$SRC" "$ROOT/tests/data/remd_openmm_meld"

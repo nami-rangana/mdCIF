@@ -1,6 +1,6 @@
 """Finish a replica-exchange fixture set after cpptraj wrote its strided copies (make_fixtures.sh).
 
-Not a test module (no ``test_`` prefix). Run with the mdcif env's Python:
+Not a test module (no ``test_`` prefix). Run with the mdsho env's Python:
 
     python tests/fixture_tools.py meld|trem SOURCE_RUN SET_DIR --rungs ... --start S --stop E \
         --stride K --cpptraj PATH

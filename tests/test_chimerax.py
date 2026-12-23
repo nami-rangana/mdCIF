@@ -1,4 +1,4 @@
-"""mdcif.chimerax: finding ChimeraX, the private channel and its errors (with a fake ChimeraX),
+"""mdsho.chimerax: finding ChimeraX, the private channel and its errors (with a fake ChimeraX),
 and one run of the real ChimeraX when it is installed."""
 
 import os
@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from mdcif import chimerax
-from mdcif.chimerax import ChimeraX, ChimeraXError, LogText, find_chimerax
+from mdsho import chimerax
+from mdsho.chimerax import ChimeraX, ChimeraXError, LogText, find_chimerax
 
 # A stand-in for ChimeraX + _chimerax_driver.py: connects back like the driver (after an
 # intruder with a wrong token, which must be turned away) and answers requests.
 FAKE = r'''
 import json, os, socket, sys
-port, token = int(os.environ["MDCIF_CHIMERAX_PORT"]), os.environ["MDCIF_CHIMERAX_TOKEN"]
+port, token = int(os.environ["MDSHO_CHIMERAX_PORT"]), os.environ["MDSHO_CHIMERAX_TOKEN"]
 assert os.environ["PYTHONPATH"] == "" and sys.argv[1] == "--script"
 intruder = socket.create_connection(("127.0.0.1", port))
 intruder.sendall(b'{"token": "guess"}\n')
@@ -105,7 +105,7 @@ def test_chimerax_that_dies(tmp_path):
 
 KILLED = r'''
 import os, sys
-from mdcif.chimerax import ChimeraX
+from mdsho.chimerax import ChimeraX
 cx = ChimeraX(sys.argv[1], xvfb=True, timeout=30)
 print(cx._xvfb.proc.pid, cx._proc.pid, cx.folder, flush=True)
 os.kill(os.getpid(), 9)                               # a kernel killed by the OOM killer

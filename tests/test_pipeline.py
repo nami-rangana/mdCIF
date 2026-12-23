@@ -4,14 +4,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mdcif.modes import cluster_modes, cumulative_overlap, overlap_matrix, project
-from mdcif.provenance import (
+from mdsho.modes import cluster_modes, cumulative_overlap, overlap_matrix, project
+from mdsho.provenance import (
     Provenance,
     ProvenanceError,
     provenance_from_dict,
     provenance_to_dict,
 )
-from mdcif.trajectory import apply_transform, element_masses, guess_format, load_universe, superpose
+from mdsho.trajectory import apply_transform, element_masses, guess_format, load_universe, superpose
 
 
 def random_rotation(rng):
@@ -155,7 +155,7 @@ def test_cluster_modes_match_full_eigendecomposition(n_frames):
 
 
 def test_hdbscan_separates_states_in_pc_space():
-    from mdcif.clustering import clusters_from_labels, default_min_cluster_size, hdbscan_labels
+    from mdsho.clustering import clusters_from_labels, default_min_cluster_size, hdbscan_labels
 
     rng = np.random.default_rng(4)
     base = rng.normal(size=(15, 3)) * 5
@@ -174,7 +174,7 @@ def test_hdbscan_separates_states_in_pc_space():
 
 
 def test_fast_medoid_matches_exact():
-    from mdcif.clustering import medoid
+    from mdsho.clustering import medoid
 
     rng = np.random.default_rng(5)
     # two unequal blobs: the medoid is not simply the frame closest to the mean
@@ -184,7 +184,7 @@ def test_fast_medoid_matches_exact():
 
 
 def test_anm_hessian_has_rigid_body_null_space():
-    from mdcif.modes import anm_hessian, anm_modes
+    from mdsho.modes import anm_hessian, anm_modes
 
     rng = np.random.default_rng(6)
     x = np.cumsum(rng.normal(size=(40, 3)) * 2.2, axis=0)  # chain-like, all within cutoff
@@ -200,7 +200,7 @@ def test_anm_hessian_has_rigid_body_null_space():
 
 
 def test_anm_modes_keep_soft_modes_of_extended_chain():
-    from mdcif.modes import anm_hessian, anm_modes
+    from mdsho.modes import anm_hessian, anm_modes
 
     # stiff, extended chain: its softest real modes are ~1e-7 of the largest eigenvalue
     rng = np.random.default_rng(0)
@@ -236,7 +236,7 @@ def test_provenance_dict_round_trip():
                                                    "force_field": "ff14SB, GAFF2"}})
     assert (old.simulation.temperature, old.simulation.length) == (300, 1000)
     assert [f.name for f in old.simulation.force_fields] == ["ff14SB", "GAFF2"]
-    # a key mdcif does not know is an error, not silently dropped
+    # a key mdsho does not know is an error, not silently dropped
     with pytest.raises(ProvenanceError, match="unknown keys unknown_key"):
         provenance_from_dict({"simulation": {"unknown_key": 1}})
     # a value outside the vocabulary names the nearest match and the way out
@@ -246,12 +246,12 @@ def test_provenance_dict_round_trip():
         provenance_from_dict({"simulation": {"thermostat": "other"}})
 
 
-def test_hdbscan_build_stores_global_modes_and_projections(adk_mdcif):
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import check_modes
+def test_hdbscan_build_stores_global_modes_and_projections(adk_mdsho):
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import check_modes
 
-    out, summary = adk_mdcif
-    data = read_mdcif(out)
+    out, summary = adk_mdsho
+    data = read_mdsho(out)
     assert summary.clusters.method == "HDBSCAN"
     models = [m for _, m in data.system._all_models()]
     assert len(models) == summary.n_models == summary.clusters.n_clusters
@@ -266,7 +266,7 @@ def test_hdbscan_build_stores_global_modes_and_projections(adk_mdcif):
     assert np.array_equal(p["model_id"], np.where(labels >= 0, labels + 1, 0))
     # projecting each deposited model with the stored origin and vectors puts it among the
     # frames of its own cluster
-    from mdcif.plot import model_projections
+    from mdsho.plot import model_projections
 
     mp = model_projections(data)
     for m in range(1, len(models) + 1):
@@ -278,22 +278,22 @@ def test_hdbscan_build_stores_global_modes_and_projections(adk_mdcif):
 
 @pytest.mark.parametrize("suffix", [".cif", ".bcif"])
 def test_build_and_read_round_trip(adk_files, tmp_path, suffix):
-    from mdcif.pipeline import build_mdcif
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import check_modes
+    from mdsho.pipeline import build_mdsho
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import check_modes
 
     out = tmp_path / f"adk{suffix}"
     prov = Provenance(name="AdK test", source_structure="4AKE")
     # labels from "any other tool": closed half / open half of the transition
     labels = (np.arange(98) >= 60).astype(int)
-    summary = build_mdcif(*adk_files, prov, out, labels=labels, method="by hand", n_modes=3,
+    summary = build_mdsho(*adk_files, prov, out, labels=labels, method="by hand", n_modes=3,
                           min_cluster_frames=10)    # cluster 2 has 38 frames (default 50)
     assert summary.clusters.n_clusters == 2 and list(summary.clusters.populations) == [60, 38]
     assert summary.clusters.populations.sum() == summary.n_frames == 98
     c = summary.clusters
     assert (c.method, c.method_details, c.ihm_method) == ("other", "by hand", "Other")
 
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     models = [m for _, m in data.system._all_models()]
     assert len(models) == 2
     assert all(sum(1 for _ in m.get_atoms()) == summary.n_deposited_atoms for m in models)
@@ -318,24 +318,24 @@ def test_small_clusters_get_no_modes(adk_files, tmp_path):
     --min-cluster-frames writes the same bytes as the Python keyword."""
     from typer.testing import CliRunner
 
-    from mdcif.cli import app
-    from mdcif.pipeline import MIN_MODE_FRAMES, build_mdcif
-    from mdcif.reader import read_mdcif
+    from mdsho.cli import app
+    from mdsho.pipeline import MIN_MODE_FRAMES, build_mdsho
+    from mdsho.reader import read_mdsho
 
     assert MIN_MODE_FRAMES == 50
     labels = (np.arange(98) >= 60).astype(int)          # 60 and 38 frames
     out = tmp_path / "small.cif"
-    summary = build_mdcif(*adk_files, Provenance(name="AdK"), out, labels=labels,
+    summary = build_mdsho(*adk_files, Provenance(name="AdK"), out, labels=labels,
                           method="by hand")
     assert summary.mode_sets[0] is not None and summary.mode_sets[1] is None
     report = summary.report()
     assert "model 2: no modes (38 frames, fewer than 50)" in report
     assert "model 1: modes from 60 frames, fewer than 3N - 6 = 636" in report
-    assert sorted(read_mdcif(out).mode_sets) == [1]
+    assert sorted(read_mdsho(out).mode_sets) == [1]
     lab = tmp_path / "labels.txt"
     np.savetxt(lab, labels, fmt="%d")
     py = tmp_path / "py.cif"
-    build_mdcif(*adk_files, Provenance(), py, labels=labels, method="by hand",
+    build_mdsho(*adk_files, Provenance(), py, labels=labels, method="by hand",
                 min_cluster_frames=30)
     cli = tmp_path / "cli.cif"
     r = CliRunner().invoke(app, ["build", str(adk_files[0]), str(adk_files[1]), "--labels",
@@ -343,15 +343,15 @@ def test_small_clusters_get_no_modes(adk_files, tmp_path):
                                  "--min-cluster-frames", "30", "--output", str(cli)])
     assert r.exit_code == 0, r.output
     assert py.read_bytes() == cli.read_bytes()
-    assert sorted(read_mdcif(cli).mode_sets) == [1, 2]
+    assert sorted(read_mdsho(cli).mode_sets) == [1, 2]
 
 
-def test_mass_weighted_build_round_trip(adk_mdcif_mw):
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import validate_mdcif
+def test_mass_weighted_build_round_trip(adk_mdsho_mw):
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import validate_mdsho
 
-    out, summary = adk_mdcif_mw
-    data = read_mdcif(out)
+    out, summary = adk_mdsho_mw
+    data = read_mdsho(out)
     assert not data.global_modes.mass_weighted   # the clustering axes stay plain PCA
     for c, (_, ms) in enumerate(sorted(data.mode_sets.items())):
         written = summary.mode_sets[c]
@@ -360,49 +360,49 @@ def test_mass_weighted_build_round_trip(adk_mdcif_mw):
         assert np.allclose(ms.cartesian_variance, written.cartesian_variance, rtol=1e-5)
         # CA atoms only, all 12.011 amu: the masses only change the units
         assert np.allclose(ms.cartesian_variance, ms.eigenvalues / 12.011, rtol=1e-5)
-    validate_mdcif(out)
+    validate_mdsho(out)
 
 
-def test_derivable_items_are_not_written(adk_mdcif):
-    tags = {line.split()[0] for line in adk_mdcif[0].read_text().splitlines()
-            if line.startswith("_mdcif_")}
-    assert "_mdcif_mode.eigenvalue" in tags and "_mdcif_projection.frame" in tags
-    assert not tags & {"_mdcif_mode_set.scope", "_mdcif_mode_set.mass_weighted",
-                       "_mdcif_mode_set.details", "_mdcif_mode.mode_index",
-                       "_mdcif_mode.variance_fraction", "_mdcif_mode.cumulative_variance_fraction",
-                       "_mdcif_mode.cartesian_variance", "_mdcif_projection.id",
-                       "_mdcif_projection.mode_set_id"}
+def test_derivable_items_are_not_written(adk_mdsho):
+    tags = {line.split()[0] for line in adk_mdsho[0].read_text().splitlines()
+            if line.startswith("_mdsho_")}
+    assert "_mdsho_mode.eigenvalue" in tags and "_mdsho_projection.frame" in tags
+    assert not tags & {"_mdsho_mode_set.scope", "_mdsho_mode_set.mass_weighted",
+                       "_mdsho_mode_set.details", "_mdsho_mode.mode_index",
+                       "_mdsho_mode.variance_fraction", "_mdsho_mode.cumulative_variance_fraction",
+                       "_mdsho_mode.cartesian_variance", "_mdsho_projection.id",
+                       "_mdsho_projection.mode_set_id"}
 
 
 @pytest.mark.parametrize("suffix", [".cif", ".bcif"])
 def test_validate_against_dictionaries(adk_files, tmp_path, suffix):
-    """Full validation: PDBx + IHM + mdcif_ext dictionaries (downloaded once) and mode checks."""
-    from mdcif.pipeline import build_mdcif
-    from mdcif.validate import validate_mdcif
+    """Full validation: PDBx + IHM + mdsho_ext dictionaries (downloaded once) and mode checks."""
+    from mdsho.pipeline import build_mdsho
+    from mdsho.validate import validate_mdsho
 
     out = tmp_path / f"adk{suffix}"
-    build_mdcif(*adk_files, Provenance(name="AdK test"), out, anm=False, min_cluster_size=5)
-    validate_mdcif(out)  # raises MdcifValidationError listing every problem
+    build_mdsho(*adk_files, Provenance(name="AdK test"), out, anm=False, min_cluster_size=5)
+    validate_mdsho(out)  # raises MdshoValidationError listing every problem
 
 
 def test_build_from_several_replicas(adk_files, tmp_path):
-    from mdcif.pipeline import build_mdcif
-    from mdcif.reader import read_mdcif
+    from mdsho.pipeline import build_mdsho
+    from mdsho.reader import read_mdsho
 
     top, dcd = adk_files
     out = tmp_path / "two_replicas.cif"
-    summary = build_mdcif(top, [dcd, dcd], Provenance(name="AdK x2"), out, min_cluster_size=5)
+    summary = build_mdsho(top, [dcd, dcd], Provenance(name="AdK x2"), out, min_cluster_size=5)
     assert summary.n_frames == 196
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     assert all("replica" in m.name for _, m in data.system._all_models())
 
 
 def test_frame_range_and_projection_subsample(adk_files, tmp_path):
-    from mdcif.pipeline import build_mdcif
-    from mdcif.reader import read_mdcif
+    from mdsho.pipeline import build_mdsho
+    from mdsho.reader import read_mdsho
 
     out = tmp_path / "range.cif"
-    summary = build_mdcif(*adk_files, Provenance(name="AdK range"), out, start=10, stop=90,
+    summary = build_mdsho(*adk_files, Provenance(name="AdK range"), out, start=10, stop=90,
                           step=2, max_projection_points=25, max_models=2, anm=True,
                           min_cluster_size=5, min_cluster_frames=5)
     assert summary.n_frames == 40 and summary.n_models <= 2
@@ -410,7 +410,7 @@ def test_frame_range_and_projection_subsample(adk_files, tmp_path):
     assert overlaps and all(len(ov) == 3 and np.all((ov > 0) & (ov <= 1 + 1e-9))
                             for ov in overlaps)
     assert "ANM cumulative overlap" in summary.report()
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     p = data.projection
     # a regular grid of 25 of the 40 frames (10, 12, ..., 88) plus each model's medoid frame
     grid = 10 + 2 * np.unique(np.linspace(0, 39, 25).round().astype(int))
@@ -422,15 +422,15 @@ def test_frame_range_and_projection_subsample(adk_files, tmp_path):
 
 
 def test_reference_entry_is_reused(adk_files, adk_reference, tmp_path):
-    from mdcif.pipeline import build_mdcif
-    from mdcif.reader import read_mdcif
-    from mdcif.reference import load_reference
-    from mdcif.trajectory import rmsd_to
+    from mdsho.pipeline import build_mdsho
+    from mdsho.reader import read_mdsho
+    from mdsho.reference import load_reference
+    from mdsho.trajectory import rmsd_to
 
     out = tmp_path / "with_reference.cif"
-    summary = build_mdcif(*adk_files, Provenance(name="AdK ref"), out, anm=False,
+    summary = build_mdsho(*adk_files, Provenance(name="AdK ref"), out, anm=False,
                           reference=adk_reference, min_cluster_size=5)
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     ref = load_reference(adk_reference)
     # the MD chain (segid 4AKE) is mapped onto the reference chain and entity
     assert [a.id for a in data.system.asym_units] == [a.id for a in ref.system.asym_units]
@@ -451,11 +451,11 @@ def test_reference_entry_is_reused(adk_files, adk_reference, tmp_path):
     assert any(s.type == "validation" and "RMSD" in (s.details or "") for s in steps)
 
 
-def test_landscape_plot(adk_mdcif, adk_reference, tmp_path):
+def test_landscape_plot(adk_mdsho, adk_reference, tmp_path):
     pytest.importorskip("matplotlib")
-    from mdcif.plot import plot_landscape
+    from mdsho.plot import plot_landscape
 
-    out = plot_landscape(adk_mdcif[0], tmp_path / "landscape.png", reference=adk_reference)
+    out = plot_landscape(adk_mdsho[0], tmp_path / "landscape.png", reference=adk_reference)
     assert out.stat().st_size > 10_000
 
 
@@ -463,7 +463,7 @@ def test_reference_sequences_are_repaired_or_dropped():
     import ihm
     import ihm.reference
 
-    from mdcif.reference import _repair_references
+    from mdsho.reference import _repair_references
 
     full = "MEKEKTYKLILQQ"  # database sequence; the entity is residues 6-11
     entity = ihm.Entity("TYKLIL")
@@ -481,8 +481,8 @@ def test_reference_sequences_are_repaired_or_dropped():
 def test_any_clustering_can_be_used(adk_files, tmp_path):
     from sklearn.cluster import AgglomerativeClustering
 
-    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
-    from mdcif.reader import read_mdcif
+    from mdsho.pipeline import cluster, load_trajectory, save_mdsho
+    from mdsho.reader import read_mdsho
 
     traj = load_trajectory(*adk_files)
     assert traj.projections.shape == (98, 3) and traj.n_frames == 98
@@ -500,19 +500,19 @@ def test_any_clustering_can_be_used(adk_files, tmp_path):
     with pytest.raises(ValueError):
         cluster(traj, features="tica")
     out = tmp_path / "agglo.cif"
-    save_mdcif(out, traj, c, Provenance(name="AdK agglomerative"))
-    ens = read_mdcif(out).system.ensembles
+    save_mdsho(out, traj, c, Provenance(name="AdK agglomerative"))
+    ens = read_mdsho(out).system.ensembles
     assert [e.clustering_method for e in ens] == ["Hierarchical"] * 3
 
 
 def test_saving_twice_does_not_move_the_trajectory(adk_files, adk_reference, tmp_path):
-    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
+    from mdsho.pipeline import cluster, load_trajectory, save_mdsho
 
     traj = load_trajectory(*adk_files)
     before = traj.global_modes.eigenvectors.copy()
     c = cluster(traj, min_cluster_size=5)
-    a = save_mdcif(tmp_path / "a.cif", traj, c, Provenance(name="a"), reference=adk_reference)
-    b = save_mdcif(tmp_path / "b.bcif", traj, c, Provenance(name="b"), reference=adk_reference)
+    a = save_mdsho(tmp_path / "a.cif", traj, c, Provenance(name="a"), reference=adk_reference)
+    b = save_mdsho(tmp_path / "b.bcif", traj, c, Provenance(name="b"), reference=adk_reference)
     assert np.array_equal(traj.global_modes.eigenvectors, before)
     assert np.allclose(a.global_modes.eigenvectors, b.global_modes.eigenvectors)
     assert a.reference_rmsd == pytest.approx(b.reference_rmsd)
@@ -521,8 +521,8 @@ def test_saving_twice_does_not_move_the_trajectory(adk_files, adk_reference, tmp
 def test_cli_build_with_labels(adk_files, tmp_path):
     from typer.testing import CliRunner
 
-    from mdcif.cli import app
-    from mdcif.reader import read_mdcif
+    from mdsho.cli import app
+    from mdsho.reader import read_mdsho
 
     prov = tmp_path / "prov.yaml"
     prov.write_text("system:\n  name: AdK cli\nclustering:\n  software: my-msm-tool\n"
@@ -534,5 +534,5 @@ def test_cli_build_with_labels(adk_files, tmp_path):
                                       "--labels", str(labels), "--output", str(out)])
     assert result.exit_code == 0, result.output
     assert "PCCA+" in result.output and "3 clusters" in result.output
-    sw = [s.name for s in read_mdcif(out).system.software]
+    sw = [s.name for s in read_mdsho(out).system.software]
     assert "my-msm-tool" in sw

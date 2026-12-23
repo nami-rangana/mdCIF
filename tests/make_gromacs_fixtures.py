@@ -4,7 +4,7 @@ Source: scratch/remd_src/gromacs/{trem,lambda}/rep0..3 (run.sh there, ``sbatch -
 run.sh``: GROMACS 2026.0 Intel CPU build, a capped peptide in 1035 waters, NVT, 4 replicas,
 exchange every 250 steps). Per replica directory the md.log, ener.edr, dhdl.xvg (lambda) and
 topol.tpr are copied unchanged, and rep0 also keeps confout.gro: MDAnalysis 2.10 cannot parse
-GROMACS 2026 run inputs (tpx 138), so mdcif.remd.gromacs takes the atoms from it. The
+GROMACS 2026 run inputs (tpx 138), so mdsho.remd.gromacs takes the atoms from it. The
 trajectory keeps every 4th frame (MDAnalysis XTCWriter, times kept), so a frame every 2 ps.
 fixture.json records what the tests check, read straight from the files.
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import MDAnalysis as mda
 
-from mdcif.remd.gromacs import find_topology
+from mdsho.remd.gromacs import find_topology
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "scratch" / "remd_src" / "gromacs"

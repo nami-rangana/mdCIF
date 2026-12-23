@@ -1,11 +1,11 @@
-"""Weighted builds: frame weights (MBAR, mdcif.remd) through PCA, clustering and the file."""
+"""Weighted builds: frame weights (MBAR, mdsho.remd) through PCA, clustering and the file."""
 
 import numpy as np
 import pytest
 
-from mdcif.clustering import medoid, weighted_medoid
-from mdcif.modes import cluster_modes, weighted_modes
-from mdcif.provenance import Provenance
+from mdsho.clustering import medoid, weighted_medoid
+from mdsho.modes import cluster_modes, weighted_modes
+from mdsho.provenance import Provenance
 
 
 def test_equal_weights_reproduce_unweighted_modes(adk_universe):
@@ -41,9 +41,9 @@ def _weights(n, seed=0):
 
 
 def test_weighted_build_round_trip(adk_files, tmp_path):
-    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import check_modes
+    from mdsho.pipeline import cluster, load_trajectory, save_mdsho
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import check_modes
 
     w = _weights(98)
     traj = load_trajectory(*adk_files, weights=w)
@@ -52,10 +52,10 @@ def test_weighted_build_round_trip(adk_files, tmp_path):
     assert clusters.weighted
     assert np.all(np.diff(clusters.weighted_population) <= 1e-12)   # ordered by weight
     out = tmp_path / "adk_weighted.cif"
-    summary = save_mdcif(out, traj, clusters, Provenance(name="AdK weighted"),
+    summary = save_mdsho(out, traj, clusters, Provenance(name="AdK weighted"),
                          min_population=0.0)
     assert "at the target" in summary.report()
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     assert data.reweighting["method"] == "user-supplied"
     pops = [data.populations[int(m._id)][0] for _, m in data.system._all_models()]
     assert np.allclose(pops, clusters.weighted_population[:len(pops)], atol=1e-5)
@@ -64,12 +64,12 @@ def test_weighted_build_round_trip(adk_files, tmp_path):
 
 
 def test_min_population_drops_small_clusters(adk_files, tmp_path):
-    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
+    from mdsho.pipeline import cluster, load_trajectory, save_mdsho
 
     traj = load_trajectory(*adk_files, weights=_weights(98, seed=4))
     clusters = cluster(traj, min_cluster_size=5)
     big = int(np.sum(clusters.weighted_population >= 0.3))
-    summary = save_mdcif(tmp_path / "a.cif", traj, clusters, Provenance(name="x"),
+    summary = save_mdsho(tmp_path / "a.cif", traj, clusters, Provenance(name="x"),
                          min_population=0.3)
     assert summary.n_models == big
 
@@ -77,7 +77,7 @@ def test_min_population_drops_small_clusters(adk_files, tmp_path):
 def test_subset_clustering_labels_every_frame(adk_files):
     """HDBSCAN sees as many frames as the Kish effective number (at most ``subset``), drawn
     by weight; every frame gets a label."""
-    from mdcif.pipeline import cluster, load_trajectory
+    from mdsho.pipeline import cluster, load_trajectory
 
     traj = load_trajectory(*adk_files, weights=_weights(98, seed=7))
     w = traj.weights
@@ -95,7 +95,7 @@ def test_projection_rows_store_horvitz_thompson_weights():
     """Stored rows of many weighted frames: a systematic draw with inclusion probabilities
     pi = min(1, c w) storing w / pi, so the rows' weights estimate shares of all frames (the
     weight is not counted twice); the medoids are always stored; all frames when they fit."""
-    from mdcif.pipeline import _weighted_rows, inclusion_probabilities
+    from mdsho.pipeline import _weighted_rows, inclusion_probabilities
 
     rng = np.random.default_rng(5)
     n = 100_000
@@ -127,20 +127,20 @@ def test_projection_rows_store_horvitz_thompson_weights():
 def test_weighted_projection_keeps_medoids_and_legend_uses_populations(adk_files, tmp_path):
     """A weighted file storing fewer rows than frames: every medoid frame is a row, the rows'
     weights sum to 1, and the landscape legend gives the populations of all frames
-    (_mdcif_ensemble_population), noise / undeposited = 1 - their sum."""
+    (_mdsho_ensemble_population), noise / undeposited = 1 - their sum."""
     pytest.importorskip("matplotlib")
     from matplotlib.text import Text
 
-    from mdcif.pipeline import cluster, load_trajectory, save_mdcif
-    from mdcif.plot import plot_landscape
-    from mdcif.reader import read_mdcif
+    from mdsho.pipeline import cluster, load_trajectory, save_mdsho
+    from mdsho.plot import plot_landscape
+    from mdsho.reader import read_mdsho
 
     traj = load_trajectory(*adk_files, weights=_weights(98))
     clusters = cluster(traj, min_cluster_size=5)
     out = tmp_path / "rows.cif"
-    summary = save_mdcif(out, traj, clusters, Provenance(name="AdK rows"), min_population=0.0,
+    summary = save_mdsho(out, traj, clusters, Provenance(name="AdK rows"), min_population=0.0,
                          max_projection_points=20)
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     p = data.projection
     medoids = traj.frames[clusters.representatives[:summary.n_models]]
     assert set(medoids.tolist()) <= set(p["frame"].tolist())
@@ -158,7 +158,7 @@ def test_weighted_projection_keeps_medoids_and_legend_uses_populations(adk_files
 
 def _generic_run(adk_files):
     """A T-REMD-shaped run over the AdK frames: two 'temperatures', fake energies."""
-    from mdcif.remd import generic
+    from mdsho.remd import generic
 
     n = 98
     rng = np.random.default_rng(11)
@@ -173,18 +173,18 @@ def _generic_run(adk_files):
 
 def test_reweight_then_build(adk_files, tmp_path):
     pytest.importorskip("pymbar")
-    from mdcif import remd
-    from mdcif.pipeline import build_mdcif
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import check_modes
+    from mdsho import remd
+    from mdsho.pipeline import build_mdsho
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import check_modes
 
     rw = remd.reweight(_generic_run(adk_files), temperature=300.0, verbose=False)
     path = rw.save(tmp_path / "w.npz")
     out = tmp_path / "adk_remd.cif"
-    summary = build_mdcif(None, None, Provenance(name="AdK REMD"), out,
+    summary = build_mdsho(None, None, Provenance(name="AdK REMD"), out,
                           reweighting=path, min_cluster_size=5, min_population=0.0)
     assert summary.n_frames == 98
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     assert data.reweighting["method"] == "MBAR"
     assert data.reweighting["sampling_method"] == "T-REMD"
     assert data.reweighting["temperature"] == 300.0
@@ -201,7 +201,7 @@ def test_cli_reweight_and_build(adk_files, tmp_path):
     pytest.importorskip("pymbar")
     from typer.testing import CliRunner
 
-    from mdcif.cli import app
+    from mdsho.cli import app
 
     run = _generic_run(adk_files)
     e = run.energies
@@ -239,12 +239,12 @@ def test_cli_reweight_and_build(adk_files, tmp_path):
     assert res.exit_code == 0 and "MBAR reweighting" in res.output
 
 
-def test_unweighted_build_has_no_reweighting(adk_mdcif):
-    from mdcif.reader import read_mdcif
+def test_unweighted_build_has_no_reweighting(adk_mdsho):
+    from mdsho.reader import read_mdsho
 
-    out, _ = adk_mdcif
+    out, _ = adk_mdsho
     text = out.read_text()
-    assert "_mdcif_reweighting" not in text and "_mdcif_projection.weight" not in text
-    data = read_mdcif(out)
+    assert "_mdsho_reweighting" not in text and "_mdsho_projection.weight" not in text
+    data = read_mdsho(out)
     assert data.reweighting is None and data.populations == {}
     assert "weight" not in data.projection

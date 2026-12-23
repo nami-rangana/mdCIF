@@ -1,13 +1,13 @@
-"""mdcif.remd core: MBAR reweighting on synthetic runs with exact answers."""
+"""mdsho.remd core: MBAR reweighting on synthetic runs with exact answers."""
 
 import numpy as np
 import pytest
 
 pytest.importorskip("pymbar")
 
-from mdcif import remd  # noqa: E402
-from mdcif.remd import generic, prompt  # noqa: E402
-from mdcif.remd.run import KB, EnergyTable, FrameTable, RemdRun, Section, ThermoState  # noqa: E402
+from mdsho import remd  # noqa: E402
+from mdsho.remd import generic, prompt  # noqa: E402
+from mdsho.remd.run import KB, EnergyTable, FrameTable, RemdRun, Section, ThermoState  # noqa: E402
 
 KJ = KB["kJ/mol"]
 

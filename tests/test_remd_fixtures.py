@@ -3,7 +3,7 @@
 Every format copy must load with the NetCDF's frame and atom counts and match its coordinates
 within 1e-3 A, and every file must still be the one fixture.json describes (sha256). The MBAR
 weights of the T-REMD set must not depend on the format the frames are read from (the MELD set
-is pmemd-MELD, which mdcif.remd does not read yet).
+is pmemd-MELD, which mdsho.remd does not read yet).
 """
 
 import hashlib
@@ -61,7 +61,7 @@ def test_format_copies_match_netcdf(name, ext, tmp_path):
 def test_trem_weights_do_not_depend_on_the_format(ext, tmp_path):
     pytest.importorskip("pymbar")
     pytest.importorskip("mddbmeta")
-    from mdcif import remd
+    from mdsho import remd
 
     d = DATA / "remd_trem_2f4k"
     info = json.loads((d / "fixture.json").read_text())

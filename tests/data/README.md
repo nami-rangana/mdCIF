@@ -1,6 +1,6 @@
 # Test data: replica-exchange fixtures
 
-Small copies of real replica-exchange runs, so the `mdcif.remd` readers and the MBAR
+Small copies of real replica-exchange runs, so the `mdsho.remd` readers and the MBAR
 reweighting can be tested without the full runs. The three Amber sets below are built by
 [`tests/make_fixtures.sh`](../make_fixtures.sh), which uses cpptraj V7.10.0 (AmberTools,
 `/blue/alberto.perezant/t.desilva/amber_L4`) plus [`tests/fixture_tools.py`](../fixture_tools.py);
@@ -104,7 +104,7 @@ other alphas are re-evaluated from the coordinates by the code under test, never
 ## `remd_trem_2f4k_ext/`: the same T-REMD run continued in segments (sander, then pmemd.cuda)
 
 - **Built by** `tests/make_fixtures.sh trem_ext` (`fixture_tools.py ext`). Three segments, read
-  as one run (`mdcif.remd` "continued runs"; tests in `tests/test_remd_segments.py`):
+  as one run (`mdsho.remd` "continued runs"; tests in `tests/test_remd_segments.py`):
   - `remd.*`: the sander run of the set above, `trajin remd.nc.NNN 8 last 48`, so frames 8, 56,
     …, 584 (4–292 ps; replicas 4 and 5 end at 560, their source has 583 frames). All are block
     ends. `rem.log` from exchange 4 to its end (289; the job was killed at 292 ps).

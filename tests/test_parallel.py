@@ -1,5 +1,5 @@
 """Parallel and batched code paths give the same results as the serial ones: worker pools
-(:mod:`mdcif._parallel`), batched Kabsch superposition vs MDAnalysis's QCP, row-blocked medoid
+(:mod:`mdsho._parallel`), batched Kabsch superposition vs MDAnalysis's QCP, row-blocked medoid
 distances, MELD block reads, the threaded run-file inventory, XTC frame times, and whole
 builds with any ``n_jobs``."""
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mdcif import _parallel
+from mdsho import _parallel
 
 DATA = Path(__file__).parent / "data"
 VAULT = DATA / "remd_openmm_meld"
@@ -27,12 +27,12 @@ def _rotation(rng):
 
 def test_resolve_jobs(monkeypatch):
     cpus = _parallel.available_cpus()
-    monkeypatch.delenv("MDCIF_JOBS", raising=False)
+    monkeypatch.delenv("MDSHO_JOBS", raising=False)
     assert _parallel.resolve_jobs() == _parallel.resolve_jobs(0) == cpus
     assert _parallel.resolve_jobs(3) == 3
     assert _parallel.resolve_jobs(-1) == cpus
     assert _parallel.resolve_jobs(-cpus - 5) == 1
-    monkeypatch.setenv("MDCIF_JOBS", "2")
+    monkeypatch.setenv("MDSHO_JOBS", "2")
     assert _parallel.resolve_jobs() == 2 and _parallel.resolve_jobs(5) == 5
 
 
@@ -49,7 +49,7 @@ def test_kabsch_matches_qcp_including_a_reflection():
     from MDAnalysis.analysis.align import rotation_matrix
     from MDAnalysis.analysis.rms import rmsd
 
-    from mdcif.trajectory import kabsch, rmsd_to
+    from mdsho.trajectory import kabsch, rmsd_to
 
     rng = np.random.default_rng(1)
     target = rng.normal(size=(40, 3)) * [5.0, 3.0, 1.0]
@@ -71,7 +71,7 @@ def test_kabsch_matches_qcp_including_a_reflection():
 
 
 def test_superposition_does_not_depend_on_batches(monkeypatch):
-    from mdcif import trajectory
+    from mdsho import trajectory
 
     rng = np.random.default_rng(2)
     ref = rng.normal(size=(25, 3)) * 4.0
@@ -88,7 +88,7 @@ def test_superposition_does_not_depend_on_batches(monkeypatch):
 def test_medoid_distances_same_for_any_n_jobs():
     """Row-blocked helpers equal one call on all rows, and medoids do not depend on n_jobs
     (more rows than one block, more frames than the exact all-pairs limit)."""
-    from mdcif import clustering
+    from mdsho import clustering
 
     rng = np.random.default_rng(3)
     X = np.cumsum(rng.normal(size=(20000, 12)), axis=0) * 0.05 + rng.normal(size=(20000, 12))
@@ -106,7 +106,7 @@ def test_medoid_distances_same_for_any_n_jobs():
 
 
 def test_cluster_same_for_any_n_jobs(adk_files):
-    from mdcif import pipeline
+    from mdsho import pipeline
 
     traj = pipeline.load_trajectory(*adk_files, n_jobs=1)
     one = pipeline.cluster(traj, min_cluster_size=5, n_jobs=1)
@@ -124,14 +124,14 @@ def test_cluster_same_for_any_n_jobs(adk_files):
 def test_build_and_cli_same_bytes_for_any_n_jobs(adk_files, tmp_path):
     from typer.testing import CliRunner
 
-    from mdcif.cli import app
-    from mdcif.pipeline import build_mdcif
-    from mdcif.provenance import Provenance
+    from mdsho.cli import app
+    from mdsho.pipeline import build_mdsho
+    from mdsho.provenance import Provenance
 
     outs = []
     for nj in (1, 4):
         out = tmp_path / f"py_{nj}.cif"
-        build_mdcif(*adk_files, Provenance(), out, min_cluster_size=5, n_jobs=nj)
+        build_mdsho(*adk_files, Provenance(), out, min_cluster_size=5, n_jobs=nj)
         outs.append(out.read_bytes())
     cli = tmp_path / "cli.cif"
     r = CliRunner().invoke(app, ["build", str(adk_files[0]), str(adk_files[1]),
@@ -147,8 +147,8 @@ def test_meld_parallel_reads_equal_the_serial_reader(monkeypatch):
     reader's own frame-by-frame values, exactly."""
     pytest.importorskip("netCDF4")
     pytest.importorskip("mddbmeta")
-    from mdcif import remd
-    from mdcif.remd import meld
+    from mdsho import remd
+    from mdsho.remd import meld
 
     runs = [remd.open_run(VAULT, n_jobs=nj, log=lambda *a: None) for nj in (1, 3)]
     for k in ("state", "section", "walker", "step", "reduced", "time_ps"):
@@ -186,7 +186,7 @@ def test_meld_parallel_reads_equal_the_serial_reader(monkeypatch):
 
 
 def test_inventory_threads_keep_the_serial_order():
-    from mdcif.runprov.inventory import scan
+    from mdsho.runprov.inventory import scan
 
     root = DATA / "runprov"
     one = scan([root], n_jobs=1)
@@ -200,7 +200,7 @@ def test_xtc_times_from_frame_headers(tmp_path):
     """GROMACS frame times read from the XTC headers = MDAnalysis's reader."""
     from MDAnalysis.coordinates.XTC import XTCReader
 
-    from mdcif.remd.gromacs import _xtc_times
+    from mdsho.remd.gromacs import _xtc_times
 
     src = DATA / "remd_gromacs_trem"
     if not src.exists():

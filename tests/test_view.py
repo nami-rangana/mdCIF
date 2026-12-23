@@ -1,13 +1,13 @@
 import numpy as np
 import pytest
 
-from mdcif.view import MdcifViewer, pdb_text
+from mdsho.view import MdshoViewer, pdb_text
 
 
 @pytest.fixture(scope="module")
-def viewer(adk_mdcif_mw):
+def viewer(adk_mdsho_mw):
     """Viewer of the mass-weighted AdK file: 2 models with their own modes, 3 global modes."""
-    return MdcifViewer(adk_mdcif_mw[0])
+    return MdshoViewer(adk_mdsho_mw[0])
 
 
 def test_viewer_collects_models(viewer):

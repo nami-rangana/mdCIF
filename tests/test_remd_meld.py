@@ -1,4 +1,4 @@
-"""mdcif.remd on MELD (OpenMM): ramp parsing, sections, walkers, and the vault fixture
+"""mdsho.remd on MELD (OpenMM): ramp parsing, sections, walkers, and the vault fixture
 (tests/data/remd_openmm_meld: a tiny run made for it, see tests/make_meld_fixture.sh)."""
 
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mdcif.remd import meld
+from mdsho.remd import meld
 
 DATA = Path(__file__).parent / "data"
 VAULT = DATA / "remd_openmm_meld"
@@ -78,7 +78,7 @@ def info():
 def test_open_vault(info):
     pytest.importorskip("netCDF4")
     pytest.importorskip("mddbmeta")
-    from mdcif import remd
+    from mdsho import remd
 
     run = remd.open_run(VAULT)
     assert run.kind == "MELD" and run.reader == "meld"
@@ -96,7 +96,7 @@ def test_open_vault(info):
 @needs_fixture
 def test_reweight_last_two_sections(info, tmp_path):
     pytest.importorskip("pymbar")
-    from mdcif import remd
+    from mdsho import remd
 
     rw = remd.reweight(VAULT, assume_yes=True, verbose=False)
     assert [s.index for s in rw.sections] == [len(info["sections"]) - 2,
@@ -116,7 +116,7 @@ def test_reweight_last_two_sections(info, tmp_path):
 @needs_fixture
 def test_ramp_overlap_is_asked_then_dropped(info, monkeypatch):
     pytest.importorskip("pymbar")
-    from mdcif import remd
+    from mdsho import remd
 
     n, ramp = len(info["sections"]), info["ramp_end"]
     (a1, b1), (a2, b2) = info["sections"][:2]
@@ -149,7 +149,7 @@ def test_ramp_overlap_is_asked_then_dropped(info, monkeypatch):
 @needs_fixture
 def test_meld_reader_positions_match_the_vault(info):
     pytest.importorskip("netCDF4")
-    from mdcif import remd
+    from mdsho import remd
 
     run = remd.open_run(VAULT)
     u = meld.meld_universe(run.topology, run.trajectories[0], run.details)
@@ -176,17 +176,17 @@ def test_meld_reader_positions_match_the_vault(info):
 @needs_fixture
 def test_meld_build(tmp_path):
     pytest.importorskip("pymbar")
-    from mdcif import remd
-    from mdcif.pipeline import build_mdcif
-    from mdcif.provenance import Provenance
-    from mdcif.reader import read_mdcif
-    from mdcif.validate import check_modes
+    from mdsho import remd
+    from mdsho.pipeline import build_mdsho
+    from mdsho.provenance import Provenance
+    from mdsho.reader import read_mdsho
+    from mdsho.validate import check_modes
 
     rw = remd.reweight(VAULT, assume_yes=True, verbose=False)
     out = tmp_path / "meld.cif"
-    build_mdcif(None, None, Provenance(name="MELD fixture"), out, reweighting=rw,
+    build_mdsho(None, None, Provenance(name="MELD fixture"), out, reweighting=rw,
                 min_cluster_size=10, min_population=0.0)
-    data = read_mdcif(out)
+    data = read_mdsho(out)
     assert data.reweighting["sampling_method"] == "MELD"
     assert data.reweighting["target_state"] == "alpha 0 (restrained ensemble)"
     assert "RAMP ends at step" in data.reweighting["details"]

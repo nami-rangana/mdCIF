@@ -1,6 +1,6 @@
-"""Viewer-side code: the shared mdcif_data module, the PyMOL plugin, the ChimeraX commands.
+"""Viewer-side code: the shared mdsho_data module, the PyMOL plugin, the ChimeraX commands.
 
-The viewers must not import the mdcif package, so they are loaded from their own
+The viewers must not import the mdsho package, so they are loaded from their own
 directories. The ChimeraX commands run here against minimal stand-ins for the
 chimerax modules (ChimeraX itself is not installable with pip): this checks the
 command logic, not the ChimeraX API.
@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PYMOL_DIR = ROOT / "viewers" / "pymol-mdcif" / "pymol"
+PYMOL_DIR = ROOT / "viewers" / "pymol-mdsho" / "pymol"
 CHIMERAX_SRC = ROOT / "viewers" / "chimerax" / "src"
 
 
@@ -30,35 +30,35 @@ def _load(name, path):
 
 @pytest.fixture(scope="module")
 def vdata():
-    return _load("viewer_mdcif_data", PYMOL_DIR / "mdcif_data.py")
+    return _load("viewer_mdsho_data", PYMOL_DIR / "mdsho_data.py")
 
 
 def test_viewer_copies_are_identical():
-    a = (PYMOL_DIR / "mdcif_data.py").read_bytes()
-    b = (CHIMERAX_SRC / "mdcif_data.py").read_bytes()
-    assert a == b, "viewers/*/mdcif_data.py differ: copy one over the other"
+    a = (PYMOL_DIR / "mdsho_data.py").read_bytes()
+    b = (CHIMERAX_SRC / "mdsho_data.py").read_bytes()
+    assert a == b, "viewers/*/mdsho_data.py differ: copy one over the other"
 
 
 def test_tokenizer_handles_quotes_and_text_fields(vdata, tmp_path):
     path = tmp_path / "t.cif"
     path.write_text(
-        "data_x\n_mdcif_mode_set.id 1\n_mdcif_mode_set.details\n;two\nlines\n;\n"
-        "loop_\n_mdcif_mode.id\n_mdcif_mode.method\n_mdcif_mode.note\n"
+        "data_x\n_mdsho_mode_set.id 1\n_mdsho_mode_set.details\n;two\nlines\n;\n"
+        "loop_\n_mdsho_mode.id\n_mdsho_mode.method\n_mdsho_mode.note\n"
         "1 'it''s fine' .\n2 \"a b\" ?   # comment\n3 x 'q'\n"
         "_other.item value\n")
-    t = vdata.read_tables(path, ["_mdcif_mode_set", "_mdcif_mode"])
-    assert t["_mdcif_mode_set"] == {"id": ["1"], "details": ["two\nlines"]}
-    assert t["_mdcif_mode"]["method"] == ["it''s fine", "a b", "x"]
-    assert t["_mdcif_mode"]["note"] == [None, None, "q"]
+    t = vdata.read_tables(path, ["_mdsho_mode_set", "_mdsho_mode"])
+    assert t["_mdsho_mode_set"] == {"id": ["1"], "details": ["two\nlines"]}
+    assert t["_mdsho_mode"]["method"] == ["it''s fine", "a b", "x"]
+    assert t["_mdsho_mode"]["note"] == [None, None, "q"]
     assert "_other" not in t
 
 
-def test_viewer_reader_matches_core_reader(vdata, adk_mdcif):
-    from mdcif.reader import read_mdcif
+def test_viewer_reader_matches_core_reader(vdata, adk_mdsho):
+    from mdsho.reader import read_mdsho
 
-    path, summary = adk_mdcif
-    core = read_mdcif(path)
-    f = vdata.MdcifFile(path)
+    path, summary = adk_mdsho
+    core = read_mdsho(path)
+    f = vdata.MdshoFile(path)
     assert f.models == list(range(1, summary.n_models + 1))
     g, cg = f.global_set, core.global_modes
     assert np.allclose(g.eigenvalues, cg.eigenvalues, rtol=1e-5)
@@ -75,8 +75,8 @@ def test_viewer_reader_matches_core_reader(vdata, adk_mdcif):
     assert "global set" in f.summary()
 
 
-def test_displacements_mode_frames_and_arrows(vdata, adk_mdcif):
-    f = vdata.MdcifFile(adk_mdcif[0])
+def test_displacements_mode_frames_and_arrows(vdata, adk_mdsho):
+    f = vdata.MdshoFile(adk_mdsho[0])
     ms = f.cluster_set(1)
     keys = f.model_keys[1]
     d, own = vdata.displacements(keys, ms, 1)
@@ -104,14 +104,14 @@ def test_displacements_mode_frames_and_arrows(vdata, adk_mdcif):
 
 
 
-def test_mass_weighted_modes_are_drawn_in_angstrom(vdata, adk_mdcif_mw):
+def test_mass_weighted_modes_are_drawn_in_angstrom(vdata, adk_mdsho_mw):
     """Quasi-harmonic sets: arrows in A from the eigenvalue and the elements' masses."""
-    from mdcif.reader import read_mdcif
+    from mdsho.reader import read_mdsho
 
-    f = vdata.MdcifFile(adk_mdcif_mw[0])
+    f = vdata.MdshoFile(adk_mdsho_mw[0])
     ms = f.cluster_set(1)
     assert ms.mass_weighted and not f.global_set.mass_weighted
-    core = read_mdcif(adk_mdcif_mw[0]).mode_sets[1]
+    core = read_mdsho(adk_mdsho_mw[0]).mode_sets[1]
     assert np.allclose(ms.cartesian_variance, core.cartesian_variance, rtol=1e-6)
     assert "amu A^2" in ms.summary()
     keys = f.model_keys[1]
@@ -165,24 +165,24 @@ def test_measure(vdata):
 
 @pytest.fixture(scope="module")
 def pymol_plugin():
-    """viewers/pymol-mdcif loaded by file as the package mdcif_pymol (as PyMOL loads an
+    """viewers/pymol-mdsho loaded by file as the package mdsho_pymol (as PyMOL loads an
     installed plugin: the folder's name is not a Python name)."""
     pytest.importorskip("pymol")
-    spec = importlib.util.spec_from_file_location("mdcif_pymol", PYMOL_DIR / "__init__.py")
-    mdcif_pymol = importlib.util.module_from_spec(spec)
-    sys.modules["mdcif_pymol"] = mdcif_pymol
-    spec.loader.exec_module(mdcif_pymol)
+    spec = importlib.util.spec_from_file_location("mdsho_pymol", PYMOL_DIR / "__init__.py")
+    mdsho_pymol = importlib.util.module_from_spec(spec)
+    sys.modules["mdsho_pymol"] = mdsho_pymol
+    spec.loader.exec_module(mdsho_pymol)
     from pymol import cmd
 
-    mdcif_pymol.__init_plugin__()
-    yield mdcif_pymol, cmd
+    mdsho_pymol.__init_plugin__()
+    yield mdsho_pymol, cmd
     cmd.reinitialize()
 
 
 @pytest.fixture()
 def pm(pymol_plugin):
     """The PyMOL plugin on an empty scene (no objects, no plots)."""
-    from mdcif_pymol import plot as pplot
+    from mdsho_pymol import plot as pplot
 
     mp, cmd = pymol_plugin
     cmd.reinitialize()
@@ -197,47 +197,47 @@ def _sel(obj, key):
     return f"/{obj}//{chain}/{resi}/{name}"
 
 
-def test_pymol_plugin_commands(pm, adk_mdcif):
+def test_pymol_plugin_commands(pm, adk_mdsho):
     """Each model is an object in a group; the old calls on the group still work."""
     from pymol import CmdException
 
     mp, cmd = pm
-    path, summary = adk_mdcif
+    path, summary = adk_mdsho
     n = summary.n_models
-    objects = mp.mdcif_load(str(path), "adk", quiet=1)
+    objects = mp.mdsho_load(str(path), "adk", quiet=1)
     assert objects == [f"adk_m{m}" for m in range(1, n + 1)]
     assert cmd.get_type("adk") == "object:group"
     assert all(cmd.count_states(o) == 1 for o in objects)
-    morph = mp.mdcif_morph("adk", steps=3, quiet=1)
+    morph = mp.mdsho_morph("adk", steps=3, quiet=1)
     assert morph == "adk_morph" and cmd.count_states(morph) == 3 * n
-    anim = mp.mdcif_animate("adk", model=2, mode=1, amplitude=2.0, frames=8, quiet=1)
+    anim = mp.mdsho_animate("adk", model=2, mode=1, amplitude=2.0, frames=8, quiet=1)
     assert anim == "adk_m2_mode1" and cmd.count_states(anim) == 8
     moved = cmd.get_coords(anim, state=3) - cmd.get_coords("adk_m2", state=1)
     assert np.abs(moved).max() > 0.1
     assert "adk_m2" not in cmd.get_names("objects", enabled_only=1)     # the model is hidden
-    g = mp.mdcif_animate("adk", model=1, mode=2, frames=6, scope="global", quiet=1)
+    g = mp.mdsho_animate("adk", model=1, mode=2, frames=6, scope="global", quiet=1)
     assert g == "adk_m1_global2" and cmd.count_states(g) == 6
-    porc = mp.mdcif_porcupine("adk", model=1, mode=1, quiet=1)
+    porc = mp.mdsho_porcupine("adk", model=1, mode=1, quiet=1)
     assert porc == "adk_m1_mode1_porcupine" and porc in cmd.get_names("objects")
-    assert mp.mdcif_porcupine("adk_m2", mode=2, quiet=1) == "adk_m2_mode2_porcupine"
+    assert mp.mdsho_porcupine("adk_m2", mode=2, quiet=1) == "adk_m2_mode2_porcupine"
     with pytest.raises(CmdException, match="scope must be"):
-        mp.mdcif_animate("adk", scope="sideways")
+        mp.mdsho_animate("adk", scope="sideways")
     with pytest.raises(CmdException, match="frames must be at least 3"):
-        mp.mdcif_animate("adk_m1", frames=2)
+        mp.mdsho_animate("adk_m1", frames=2)
     with pytest.raises(CmdException, match="has no model 99"):
-        mp.mdcif_animate("adk", model=99)
+        mp.mdsho_animate("adk", model=99)
     with pytest.raises(CmdException, match="no object"):
-        mp.mdcif_porcupine("nothing_here")
+        mp.mdsho_porcupine("nothing_here")
     with pytest.raises(CmdException, match="need at least two models"):
-        mp.mdcif_morph("adk_m1")
+        mp.mdsho_morph("adk_m1")
 
 
-def test_pymol_load_hook(pm, adk_mdcif, adk_reference):
-    """'load' of an mdcif file makes the group and its objects; plain mmCIF loads as before."""
-    from mdcif_pymol import attach
+def test_pymol_load_hook(pm, adk_mdsho, adk_reference):
+    """'load' of an MDShO file makes the group and its objects; plain mmCIF loads as before."""
+    from mdsho_pymol import attach
 
     _, cmd = pm
-    path, summary = adk_mdcif
+    path, summary = adk_mdsho
     cmd.load(str(path))
     name = path.stem
     assert cmd.get_type(name) == "object:group"
@@ -250,20 +250,20 @@ def test_pymol_load_hook(pm, adk_mdcif, adk_reference):
     assert attach.is_hooked()
 
 
-def test_pymol_animate_retune_and_arrows(pm, adk_mdcif):
-    """Animate frames and porcupine arrows are those of mdcif_data; a copy is retuned in
+def test_pymol_animate_retune_and_arrows(pm, adk_mdsho):
+    """Animate frames and porcupine arrows are those of mdsho_data; a copy is retuned in
     place."""
-    from mdcif_pymol import attach
-    from mdcif_pymol import commands as c
-    from mdcif_pymol import mdcif_data as md
+    from mdsho_pymol import attach
+    from mdsho_pymol import commands as c
+    from mdsho_pymol import mdsho_data as md
     from pymol import CmdException
 
     mp, cmd = pm
-    mp.mdcif_load(str(adk_mdcif[0]), "adk", quiet=1)
+    mp.mdsho_load(str(adk_mdsho[0]), "adk", quiet=1)
     model = attach.entry("adk_m1")
     keys, xyz = c._keys("adk_m1"), cmd.get_coords("adk_m1", 1)
     ms = model.data.cluster_set(1)
-    name = mp.mdcif_animate("adk_m1", mode=1, amplitude=2.0, frames=10, quiet=1)
+    name = mp.mdsho_animate("adk_m1", mode=1, amplitude=2.0, frames=10, quiet=1)
     got = np.array([cmd.get_coords(name, k) for k in range(1, 11)])
     np.testing.assert_allclose(got, md.mode_frames(xyz, keys, ms, 1, 2.0, 10), atol=2e-3)
     copy = attach.entry(name)
@@ -282,81 +282,81 @@ def test_pymol_animate_retune_and_arrows(pm, adk_mdcif):
     on_copy = c.porcupine_cgo(copy, 1, 3.0, "cluster", 0.5, 0.15)[0]    # from its state 1
     np.testing.assert_allclose(on_copy, cgo, atol=2e-3)
     with pytest.raises(CmdException, match="radius must be positive"):
-        mp.mdcif_porcupine("adk_m1", radius=0)
+        mp.mdsho_porcupine("adk_m1", radius=0)
     with pytest.raises(CmdException, match="no arrows to draw"):
-        mp.mdcif_porcupine("adk_m1", min_length=1000)
+        mp.mdsho_porcupine("adk_m1", min_length=1000)
     assert c._rgb("0x228b22") == pytest.approx((34 / 255, 139 / 255, 34 / 255))
     assert c._rgb("#228b22") == c._rgb((34, 139, 34))
     assert c.porcupine_command("adk_m1", 2, 2.0, (34, 139, 34)) == (
-        "mdcif_porcupine adk_m1, mode=2, scale=2, color=0x228b22, scope=cluster, "
+        "mdsho_porcupine adk_m1, mode=2, scale=2, color=0x228b22, scope=cluster, "
         "min_length=0.5, radius=0.15")
 
 
-def test_pymol_plot(pm, adk_mdcif, tmp_path):
-    """mdcif_plot: values equal PyMOL's own measurements at every frame; panels, reuse, files."""
-    from mdcif_pymol import attach
-    from mdcif_pymol import commands as c
-    from mdcif_pymol.plot import plots
+def test_pymol_plot(pm, adk_mdsho, tmp_path):
+    """mdsho_plot: values equal PyMOL's own measurements at every frame; panels, reuse, files."""
+    from mdsho_pymol import attach
+    from mdsho_pymol import commands as c
+    from mdsho_pymol.plot import plots
     from pymol import CmdException
 
     mp, cmd = pm
-    mp.mdcif_load(str(adk_mdcif[0]), "adk", quiet=1)
+    mp.mdsho_load(str(adk_mdsho[0]), "adk", quiet=1)
     ca = [k for k in c._keys("adk_m1") if k[2] == "CA"]
     a, b, d, f = ca[10], ca[60], ca[11], ca[12]
-    values = mp.mdcif_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), quiet=1)
+    values = mp.mdsho_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), quiet=1)
     plot = plots()[-1]
     copy = plot.entry
     assert copy.name == "adk_m1_mode1" and copy.made == "plot" and plot.source.name == "adk_m1"
     ref = [cmd.get_distance(_sel(copy.name, a), _sel(copy.name, b), state=k) for k in range(1, 31)]
     np.testing.assert_allclose(values, ref, atol=1e-4)
-    angle = mp.mdcif_plot("angle", _sel(copy.name, a), _sel(copy.name, d), _sel(copy.name, f),
+    angle = mp.mdsho_plot("angle", _sel(copy.name, a), _sel(copy.name, d), _sel(copy.name, f),
                           quiet=1)
     ref = [cmd.get_angle(_sel(copy.name, a), _sel(copy.name, d), _sel(copy.name, f), state=k)
            for k in range(1, 31)]
     np.testing.assert_allclose(angle, ref, atol=1e-3)
     four = [_sel(copy.name, k) for k in (a, d, f, ca[13])]
-    dihedral = mp.mdcif_plot("dihedral", *four, quiet=1)
+    dihedral = mp.mdsho_plot("dihedral", *four, quiet=1)
     ref = [cmd.get_dihedral(*four, state=k) for k in range(1, 31)]
     np.testing.assert_allclose((np.array(dihedral) - ref + 180) % 360 - 180, 0, atol=1e-3)
     assert plots() == [plot] and plot.kinds == ["distance", "angle", "dihedral"]
-    mp.mdcif_plot("distance", _sel("adk_m1", b), _sel("adk_m1", a), quiet=1)  # reversed: same
+    mp.mdsho_plot("distance", _sel("adk_m1", b), _sel("adk_m1", a), quiet=1)  # reversed: same
     assert len(plot.series) == 3 and plots() == [plot]
     csv_path, png_path = tmp_path / "p.csv", tmp_path / "p.png"
-    mp.mdcif_plot("distance", _sel(copy.name, a), _sel(copy.name, b), save_data=str(csv_path),
+    mp.mdsho_plot("distance", _sel(copy.name, a), _sel(copy.name, b), save_data=str(csv_path),
                   quiet=1)
     lines = csv_path.read_text().splitlines()
-    assert lines[0] == f"# mdcif plot (mdcif_pymol {mp.__version__})"
+    assert lines[0] == f"# mdsho plot (mdsho_pymol {mp.__version__})"
     assert "PyMOL's get_dihedral" in lines[8] and lines[9].startswith("frame,")
     assert len(lines) == 10 + 30
     if importlib.util.find_spec("matplotlib") is not None:
-        mp.mdcif_plot("distance", _sel(copy.name, a), _sel(copy.name, b), save_image=str(png_path),
+        mp.mdsho_plot("distance", _sel(copy.name, a), _sel(copy.name, b), save_image=str(png_path),
                       quiet=1)
         assert png_path.stat().st_size > 1000
-    new = mp.mdcif_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), new=1, quiet=1)
+    new = mp.mdsho_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), new=1, quiet=1)
     assert len(plots()) == 2 and plots()[-1].entry.name == "adk_m1_mode1_2"
     np.testing.assert_allclose(new, values)
-    mp.mdcif_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), mode=2, quiet=1)
+    mp.mdsho_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), mode=2, quiet=1)
     assert plots()[-1].entry.name == "adk_m1_mode2" and len(plots()) == 3
     sele = f"{_sel('adk_m1', a)} or {_sel('adk_m1', b)}"           # one selection of 2 atoms
-    assert mp.mdcif_plot("distance", sele, mode=1, quiet=1) == pytest.approx(values)
+    assert mp.mdsho_plot("distance", sele, mode=1, quiet=1) == pytest.approx(values)
     with pytest.raises(CmdException, match="needs 3 atoms"):
-        mp.mdcif_plot("angle", _sel("adk_m1", a), _sel("adk_m1", b))
+        mp.mdsho_plot("angle", _sel("adk_m1", a), _sel("adk_m1", b))
     with pytest.raises(CmdException, match="must be in one object"):
-        mp.mdcif_plot("distance", _sel("adk_m1", a), _sel("adk_m2", b))
+        mp.mdsho_plot("distance", _sel("adk_m1", a), _sel("adk_m2", b))
     with pytest.raises(CmdException, match="selects 0 atoms"):
-        mp.mdcif_plot("distance", _sel("adk_m1", a), "/adk_m1//Z/9999/CA")
+        mp.mdsho_plot("distance", _sel("adk_m1", a), "/adk_m1//Z/9999/CA")
     with pytest.raises(CmdException, match="save_image"):
-        mp.mdcif_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), save_image="x.gif")
+        mp.mdsho_plot("distance", _sel("adk_m1", a), _sel("adk_m1", b), save_image="x.gif")
     assert attach.entry("adk_m1_mode1").made == "plot"
 
 
-def test_pymol_plot_reanimate(pm, adk_mdcif):
+def test_pymol_plot_reanimate(pm, adk_mdsho):
     """Another setting animates anew and measures again; the plot's own copy is deleted."""
-    from mdcif_pymol import attach
-    from mdcif_pymol import commands as c
+    from mdsho_pymol import attach
+    from mdsho_pymol import commands as c
 
     mp, cmd = pm
-    mp.mdcif_load(str(adk_mdcif[0]), "adk", quiet=1)
+    mp.mdsho_load(str(adk_mdsho[0]), "adk", quiet=1)
     ca = [k for k in c._keys("adk_m1") if k[2] == "CA"]
     plot = c.plot_for(attach.entry("adk_m1"))
     c.add_series(plot, [ca[10], ca[60]], quiet=1)
@@ -369,18 +369,18 @@ def test_pymol_plot_reanimate(pm, adk_mdcif):
     assert plot.source.name == "adk_m2" and not copy.alive
 
 
-def test_pymol_session_round_trip(pm, adk_mdcif, tmp_path):
-    """A .pse keeps the mdcif data of models and copies; a file that is gone is reported."""
+def test_pymol_session_round_trip(pm, adk_mdsho, tmp_path):
+    """A .pse keeps the MDShO data of models and copies; a file that is gone is reported."""
     import shutil
 
-    from mdcif_pymol import attach
+    from mdsho_pymol import attach
     from pymol import CmdException
 
     mp, cmd = pm
     moved = tmp_path / "adk.cif"
-    shutil.copy(adk_mdcif[0], moved)
-    mp.mdcif_load(str(moved), "adk", quiet=1)
-    anim = mp.mdcif_animate("adk_m1", mode=2, amplitude=1.5, frames=6, quiet=1)
+    shutil.copy(adk_mdsho[0], moved)
+    mp.mdsho_load(str(moved), "adk", quiet=1)
+    anim = mp.mdsho_animate("adk_m1", mode=2, amplitude=1.5, frames=6, quiet=1)
     session = tmp_path / "s.pse"
     cmd.save(str(session))
     cmd.reinitialize()
@@ -389,33 +389,36 @@ def test_pymol_session_round_trip(pm, adk_mdcif, tmp_path):
     copy = attach.entry(anim)
     assert (copy.copy, copy.model, copy.mode, copy.amplitude) == (True, 1, 2, 1.5)
     assert attach.entry("adk_m2").model == 2
-    assert mp.mdcif_porcupine(anim, mode=1, quiet=1) == f"{anim}_mode1_porcupine"
+    assert mp.mdsho_porcupine(anim, mode=1, quiet=1) == f"{anim}_mode1_porcupine"
     cmd.reinitialize()
     moved.unlink()
     cmd.load(str(session))
     with pytest.raises(CmdException, match="is gone"):
-        mp.mdcif_porcupine("adk_m1")
+        mp.mdsho_porcupine("adk_m1")
 
 
-def test_pymol_movie(pm, adk_mdcif, tmp_path):
-    """mdcif_movie: one GIF frame per state of the copy (ray-traced without the GUI)."""
+def test_pymol_movie(pm, adk_mdsho, tmp_path):
+    """mdsho_movie: one GIF frame per state of the copy (ray-traced without the GUI)."""
     from pymol import CmdException
 
     image = pytest.importorskip("PIL.Image")
     mp, cmd = pm
-    mp.mdcif_load(str(adk_mdcif[0]), "adk", quiet=1)
-    anim = mp.mdcif_animate("adk_m1", frames=5, quiet=1)
-    gif = mp.mdcif_movie(str(tmp_path / "m.gif"), anim, width=80, height=60, quiet=1)
+    mp.mdsho_load(str(adk_mdsho[0]), "adk", quiet=1)
+    anim = mp.mdsho_animate("adk_m1", frames=5, quiet=1)
+    gif = mp.mdsho_movie(str(tmp_path / "m.gif"), anim, width=80, height=60, quiet=1)
     with image.open(gif) as im:
         assert im.n_frames == 5 and im.size == (80, 60)
     with pytest.raises(CmdException, match="a movie must be"):
-        mp.mdcif_movie(str(tmp_path / "m.avi"), anim)
+        mp.mdsho_movie(str(tmp_path / "m.avi"), anim)
 
 
 @pytest.fixture
 def deps():
     """The PyMOL plugin's deps.py on its own (no PyMOL needed), with a fresh state."""
-    return _load("mdcif_pymol_deps", PYMOL_DIR / "deps.py")
+    path = PYMOL_DIR / "deps.py"
+    if not path.exists():       # added in c12f69d, left out when the gui branch was merged
+        pytest.skip("viewers/pymol-mdsho/pymol/deps.py is not in the plugin")
+    return _load("mdsho_pymol_deps", path)
 
 
 def test_pymol_deps_python_and_pip_command(deps, monkeypatch):
@@ -481,7 +484,7 @@ def test_pymol_deps_system_python(deps, monkeypatch, tmp_path):
     assert deps._state["status"] == "system"
 
 
-def test_pymol_windows_offscreen(pm, adk_mdcif, tmp_path, monkeypatch):
+def test_pymol_windows_offscreen(pm, adk_mdsho, tmp_path, monkeypatch):
     """The three windows without a screen: arrows drawn, kept and cleared; a copy retuned in
     place, or made anew when a plot measures on it; typed atoms; a click's frame."""
     pytest.importorskip("matplotlib")
@@ -489,16 +492,16 @@ def test_pymol_windows_offscreen(pm, adk_mdcif, tmp_path, monkeypatch):
     qt = pytest.importorskip("pymol.Qt")
     app = qt.QtWidgets.QApplication.instance() or qt.QtWidgets.QApplication([])
 
-    from mdcif_pymol import commands as c
-    from mdcif_pymol.porcupine_tool import MdcifPorcupine
+    from mdsho_pymol import commands as c
+    from mdsho_pymol.porcupine_tool import MdshoPorcupine
 
     def spin():
         for _ in range(5):
             app.processEvents()
 
     mp, cmd = pm
-    mp.mdcif_load(str(adk_mdcif[0]), "adk", quiet=1)
-    p = MdcifPorcupine()
+    mp.mdsho_load(str(adk_mdsho[0]), "adk", quiet=1)
+    p = MdshoPorcupine()
     spin()
     assert p.entry.name == "adk_m1" and p.live == {1: "adk_m1_mode1_porcupine"}
     p.tick(2, True)
@@ -696,18 +699,18 @@ def chimerax_cmd(monkeypatch):
     modules["chimerax.atomic"].AtomsArg = "AtomsArg"
     for k, v in modules.items():
         monkeypatch.setitem(sys.modules, k, v)
-    pkg = types.ModuleType("mdcif_chimerax")
+    pkg = types.ModuleType("mdsho_chimerax")
     pkg.__path__ = [str(CHIMERAX_SRC)]
-    monkeypatch.setitem(sys.modules, "mdcif_chimerax", pkg)
-    for sub in ("__init__", "mdcif_data", "attach", "plot", "cmd", "menu"):
-        name = "mdcif_chimerax" if sub == "__init__" else f"mdcif_chimerax.{sub}"
+    monkeypatch.setitem(sys.modules, "mdsho_chimerax", pkg)
+    for sub in ("__init__", "mdsho_data", "attach", "plot", "cmd", "menu"):
+        name = "mdsho_chimerax" if sub == "__init__" else f"mdsho_chimerax.{sub}"
         spec = importlib.util.spec_from_file_location(name, CHIMERAX_SRC / f"{sub}.py")
         module = importlib.util.module_from_spec(spec)
         monkeypatch.setitem(sys.modules, name, module)
         spec.loader.exec_module(module)
         if sub == "__init__":
             pkg = module
-    return sys.modules["mdcif_chimerax.cmd"], ran, UserError
+    return sys.modules["mdsho_chimerax.cmd"], ran, UserError
 
 
 class _Logger:
@@ -752,7 +755,7 @@ class _Session:
         self.ui = types.SimpleNamespace(is_gui=False)
         self._vdata, self._rng = vdata, np.random.default_rng(seed)
         if bundle_init:
-            sys.modules["mdcif_chimerax"].bundle_api.initialize(self, None)
+            sys.modules["mdsho_chimerax"].bundle_api.initialize(self, None)
 
     def add_models(self, models):
         self.models_added.extend(models)
@@ -768,7 +771,7 @@ class _Session:
                 a.deleted = True
 
     def structures_for(self, path, n=None):
-        f = self._vdata.MdcifFile(path)
+        f = self._vdata.MdshoFile(path)
         models = f.models if n is None else f.models[:n]
         return [_Structure(f.model_keys[m], self._rng.normal(size=(len(f.model_keys[m]), 3)),
                            name=Path(path).name, filename=str(path)) for m in models]
@@ -788,176 +791,177 @@ class _Session:
 
 
 def _open_standins(cmd, vdata, path, seed=1, bundle_init=True):
-    """``mdcif open`` on stand-in structures."""
+    """``mdsho open`` on stand-in structures."""
     session = _Session(vdata, seed, bundle_init)
-    return vdata.MdcifFile(path), session, cmd.mdcif_open(session, str(path))
+    return vdata.MdshoFile(path), session, cmd.mdsho_open(session, str(path))
 
 
 def _summaries(session, path):
     return [line for line in session.logger.lines if line.startswith(f"{path}: ")]
 
 
-def test_chimerax_commands(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_commands(chimerax_cmd, vdata, adk_mdsho):
     cmd, ran, UserError = chimerax_cmd
-    path = adk_mdcif[0]
+    path = adk_mdsho[0]
     f, session, opened = _open_standins(cmd, vdata, path)
-    assert [s.mdcif_model for s in opened] == f.models
+    assert [s.mdsho_model for s in opened] == f.models
     assert [s.name for s in opened] == [f.model_label(m) for m in f.models]
-    assert {s.mdcif_path for s in opened} == {str(path)}
+    assert {s.mdsho_path for s in opened} == {str(path)}
     assert ran[0] == f"open <{path}> format mmcif"          # path quoted by FileNameArg
     assert len(_summaries(session, path)) == 1               # attached and logged once
-    assert ("mdcif_model", "MDCIF", int) in _Structure.registered
-    cmd.mdcif_modes(session, opened)
+    assert ("mdsho_model", "MDShO", int) in _Structure.registered
+    cmd.mdsho_modes(session, opened)
     assert len(_summaries(session, path)) == 2
-    cmd.mdcif(session)                                       # bare 'mdcif': status, the menu
+    cmd.mdsho(session)                                       # bare 'mdsho': status, the menu
     assert session.logger.lines[-1].endswith(
-        "Windows: menu MDCIF > Porcupine, Animate, Analyze (when ChimeraX has its window).")
+        "Windows: menu MDShO > Porcupine, Animate, Analyze, File info "
+        "(when ChimeraX has its window).")
 
     n_added = len(session.models_added)
-    copy = cmd.mdcif_animate(session, opened[0], mode=1, amplitude=-2.0, frames=12)
+    copy = cmd.mdsho_animate(session, opened[0], mode=1, amplitude=-2.0, frames=12)
     assert copy.coordsets.shape == (12, len(f.model_keys[1]), 3)
     assert session.models_added[n_added:] == [copy] and opened[0].display is False
     assert ran[-1] == f"coordset #{copy.id_string} 1,12 loop 1000"
     assert session.logger.lines[-1].endswith(
         f"+/-2 sd ('coordset stop #{copy.id_string}' to stop)")
     assert copy.position is opened[0].scene_position
-    assert (copy.mdcif_data, copy.mdcif_model) == (opened[0].mdcif_data, 1)
-    assert copy.mdcif_copy is True and copy.mdcif_path == str(path)
-    assert (copy.mdcif_mode, copy.mdcif_scope, copy.mdcif_amplitude) == (1, "cluster", -2.0)
-    assert ("mdcif_amplitude", "MDCIF", float) in _Structure.registered
+    assert (copy.mdsho_data, copy.mdsho_model) == (opened[0].mdsho_data, 1)
+    assert copy.mdsho_copy is True and copy.mdsho_path == str(path)
+    assert (copy.mdsho_mode, copy.mdsho_scope, copy.mdsho_amplitude) == (1, "cluster", -2.0)
+    assert ("mdsho_amplitude", "MDShO", float) in _Structure.registered
     assert len(_summaries(session, path)) == 2               # the handler left the copy alone
-    copy2 = cmd.mdcif_animate(session, opened[1], mode=1, frames=6, scope="global")
+    copy2 = cmd.mdsho_animate(session, opened[1], mode=1, frames=6, scope="global")
     assert copy2.coordsets.shape[0] == 6 and copy2.name != copy.name
     assert copy2.name == f"{path.name} model 2 global mode 1"
 
-    surf = cmd.mdcif_porcupine(session, opened[0], mode=1, scale=3.0, min_length=0.0)
+    surf = cmd.mdsho_porcupine(session, opened[0], mode=1, scale=3.0, min_length=0.0)
     va, na, ta = surf.geometry
     assert len(va) > 0 and surf in opened[0].children
     assert "is hidden" in session.logger.lines[-1]           # animate hid opened[0]
     copy.atoms.coords = copy.coordsets[3]                    # the copy mid-swing
-    on_copy = cmd.mdcif_porcupine(session, copy, mode=1, scale=3.0, min_length=0.0)
+    on_copy = cmd.mdsho_porcupine(session, copy, mode=1, scale=3.0, min_length=0.0)
     np.testing.assert_array_equal(on_copy.geometry[0], va)   # drawn from coordset 1
 
-    cmd.mdcif_morph(session, [copy, *opened[::-1]], frames=5)
+    cmd.mdsho_morph(session, [copy, *opened[::-1]], frames=5)
     assert ran[-1].startswith("morph #") and "frames 5" in ran[-1]
     assert ran[-1].split(" frames")[0].split()[1:] == [f"#{s.id_string}" for s in opened]
-    with pytest.raises(UserError, match="no mdcif data"):
-        cmd.mdcif_animate(session, _Structure([], np.zeros((0, 3))), mode=1)
+    with pytest.raises(UserError, match="no MDShO data"):
+        cmd.mdsho_animate(session, _Structure([], np.zeros((0, 3))), mode=1)
 
 
-def test_chimerax_plain_open_attaches(chimerax_cmd, vdata, adk_mdcif, tmp_path):
+def test_chimerax_plain_open_attaches(chimerax_cmd, vdata, adk_mdsho, tmp_path):
     cmd, ran, UserError = chimerax_cmd
-    path = adk_mdcif[0]
-    f = vdata.MdcifFile(path)
+    path = adk_mdsho[0]
+    f = vdata.MdshoFile(path)
     session = _Session(vdata)
     opened = session.open_file(str(path))                    # 'open FILE', File > Open, ...
-    assert [s.mdcif_model for s in opened] == f.models
+    assert [s.mdsho_model for s in opened] == f.models
     assert [s.name for s in opened] == [f.model_label(m) for m in f.models]
     assert len(_summaries(session, path)) == 1
-    copy = cmd.mdcif_animate(session, opened[0], mode=1, frames=4)
-    assert copy.mdcif_data is opened[0].mdcif_data and ran == [ran[-1]]
+    copy = cmd.mdsho_animate(session, opened[0], mode=1, frames=4)
+    assert copy.mdsho_data is opened[0].mdsho_data and ran == [ran[-1]]
 
     plain = tmp_path / "plain.cif"                           # an ordinary mmCIF file
-    plain.write_text(Path(path).read_text().split("_mdcif_")[0].rsplit("loop_", 1)[0])
+    plain.write_text(Path(path).read_text().split("_mdsho_")[0].rsplit("loop_", 1)[0])
     n_lines = len(session.logger.lines)
     others = session.open_file(str(plain))
-    assert all(getattr(s, "mdcif_data", None) is None for s in others)
+    assert all(getattr(s, "mdsho_data", None) is None for s in others)
     assert len(session.logger.lines) == n_lines              # silent
-    with pytest.raises(UserError, match="no mdcif data"):
-        cmd.mdcif_porcupine(session, others[0])
-    forced = cmd.mdcif_open(session, str(plain))             # 'mdcif open' still attaches
-    assert [s.mdcif_model for s in forced] == f.models
+    with pytest.raises(UserError, match="no MDShO data"):
+        cmd.mdsho_porcupine(session, others[0])
+    forced = cmd.mdsho_open(session, str(plain))             # 'mdsho open' still attaches
+    assert [s.mdsho_model for s in forced] == f.models
     assert len(_summaries(session, plain)) == 1
 
     one = session.open_file(str(path), n=1)                  # e.g. 'coordsets true'
-    assert getattr(one[0], "mdcif_data", None) is None
-    assert "the mdcif commands need one structure per model" in session.logger.lines[-1]
+    assert getattr(one[0], "mdsho_data", None) is None
+    assert "the mdsho commands need one structure per model" in session.logger.lines[-1]
 
 
-def test_chimerax_lazy_and_restored(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_lazy_and_restored(chimerax_cmd, vdata, adk_mdsho):
     cmd, _, UserError = chimerax_cmd
-    path = adk_mdcif[0]
-    f = vdata.MdcifFile(path)
+    path = adk_mdsho[0]
+    f = vdata.MdshoFile(path)
     session = _Session(vdata, bundle_init=False)             # no handler: opened before init
     opened = session.open_file(str(path))
-    assert all(getattr(s, "mdcif_data", None) is None for s in opened)
-    copy = cmd.mdcif_animate(session, opened[1], mode=1, frames=4)   # attached on first use
-    assert [s.mdcif_model for s in opened] == f.models and copy.mdcif_model == 2
+    assert all(getattr(s, "mdsho_data", None) is None for s in opened)
+    copy = cmd.mdsho_animate(session, opened[1], mode=1, frames=4)   # attached on first use
+    assert [s.mdsho_model for s in opened] == f.models and copy.mdsho_model == 2
     assert len(_summaries(session, path)) == 1
-    cmd.mdcif_open(session, str(path))                       # attached without the handler
+    cmd.mdsho_open(session, str(path))                       # attached without the handler
     assert len(_summaries(session, path)) == 2
 
     restored = _Session(vdata)                               # a session restore: the saved
     structures = restored.structures_for(path)               # attributes come back, the data
     for s, m in zip(structures, f.models[::-1], strict=True):    # are read again
-        s.mdcif_model, s.mdcif_path, s.filename = m, str(path), None
+        s.mdsho_model, s.mdsho_path, s.filename = m, str(path), None
     group = _Model("group")
     group.add(structures)
     restored.add_models([group])
-    assert [s.mdcif_model for s in structures] == f.models[::-1]
-    assert all(s.mdcif_data is structures[0].mdcif_data for s in structures)
-    assert restored.logger.lines[-1].startswith(f"mdcif: data of {path.name} attached to #")
+    assert [s.mdsho_model for s in structures] == f.models[::-1]
+    assert all(s.mdsho_data is structures[0].mdsho_data for s in structures)
+    assert restored.logger.lines[-1].startswith(f"mdsho: data of {path.name} attached to #")
     assert structures[0].name == path.name                   # names are not reset
 
     gone = restored.structures_for(path, n=1)[0]             # the file moved since the save
-    gone.mdcif_model, gone.mdcif_path = 1, str(path.parent / "moved.cif")
+    gone.mdsho_model, gone.mdsho_path = 1, str(path.parent / "moved.cif")
     with pytest.raises(UserError, match="is gone"):
-        cmd.mdcif_porcupine(restored, gone)
+        cmd.mdsho_porcupine(restored, gone)
 
 
-def test_chimerax_animate_after_deleting_atoms(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_animate_after_deleting_atoms(chimerax_cmd, vdata, adk_mdsho):
     cmd, _, _ = chimerax_cmd
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     source = opened[0]
     source.atoms.coord_indices = 2 * np.arange(len(source.atoms))   # deleted atoms' slots
-    copy = cmd.mdcif_animate(session, source, mode=1, frames=4)
+    copy = cmd.mdsho_animate(session, source, mode=1, frames=4)
     ci = copy.atoms.coord_indices
     assert copy.coordsets.shape == (4, 2 * len(ci) - 1, 3)
     np.testing.assert_array_equal(copy.coordset(1).xyzs[ci], source.atoms.coords)
     np.testing.assert_array_equal(cmd._rest_coords(copy), source.atoms.coords)
-    again = cmd.mdcif_animate(session, copy, mode=2, frames=3)    # a copy of the copy
+    again = cmd.mdsho_animate(session, copy, mode=2, frames=3)    # a copy of the copy
     np.testing.assert_array_equal(again.coordset(1).xyzs[ci], source.atoms.coords)
 
 
-def test_chimerax_morph_orders_by_file(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_morph_orders_by_file(chimerax_cmd, vdata, adk_mdsho):
     cmd, ran, _ = chimerax_cmd
-    _, session, first = _open_standins(cmd, vdata, adk_mdcif[0], seed=1)
-    second = cmd.mdcif_open(session, str(adk_mdcif[0]))
-    assert first[0].mdcif_data is not second[0].mdcif_data   # one MdcifFile per open
+    _, session, first = _open_standins(cmd, vdata, adk_mdsho[0], seed=1)
+    second = cmd.mdsho_open(session, str(adk_mdsho[0]))
+    assert first[0].mdsho_data is not second[0].mdsho_data   # one MdshoFile per open
     mixed = [s for pair in zip(second, first, strict=False) for s in pair]
-    cmd.mdcif_morph(session, mixed)
+    cmd.mdsho_morph(session, mixed)
     order = ran[-1].split(" frames")[0].split()[1:]
     assert order == [f"#{s.id_string}" for s in first + second]
 
 
-def test_chimerax_input_checks(chimerax_cmd, vdata, adk_mdcif, tmp_path):
+def test_chimerax_input_checks(chimerax_cmd, vdata, adk_mdsho, tmp_path):
     cmd, ran, UserError = chimerax_cmd
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     n_ran, n_added = len(ran), len(session.models_added)
     with pytest.raises(UserError):
-        cmd.mdcif_open(session, str(tmp_path))               # a directory: OSError
+        cmd.mdsho_open(session, str(tmp_path))               # a directory: OSError
     for frames in (0, -5, 2):
         with pytest.raises(UserError, match="frames"):
-            cmd.mdcif_animate(session, opened[0], frames=frames)
+            cmd.mdsho_animate(session, opened[0], frames=frames)
     with pytest.raises(UserError, match="frames"):
-        cmd.mdcif_morph(session, opened, frames=0)
+        cmd.mdsho_morph(session, opened, frames=0)
     for kw in ({"radius": 0}, {"radius": -0.1}, {"min_length": -1},
                {"scale": 0, "min_length": 0}, {"min_length": 1e6}):
         with pytest.raises(UserError):
-            cmd.mdcif_porcupine(session, opened[0], **kw)
+            cmd.mdsho_porcupine(session, opened[0], **kw)
     assert len(ran) == n_ran and len(session.models_added) == n_added   # nothing ran or added
     assert all(not s.children for s in opened)
 
 
-def test_mdcif_byte_scan(chimerax_cmd, adk_mdcif, tmp_path):
+def test_mdsho_byte_scan(chimerax_cmd, adk_mdsho, tmp_path):
     attach = chimerax_cmd[0].attach
-    assert attach.has_mdcif_categories(adk_mdcif[0])
+    assert attach.has_mdsho_categories(adk_mdsho[0])
     big = tmp_path / "split.cif"                             # the mark across a block edge
-    big.write_bytes(b"x" * 13 + b"_mdcif_mode_set.id 1\n")
-    assert attach.has_mdcif_categories(big, chunk=16)
-    big.write_bytes(b"x" * 13 + b"_mdcif" + b"\n" * 40)
-    assert not attach.has_mdcif_categories(big, chunk=16)
-    assert not attach.has_mdcif_categories(tmp_path / "missing.cif")
+    big.write_bytes(b"x" * 13 + b"_mdsho_mode_set.id 1\n")
+    assert attach.has_mdsho_categories(big, chunk=16)
+    big.write_bytes(b"x" * 13 + b"_mdsho" + b"\n" * 40)
+    assert not attach.has_mdsho_categories(big, chunk=16)
+    assert not attach.has_mdsho_categories(tmp_path / "missing.cif")
 
 
 def _ca(structure):
@@ -969,17 +973,17 @@ def _distance(structure, i, j):
     return np.linalg.norm(xyz[:, i] - xyz[:, j], axis=1)
 
 
-def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
+def test_chimerax_plot(chimerax_cmd, vdata, adk_mdsho, tmp_path):
     cmd, ran, UserError = chimerax_cmd
-    plot_module = sys.modules["mdcif_chimerax.plot"]
-    path = adk_mdcif[0]
+    plot_module = sys.modules["mdsho_chimerax.plot"]
+    path = adk_mdsho[0]
     _, session, opened = _open_standins(cmd, vdata, path)
     model, ca = opened[0], _ca(opened[0])
     n_added = len(session.models_added)
-    d1 = cmd.mdcif_plot(session, "distance", _pick(model, ca[9], ca[39]))
+    d1 = cmd.mdsho_plot(session, "distance", _pick(model, ca[9], ca[39]))
     copy = session.models_added[-1]                          # animated for the plot (defaults)
-    assert len(session.models_added) == n_added + 1 and copy.mdcif_copy and model.display is False
-    assert session.logger.commands == [f"mdcif animate #{model.id_string} mode 1 amplitude 3 "
+    assert len(session.models_added) == n_added + 1 and copy.mdsho_copy and model.display is False
+    assert session.logger.commands == [f"mdsho animate #{model.id_string} mode 1 amplitude 3 "
                                        "frames 30 scope cluster"]
     assert ran[-1] == f"coordset #{copy.id_string} 1,30 loop 1000"
     assert d1.shape == (30,) and np.ptp(d1) > 0
@@ -993,22 +997,22 @@ def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
     assert session.logger.lines[-1].endswith(f"mean {d1.mean():.2f} A")
 
     # the model again (no settings: any of its plot copies) and the copy itself: same plot
-    cmd.mdcif_plot(session, "distance", _pick(model, ca[11], ca[37]))
-    cmd.mdcif_plot(session, "distance", _pick(copy, ca[0], ca[50]))
-    cmd.mdcif_plot(session, "distance", _pick(copy, ca[0], ca[50]))      # not added twice,
-    cmd.mdcif_plot(session, "distance", _pick(copy, ca[50], ca[0]))      # also not reversed
+    cmd.mdsho_plot(session, "distance", _pick(model, ca[11], ca[37]))
+    cmd.mdsho_plot(session, "distance", _pick(copy, ca[0], ca[50]))
+    cmd.mdsho_plot(session, "distance", _pick(copy, ca[0], ca[50]))      # not added twice,
+    cmd.mdsho_plot(session, "distance", _pick(copy, ca[50], ca[0]))      # also not reversed
     assert session.logger.lines[-1].endswith("is already plotted")
     assert len(session.models_added) == n_added + 1 and len(plot.series) == 3
     assert [s.color for s in plot.series] == plot_module.COLORS[:3]
     np.testing.assert_allclose(plot.series[2].values, _distance(copy, ca[0], ca[50]))
     # the whole plot (every series) as CSV and as an image
     data, image = tmp_path / "d.csv", tmp_path / "d.png"
-    again = cmd.mdcif_plot(session, "distance", _pick(model, ca[9], ca[39]),
+    again = cmd.mdsho_plot(session, "distance", _pick(model, ca[9], ca[39]),
                            save_data=str(data), save_image=str(image))
     np.testing.assert_array_equal(again, d1)                 # the first series, not added again
     lines = data.read_text().splitlines()
-    version = sys.modules["mdcif_chimerax"].__version__
-    assert version == "0.5.0" and lines[0] == f"# mdcif plot (ChimeraX-MDCIF {version})"
+    version = sys.modules["mdsho_chimerax"].__version__
+    assert lines[0] == f"# mdsho plot (ChimeraX-MDShO {version})"
     for item in (f"# file: {path}", "# model: 1 (", "# scope: cluster", "# mode: 1",
                  "# amplitude: 3 sd", "# frames: 30", "# kind: distance (A)"):
         assert any(line.startswith(item) for line in lines if line.startswith("#")), item
@@ -1041,20 +1045,20 @@ def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
     assert plot_module.draw(Figure(), plot_module.Plot(copy), current=4) is None
 
     # other kinds: panels of the same plot (one plot per animation), also picked on the model
-    angle = cmd.mdcif_plot(session, "angle", _pick(model, ca[5], ca[6], ca[7]))
-    dihedral = cmd.mdcif_plot(session, "dihedral", _pick(copy, *ca[5:9]))
+    angle = cmd.mdsho_plot(session, "angle", _pick(model, ca[5], ca[6], ca[7]))
+    dihedral = cmd.mdsho_plot(session, "dihedral", _pick(copy, *ca[5:9]))
     assert len(session.models_added) == n_added + 1 and plot_module.plots(session) == [plot]
     assert plot.kinds == ["distance", "angle", "dihedral"]
     assert session.logger.lines[-1].startswith(f"#{copy.id_string} dihedral /4AKE:")
     assert session.logger.lines[-1].endswith(" deg")
     assert np.all((angle > 0) & (angle < 180))
     np.testing.assert_allclose(dihedral, vdata.measure(copy.coordsets[:, ca[5:9]], "dihedral"))
-    cmd.mdcif_plot(session, "angle", _pick(copy, ca[7], ca[6], ca[5]))   # reversed: the same
-    cmd.mdcif_plot(session, "dihedral", _pick(copy, *ca[8:4:-1]))
+    cmd.mdsho_plot(session, "angle", _pick(copy, ca[7], ca[6], ca[5]))   # reversed: the same
+    cmd.mdsho_plot(session, "dihedral", _pick(copy, *ca[8:4:-1]))
     assert [len(plot.series_of(k)) for k in plot.kinds] == [3, 1, 1]
     assert [s.color for s in plot.series_of("angle")] == plot_module.COLORS[:1]   # per panel
     both, image3 = tmp_path / "t.csv", tmp_path / "t.png"
-    cmd.mdcif_plot(session, "angle", _pick(copy, *ca[5:8]), save_data=str(both),
+    cmd.mdsho_plot(session, "angle", _pick(copy, *ca[5:8]), save_data=str(both),
                    save_image=str(image3))
     assert session.logger.lines[-1] == (f"#{copy.id_string} distance + angle + dihedral plot: "
                                         f"image saved to {image3}")
@@ -1078,26 +1082,26 @@ def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
     marker.set(31)                                           # past the end: no dots
     assert np.isnan(marker.points("angle")[:, 1]).all()
     # new true: another plot of the same copy; other settings: a new animation (of the copy)
-    cmd.mdcif_plot(session, "distance", _pick(copy, ca[1], ca[2]), new=True)
+    cmd.mdsho_plot(session, "distance", _pick(copy, ca[1], ca[2]), new=True)
     assert len(plot_module.plots(session)) == 2 and len(session.models_added) == n_added + 1
-    cmd.mdcif_plot(session, "distance", _pick(copy, ca[1], ca[2]), mode=2, frames=10)
+    cmd.mdsho_plot(session, "distance", _pick(copy, ca[1], ca[2]), mode=2, frames=10)
     copy2 = session.models_added[-1]
-    assert copy2 is not copy and (copy2.mdcif_mode, copy2.num_coordsets) == (2, 10)
+    assert copy2 is not copy and (copy2.mdsho_mode, copy2.num_coordsets) == (2, 10)
     assert plot_module.plots(session)[-1].structure is copy2
 
     # bad input: nothing animated, nothing added
     n_added, n_plots = len(session.models_added), len(plot_module.plots(session))
     with pytest.raises(UserError, match="a dihedral needs 4 atoms, got 3"):
-        cmd.mdcif_plot(session, "dihedral", _pick(copy, *ca[:3]))
+        cmd.mdsho_plot(session, "dihedral", _pick(copy, *ca[:3]))
     with pytest.raises(UserError, match="must be in one structure"):
-        cmd.mdcif_plot(session, "distance", _Picked((opened[0], opened[0].keys[ca[0]]),
+        cmd.mdsho_plot(session, "distance", _Picked((opened[0], opened[0].keys[ca[0]]),
                                                     (opened[1], opened[1].keys[ca[1]])))
     with pytest.raises(UserError, match="must be in one structure"):    # before the count
-        cmd.mdcif_plot(session, "distance", _Picked(*[(s, s.keys[ca[0]]) for s in opened[:3]]))
+        cmd.mdsho_plot(session, "distance", _Picked(*[(s, s.keys[ca[0]]) for s in opened[:3]]))
     with pytest.raises(UserError, match="image must be"):
-        cmd.mdcif_plot(session, "distance", _pick(model, ca[3], ca[4]), save_image="d.jpg")
-    with pytest.raises(UserError, match="no mdcif data"):
-        cmd.mdcif_plot(session, "distance",
+        cmd.mdsho_plot(session, "distance", _pick(model, ca[3], ca[4]), save_image="d.jpg")
+    with pytest.raises(UserError, match="no MDShO data"):
+        cmd.mdsho_plot(session, "distance",
                        _pick(_Structure([("A", "1", "CA"), ("A", "2", "CA")], np.zeros((2, 3))),
                              0, 1))
     locked = tmp_path / "locked"
@@ -1109,7 +1113,7 @@ def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
         targets.append(({"save_image": str(locked / "d.png")}, "not allowed to write there"))
     for kw, message in targets:                              # checked before animating
         with pytest.raises(UserError, match=message):
-            cmd.mdcif_plot(session, "distance", _pick(model, ca[3], ca[4]), mode=3, **kw)
+            cmd.mdsho_plot(session, "distance", _pick(model, ca[3], ca[4]), mode=3, **kw)
     with pytest.raises(UserError, match="is given twice"):
         cmd.add_series(session, plot, [model.keys[ca[3]], model.keys[ca[3]]])
     assert len(session.models_added) == n_added
@@ -1118,7 +1122,7 @@ def test_chimerax_plot(chimerax_cmd, vdata, adk_mdcif, tmp_path):
 
 def test_chimerax_plot_typed_atoms(chimerax_cmd):
     """The window's atom boxes: residue number + atom name, matched to a structure's keys."""
-    plot_module = sys.modules["mdcif_chimerax.plot"]
+    plot_module = sys.modules["mdsho_chimerax.plot"]
     parse, match = plot_module.parse_atom, plot_module.match_key
     for text in ("38CA", "38 CA", "38@CA", ":38@CA", " 38ca ", "038CA"):
         assert parse(text) == (None, 38, "CA"), text
@@ -1160,13 +1164,13 @@ def test_chimerax_plot_typed_atoms(chimerax_cmd):
     assert hint("99CA", parse("99CA"), no_digits) == ""
 
 
-def test_chimerax_plot_panels(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_plot_panels(chimerax_cmd, vdata, adk_mdsho):
     """Kinds by atom count, eight colours per panel, figure sizes."""
     cmd, _, _ = chimerax_cmd
-    plot_module = sys.modules["mdcif_chimerax.plot"]
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    plot_module = sys.modules["mdsho_chimerax.plot"]
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     ca = _ca(opened[0])
-    copy = cmd.mdcif_animate(session, opened[0], frames=12)
+    copy = cmd.mdsho_animate(session, opened[0], frames=12)
     plot = plot_module.Plot(copy)
     keys = [copy.keys[i] for i in ca]
     for k in range(8):
@@ -1188,12 +1192,12 @@ def test_chimerax_plot_panels(chimerax_cmd, vdata, adk_mdcif):
     assert plot_module.legend_layout(Figure(figsize=(3.2, 2)), plot) == {"distance": 1}
 
 
-def test_chimerax_plot_reanimate(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_plot_reanimate(chimerax_cmd, vdata, adk_mdsho):
     cmd, ran, UserError = chimerax_cmd
-    plot_module = sys.modules["mdcif_chimerax.plot"]
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    plot_module = sys.modules["mdsho_chimerax.plot"]
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     ca = _ca(opened[0])
-    cmd.mdcif_plot(session, "distance", _pick(opened[0], ca[9], ca[39]))
+    cmd.mdsho_plot(session, "distance", _pick(opened[0], ca[9], ca[39]))
     [plot] = plot_module.plots(session)
     first, heard = plot.structure, []
     plot.listeners.append(heard.append)                      # as a window does
@@ -1202,15 +1206,15 @@ def test_chimerax_plot_reanimate(chimerax_cmd, vdata, adk_mdcif):
     assert (plot.mode, plot.n_frames, new.num_coordsets, plot.source) == (2, 12, 12, opened[0])
     np.testing.assert_allclose(plot.series[0].values, _distance(new, ca[9], ca[39]))
     other = cmd.reanimate(session, plot, model=2)            # from model 2's structure
-    assert other.mdcif_model == 2 and plot.source is opened[1] and new.deleted
+    assert other.mdsho_model == 2 and plot.source is opened[1] and new.deleted
     assert (plot.model, plot.mode, plot.n_frames) == (2, 2, 12)
     with pytest.raises(UserError, match="no structure of model 3"):
         opened[2].deleted = True
         cmd.reanimate(session, plot, model=3)
     assert plot.structure is other and not other.deleted
 
-    user = cmd.mdcif_animate(session, opened[0], mode=1, frames=8)     # a copy the user made
-    cmd.mdcif_plot(session, "angle", _pick(user, *ca[5:8]))
+    user = cmd.mdsho_animate(session, opened[0], mode=1, frames=8)     # a copy the user made
+    cmd.mdsho_plot(session, "angle", _pick(user, *ca[5:8]))
     uplot = plot_module.plots(session)[-1]
     assert uplot.structure is user and not uplot.own
     cmd.reanimate(session, uplot, amplitude=1.5)
@@ -1226,19 +1230,19 @@ def test_chimerax_plot_reanimate(chimerax_cmd, vdata, adk_mdcif):
     plot.listeners.append(heard.append)                      # a window keeps a closed plot
     assert plot in plot_module.plots(session) and len(plot.series[0].values) == 12
     revived = cmd.reanimate(session, plot)                   # animated again from model 2
-    assert plot.alive and revived.mdcif_model == 2 and plot.source is opened[1]
+    assert plot.alive and revived.mdsho_model == 2 and plot.source is opened[1]
 
 
-def test_chimerax_plot_reuses_shown_copies(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_plot_reuses_shown_copies(chimerax_cmd, vdata, adk_mdsho):
     """Atoms on a model are measured on a copy already on screen (one the user made, one a
     closed window's plot made, one restored from a session) instead of a second copy."""
     cmd, ran, _ = chimerax_cmd
-    plot_module = sys.modules["mdcif_chimerax.plot"]
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    plot_module = sys.modules["mdsho_chimerax.plot"]
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     model, ca = opened[0], _ca(opened[0])
-    user = cmd.mdcif_animate(session, model, mode=2, frames=10)       # 'mdcif animate' by hand
+    user = cmd.mdsho_animate(session, model, mode=2, frames=10)       # 'mdsho animate' by hand
     n_added = len(session.models_added)
-    cmd.mdcif_plot(session, "distance", _pick(model, ca[9], ca[39]))  # no settings: any copy
+    cmd.mdsho_plot(session, "distance", _pick(model, ca[9], ca[39]))  # no settings: any copy
     [plot] = plot_module.plots(session)
     assert len(session.models_added) == n_added and plot.structure is user
     assert plot.source is model and not plot.own
@@ -1247,31 +1251,31 @@ def test_chimerax_plot_reuses_shown_copies(chimerax_cmd, vdata, adk_mdcif):
     assert not user.deleted and user.display is False and f"coordset stop #{user.id_string}" in ran
     assert plot.own and len(session.models_added) == n_added + 1
 
-    cmd.mdcif_plot(session, "angle", _pick(model, *ca[5:8]), mode=1)  # no copy with mode 1
+    cmd.mdsho_plot(session, "angle", _pick(model, *ca[5:8]), mode=1)  # no copy with mode 1
     made = session.models_added[-1]
-    assert len(session.models_added) == n_added + 2 and made.mdcif_mode == 1
+    assert len(session.models_added) == n_added + 2 and made.mdsho_mode == 1
     plot_module.plots(session).clear()                       # windows closed / session restored
-    cmd.mdcif_plot(session, "dihedral", _pick(model, *ca[5:9]), mode=1)
+    cmd.mdsho_plot(session, "dihedral", _pick(model, *ca[5:9]), mode=1)
     found = plot_module.plots(session)[-1]
     assert len(session.models_added) == n_added + 2          # found on screen again
     assert found.structure is made and found.own and found.source is model
     plot_module.plots(session).clear()
     made.display = False                                     # hidden copies are not used
-    cmd.mdcif_plot(session, "dihedral", _pick(model, *ca[5:9]), mode=1)
+    cmd.mdsho_plot(session, "dihedral", _pick(model, *ca[5:9]), mode=1)
     assert len(session.models_added) == n_added + 3
-    cmd.mdcif_plot(session, "dihedral", _pick(model, *ca[5:9]), mode=1, new=True)
+    cmd.mdsho_plot(session, "dihedral", _pick(model, *ca[5:9]), mode=1, new=True)
     assert len(session.models_added) == n_added + 4          # new true: always a new copy
-    other = cmd.mdcif_animate(session, opened[1], mode=1, frames=30)  # another model's copy
+    other = cmd.mdsho_animate(session, opened[1], mode=1, frames=30)  # another model's copy
     shown = cmd._shown_copies(session, model)
     assert other not in shown and made not in shown and user not in shown and len(shown) == 3
 
     # a restored session attaches the copies' data apart from the models': matched by file
-    other.mdcif_data = vdata.MdcifFile(adk_mdcif[0])
-    assert other.mdcif_data is not opened[1].mdcif_data
+    other.mdsho_data = vdata.MdshoFile(adk_mdsho[0])
+    assert other.mdsho_data is not opened[1].mdsho_data
     assert cmd._shown_copies(session, opened[1]) == [other]
     plot_module.plots(session).clear()
     n_added = len(session.models_added)
-    cmd.mdcif_plot(session, "distance", _pick(opened[1], ca[9], ca[39]))
+    cmd.mdsho_plot(session, "distance", _pick(opened[1], ca[9], ca[39]))
     restored = plot_module.plots(session)[-1]
     assert len(session.models_added) == n_added and restored.structure is other
     cmd.reanimate(session, restored, model=1)                # the model found by file, too
@@ -1280,17 +1284,17 @@ def test_chimerax_plot_reuses_shown_copies(chimerax_cmd, vdata, adk_mdcif):
 
 # --------------------------------------------------------------------------- ChimeraX: windows
 
-def test_chimerax_porcupine_geometry(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_porcupine_geometry(chimerax_cmd, vdata, adk_mdsho):
     """The Porcupine window draws through ``porcupine_geometry``: the command's mesh."""
     cmd, _, UserError = chimerax_cmd
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     s = opened[0]
     n_short_seen = 0
     for mode, scale, min_length, radius in ((1, 3.0, 0.5, 0.15), (2, 2.0, 0.0, 0.3),
                                             (1, -4.0, 1.5, 0.1)):
         va, na, ta, n, n_short, ms, model = cmd.porcupine_geometry(session, s, mode, scale,
                                                                    "cluster", min_length, radius)
-        surf = cmd.mdcif_porcupine(session, s, mode=mode, scale=scale, min_length=min_length,
+        surf = cmd.mdsho_porcupine(session, s, mode=mode, scale=scale, min_length=min_length,
                                    radius=radius)
         for mine, drawn in zip((va, na, ta), surf.geometry, strict=True):
             np.testing.assert_array_equal(mine, drawn)
@@ -1310,35 +1314,35 @@ def test_chimerax_porcupine_geometry(chimerax_cmd, vdata, adk_mdcif):
         cmd.porcupine_geometry(session, s, min_length=1e6)
 
     # the command the window logs for each mode
-    assert cmd.porcupine_command(s) == (f"mdcif porcupine #{s.id_string} mode 1 scale 3 color "
+    assert cmd.porcupine_command(s) == (f"mdsho porcupine #{s.id_string} mode 1 scale 3 color "
                                         "#ff8c00 radius 0.15 minLength 0.5 scope cluster")
     rgba = np.array([42, 120, 214, 255], dtype=np.uint8)
     assert cmd.porcupine_command(s, 2, 2.5, rgba, "global", 0.25, 0.2) == (
-        f"mdcif porcupine #{s.id_string} mode 2 scale 2.5 color #2a78d6 radius 0.2 "
+        f"mdsho porcupine #{s.id_string} mode 2 scale 2.5 color #2a78d6 radius 0.2 "
         "minLength 0.25 scope global")
 
 
-def test_chimerax_retune_animation(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_retune_animation(chimerax_cmd, vdata, adk_mdsho):
     """The Animate window changes its copy's frames in place, unless a plot measures on it."""
     cmd, ran, UserError = chimerax_cmd
-    path = adk_mdcif[0]
+    path = adk_mdsho[0]
     _, session, opened = _open_standins(cmd, vdata, path)
     model, ca = opened[0], _ca(opened[0])
-    rest, data = model.atoms.coords.copy(), model.mdcif_data
-    copy = cmd.mdcif_animate(session, model, mode=1, amplitude=3.0, frames=12)
+    rest, data = model.atoms.coords.copy(), model.mdsho_data
+    copy = cmd.mdsho_animate(session, model, mode=1, amplitude=3.0, frames=12)
     n_added = len(session.models_added)
     copy.active_coordset_id = 5                              # stopped on frame 5
     assert cmd.retune_animation(session, copy, mode=2, amplitude=-1.5, frames=8) is copy
     np.testing.assert_allclose(copy.coordsets, vdata.mode_frames(
         rest, model.keys, data.mode_set(1), 2, -1.5, 8))
-    assert (copy.mdcif_mode, copy.mdcif_scope, copy.mdcif_amplitude) == (2, "cluster", -1.5)
+    assert (copy.mdsho_mode, copy.mdsho_scope, copy.mdsho_amplitude) == (2, "cluster", -1.5)
     assert copy.num_coordsets == 8 and copy.active_coordset_id == 5
     assert copy.name == f"{path.name} model 1 cluster mode 2"
     assert len(session.models_added) == n_added               # in place: no new model
     cmd.retune_animation(session, copy, scope="global")      # None keeps the others
     np.testing.assert_allclose(copy.coordsets, vdata.mode_frames(
         rest, model.keys, data.mode_set(1, True), 2, -1.5, 8))
-    assert copy.name == f"{path.name} model 1 global mode 2" and copy.mdcif_amplitude == -1.5
+    assert copy.name == f"{path.name} model 1 global mode 2" and copy.mdsho_amplitude == -1.5
 
     # a retuned copy is found by its new settings, from the model and as itself
     assert cmd.copy_for(session, model, 2, "global", -1.5, 8) == (copy, model)
@@ -1349,7 +1353,7 @@ def test_chimerax_retune_animation(chimerax_cmd, vdata, adk_mdcif):
     session._coord_set_players = [types.SimpleNamespace(structure=copy, pause_frames=3)]
     n_ran = len(ran)
     cmd.retune_animation(session, copy, amplitude=2.0)
-    assert len(ran) == n_ran and copy.mdcif_amplitude == 2.0
+    assert len(ran) == n_ran and copy.mdsho_amplitude == 2.0
     cmd.retune_animation(session, copy, frames=10)
     assert ran[n_ran:] == [f"coordset stop #{copy.id_string}",
                            f"coordset #{copy.id_string} 1,10 loop 1000 pauseFrames 3"]
@@ -1365,41 +1369,41 @@ def test_chimerax_retune_animation(chimerax_cmd, vdata, adk_mdcif):
         with pytest.raises(UserError, match=message):
             cmd.retune_animation(session, copy, **kw)
     np.testing.assert_array_equal(copy.coordsets, before)
-    assert (copy.mdcif_mode, copy.num_coordsets) == (2, 4)
-    with pytest.raises(UserError, match="not an 'mdcif animate' copy"):
+    assert (copy.mdsho_mode, copy.num_coordsets) == (2, 4)
+    with pytest.raises(UserError, match="not an 'mdsho animate' copy"):
         cmd.retune_animation(session, model, mode=1)
 
     # a plot measures on the copy: refused (None), the copy unchanged
-    cmd.mdcif_plot(session, "distance", _pick(copy, ca[9], ca[39]))
-    assert sys.modules["mdcif_chimerax.plot"].plots(session)[-1].structure is copy
+    cmd.mdsho_plot(session, "distance", _pick(copy, ca[9], ca[39]))
+    assert sys.modules["mdsho_chimerax.plot"].plots(session)[-1].structure is copy
     assert cmd.retune_animation(session, copy, mode=1) is None
     np.testing.assert_array_equal(copy.coordsets, before)
-    assert copy.mdcif_mode == 2
+    assert copy.mdsho_mode == 2
 
     assert cmd.loop_command(copy) == f"coordset #{copy.id_string} 1,4 loop 1000"
     assert cmd.loop_command(copy, 2) == f"coordset #{copy.id_string} 1,4 loop 1000 pauseFrames 2"
     assert cmd.animate_command(model, 2, 1.5, 20, "global") == (
-        f"mdcif animate #{model.id_string} mode 2 amplitude 1.5 frames 20 scope global")
+        f"mdsho animate #{model.id_string} mode 2 amplitude 1.5 frames 20 scope global")
 
 
-def test_chimerax_retire_copy(chimerax_cmd, vdata, adk_mdcif):
+def test_chimerax_retire_copy(chimerax_cmd, vdata, adk_mdsho):
     """A window closes the copies it made and no plot uses; others are stopped and hidden."""
     cmd, ran, _ = chimerax_cmd
-    plot_module = sys.modules["mdcif_chimerax.plot"]
-    _, session, opened = _open_standins(cmd, vdata, adk_mdcif[0])
+    plot_module = sys.modules["mdsho_chimerax.plot"]
+    _, session, opened = _open_standins(cmd, vdata, adk_mdsho[0])
     ca = _ca(opened[0])
     own = cmd._animate(session, opened[0], frames=6, mark=cmd.ANIMATE_MADE)
-    assert session.logger.commands[-1] == (f"mdcif animate #{opened[0].id_string} mode 1 "
+    assert session.logger.commands[-1] == (f"mdsho animate #{opened[0].id_string} mode 1 "
                                            "amplitude 3 frames 6 scope cluster")
     assert getattr(own, cmd.ANIMATE_MADE) and not getattr(own, plot_module.PLOT_MADE, False)
-    user = cmd.mdcif_animate(session, opened[0], mode=2, frames=6)     # 'mdcif animate' by hand
+    user = cmd.mdsho_animate(session, opened[0], mode=2, frames=6)     # 'mdsho animate' by hand
     cmd.retire_copy(session, own, own=True)
     assert own.deleted
     cmd.retire_copy(session, user, own=False)
     assert not user.deleted and user.display is False
     assert ran[-1] == f"coordset stop #{user.id_string}"
     plotted = cmd._animate(session, opened[1], frames=6, mark=cmd.ANIMATE_MADE)
-    cmd.mdcif_plot(session, "distance", _pick(plotted, ca[0], ca[5]))
+    cmd.mdsho_plot(session, "distance", _pick(plotted, ca[0], ca[5]))
     cmd.retire_copy(session, plotted, own=True)               # a plot measures on it: kept
     assert not plotted.deleted and plotted.display is False
     n_ran = len(ran)
@@ -1408,7 +1412,7 @@ def test_chimerax_retire_copy(chimerax_cmd, vdata, adk_mdcif):
 
 
 class _QObject:
-    """Stand-in for the Qt objects the MDCIF menu touches (names, deleteLater)."""
+    """Stand-in for the Qt objects the MDShO menu touches (names, deleteLater)."""
 
     def __init__(self, name=""):
         self._name, self.deleted_later = name, False
@@ -1432,7 +1436,8 @@ class _Action(_QObject):
 class _Menu(_QObject):
     def __init__(self, name):
         super().__init__(name)
-        self._actions, self._menu_action = [], _QObject(name)
+        self._actions, self._menu_action, self.kids = [], _QObject(name), []
+        self.tips_visible = False
 
     def actions(self):
         return list(self._actions)
@@ -1445,6 +1450,27 @@ class _Menu(_QObject):
 
     def menuAction(self):
         return self._menu_action
+
+    def children(self):
+        return list(self.kids)
+
+    def addSeparator(self):
+        """QMenu.addSeparator: an action that draws a line."""
+        action = _Action("-", None, None)
+        self._actions.append(action)
+        return action
+
+    def addMenu(self, title):
+        """QMenu.addMenu(title): a child menu without an object name; its action, showing the
+        title, at the bottom."""
+        sub = _Menu("")
+        sub._menu_action = _Action(title, None, None)
+        self.kids.append(sub)
+        self._actions.append(sub.menuAction())
+        return sub
+
+    def setToolTipsVisible(self, on):
+        self.tips_visible = on
 
 
 class _MenuBar:
@@ -1460,8 +1486,9 @@ class _MenuBar:
 
 class _MainWindow:
     """ChimeraX's ``MainWindow.add_menu_entry`` (ui/gui.py, 1.12): a top-level menu is found by
-    object name among the menu bar's children, else made just before Help. A menu Qt has not
-    deleted yet (``deleteLater``) is still a child."""
+    object name among the menu bar's children, else made just before Help; a submenu by object
+    name among its menu's children, else made (``_get_target_menu``). A menu Qt has not deleted
+    yet (``deleteLater``) is still a child."""
 
     def __init__(self):
         self.bar = _MenuBar()
@@ -1471,27 +1498,35 @@ class _MainWindow:
 
     def add_menu_entry(self, menu_names, entry_name, callback, *, tool_tip=None,
                        insertion_point=None, shortcut=None):
-        [name] = menu_names
+        name, *sub_names = menu_names
         menu = next((c for c in self.bar.children() if c.objectName() == name), None)
         if menu is None:
             menu = _Menu(name)
             self.bar.kids.append(menu)
             self.bar.shown.insert(len(self.bar.shown) - 1, menu.menuAction())
+        for sub_name in sub_names:
+            sub = next((c for c in menu.children() if c.objectName() == sub_name), None)
+            if sub is None:
+                sub = menu.addMenu(sub_name)
+                sub.setObjectName(sub_name)
+            menu = sub
         action = _Action(entry_name, callback, tool_tip)
         menu.addAction(action)
         return action
 
 
-def _mdcif_menus(main_window):
-    """The MDCIF menus a user sees in the menu bar."""
+def _mdsho_menus(main_window):
+    """The MDShO menus a user sees in the menu bar."""
     return [m for m in main_window.bar.kids
-            if m.objectName() == "MDCIF" and m.menuAction() in main_window.bar.shown]
+            if m.objectName() == "MDShO" and m.menuAction() in main_window.bar.shown]
 
 
 def test_chimerax_menu(chimerax_cmd):
     _, ran, _ = chimerax_cmd
-    menu = sys.modules["mdcif_chimerax.menu"]
+    menu = sys.modules["mdsho_chimerax.menu"]
     labels = ["Porcupine...", "Animate...", "Analyze..."]
+    shown = labels + ["-", "File info"]          # then a line and the File info submenu
+    sections = sys.modules["mdsho_chimerax.mdsho_data"].INFO_SECTIONS
 
     def gui(main_window):
         ui = types.SimpleNamespace(is_gui=True, main_window=main_window, triggers=_Triggers())
@@ -1506,31 +1541,39 @@ def test_chimerax_menu(chimerax_cmd):
     window = _MainWindow()
     session = gui(window)
     menu.register(session)
-    [first] = _mdcif_menus(window)
-    assert [a.text for a in first.actions()] == labels and all(a.tip for a in first.actions())
-    assert [e.objectName() for e in window.bar.shown] == ["MDCIF", "Help"]
+    [first] = _mdsho_menus(window)
+    assert [a.text for a in first.actions()] == shown and all(a.tip for a in first.actions()[:3])
+    [info] = first.children()                                # one File info submenu
+    assert info.objectName() == "File info" and info.tips_visible
+    assert [a.text for a in info.actions()] == [name for _, name in sections]
+    assert all(a.tip for a in info.actions())
+    assert [e.objectName() for e in window.bar.shown] == ["MDShO", "Help"]
     assert session.ui.triggers.handlers.get("ready", []) == []
     first.actions()[0].callback(False)                       # QAction.triggered(checked)
-    assert ran[-1] == 'ui tool show "MDCIF Porcupine"'
+    assert ran[-1] == 'ui tool show "MDShO Porcupine"'
     first.actions()[1].callback()
-    assert ran[-1] == 'ui tool show "MDCIF Animate"'
+    assert ran[-1] == 'ui tool show "MDShO Animate"'
+    info.actions()[1].callback()
+    assert ran[-1] == f"mdsho info section {sections[1][0]}"
 
     menu.register(session)                                   # again: still one menu
-    [second] = _mdcif_menus(window)
-    assert second is not first and len(second.actions()) == 3
-    assert first.deleted_later and first.actions() == [] and first.objectName() != "MDCIF"
+    [second] = _mdsho_menus(window)
+    assert second is not first and len(second.actions()) == len(shown)
+    assert first.deleted_later and first.actions() == [] and first.objectName() != "MDShO"
+    assert info.actions() == [] and info.objectName() != "File info"
 
     # 'toolshed uninstall': gone at once, not just scheduled; 'devel install' right after
-    # (the old menu not deleted yet) makes one new menu with three entries
-    old_actions = second.actions()
+    # (the old menu not deleted yet) makes one new menu with its entries
+    old_actions = second.actions()[:3] + second.children()[0].actions()
     menu.unregister(session)
-    assert _mdcif_menus(window) == [] and not menu.is_registered(session)
-    assert all(m.objectName() != "MDCIF" for m in window.bar.kids)
+    assert _mdsho_menus(window) == [] and not menu.is_registered(session)
+    assert all(m.objectName() != "MDShO" for m in window.bar.kids)
     assert all(a.deleted_later for a in old_actions) and second.actions() == []
     assert [e.objectName() for e in window.bar.shown] == ["Help"]
     menu.register(session)
-    [third] = _mdcif_menus(window)
-    assert third not in (first, second) and [a.text for a in third.actions()] == labels
+    [third] = _mdsho_menus(window)
+    assert third not in (first, second) and [a.text for a in third.actions()] == shown
+    assert len(third.children()) == 1 and len(third.children()[0].actions()) == len(sections)
     menu.unregister(session)
 
     # at startup the bundle is initialized before the main window: entries on 'ready'
@@ -1539,10 +1582,11 @@ def test_chimerax_menu(chimerax_cmd):
     assert len(session.ui.triggers.handlers["ready"]) == 1 and menu.is_registered(session)
     session.ui.main_window = window = _MainWindow()
     session.ui.triggers.activate_trigger("ready", None)
-    [m] = _mdcif_menus(window)
-    assert [a.text for a in m.actions()] == labels
+    [m] = _mdsho_menus(window)
+    assert [a.text for a in m.actions()] == shown
     menu.register(session)                                   # again after 'ready'
-    assert len(_mdcif_menus(window)) == 1 and len(_mdcif_menus(window)[0].actions()) == 3
+    assert len(_mdsho_menus(window)) == 1
+    assert len(_mdsho_menus(window)[0].actions()) == len(shown)
     assert session.ui.triggers.handlers["ready"] == []
     menu.unregister(session)
 
@@ -1552,15 +1596,15 @@ def test_chimerax_menu(chimerax_cmd):
     assert session.ui.triggers.handlers["ready"] == []
     session.ui.main_window = window = _MainWindow()
     session.ui.triggers.activate_trigger("ready", None)
-    assert _mdcif_menus(window) == []
+    assert _mdsho_menus(window) == []
 
 
 def test_chimerax_uninstall(chimerax_cmd, monkeypatch):
     """'toolshed uninstall' (ChimeraX 1.12 calls no ``finish`` then): the toolshed's "bundle
-    uninstalled" trigger removes the MDCIF menu and the "add models" handler and closes the
-    MDCIF windows without logging what they had pending."""
-    init = sys.modules["mdcif_chimerax"]
-    attach, menu = sys.modules["mdcif_chimerax.attach"], sys.modules["mdcif_chimerax.menu"]
+    uninstalled" trigger removes the MDShO menu and the "add models" handler and closes the
+    MDShO windows without logging what they had pending."""
+    init = sys.modules["mdsho_chimerax"]
+    attach, menu = sys.modules["mdsho_chimerax.attach"], sys.modules["mdsho_chimerax.menu"]
     toolshed = sys.modules["chimerax.core.toolshed"].get_toolshed()
     uninstalled = toolshed.triggers.handlers.setdefault("bundle uninstalled", [])
 
@@ -1574,23 +1618,23 @@ def test_chimerax_uninstall(chimerax_cmd, monkeypatch):
         def delete(self):
             self.deleted = True
 
-    tools = [Tool("MDCIF Porcupine"), Tool("MDCIF Animate"), Tool("MDCIF Analyze"), Tool("Log")]
+    tools = [Tool("MDShO Porcupine"), Tool("MDShO Animate"), Tool("MDShO Analyze"), Tool("Log")]
     window = _MainWindow()
     session = types.SimpleNamespace(
         ui=types.SimpleNamespace(is_gui=True, main_window=window, triggers=_Triggers()),
         triggers=_Triggers(), run=lambda text: None,
         tools=types.SimpleNamespace(list=lambda: list(tools)))
-    bundle = types.SimpleNamespace(name="ChimeraX-MDCIF")
+    bundle = types.SimpleNamespace(name="ChimeraX-MDShO")
     init.bundle_api.initialize(session, bundle)
     init.bundle_api.initialize(session, bundle)              # again (reinstall): one handler
     assert len(uninstalled) == 1 and attach.is_registered(session)
-    assert len(_mdcif_menus(window)) == 1
+    assert len(_mdsho_menus(window)) == 1
 
     toolshed.triggers.activate_trigger("bundle uninstalled", types.SimpleNamespace(name="X"))
-    assert attach.is_registered(session) and len(_mdcif_menus(window)) == 1   # not this one
+    assert attach.is_registered(session) and len(_mdsho_menus(window)) == 1   # not this one
     toolshed.triggers.activate_trigger("bundle uninstalled", bundle)
     assert not attach.is_registered(session) and not menu.is_registered(session)
-    assert _mdcif_menus(window) == [] and session.triggers.handlers["add models"] == []
+    assert _mdsho_menus(window) == [] and session.triggers.handlers["add models"] == []
     assert [t.deleted for t in tools] == [True, True, True, False]
     assert all(t.discarded for t in tools[:3])
     assert uninstalled == []                                 # the handler removed itself
@@ -1612,6 +1656,6 @@ def test_chimerax_uninstall(chimerax_cmd, monkeypatch):
     with pytest.raises(ModuleNotFoundError):
         session.triggers.activate_trigger("add models", [])
     assert attach.is_registered(session)
-    monkeypatch.setattr(attach, "on_add_models", missing(f"{attach.__package__}.mdcif_data"))
+    monkeypatch.setattr(attach, "on_add_models", missing(f"{attach.__package__}.mdsho_data"))
     session.triggers.activate_trigger("add models", [])
     assert not attach.is_registered(session)

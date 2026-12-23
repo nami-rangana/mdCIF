@@ -1,4 +1,4 @@
-# Test data: run files for `mdcif provenance`
+# Test data: run files for `mdsho provenance`
 
 Trimmed copies of real MD runs, used by `tests/test_runprov.py`. They are rebuilt by
 [`tests/make_runprov_fixtures.py`](../../make_runprov_fixtures.py), which copies every text file
