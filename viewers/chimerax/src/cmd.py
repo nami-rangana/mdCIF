@@ -1,19 +1,19 @@
-"""``mdcif`` commands.
+"""``mdsho`` commands.
 
     open gb1.cif                                any mmCIF open (also File > Open, drag and drop):
-                                                models #N.1, #N.2, ... get the file's mdcif data
-    mdcif open gb1.cif                          the same, as mmCIF whatever the suffix
-    mdcif modes #1                              list models, cluster populations and modes
-    mdcif morph #1 frames 20                    morph through the models (ChimeraX ``morph``)
-    mdcif animate #1.1 mode 1 amplitude 3       copy of model 1 oscillating along its mode 1
-    mdcif animate #1.2 mode 1 scope global      ... along global PC1 (the clustering axis)
-    mdcif porcupine #1.1 mode 1 scale 3         arrows on the mode atoms of model 1
+                                                models #N.1, #N.2, ... get the file's MDShO data
+    mdsho open gb1.cif                          the same, as mmCIF whatever the suffix
+    mdsho modes #1                              list models, cluster populations and modes
+    mdsho morph #1 frames 20                    morph through the models (ChimeraX ``morph``)
+    mdsho animate #1.1 mode 1 amplitude 3       copy of model 1 oscillating along its mode 1
+    mdsho animate #1.2 mode 1 scope global      ... along global PC1 (the clustering axis)
+    mdsho porcupine #1.1 mode 1 scale 3         arrows on the mode atoms of model 1
     coordset stop #2                            stop an animation (ChimeraX ``coordset``)
-    mdcif plot distance #2/A:10@CA #2/A:40@CA   the distance at every frame of animation #2
-    mdcif plot angle #2/A:10@CA #2/A:11@CA #2/A:12@CA   ... and an angle, in a panel under it
-    mdcif plot dihedral sel saveData d.csv      4 picked atoms (in picking order); a window
+    mdsho plot distance #2/A:10@CA #2/A:40@CA   the distance at every frame of animation #2
+    mdsho plot angle #2/A:10@CA #2/A:11@CA #2/A:12@CA   ... and an angle, in a panel under it
+    mdsho plot dihedral sel saveData d.csv      4 picked atoms (in picking order); a window
                                                 with the GUI, saveData / saveImage headless too
-    mdcif info #1.2 section md                  what the file holds (provenance, clusters,
+    mdsho info #1.2 section md                  what the file holds (provenance, clusters,
                                                 modes, ...): the File Info window on that
                                                 section with the GUI, else the Log as text
 
@@ -22,15 +22,15 @@ k * sigma * v, sigma in angstroms: sqrt(lambda) for PCA, with the elements'
 standard masses taken out for quasi-harmonic modes). Text mmCIF only.
 
 Structures get their data from ``attach`` (on open, on session restore, or the first
-time a command needs it). An animated copy keeps its model's mode data, so ``mdcif
+time a command needs it). An animated copy keeps its model's mode data, so ``mdsho
 porcupine`` works on it too; both commands start from the deposited coordinates (the
-copy's first coordinate set). ``mdcif plot`` measures on an animate copy (made for it from
+copy's first coordinate set). ``mdsho plot`` measures on an animate copy (made for it from
 a model, or the one given); one plot per copy holds every kind, a panel each (``new true``
 starts another). Plots are in ``plot.py``, the Analyze window and its Geometry tab in
 ``analyze_tool.py`` / ``geometry_tab.py``.
 
-The windows of the MDCIF menu (``menu.py``) work through the helpers here, which have no Qt:
-``porcupine_geometry`` (the arrow mesh of 'mdcif porcupine') and ``porcupine_command`` (the
+The windows of the MDShO menu (``menu.py``) work through the helpers here, which have no Qt:
+``porcupine_geometry`` (the arrow mesh of 'mdsho porcupine') and ``porcupine_command`` (the
 command to log), ``retune_animation`` (new frames for an animate copy, in place),
 ``retire_copy`` (close or put away a copy no window shows any more) and ``loop_command`` (the
 'coordset' loop that plays a copy).
@@ -56,10 +56,10 @@ from chimerax.core.commands import (
 from chimerax.core.errors import UserError
 
 from . import __version__, attach
-from .mdcif_data import (
+from .mdsho_data import (
     INFO_KEYS,
     MEASURES,
-    MdcifFile,
+    MdshoFile,
     arrow_mesh,
     arrows,
     info_sections,
@@ -76,8 +76,8 @@ KindArg = EnumOf(list(MEASURES))
 SectionArg = EnumOf(list(INFO_KEYS))
 MIN_ANIMATE_FRAMES = 3                  # sin() is 0 at every frame of a 1- or 2-frame cycle
 ANIMATE_DEFAULTS = (1, "cluster", 3.0, 30)      # mode, scope, amplitude, frames
-PORCUPINE_COLOR = (255, 140, 0, 255)            # 'mdcif porcupine' arrows without 'color'
-ANIMATE_MADE = "_mdcif_animate_made"    # attribute of copies the Animate window made (not saved)
+PORCUPINE_COLOR = (255, 140, 0, 255)            # 'mdsho porcupine' arrows without 'color'
+ANIMATE_MADE = "_mdsho_animate_made"    # attribute of copies the Animate window made (not saved)
 
 
 def _structures(models):
@@ -92,8 +92,8 @@ def _structures(models):
 
 
 def _attached(session, structure):
-    """The structure's mdcif data, attached now if the "add models" handler missed it."""
-    data = getattr(structure, "mdcif_data", None)
+    """The structure's MDShO data, attached now if the "add models" handler missed it."""
+    data = getattr(structure, "mdsho_data", None)
     return data if data is not None else attach.lazy_attach(session, structure)
 
 
@@ -103,10 +103,10 @@ def _data(session, structure):
         path = attach.source_path(structure)
         if path is not None and not os.path.exists(path):
             raise UserError(f"#{structure.id_string}: its file {path} is gone (moved since the "
-                            "session was saved?); open the mdcif file again")
-        raise UserError(f"#{structure.id_string} has no mdcif data (open an mdcif .cif file "
-                        "with 'open' or 'mdcif open')")
-    return data, structure.mdcif_model
+                            "session was saved?); open the MDShO file again")
+        raise UserError(f"#{structure.id_string} has no MDShO data (open an mdsho .cif file "
+                        "with 'open' or 'mdsho open')")
+    return data, structure.mdsho_model
 
 
 def _atom_keys(atoms):
@@ -132,7 +132,7 @@ def _rest_coords(structure):
     coordinate set (the deposited model; read by coord index, as ChimeraX keeps the slots of
     deleted atoms), so arrows and new animations don't start mid-swing."""
     atoms = structure.atoms
-    if getattr(structure, "mdcif_copy", False) and 1 in structure.coordset_ids:
+    if getattr(structure, "mdsho_copy", False) and 1 in structure.coordset_ids:
         return structure.coordset(1).xyzs[atoms.coord_indices]
     return atoms.coords
 
@@ -154,26 +154,26 @@ def _set_frames(structure, xyz):
         structure.add_coordset(k, frame)
 
 
-def mdcif(session):
+def mdsho(session):
     auto = "on" if attach.is_registered(session) else "off (restart ChimeraX after installing)"
     where = "" if session.ui.is_gui else " (when ChimeraX has its window)"
     session.logger.info(
-        f"ChimeraX-MDCIF {__version__}. Subcommands: mdcif open | modes | morph | animate | "
-        f"porcupine | plot | info. Attaching mdcif data to opened .cif files: {auto}. Windows: "
-        f"menu MDCIF > Porcupine, Animate, Analyze, File info{where}.")
+        f"ChimeraX-MDShO {__version__}. Subcommands: mdsho open | modes | morph | animate | "
+        f"porcupine | plot | info. Attaching MDShO data to opened .cif files: {auto}. Windows: "
+        f"menu MDShO > Porcupine, Animate, Analyze, File info{where}.")
 
 
-mdcif_desc = CmdDesc(synopsis="Report mdcif bundle status")
+mdsho_desc = CmdDesc(synopsis="Report MDShO bundle status")
 
 
-def mdcif_open(session, path):
-    """Open a text mmCIF file with the mmCIF reader and attach its mdcif data to each model.
+def mdsho_open(session, path):
+    """Open a text mmCIF file with the mmCIF reader and attach its MDShO data to each model.
 
     Like plain 'open', but it checks the file first, reads it as mmCIF whatever its suffix,
-    and attaches the data even to a file without _mdcif_ categories (no modes then).
+    and attaches the data even to a file without _mdsho_ categories (no modes then).
     """
     try:
-        data = MdcifFile(path)
+        data = MdshoFile(path)
     except (ValueError, OSError) as exc:            # OSError: a directory, unreadable file
         raise UserError(str(exc)) from None
     key = attach.path_key(path)
@@ -188,11 +188,11 @@ def mdcif_open(session, path):
     return structures
 
 
-mdcif_open_desc = CmdDesc(required=[("path", OpenFileNameArg)],
-                          synopsis="Open an mdcif file and read its essential modes")
+mdsho_open_desc = CmdDesc(required=[("path", OpenFileNameArg)],
+                          synopsis="Open an MDShO file and read its essential modes")
 
 
-def mdcif_modes(session, structures=None):
+def mdsho_modes(session, structures=None):
     from chimerax.atomic import AtomicStructure
 
     if structures is None:
@@ -204,27 +204,27 @@ def mdcif_modes(session, structures=None):
             seen.add(id(data))
             session.logger.info(data.summary())
     if not seen:
-        session.logger.warning("no structures with mdcif data")
+        session.logger.warning("no structures with MDShO data")
 
 
-mdcif_modes_desc = CmdDesc(optional=[("structures", AtomicStructuresArg)],
-                           synopsis="List the models and essential modes of mdcif structures")
+mdsho_modes_desc = CmdDesc(optional=[("structures", AtomicStructuresArg)],
+                           synopsis="List the models and essential modes of MDShO structures")
 
 
-def mdcif_info(session, structures=None, section=None):
-    """What the mdcif file of a structure holds: its provenance and the results of 'mdcif
-    build', in sections (``mdcif_data.INFO_SECTIONS``).
+def mdsho_info(session, structures=None, section=None):
+    """What the MDShO file of a structure holds: its provenance and the results of 'mdsho
+    build', in sections (``mdsho_data.INFO_SECTIONS``).
 
     With the GUI: the File Info window, on the file of the first of ``structures`` (else the
-    file it shows, else the first mdcif file) and the tab of ``section``. Without: the Log, as
+    file it shows, else the first MDShO file) and the tab of ``section``. Without: the Log, as
     text, once per file (``section``, else every section but "all"), the given model's rows
     marked with '*'. Returns the sections logged (the last file's), or the window.
     """
     if structures is not None:
         structures = [s for s in structures if _attached(session, s) is not None]
         if not structures:
-            raise UserError("no structures with mdcif data (open an mdcif .cif file with "
-                            "'open' or 'mdcif open')")
+            raise UserError("no structures with MDShO data (open an mdsho .cif file with "
+                            "'open' or 'mdsho open')")
     if session.ui.is_gui:
         from .info_tool import show_info
 
@@ -233,55 +233,55 @@ def mdcif_info(session, structures=None, section=None):
         from chimerax.atomic import AtomicStructure
 
         structures = [s for s in session.models.list(type=AtomicStructure)
-                      if not getattr(s, "mdcif_copy", False)
+                      if not getattr(s, "mdsho_copy", False)
                       and _attached(session, s) is not None]
     seen, sections = set(), None
     for s in sorted(structures, key=lambda s: s.id):
-        data = s.mdcif_data
+        data = s.mdsho_data
         if id(data) in seen:
             continue
         seen.add(id(data))
         try:
-            sections = info_sections(data, s.mdcif_model, [section] if section else None)
+            sections = info_sections(data, s.mdsho_model, [section] if section else None)
         except (OSError, ValueError) as exc:          # 'all' reads the file again
             raise UserError(str(exc)) from None
-        session.logger.info(f"{data.path} (#{s.id_string}, model {s.mdcif_model})\n\n"
+        session.logger.info(f"{data.path} (#{s.id_string}, model {s.mdsho_model})\n\n"
                             + "\n\n".join(section_text(x) for x in sections))
     if not seen:
-        session.logger.warning("no structures with mdcif data")
+        session.logger.warning("no structures with MDShO data")
     return sections
 
 
-mdcif_info_desc = CmdDesc(optional=[("structures", AtomicStructuresArg)],
+mdsho_info_desc = CmdDesc(optional=[("structures", AtomicStructuresArg)],
                           keyword=[("section", SectionArg)],
-                          synopsis="Show what an mdcif file holds: provenance, clusters, modes")
+                          synopsis="Show what an MDShO file holds: provenance, clusters, modes")
 
 
-def mdcif_morph(session, structures, frames=20, wrap=True):
+def mdsho_morph(session, structures, frames=20, wrap=True):
     if frames < 1:
         raise UserError("frames must be at least 1")
-    targets = sorted((s for s in structures if not getattr(s, "mdcif_copy", False)
+    targets = sorted((s for s in structures if not getattr(s, "mdsho_copy", False)
                       and _attached(session, s) is not None), key=lambda s: s.id)
     if len(targets) < 2:
-        raise UserError("need at least two models with mdcif data (animate copies don't count)")
+        raise UserError("need at least two models with MDShO data (animate copies don't count)")
     file_order = {}                                 # files in model-id order, then model number
     for s in targets:
-        file_order.setdefault(id(s.mdcif_data), len(file_order))
-    targets.sort(key=lambda s: (file_order[id(s.mdcif_data)], s.mdcif_model))
+        file_order.setdefault(id(s.mdsho_data), len(file_order))
+    targets.sort(key=lambda s: (file_order[id(s.mdsho_data)], s.mdsho_model))
     spec = " ".join(f"#{s.id_string}" for s in targets)
     run(session, f"morph {spec} frames {frames} wrap {str(bool(wrap)).lower()} play true")
 
 
-mdcif_morph_desc = CmdDesc(required=[("structures", AtomicStructuresArg)],
+mdsho_morph_desc = CmdDesc(required=[("structures", AtomicStructuresArg)],
                            keyword=[("frames", IntArg), ("wrap", BoolArg)],
                            synopsis="Morph through the cluster representative models")
 
 
-def mdcif_animate(session, structure, mode=1, amplitude=3.0, frames=30, scope="cluster"):
+def mdsho_animate(session, structure, mode=1, amplitude=3.0, frames=30, scope="cluster"):
     if frames < MIN_ANIMATE_FRAMES:
         raise UserError(f"frames must be at least {MIN_ANIMATE_FRAMES}")
     ms, model = _mode_set(session, structure, scope)
-    data = structure.mdcif_data
+    data = structure.mdsho_data
     try:
         xyz = mode_frames(_rest_coords(structure), _keys(structure), ms, mode, amplitude, frames)
     except ValueError as exc:
@@ -289,9 +289,9 @@ def mdcif_animate(session, structure, mode=1, amplitude=3.0, frames=30, scope="c
     copy = structure.copy(_copy_name(data, model, scope, mode))
     _set_frames(copy, xyz)
     copy.position = structure.scene_position        # the copy is top level, the source may not be
-    copy.mdcif_data, copy.mdcif_model, copy.mdcif_copy = data, model, True
-    copy.mdcif_path = structure.mdcif_path          # data set before adding: the handler skips it
-    copy.mdcif_mode, copy.mdcif_scope, copy.mdcif_amplitude = mode, scope, float(amplitude)
+    copy.mdsho_data, copy.mdsho_model, copy.mdsho_copy = data, model, True
+    copy.mdsho_path = structure.mdsho_path          # data set before adding: the handler skips it
+    copy.mdsho_mode, copy.mdsho_scope, copy.mdsho_amplitude = mode, scope, float(amplitude)
     session.models.add([copy])
     structure.display = False
     spec = f"#{copy.id_string}"
@@ -302,7 +302,7 @@ def mdcif_animate(session, structure, mode=1, amplitude=3.0, frames=30, scope="c
     return copy
 
 
-mdcif_animate_desc = CmdDesc(
+mdsho_animate_desc = CmdDesc(
     required=[("structure", AtomicStructureArg)],
     keyword=[("mode", IntArg), ("amplitude", FloatArg), ("frames", IntArg),
              ("scope", ScopeArg)],
@@ -315,8 +315,8 @@ def _copy_name(data, model, scope, mode):
 
 
 def animate_command(structure, mode, amplitude, frames, scope):
-    """The 'mdcif animate' command for these settings, as text (for the Log)."""
-    return (f"mdcif animate #{structure.id_string} mode {mode} amplitude {amplitude:g} "
+    """The 'mdsho animate' command for these settings, as text (for the Log)."""
+    return (f"mdsho animate #{structure.id_string} mode {mode} amplitude {amplitude:g} "
             f"frames {frames} scope {scope}")
 
 
@@ -339,18 +339,18 @@ def retune_animation(session, copy, mode=None, scope=None, amplitude=None, frame
     a setting. What the Animate window does when a setting changes.
 
     The frames start again from the copy's first coordinate set (the deposited model); the
-    copy's ``mdcif_mode`` / ``mdcif_scope`` / ``mdcif_amplitude`` and its name follow. A playing
+    copy's ``mdsho_mode`` / ``mdsho_scope`` / ``mdsho_amplitude`` and its name follow. A playing
     copy keeps playing: with as many frames as before its loop just shows the new ones,
     otherwise the loop starts again at frame 1 at the same speed. A stopped copy stays on its
     frame. Returns the copy, or None (and changes nothing) when a plot measures on it, whose
     values would no longer match the frames: the caller makes a new copy then.
     """
-    if not _alive(copy) or not getattr(copy, "mdcif_copy", False):
-        raise UserError("not an 'mdcif animate' copy")
+    if not _alive(copy) or not getattr(copy, "mdsho_copy", False):
+        raise UserError("not an 'mdsho animate' copy")
     if any(p.alive and p.structure is copy for p in plots(session)):
         return None
     wanted = [getattr(copy, name, None) if v is None else v for v, name in zip(
-        (mode, scope, amplitude), ("mdcif_mode", "mdcif_scope", "mdcif_amplitude"), strict=True)]
+        (mode, scope, amplitude), ("mdsho_mode", "mdsho_scope", "mdsho_amplitude"), strict=True)]
     mode, scope, amplitude = (d if v is None else v for v, d in zip(
         wanted, ANIMATE_DEFAULTS[:3], strict=True))     # copies from before 0.3.0: defaults
     old_frames = copy.num_coordsets
@@ -369,8 +369,8 @@ def retune_animation(session, copy, mode=None, scope=None, amplitude=None, frame
         pause = playing.pause_frames
         run(session, f"coordset stop #{copy.id_string}", log=False)
     _set_frames(copy, xyz)
-    copy.mdcif_mode, copy.mdcif_scope, copy.mdcif_amplitude = mode, scope, float(amplitude)
-    copy.name = _copy_name(copy.mdcif_data, model, scope, mode)
+    copy.mdsho_mode, copy.mdsho_scope, copy.mdsho_amplitude = mode, scope, float(amplitude)
+    copy.name = _copy_name(copy.mdsho_data, model, scope, mode)
     if restart:
         run(session, loop_command(copy, pause), log=False)
     elif playing is None:                           # stay on the frame shown
@@ -392,7 +392,7 @@ def retire_copy(session, copy, own):
 
 def porcupine_geometry(session, structure, mode=1, scale=3.0, scope="cluster", min_length=0.5,
                        radius=0.15):
-    """The arrows 'mdcif porcupine' draws, as a mesh, without drawing them:
+    """The arrows 'mdsho porcupine' draws, as a mesh, without drawing them:
     ``(va, na, ta, n_arrows, n_short, ms, model)`` = vertices, normals and triangles, the
     number of arrows and of those left out as shorter than ``min_length``, the mode set and the
     model number. UserError for what the command refuses (no arrows left, a bad radius, ...)."""
@@ -416,10 +416,10 @@ def porcupine_geometry(session, structure, mode=1, scale=3.0, scope="cluster", m
 
 def porcupine_command(structure, mode=1, scale=3.0, color=None, scope="cluster", min_length=0.5,
                       radius=0.15):
-    """The 'mdcif porcupine' command for these settings, as text (for the Log); ``color``: RGB
+    """The 'mdsho porcupine' command for these settings, as text (for the Log); ``color``: RGB
     or RGBA, 0-255 (None: the default orange)."""
     r, g, b = (int(c) for c in (PORCUPINE_COLOR if color is None else color)[:3])
-    return (f"mdcif porcupine #{structure.id_string} mode {mode} scale {scale:g} color "
+    return (f"mdsho porcupine #{structure.id_string} mode {mode} scale {scale:g} color "
             f"#{r:02x}{g:02x}{b:02x} radius {radius:g} minLength {min_length:g} scope {scope}")
 
 
@@ -434,7 +434,7 @@ def arrow_surface(session, scope, mode):
     return surf
 
 
-def mdcif_porcupine(session, structure, mode=1, scale=3.0, color=None, scope="cluster",
+def mdsho_porcupine(session, structure, mode=1, scale=3.0, color=None, scope="cluster",
                     min_length=0.5, radius=0.15):
     va, na, ta, n_arrows, _, ms, model = porcupine_geometry(session, structure, mode, scale,
                                                             scope, min_length, radius)
@@ -451,7 +451,7 @@ def mdcif_porcupine(session, structure, mode=1, scale=3.0, color=None, scope="cl
     return surf
 
 
-mdcif_porcupine_desc = CmdDesc(
+mdsho_porcupine_desc = CmdDesc(
     required=[("structure", AtomicStructureArg)],
     keyword=[("mode", IntArg), ("scale", FloatArg), ("color", ColorArg), ("scope", ScopeArg),
              ("min_length", FloatArg), ("radius", FloatArg)],
@@ -468,21 +468,21 @@ def _alive(structure):
 def _matches(copy, mode=None, scope=None, amplitude=None, frames=None):
     """Whether an animate copy was made with these settings (None = any). Copies made before
     0.3.0 don't record theirs and never match."""
-    have = (getattr(copy, "mdcif_mode", None), getattr(copy, "mdcif_scope", None),
-            getattr(copy, "mdcif_amplitude", None), copy.num_coordsets)
+    have = (getattr(copy, "mdsho_mode", None), getattr(copy, "mdsho_scope", None),
+            getattr(copy, "mdsho_amplitude", None), copy.num_coordsets)
     return have[0] is not None and all(w is None or w == h for w, h in zip(
         (mode, scope, amplitude, frames), have, strict=True))
 
 
 def _animate(session, structure, mode=None, scope=None, amplitude=None, frames=None,
              mark=PLOT_MADE):
-    """'mdcif animate' for a plot (``mark=ANIMATE_MADE``: for the Animate window), logged as
+    """'mdsho animate' for a plot (``mark=ANIMATE_MADE``: for the Animate window), logged as
     that command; None takes its default. The copy is marked as made by them, so they may
     close it when they animate again."""
     mode, scope, amplitude, frames = (d if v is None else v for v, d in zip(
         (mode, scope, amplitude, frames), ANIMATE_DEFAULTS, strict=True))
     log_equivalent_command(session, animate_command(structure, mode, amplitude, frames, scope))
-    copy = mdcif_animate(session, structure, mode, amplitude, frames, scope)
+    copy = mdsho_animate(session, structure, mode, amplitude, frames, scope)
     setattr(copy, mark, True)
     return copy
 
@@ -502,9 +502,9 @@ def _values(structure, keys, kind):
 
 
 def _of_file(structure, path):
-    """Whether ``structure`` has the mdcif data of file ``path``. By path, not by data object:
+    """Whether ``structure`` has the MDShO data of file ``path``. By path, not by data object:
     a restored session attaches the copies' data separately from the models'."""
-    data = getattr(structure, "mdcif_data", None)
+    data = getattr(structure, "mdsho_data", None)
     return data is not None and attach.path_key(data.path) == attach.path_key(path)
 
 
@@ -513,8 +513,8 @@ def _model_structure(session, path, model):
     from chimerax.atomic import AtomicStructure
 
     for s in session.models.list(type=AtomicStructure):
-        if (_of_file(s, path) and getattr(s, "mdcif_model", None) == model
-                and not getattr(s, "mdcif_copy", False) and _alive(s)):
+        if (_of_file(s, path) and getattr(s, "mdsho_model", None) == model
+                and not getattr(s, "mdsho_copy", False) and _alive(s)):
             return s
     return None
 
@@ -523,10 +523,10 @@ def _shown_copies(session, structure):
     """The shown animate copies of the model ``structure`` (same file and model), by id."""
     from chimerax.atomic import AtomicStructure
 
-    path, model = structure.mdcif_data.path, structure.mdcif_model
+    path, model = structure.mdsho_data.path, structure.mdsho_model
     return sorted((s for s in session.models.list(type=AtomicStructure)
-                   if getattr(s, "mdcif_copy", False) and _alive(s) and s.display
-                   and _of_file(s, path) and getattr(s, "mdcif_model", None) == model),
+                   if getattr(s, "mdsho_copy", False) and _alive(s) and s.display
+                   and _of_file(s, path) and getattr(s, "mdsho_model", None) == model),
                   key=lambda s: s.id)
 
 
@@ -536,8 +536,8 @@ def copy_for(session, structure, mode=None, scope=None, amplitude=None, frames=N
 
     Atoms on an animate copy made with the settings given (None = any) use that copy. Atoms on
     a model (unless ``new``) use the newest copy a plot animated from it with these settings,
-    else a shown copy of that model with these settings (also one the user made with 'mdcif
-    animate', or one restored from a session). Otherwise a new copy is animated ('mdcif
+    else a shown copy of that model with these settings (also one the user made with 'mdsho
+    animate', or one restored from a session). Otherwise a new copy is animated ('mdsho
     animate', default mode 1, cluster, 3 sd, 30 frames); other settings on a copy animate the
     copy anew. ``source``: the model the copy animates, if known. Whether a plot may close the
     copy later depends on who made it (``Plot.own``), not on how it was found.
@@ -545,7 +545,7 @@ def copy_for(session, structure, mode=None, scope=None, amplitude=None, frames=N
     _data(session, structure)
     wanted = (mode, scope, amplitude, frames)
     live = [p for p in plots(session) if p.alive]
-    if getattr(structure, "mdcif_copy", False):
+    if getattr(structure, "mdsho_copy", False):
         if _matches(structure, *wanted):
             return structure, next((p.source for p in reversed(live)
                                     if p.structure is structure and p.source is not None), None)
@@ -660,7 +660,7 @@ def _save(session, plot, path, what):
     session.logger.info(f"{plot.spec} {' + '.join(plot.kinds)} plot: {what} saved to {path}")
 
 
-def mdcif_plot(session, kind, atoms, mode=None, scope=None, amplitude=None, frames=None,
+def mdsho_plot(session, kind, atoms, mode=None, scope=None, amplitude=None, frames=None,
                new=False, save_data=None, save_image=None):
     """Plot a distance, angle or dihedral at every frame of a mode animation.
 
@@ -699,7 +699,7 @@ def mdcif_plot(session, kind, atoms, mode=None, scope=None, amplitude=None, fram
     return series.values
 
 
-mdcif_plot_desc = CmdDesc(
+mdsho_plot_desc = CmdDesc(
     required=[("kind", KindArg), ("atoms", AtomsArg)],
     keyword=[("mode", IntArg), ("scope", ScopeArg), ("amplitude", FloatArg), ("frames", IntArg),
              ("new", BoolArg), ("save_data", SaveFileNameArg), ("save_image", SaveFileNameArg)],

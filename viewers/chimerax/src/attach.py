@@ -1,31 +1,33 @@
-"""Attach mdcif data to structures, however the file was opened.
+"""Attach MDShO data to structures, however the file was opened.
 
-``open file.cif`` (also File > Open and drag and drop) reads an mdcif file with ChimeraX's own
+``open file.cif`` (also File > Open and drag and drop) reads an MDShO file with ChimeraX's own
 mmCIF reader. The bundle's custom init puts a handler on the "add models" trigger that finds
-the mdcif content of new structures and attaches it the way ``mdcif open`` does:
+the MDShO content of new structures and attaches it the way ``mdsho open`` does:
 
-    s.mdcif_data        MdcifFile of the file (not saved in sessions)
-    s.mdcif_model       model number in the file          | registered attributes: saved in
-    s.mdcif_path        absolute path of the file         | sessions, so a restored session
-    s.mdcif_copy        True for 'mdcif animate' copies   | gets its data back from the file
-    s.mdcif_mode        an animate copy's mode, scope     |
-    s.mdcif_scope       and amplitude (sd), what 'mdcif   | (None on copies made before
-    s.mdcif_amplitude   plot' measures along              |  0.3.0)
+    s.mdsho_data        MdshoFile of the file (not saved in sessions)
+    s.mdsho_model       model number in the file          | registered attributes: saved in
+    s.mdsho_path        absolute path of the file         | sessions, so a restored session
+    s.mdsho_copy        True for 'mdsho animate' copies   | gets its data back from the file
+    s.mdsho_mode        an animate copy's mode, scope     |
+    s.mdsho_scope       and amplitude (sd), what 'mdsho   | (None on copies made before
+    s.mdsho_amplitude   plot' measures along              |  0.3.0)
 
 The structures of one file are matched to its models in id order (#1.1 = model 1), or by their
-saved ``mdcif_model`` (restored sessions, animate copies). Ordinary mmCIF files only cost a
-byte scan for "_mdcif_" (about 0.15 s per 300 MB from the page cache) and are left alone.
+saved ``mdsho_model`` (restored sessions, animate copies). Ordinary mmCIF files only cost a
+byte scan for "_mdsho_" (about 0.15 s per 300 MB from the page cache) and are left alone.
 """
 
 import os
 
-REGISTRANT = "MDCIF"
-ATTRS = (("mdcif_path", str), ("mdcif_model", int), ("mdcif_copy", bool),
-         ("mdcif_mode", int), ("mdcif_scope", str), ("mdcif_amplitude", float))
+REGISTRANT = "MDShO"
+ATTRS = (("mdsho_path", str), ("mdsho_model", int), ("mdsho_copy", bool),
+         ("mdsho_mode", int), ("mdsho_scope", str), ("mdsho_amplitude", float))
 CIF_SUFFIXES = (".cif", ".mmcif")
-MARK = b"_mdcif_"
+MARK = b"_mdsho_"
+# files from before the rename of mdCIF to MDShO: read so that the user is told to upgrade
+OLD_MARK = b"_mdcif_"
 
-pending = {}                            # path_key -> MdcifFile parsed by 'mdcif open'
+pending = {}                            # path_key -> MdshoFile parsed by 'mdsho open'
 _handlers = {}                          # id(session) -> "add models" trigger handler
 
 
@@ -51,7 +53,7 @@ def _on_add_models(session, models):
     try:
         on_add_models(session, models)
     except ModuleNotFoundError as exc:
-        if not (exc.name or "").startswith(__package__ or "chimerax.mdcif"):
+        if not (exc.name or "").startswith(__package__ or "chimerax.mdsho"):
             raise
         unregister(session)
 
@@ -67,22 +69,24 @@ def is_registered(session):
 
 
 def source_path(structure):
-    """The text mmCIF file a structure came from: its saved ``mdcif_path``, else ChimeraX's
+    """The text mmCIF file a structure came from: its saved ``mdsho_path``, else ChimeraX's
     ``filename`` (set by the mmCIF reader, saved in sessions); None for anything else."""
-    path = getattr(structure, "mdcif_path", None) or getattr(structure, "filename", None)
+    path = getattr(structure, "mdsho_path", None) or getattr(structure, "filename", None)
     if not isinstance(path, str) or not path.lower().endswith(CIF_SUFFIXES):
         return None
     return path
 
 
-def has_mdcif_categories(path, chunk=1 << 22):
-    """Whether the file contains "_mdcif_" (a byte scan in 4 MB blocks, no parsing)."""
+def has_mdsho_categories(path, chunk=1 << 22):
+    """Whether the file contains "_mdsho_" or the old "_mdcif_" (a byte scan in 4 MB blocks,
+    no parsing)."""
     keep = len(MARK) - 1
     tail = b""
     try:
         with open(path, "rb") as fh:
             while block := fh.read(chunk):
-                if MARK in block or MARK in tail + block[:keep]:
+                buf = tail + block
+                if MARK in buf or OLD_MARK in buf:
                     return True
                 tail = block[-keep:]
     except OSError:
@@ -100,31 +104,31 @@ def _in_ihm_model(structure):
 
 
 def attach(session, structures, path, data=None):
-    """Attach the mdcif data of ``path`` to ``structures`` (all opened from it).
+    """Attach the MDShO data of ``path`` to ``structures`` (all opened from it).
 
-    Returns the ``MdcifFile``, or None if the file has no mdcif data or the structures can't
-    be matched to its models (with a warning). ``data`` (from 'mdcif open') skips the byte
+    Returns the ``MdshoFile``, or None if the file has no MDShO data or the structures can't
+    be matched to its models (with a warning). ``data`` (from 'mdsho open') skips the byte
     scan, so any text mmCIF file is accepted.
     """
-    from .mdcif_data import MdcifFile
+    from .mdsho_data import MdshoFile
 
     log = session.logger
     name = os.path.basename(path)
     if data is None:
-        if not has_mdcif_categories(path):
+        if not has_mdsho_categories(path):
             return None
         try:
-            data = MdcifFile(path)
+            data = MdshoFile(path)
         except (ValueError, OSError) as exc:
-            log.warning(f"mdcif: {exc}")
+            log.warning(f"mdsho: {exc}")
             return None
     structures = sorted(structures, key=lambda s: s.id)
     ids = " ".join(f"#{s.id_string}" for s in structures)
     if any(_in_ihm_model(s) for s in structures):
-        log.warning(f"mdcif: {ids} opened as IHM; for the mdcif commands open {name} as "
-                    "mmCIF ('open FILE' or 'mdcif open FILE')")
+        log.warning(f"mdsho: {ids} opened as IHM; for the mdsho commands open {name} as "
+                    "mmCIF ('open FILE' or 'mdsho open FILE')")
         return None
-    saved = [getattr(s, "mdcif_model", None) for s in structures]
+    saved = [getattr(s, "mdsho_model", None) for s in structures]
     if all(m in data.models for m in saved):     # restored session, animate copies
         models, fresh = saved, False
     elif len(structures) == len(data.models):
@@ -134,27 +138,27 @@ def attach(session, structures, path, data=None):
         how = (f"one structure with {s0.num_coordsets} coordinate sets ('coordsets true')"
                if len(structures) == 1 and s0.num_coordsets > 1
                else f"{len(structures)} structure(s) ({ids})")
-        log.warning(f"mdcif: {name} has {len(data.models)} models but was opened as {how}; "
-                    "the mdcif commands need one structure per model ('open FILE')")
+        log.warning(f"mdsho: {name} has {len(data.models)} models but was opened as {how}; "
+                    "the mdsho commands need one structure per model ('open FILE')")
         return None
     for s, m in zip(structures, models, strict=True):
-        s.mdcif_data, s.mdcif_model, s.mdcif_path = data, m, os.path.abspath(path)
+        s.mdsho_data, s.mdsho_model, s.mdsho_path = data, m, os.path.abspath(path)
         if fresh and len(structures) > 1:       # submodels: name them after their cluster
             s.name = data.model_label(m)
     if fresh:
         log.info(data.summary())
     else:
-        log.info(f"mdcif: data of {name} attached to {ids}")
+        log.info(f"mdsho: data of {name} attached to {ids}")
     return data
 
 
 def on_add_models(session, models):
-    """"add models" handler: attach mdcif data to new structures from mdcif files."""
+    """"add models" handler: attach MDShO data to new structures from MDShO files."""
     from chimerax.atomic import AtomicStructure
 
     by_path = {}
     for m in models:
-        if isinstance(m, AtomicStructure) and getattr(m, "mdcif_data", None) is None:
+        if isinstance(m, AtomicStructure) and getattr(m, "mdsho_data", None) is None:
             path = source_path(m)
             if path is not None:
                 by_path.setdefault(path, []).append(m)
@@ -171,8 +175,8 @@ def lazy_attach(session, structure):
     if path is None:
         return None
     group = [structure]
-    if getattr(structure, "mdcif_model", None) is None and len(structure.id) > 1:
+    if getattr(structure, "mdsho_model", None) is None and len(structure.id) > 1:
         group = [m for m in structure.parent.child_models()     # its file's other models
                  if isinstance(m, AtomicStructure) and source_path(m) == path
-                 and getattr(m, "mdcif_data", None) is None]
+                 and getattr(m, "mdsho_data", None) is None]
     return attach(session, group, path)

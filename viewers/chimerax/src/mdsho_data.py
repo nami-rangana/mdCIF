@@ -1,15 +1,15 @@
-"""mdcif file contents for viewers: pure Python + numpy, no mdcif / gemmi / host imports.
+"""MDShO file contents for viewers: pure Python + numpy, no mdsho / gemmi / host imports.
 
-Identical copies live in viewers/pymol-mdcif/pymol/ and viewers/chimerax/src/ (the
+Identical copies live in viewers/pymol-mdsho/pymol/ and viewers/chimerax/src/ (the
 viewers run in their host's own Python and must stay self-contained); keep them in
 sync - tests/test_viewers.py checks that they are identical.
 
-Reads text mmCIF only (not BinaryCIF), mdCIF 1.0 (older files: ``mdcif upgrade``). Atoms are
+Reads text mmCIF only (not BinaryCIF), MDShO 1.0 (older files: ``mdsho upgrade``). Atoms are
 matched between the file and the viewer by (auth chain ID, auth residue number, atom name),
 as strings; the file's mode vectors name their atoms by (asym_id, seq_id, atom_id), the
 label_* columns of _atom_site, and a cluster by its ensemble_id (-> its model).
 
-Display conventions (docs/spec/mdcif_spec.md): displacement = k * sigma * v, k in
+Display conventions (docs/spec/mdsho_spec.md): displacement = k * sigma * v, k in
 standard deviations, sigma in angstroms: sqrt(eigenvalue) for PCA; for
 quasi-harmonic (mass-weighted) sets, whose eigenvalues are in amu * angstrom^2,
 sigma^2 = eigenvalue / sum_j m_j |v_j|^2 with the standard masses of the mode
@@ -23,8 +23,8 @@ fraction is eigenvalue / total_variance, the frames of a set are its ensemble's
 (or, for the global set, the cluster step's) and its atom selection is the
 clustering's.
 
-File information (the File info windows and 'mdcif info'): ``info_sections`` turns the
-file's provenance and the results of 'mdcif build' into sections (``INFO_SECTIONS``: the
+File information (the File info windows and 'mdsho info'): ``info_sections`` turns the
+file's provenance and the results of 'mdsho build' into sections (``INFO_SECTIONS``: the
 keys and the names the menus and tabs show), and ``section_text`` / ``section_html``
 write them out.
 """
@@ -38,9 +38,9 @@ from collections import namedtuple
 
 import numpy as np
 
-CATEGORIES = ("_atom_site", "_ihm_model_list", "_mdcif_mode_set", "_mdcif_mode",
-              "_mdcif_mode_vector", "_mdcif_mode_origin", "_mdcif_projection",
-              "_mdcif_reweighting", "_mdcif_clustering")
+CATEGORIES = ("_atom_site", "_ihm_model_list", "_mdsho_mode_set", "_mdsho_mode",
+              "_mdsho_mode_vector", "_mdsho_mode_origin", "_mdsho_projection",
+              "_mdsho_reweighting", "_mdsho_clustering")
 # Read along with CATEGORIES (in the same pass) and kept for the file information
 INFO_CATEGORIES = (
     "_entry", "_struct", "_audit_conform", "_audit_author", "_citation", "_citation_author",
@@ -51,10 +51,13 @@ INFO_CATEGORIES = (
     "_ihm_external_files", "_ihm_external_reference_info", "_ihm_modeling_protocol",
     "_ihm_modeling_protocol_details", "_ihm_modeling_post_process", "_ihm_model_group",
     "_ihm_model_group_link", "_ihm_model_representative", "_ihm_ensemble_info",
-    "_mdcif_simulation", "_mdcif_force_field", "_mdcif_reweighting", "_mdcif_ensemble",
-    "_mdcif_clustering", "_mdcif_clustering_parameter")
+    "_mdsho_simulation", "_mdsho_force_field", "_mdsho_reweighting", "_mdsho_ensemble",
+    "_mdsho_clustering", "_mdsho_clustering_parameter")
+# Files written before the rename of mdCIF to MDShO have these instead (mdCIF 1.0, draft 0.5)
+OLD_PREFIX_CATEGORIES = ("_mdcif_simulation", "_mdcif_mode_set", "_mdcif_mode")
+UPGRADE_HINT = "convert it with 'mdsho upgrade OLD.cif -o NEW.cif'"
 
-# Standard atomic masses (amu), the values mdcif computes quasi-harmonic modes with
+# Standard atomic masses (amu), the values mdsho computes quasi-harmonic modes with
 MASSES = {"H": 1.008, "C": 12.011, "N": 14.007, "O": 15.999, "S": 32.06, "P": 30.974,
           "SE": 78.96, "F": 18.998, "CL": 35.45, "BR": 79.904, "I": 126.9045,
           "NA": 22.989768, "K": 39.102, "MG": 24.305, "CA": 40.08, "MN": 54.93805,
@@ -217,12 +220,16 @@ class ModeSet:
                 f"eigenvalues {ev} {unit}{size}, variance {var}%")
 
 
-class MdcifFile:
-    """Models, mode sets and frame projections of one mdcif file."""
+class MdshoFile:
+    """Models, mode sets and frame projections of one MDShO file."""
 
     def __init__(self, path):
         self.path = str(path)
-        t = read_tables(path, CATEGORIES + INFO_CATEGORIES)
+        t = read_tables(path, CATEGORIES + INFO_CATEGORIES + OLD_PREFIX_CATEGORIES)
+        old = [c for c in OLD_PREFIX_CATEGORIES if c in t]
+        if old:
+            raise ValueError(f"{path}: written before the rename of mdCIF to MDShO ({old[0]} "
+                             f"tables); {UPGRADE_HINT}")
         st = os.stat(path)
         self.file_size, self.file_mtime = st.st_size, st.st_mtime
         # the tables the file information is made from (not the atoms, vectors, projection)
@@ -264,23 +271,23 @@ class MdcifFile:
                 self.ensemble_model[eid] = int(mid)
             except (TypeError, ValueError):
                 pass
-        clu = t.get("_mdcif_clustering") or {}
+        clu = t.get("_mdsho_clustering") or {}
         self.clustering = {k: v[0] for k, v in clu.items()} if clu else None
         self.mode_sets = self._mode_sets(t)
         self.projection = self._projection(t)
-        rw = t.get("_mdcif_reweighting")
+        rw = t.get("_mdsho_reweighting")
         # reweighted replica exchange (MBAR): method, target, ... (first row), else None
         self.reweighting = {k: v[0] for k, v in rw.items()} if rw else None
 
     def _mode_sets(self, t):
-        info = t.get("_mdcif_mode_set")
+        info = t.get("_mdsho_mode_set")
         if not info:
-            if t.get("_mdcif_mode"):
-                raise ValueError(f"{self.path}: mdcif v0.1 file (no _mdcif_mode_set); rebuild it")
+            if t.get("_mdsho_mode"):
+                raise ValueError(f"{self.path}: MDShO v0.1 file (no _mdsho_mode_set); rebuild it")
             return {}
-        if "model_id" in info or "asym_id" not in t.get("_mdcif_mode_vector", {"asym_id": 0}):
-            raise ValueError(f"{self.path}: written before mdCIF 1.0; convert it with "
-                             "'mdcif upgrade OLD.cif -o NEW.cif'")
+        if "model_id" in info or "asym_id" not in t.get("_mdsho_mode_vector", {"asym_id": 0}):
+            raise ValueError(f"{self.path}: written before MDShO 1.0; convert it with "
+                             "'mdsho upgrade OLD.cif -o NEW.cif'")
         rows = [dict(zip(info, vals, strict=True)) for vals in zip(*info.values(), strict=True)]
         frames = {r.get("ensemble_id"): r.get("num_ensemble_models")
                   for r in _rows(t, "_ihm_ensemble_info")}
@@ -299,7 +306,7 @@ class MdcifFile:
                                      "no model")
                 sets[int(r["id"])] = ModeSet(r, self.ensemble_model[eid], frames.get(eid),
                                              selection)
-        modes = t.get("_mdcif_mode", {})
+        modes = t.get("_mdsho_mode", {})
         mode_of = {}                            # mode id -> (set id, mode index)
         per_set = {}
         for mid, sid, ev in zip(modes.get("id", []), modes.get("mode_set_id", []),
@@ -319,7 +326,7 @@ class MdcifFile:
                                  "_atom_site")
             return lab
 
-        vec = t.get("_mdcif_mode_vector", {})
+        vec = t.get("_mdsho_mode_vector", {})
         comps = {}
         for mid, asym, seq, atom, dx, dy, dz in zip(
                 vec.get("mode_id", []), vec.get("asym_id", []), vec.get("seq_id", []),
@@ -339,7 +346,7 @@ class MdcifFile:
                 masses = np.array([MASSES.get(str(self.key_element.get(k)).upper(), np.nan)
                                    for k in ms.keys])
                 ms.cartesian_variance = ms.eigenvalues / ((ms.vectors ** 2).sum(axis=2) @ masses)
-        org = t.get("_mdcif_mode_origin", {})
+        org = t.get("_mdsho_mode_origin", {})
         origins = {}
         for sid, asym, seq, atom, x, y, z in zip(
                 org.get("mode_set_id", []), org.get("asym_id", []), org.get("seq_id", []),
@@ -353,7 +360,7 @@ class MdcifFile:
         return sets
 
     def _projection(self, t):
-        p = t.get("_mdcif_projection")
+        p = t.get("_mdsho_projection")
         if not p:
             return None
         out = {"frame": np.array([int(v) for v in p["frame"]]),
@@ -576,7 +583,7 @@ def arrow_mesh(starts, ends, radius=0.15, head_radius=0.4, head_length=1.0, side
 
 # --------------------------------------------------------------------------- file information
 
-# (key, name): the key is what 'mdcif info ... section KEY' takes; the name is shown in the
+# (key, name): the key is what 'mdsho info ... section KEY' takes; the name is shown in the
 # File info menus and as the window's tab.
 INFO_SECTIONS = (
     ("file", "File"),
@@ -739,7 +746,7 @@ def _info_file(data, model, sec):
     else:
         sec.item("Authors", "; ".join(authors))
     writer = next((r for r in _software(meta).values()
-                   if (r.get("name") or "").lower() == "mdcif"), None)
+                   if (r.get("name") or "").lower() == "mdsho"), None)
     sec.item("Written by", _software_text(writer))
     for r in _rows(meta, "_audit_conform"):
         name = " ".join(x for x in (r.get("dict_name"), r.get("dict_version")) if x)
@@ -819,7 +826,7 @@ def _info_system(data, model, sec):
 
 
 def _ps(v):
-    """A time in ps (mdcif's unit) with a readable echo: ``0.002 ps (2 fs)``."""
+    """A time in ps (mdsho's unit) with a readable echo: ``0.002 ps (2 fs)``."""
     try:
         x = float(v)
     except (TypeError, ValueError):
@@ -852,9 +859,9 @@ def _md_step(meta, sim):
 
 def _info_md(data, model, sec):
     meta = data.meta
-    sims = _rows(meta, "_mdcif_simulation")
+    sims = _rows(meta, "_mdsho_simulation")
     if not sims:
-        sec.note("This file has no simulation conditions (_mdcif_simulation).")
+        sec.note("This file has no simulation conditions (_mdsho_simulation).")
         return
     s = sims[0]
     if len(sims) > 1:
@@ -862,7 +869,7 @@ def _info_md(data, model, sec):
     step = _md_step(meta, s) or {}
     sec.item("Engine", _software_text(_software(meta).get(step.get("software_id"))))
     sec.item("Sampling", _choice(s, "sampling_method"))
-    ffs = [f for f in _rows(meta, "_mdcif_force_field") if f.get("simulation_id") == s.get("id")]
+    ffs = [f for f in _rows(meta, "_mdsho_force_field") if f.get("simulation_id") == s.get("id")]
     ffs.sort(key=lambda f: int(f.get("ordinal") or 0))
     sec.item("Force fields", "; ".join(_choice(f, "name") if f.get("name") != "other"
                                        else (f.get("details") or "other") for f in ffs) or None)
@@ -960,7 +967,7 @@ def _info_cluster(data, model, sec):
                  "_ihm_ensemble_info).")
         return
     software = _software(meta)
-    c = next(iter(_rows(meta, "_mdcif_clustering")), {})
+    c = next(iter(_rows(meta, "_mdsho_clustering")), {})
     if c:
         method = _choice(c, "method")
         feature = _choice(c, "feature")
@@ -970,7 +977,7 @@ def _info_cluster(data, model, sec):
         sec.item("Feature", feature)
         sec.item("Distance", _choice(c, "distance_metric"))
         params = [f"{p.get('name')} = {p.get('value')}"
-                  for p in _rows(meta, "_mdcif_clustering_parameter")
+                  for p in _rows(meta, "_mdsho_clustering_parameter")
                   if p.get("clustering_id") == c.get("id")]
         sec.item("Parameters", ", ".join(params) or None)
         if c.get("atom_selection"):
@@ -1007,7 +1014,7 @@ def _info_cluster(data, model, sec):
         if (r.get("type") or "").lower() == "validation" and "RMSD" in (r.get("details") or ""):
             rmsd = {int(m): v for m, v in
                     re.findall(r"model (\d+) ([-0-9.]+) A\b", r.get("details") or "")}
-    weighted = {r.get("ensemble_id"): r for r in _rows(meta, "_mdcif_ensemble")}
+    weighted = {r.get("ensemble_id"): r for r in _rows(meta, "_mdsho_ensemble")}
     for eid, r in weighted.items():
         if r.get("reference_rmsd") is not None:
             try:
@@ -1053,7 +1060,7 @@ def _info_cluster(data, model, sec):
 def _info_modes(data, model, sec):
     sets = sorted(data.mode_sets.values(), key=lambda ms: (ms.scope != "global", ms.model, ms.id))
     if not sets:
-        sec.note("This file has no essential modes (_mdcif_mode_set).")
+        sec.note("This file has no essential modes (_mdsho_mode_set).")
         return
     overview, highlight = [], None
     for ms in sets:
@@ -1093,7 +1100,7 @@ def _info_modes(data, model, sec):
 def _info_projection(data, model, sec):
     p = data.projection
     if p is None:
-        sec.note("This file has no frame projections (_mdcif_projection).")
+        sec.note("This file has no frame projections (_mdsho_projection).")
         return
     frames = p["frame"]
     n = len(frames)
@@ -1136,15 +1143,15 @@ def _info_projection(data, model, sec):
 
 def _info_reweighting(data, model, sec):
     meta = data.meta
-    rows = _rows(meta, "_mdcif_reweighting")
+    rows = _rows(meta, "_mdsho_reweighting")
     if not rows:
-        sec.note("Not in this file: its frames were not reweighted (no _mdcif_reweighting). "
+        sec.note("Not in this file: its frames were not reweighted (no _mdsho_reweighting). "
                  "Replica-exchange runs reweighted to one state (MBAR) have this section.")
         return
     r = rows[0]
     step = next((p for p in _rows(meta, "_ihm_modeling_post_process")
                  if p.get("id") == r.get("post_process_id")), {})
-    sim = next(iter(_rows(meta, "_mdcif_simulation")), {})
+    sim = next(iter(_rows(meta, "_mdsho_simulation")), {})
     sec.item("Method", _choice(r, "method"))
     sec.item("Software", _software_text(_software(meta).get(step.get("software_id"))))
     sec.item("Sampling", _choice(sim, "sampling_method"))
@@ -1163,7 +1170,7 @@ def _info_reweighting(data, model, sec):
              for e in _rows(meta, "_ihm_ensemble_info")}
     models = _ensemble_models(meta)
     pops, highlight = [], None
-    for p in _rows(meta, "_mdcif_ensemble"):
+    for p in _rows(meta, "_mdsho_ensemble"):
         eid = p.get("ensemble_id")
         if p.get("weighted_population") is None:
             continue
@@ -1214,7 +1221,7 @@ _BUILDERS = {"file": _info_file, "system": _info_system, "md": _info_md,
 
 
 def info_sections(data, model=None, keys=None):
-    """The file information of an ``MdcifFile``, one dict per section::
+    """The file information of an ``MdshoFile``, one dict per section::
 
         {"key", "title", "notes": [text], "items": [(label, value)],
          "tables": [{"title", "columns", "rows", "highlight"}]}

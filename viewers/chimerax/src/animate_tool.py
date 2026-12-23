@@ -1,6 +1,6 @@
-"""The MDCIF Animate window: play a model along one of its modes, with sliders (GUI only).
+"""The MDShO Animate window: play a model along one of its modes, with sliders (GUI only).
 
-    ┌ MDCIF Animate ─────────────────────────────────────────────────┐
+    ┌ MDShO Animate ─────────────────────────────────────────────────┐
     │ Structure  [#1.1 Cluster 1 medoid (frame 142700, ...)        ▾] │
     │ Scope      (•) cluster  ( ) global     Mode [1 ▾]  26% variance │
     │ Amplitude  ├────────●───────┤ [3.0 sd]       -10 to 10 sd       │
@@ -11,12 +11,12 @@
     │ #2: cluster mode 1 of model 1, +/-3 sd, 26% variance (playing)  │
     └─────────────────────────────────────────────────────────────────┘
 
-One per session (MDCIF > Animate..., Tools > Structure Analysis, 'ui tool show "MDCIF
+One per session (MDShO > Animate..., Tools > Structure Analysis, 'ui tool show "MDShO
 Animate"'). The first Play, or any change of a setting, makes an animate copy of the chosen
-model exactly as 'mdcif animate' does (that command is logged) and marks it as the window's
+model exactly as 'mdsho animate' does (that command is logged) and marks it as the window's
 (``cmd.ANIMATE_MADE``). After that a new mode, scope, amplitude or number of frames rewrites
 that copy's frames in place (``cmd.retune_animation``: same model id, and it keeps playing);
-once the change has settled the Log says what the copy now plays and the 'mdcif animate'
+once the change has settled the Log says what the copy now plays and the 'mdsho animate'
 command that makes a copy like it. A copy that a plot measures on is not rewritten (the plot's
 values would no longer match): a new copy is made instead. Another structure also gets a new
 copy. The copy the window moves off is closed if the window made it, else stopped and hidden
@@ -77,7 +77,7 @@ MOVIE_SUFFIXES = (".mp4", ".webm", ".mov", ".avi")
 MOVIE_FRAMERATE = 25
 
 
-class MdcifAnimate(Guarded, ToolInstance):
+class MdshoAnimate(Guarded, ToolInstance):
     SESSION_SAVE = False                # the animate copy is saved in sessions, the window not
 
     def __init__(self, session, tool_name=ANIMATE):
@@ -112,7 +112,7 @@ class MdcifAnimate(Guarded, ToolInstance):
         grid.setColumnStretch(1, 1)
 
         self.box = StructureBox(self.session)
-        self.box.setToolTip("The mdcif model to animate")
+        self.box.setToolTip("The MDShO model to animate")
         self.box.picked.connect(lambda s: self._guard(self._structure_picked, s))
         grid.addWidget(QLabel("Structure"), 0, 0)
         grid.addWidget(self.box, 0, 1)
@@ -169,7 +169,7 @@ class MdcifAnimate(Guarded, ToolInstance):
         row = QHBoxLayout()
         self.play_button = QPushButton("Play")
         self.play_button.setToolTip("Play the animation in a loop, from frame 1 (the first "
-                                    "time: make it, as 'mdcif animate' does)")
+                                    "time: make it, as 'mdsho animate' does)")
         self.play_button.clicked.connect(lambda: self._guard(self.play))
         self.stop_button = QPushButton("Stop")
         self.stop_button.clicked.connect(lambda: self._guard(self.stop))
@@ -188,12 +188,12 @@ class MdcifAnimate(Guarded, ToolInstance):
 
         row = QHBoxLayout()
         self.arrows_button = QPushButton("Arrows for this mode")
-        self.arrows_button.setToolTip("Porcupine arrows of this mode, in the MDCIF Porcupine "
+        self.arrows_button.setToolTip("Porcupine arrows of this mode, in the MDShO Porcupine "
                                       "window")
         self.arrows_button.clicked.connect(lambda: self._guard(self.arrows_for_mode))
         self.plot_button = QPushButton("Plot geometry...")
         self.plot_button.setToolTip("Distances, angles or dihedrals along this animation, in "
-                                    "the MDCIF Analyze window")
+                                    "the MDShO Analyze window")
         self.plot_button.clicked.connect(lambda: self._guard(self.plot_geometry))
         self.movie_button = QPushButton("Save movie...")
         self.movie_button.setToolTip("Record one cycle at this speed as a movie (mp4, webm, "
@@ -272,7 +272,7 @@ class MdcifAnimate(Guarded, ToolInstance):
 
     def _fill_modes(self):
         """The Mode list of the chosen structure and scope (global off without a global set)."""
-        data = getattr(self.structure, "mdcif_data", None)
+        data = getattr(self.structure, "mdsho_data", None)
         has_global = data is not None and data.global_set is not None
         if self.scope == "global" and not has_global:
             self.scope = "cluster"
@@ -313,7 +313,7 @@ class MdcifAnimate(Guarded, ToolInstance):
         self._apply_due = False
         s = self.structure
         if s is None:
-            raise UserError("no mdcif model is open: open an mdcif file first")
+            raise UserError("no MDShO model is open: open an MDShO file first")
         mode, scope, amplitude, frames = self.settings()
         copy = self.copy
         if cmd._alive(copy) and self.source is s:
@@ -328,14 +328,14 @@ class MdcifAnimate(Guarded, ToolInstance):
         return self._new_copy(s, mode, scope, amplitude, frames)
 
     def _new_copy(self, structure, mode, scope, amplitude, frames):
-        """'mdcif animate' (logged) for the window; the copy it moves off is put away."""
+        """'mdsho animate' (logged) for the window; the copy it moves off is put away."""
         old = self.copy
         copy = cmd._animate(self.session, structure, mode, scope, amplitude, frames,
                             mark=cmd.ANIMATE_MADE)
         self.copy, self.source, self._retuned = copy, structure, False
         if cmd._alive(old) and old is not copy:
             cmd.retire_copy(self.session, old, bool(getattr(old, cmd.ANIMATE_MADE, False)))
-        if self.pause_frames() > 1:                     # 'mdcif animate' plays at full speed
+        if self.pause_frames() > 1:                     # 'mdsho animate' plays at full speed
             self._loop(copy, log=True)
         self._watcher.watch(copy)
         self.refresh()
@@ -359,7 +359,7 @@ class MdcifAnimate(Guarded, ToolInstance):
         if not copy.display:
             run(self.session, f"show #{copy.id_string} models")
         if copy is old:                                 # a new copy plays already, at this
-            self._loop(copy, log=True)                  # speed ('mdcif animate', _new_copy)
+            self._loop(copy, log=True)                  # speed ('mdsho animate', _new_copy)
         self._speed_changed = False
         self.refresh()
         return copy
@@ -395,7 +395,7 @@ class MdcifAnimate(Guarded, ToolInstance):
             return
         if self._retuned:
             self._retuned = False
-            mode, scope, amplitude = copy.mdcif_mode, copy.mdcif_scope, copy.mdcif_amplitude
+            mode, scope, amplitude = copy.mdsho_mode, copy.mdsho_scope, copy.mdsho_amplitude
             frames = copy.num_coordsets
             ms, model = cmd._mode_set(self.session, copy, scope)
             again = (cmd.animate_command(self.source, mode, amplitude, frames, scope)
@@ -417,10 +417,10 @@ class MdcifAnimate(Guarded, ToolInstance):
         or avi, by suffix); without ``path`` a save dialog asks. Returns the path or None."""
         copy = self.apply()
         if path is None:
-            base = os.path.splitext(os.path.basename(copy.mdcif_data.path))[0]
+            base = os.path.splitext(os.path.basename(copy.mdsho_data.path))[0]
             path = ask_save_path(self.tool_window.ui_area, "Save Movie", MOVIE_FILTERS,
-                                 f"{base}_model{copy.mdcif_model}_{copy.mdcif_scope}_mode"
-                                 f"{copy.mdcif_mode}.mp4")
+                                 f"{base}_model{copy.mdsho_model}_{copy.mdsho_scope}_mode"
+                                 f"{copy.mdsho_mode}.mp4")
             if not path:
                 return None
         if os.path.splitext(path)[1].lower() not in MOVIE_SUFFIXES:
@@ -470,16 +470,16 @@ class MdcifAnimate(Guarded, ToolInstance):
         from chimerax.core.commands import StringArg
         from chimerax.core.tools import get_singleton
 
-        from .porcupine_tool import MdcifPorcupine
+        from .porcupine_tool import MdshoPorcupine
 
         target = self.copy if cmd._alive(self.copy) else self.structure
         if target is None:
-            raise UserError("no mdcif model is open: open an mdcif file first")
+            raise UserError("no MDShO model is open: open an MDShO file first")
         mode, scope, _, _ = self.settings()
         if target is self.copy:
-            mode, scope = self.copy.mdcif_mode, self.copy.mdcif_scope
+            mode, scope = self.copy.mdsho_mode, self.copy.mdsho_scope
         run(self.session, f"ui tool show {StringArg.unparse(PORCUPINE)}")
-        tool = get_singleton(self.session, MdcifPorcupine, PORCUPINE)
+        tool = get_singleton(self.session, MdshoPorcupine, PORCUPINE)
         tool.preset(target, scope, [mode])
         return tool
 
@@ -493,18 +493,18 @@ class MdcifAnimate(Guarded, ToolInstance):
     def preset(self, structure, scope="cluster", mode=1):
         """Animate ``structure`` (a model; an animate copy stands for its model) along
         ``scope`` mode ``mode`` (the Porcupine window's Animate this mode)."""
-        if getattr(structure, "mdcif_copy", False):
+        if getattr(structure, "mdsho_copy", False):
             if structure is self.copy and cmd._alive(self.source):
                 structure = self.source
             else:
-                model = cmd._model_structure(self.session, structure.mdcif_data.path,
-                                             structure.mdcif_model)
+                model = cmd._model_structure(self.session, structure.mdsho_data.path,
+                                             structure.mdsho_model)
                 if model is None:
                     raise UserError(f"#{structure.id_string} is an animation of model "
-                                    f"{structure.mdcif_model}, which is not open")
+                                    f"{structure.mdsho_model}, which is not open")
                 structure = model
         if not self.box.set_current(structure):
-            raise UserError(f"#{structure.id_string} has no mdcif data")
+            raise UserError(f"#{structure.id_string} has no MDShO data")
         self.structure, self.scope = structure, scope
         self._fill_modes()
         if not 1 <= mode <= self.mode_box.count():
@@ -550,21 +550,21 @@ class MdcifAnimate(Guarded, ToolInstance):
         copy = self.copy if cmd._alive(self.copy) else None
         if copy is not None:                            # (also called on every frame)
             try:
-                ms, model = cmd._mode_set(self.session, copy, copy.mdcif_scope)
-                variance = f", {100 * ms.variance_fraction[copy.mdcif_mode - 1]:.0f}% variance"
+                ms, model = cmd._mode_set(self.session, copy, copy.mdsho_scope)
+                variance = f", {100 * ms.variance_fraction[copy.mdsho_mode - 1]:.0f}% variance"
             except (UserError, IndexError):
-                model, variance = copy.mdcif_model, ""
+                model, variance = copy.mdsho_model, ""
             playing = cmd.player(self.session, copy) is not None
             state = ("playing" if playing else
                      f"stopped at frame {copy.active_coordset_id}")
-            text = (f"#{copy.id_string}: {copy.mdcif_scope} mode {copy.mdcif_mode} of model "
-                    f"{model}, ±{abs(copy.mdcif_amplitude):g} sd{variance} "
+            text = (f"#{copy.id_string}: {copy.mdsho_scope} mode {copy.mdsho_mode} of model "
+                    f"{model}, ±{abs(copy.mdsho_amplitude):g} sd{variance} "
                     f"({state}{'' if copy.display else ', hidden: Play shows it'})")
         elif self.structure is not None:
             text = (f"Play (or a change) animates a copy of #{self.structure.id_string}, as "
-                    "'mdcif animate' does.")
+                    "'mdsho animate' does.")
         else:
-            text = "Open an mdcif file (File > Open) to animate its modes."
+            text = "Open an MDShO file (File > Open) to animate its modes."
         if text != self._status:
             self._status = text
             self.status.setText(text)

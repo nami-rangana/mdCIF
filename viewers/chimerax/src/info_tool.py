@@ -1,6 +1,6 @@
-"""The MDCIF File Info window: what an mdcif file holds, one tab per section (GUI only).
+"""The MDShO File Info window: what an MDShO file holds, one tab per section (GUI only).
 
-    ┌ MDCIF File Info ─────────────────────────────────────────────────┐
+    ┌ MDShO File Info ─────────────────────────────────────────────────┐
     │ File  [#1 gb1_meld_300K.cif                          ▾]  [Copy]  │
     │ [File][System][MD][Sources][Cluster][Modes][Landscape]...        │
     │  Engine          AMBER 24 (pmemd.cuda.MPI, multipmemd)           │
@@ -9,12 +9,12 @@
     │  ...                                                             │
     └──────────────────────────────────────────────────────────────────┘
 
-One per session. MDCIF > File info > (a section) runs 'mdcif info section KEY', which opens
-the window (or brings it to the front) on that section's tab; 'mdcif info #2.1 section
+One per session. MDShO > File info > (a section) runs 'mdsho info section KEY', which opens
+the window (or brings it to the front) on that section's tab; 'mdsho info #2.1 section
 cluster' also chooses the file (of model #2.1). Also Tools > Structure Analysis, 'ui tool show
-"MDCIF File Info"'. Everything shown comes from the file, the same for each of its models, so
+"MDShO File Info"'. Everything shown comes from the file, the same for each of its models, so
 the window chooses among the open files (``FileBox``), not models, and highlights no model's
-rows. The tabs are ``mdcif_data.INFO_SECTIONS`` and show ``info_sections`` of the chosen file,
+rows. The tabs are ``mdsho_data.INFO_SECTIONS`` and show ``info_sections`` of the chosen file,
 as HTML (``section_html``) with working links. A tab is filled when it is first shown for a
 file; All data reads the file again. Copy puts the tab on the clipboard as text
 (``section_text``). Not saved in sessions.
@@ -34,7 +34,7 @@ from Qt.QtWidgets import (
     QVBoxLayout,
 )
 
-from .mdcif_data import (
+from .mdsho_data import (
     INFO_KEYS,
     INFO_SECTIONS,
     INFO_TIPS,
@@ -51,7 +51,7 @@ def show_info(session, structure=None, section=None):
     of ``section`` when given; returns it."""
     from chimerax.core.tools import get_singleton
 
-    tool = get_singleton(session, MdcifInfo, INFO)
+    tool = get_singleton(session, MdshoInfo, INFO)
     if structure is not None:
         tool.set_structure(structure)
     if section is not None:
@@ -60,14 +60,14 @@ def show_info(session, structure=None, section=None):
     return tool
 
 
-class MdcifInfo(ToolInstance):
+class MdshoInfo(ToolInstance):
     SESSION_SAVE = False
 
     def __init__(self, session, tool_name=INFO):
         from chimerax.ui import MainToolWindow
 
         super().__init__(session, tool_name)
-        self.data = None                    # the MdcifFile shown
+        self.data = None                    # the MdshoFile shown
         self.sections = {}                  # key -> section shown for self.data
         self._filled = set()                # keys whose tab shows self.data
         self.tool_window = MainToolWindow(self)
@@ -82,7 +82,7 @@ class MdcifInfo(ToolInstance):
         top = QHBoxLayout()
         top.addWidget(QLabel("File"))
         self.box = FileBox(self.session)
-        self.box.setToolTip("The mdcif file shown (with several files open, choose one)")
+        self.box.setToolTip("The MDShO file shown (with several files open, choose one)")
         self.box.picked.connect(self._picked)
         top.addWidget(self.box, stretch=1)
         self.copy_button = QPushButton("Copy")
@@ -114,7 +114,7 @@ class MdcifInfo(ToolInstance):
         self._fill(key)
 
     def set_structure(self, structure):
-        """Show the file of ``structure`` (an mdcif model)."""
+        """Show the file of ``structure`` (an MDShO model)."""
         self.box.set_current(structure)
         self._picked(self.box.current())
 
@@ -136,7 +136,7 @@ class MdcifInfo(ToolInstance):
 
     # ------------------------------------------------------------------ filling
     def _picked(self, structure):
-        data = getattr(structure, "mdcif_data", None) if structure is not None else None
+        data = getattr(structure, "mdsho_data", None) if structure is not None else None
         if data is not None and data is self.data:      # another model of the same file
             return
         self.data, self.sections, self._filled = data, {}, set()
@@ -164,8 +164,8 @@ class MdcifInfo(ToolInstance):
             view.setHtml(f'<p style="color:{NOTE_COLOR}">{html.escape(str(exc))}</p>')
             return
         if section is None:
-            view.setHtml(f'<p style="color:{NOTE_COLOR}">No mdcif model is open: open an '
-                         "mdcif file ('open FILE' or File &gt; Open).</p>")
+            view.setHtml(f'<p style="color:{NOTE_COLOR}">No MDShO model is open: open an '
+                         "MDShO file ('open FILE' or File &gt; Open).</p>")
             return
         view.setHtml(section_html(section))
 

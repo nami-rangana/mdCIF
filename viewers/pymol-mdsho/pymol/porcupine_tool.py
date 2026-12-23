@@ -1,6 +1,6 @@
-"""The MDCIF Porcupine window: porcupine arrows for one or more modes, with sliders (GUI only).
+"""The MDShO Porcupine window: porcupine arrows for one or more modes, with sliders (GUI only).
 
-    ┌ MDCIF Porcupine ───────────────────────────────────────────────┐
+    ┌ MDShO Porcupine ───────────────────────────────────────────────┐
     │ Object      [gb1_m1  Cluster 1 medoid (frame 142700, ...)   ▾] │
     │ Scope       (•) cluster  ( ) global                            │
     │ Modes       [x] 1   26% variance   sd 6.12 Å   [colour]        │
@@ -12,10 +12,10 @@
     │ gb1_m1_mode1_porcupine: 51 arrows (5 shorter than 0.5 Å ...)    │
     └────────────────────────────────────────────────────────────────┘
 
-One per session (MDCIF > Porcupine..., Plugin > MDCIF, 'mdcif_window porcupine'). Ported from
-the ChimeraX bundle. The arrows are those of 'mdcif_porcupine' (``commands.porcupine_cgo``):
+One per session (MDShO > Porcupine..., Plugin > MDShO, 'mdsho_window porcupine'). Ported from
+the ChimeraX bundle. The arrows are those of 'mdsho_porcupine' (``commands.porcupine_cgo``):
 Length is its ``scale`` (sd), Thickness its ``radius`` and Min length its ``min_length``. The
-objects are the mdcif models and their 'mdcif_animate' copies (arrows on a copy start from its
+objects are the MDShO models and their 'mdsho_animate' copies (arrows on a copy start from its
 state 1, the deposited model, as the command's do).
 
 Every ticked mode is drawn, one CGO object per mode (``<object>_mode<N>_porcupine``, or with
@@ -27,7 +27,7 @@ the next change (to compare settings side by side); Clear deletes the window's a
 not kept. Another object or scope deletes the window's arrows (not the kept ones) and draws
 anew. Closing the window keeps its arrows.
 
-PyMOL's output gets one 'mdcif_porcupine ...' line per ticked mode once a change has settled
+PyMOL's output gets one 'mdsho_porcupine ...' line per ticked mode once a change has settled
 (slider released, Enter, or 0.4 s without a change), not one per slider step. When the chosen
 model is hidden because its animation plays, a note offers to draw on the animation. "Animate
 this mode" opens the Animate window on the object, scope and lowest ticked mode.
@@ -72,7 +72,7 @@ def _exists(name):
     return name is not None and name in cmd.get_names("objects")
 
 
-class MdcifPorcupine(Guarded, ToolWindow):
+class MdshoPorcupine(Guarded, ToolWindow):
 
     def __init__(self):
         super().__init__(PORCUPINE, width=460)
@@ -106,7 +106,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
         row = 0
 
         self.box = ObjectBox(copies=True)
-        self.box.setToolTip("The mdcif model (or animation) to draw the arrows on")
+        self.box.setToolTip("The MDShO model (or animation) to draw the arrows on")
         self.box.picked.connect(lambda e: self._guard(self._structure_picked, e))
         grid.addWidget(QtWidgets.QLabel("Object"), row, 0)
         grid.addWidget(self.box, row, 1)
@@ -177,7 +177,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
         self.clear_button.setToolTip("Delete the arrows of this window (not the kept ones)")
         self.clear_button.clicked.connect(lambda: self._guard(self.clear))
         self.animate_button = QtWidgets.QPushButton("Animate this mode")
-        self.animate_button.setToolTip("Play the lowest ticked mode in the MDCIF Animate window")
+        self.animate_button.setToolTip("Play the lowest ticked mode in the MDShO Animate window")
         self.animate_button.clicked.connect(lambda: self._guard(self.animate_mode))
         for w in (self.live_box, self.draw_button, self.keep_button, self.clear_button):
             buttons.addWidget(w)
@@ -225,7 +225,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
         self._rows = {}
         ms = self._mode_set()
         if ms is None or ms.n_modes == 0:
-            what = "no mdcif object" if self.entry is None else f"no {self.scope} modes"
+            what = "no MDShO object" if self.entry is None else f"no {self.scope} modes"
             self.modes_grid.addWidget(QtWidgets.QLabel(what), 0, 0)
             self._fit_modes(1)
             return
@@ -304,7 +304,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
         """Show entry ``e`` with ``scope`` and just ``modes`` ticked (the Animate window's
         Arrows for this mode)."""
         if not self.box.set_current(e):
-            cx._error(f"{e.name} has no mdcif data")
+            cx._error(f"{e.name} has no MDShO data")
         self.ticked = set(modes)
         self._close_live()
         self.entry, self.scope = e, scope
@@ -407,7 +407,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
                 cmd.delete(name)
 
     def _flush_log(self, *_):
-        """Show the drawn arrows as 'mdcif_porcupine' commands, one per mode, once a change
+        """Show the drawn arrows as 'mdsho_porcupine' commands, one per mode, once a change
         has settled (a pending redraw is done first)."""
         self._log_timer.stop()
         if self._redraw_due:
@@ -431,7 +431,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
         from .menu import singleton
 
         if self.entry is None or not self.entry.alive:
-            cx._error("no mdcif object is chosen")
+            cx._error("no MDShO object is chosen")
         mode = min(self.ticked) if self.ticked else 1
         window = singleton("animate")
         window.preset(self.entry, self.scope, mode)
@@ -485,7 +485,7 @@ class MdcifPorcupine(Guarded, ToolWindow):
             self.note.show_text(self._error, error=True)
             return
         if not alive:
-            self.note.show_text("Load an mdcif file (File > Open) to draw its modes' arrows.")
+            self.note.show_text("Load an MDShO file (File > Open) to draw its modes' arrows.")
             return
         parts = []
         for mode in sorted(self.drawn):

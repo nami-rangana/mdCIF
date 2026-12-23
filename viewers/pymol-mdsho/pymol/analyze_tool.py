@@ -1,15 +1,15 @@
-"""The MDCIF Analyze window: analyses of an mdcif file, one tab each (GUI only).
+"""The MDShO Analyze window: analyses of an MDShO file, one tab each (GUI only).
 
-    ┌ MDCIF Analyze: distance, angle on gb1_m1_mode1 ───────┐
+    ┌ MDShO Analyze: distance, angle on gb1_m1_mode1 ───────┐
     │ [Geometry]                                            │
     │ (the Geometry tab: geometry_tab.GeometryTab)          │
     └───────────────────────────────────────────────────────┘
 
 Ported from the ChimeraX bundle. Geometry, the only tab so far, is the plot of distances, angles
 and dihedrals along a mode animation; its title is the window's. One window per plot:
-'mdcif_plot' (with the GUI) shows its plot in the window showing it, else in an empty one, else
-a new one, and switches to the Geometry tab (``show_plot``). MDCIF > Analyze... (also
-Plugin > MDCIF, 'mdcif_window analyze') opens a new window when none is open, else brings an
+'mdsho_plot' (with the GUI) shows its plot in the window showing it, else in an empty one, else
+a new one, and switches to the Geometry tab (``show_plot``). MDShO > Analyze... (also
+Plugin > MDShO, 'mdsho_window analyze') opens a new window when none is open, else brings an
 empty one to the front, else the newest (``menu_window``). The Animate window's Plot
 geometry... button calls ``plot_geometry``. Windows are not saved in sessions.
 
@@ -49,20 +49,20 @@ def show_plot(plot):
     tab = (next((t for t in found if t.plot is plot), None)
            or next((t for t in found if t.plot is None), None))
     if tab is None:
-        return MdcifAnalyze(plot=plot).show_geometry()
+        return MdshoAnalyze(plot=plot).show_geometry()
     if tab.plot is not plot:
         tab.set_plot(plot)
     return tab.host.show_geometry()
 
 
 def menu_window(create=True):
-    """The window MDCIF > Analyze... shows: the newest empty one, else the newest one, else
+    """The window MDShO > Analyze... shows: the newest empty one, else the newest one, else
     (``create``) a new one."""
     found = analyze_windows()
     empty = [w for w in found if w.geometry.plot is None]
     if empty or found:
         return (empty or found)[-1]
-    return MdcifAnalyze() if create else None
+    return MdshoAnalyze() if create else None
 
 
 def plot_geometry(copy, source=None):
@@ -73,13 +73,13 @@ def plot_geometry(copy, source=None):
     if found:
         return show_plot(found[-1]).host
     tab = next((t for t in windows() if t.plot is None), None)
-    host = tab.host if tab is not None else MdcifAnalyze()
+    host = tab.host if tab is not None else MdshoAnalyze()
     host.geometry.set_target(copy, source)
     host.show_geometry()
     return host
 
 
-class MdcifAnalyze(ToolWindow):
+class MdshoAnalyze(ToolWindow):
 
     def __init__(self, plot=None):
         super().__init__(ANALYZE, width=760)

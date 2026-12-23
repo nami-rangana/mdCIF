@@ -1,29 +1,29 @@
-"""The MDCIF menu in PyMOL's menu bar, just before Help (GUI only):
+"""The MDShO menu in PyMOL's menu bar, just before Help (GUI only):
 
-    MDCIF > Porcupine...    the window "MDCIF Porcupine" (porcupine_tool.py)
-            Animate...      the window "MDCIF Animate"   (animate_tool.py)
-            Analyze...      the window "MDCIF Analyze"   (analyze_tool.py)
+    MDShO > Porcupine...    the window "MDShO Porcupine" (porcupine_tool.py)
+            Animate...      the window "MDShO Animate"   (animate_tool.py)
+            Analyze...      the window "MDShO Analyze"   (analyze_tool.py)
             ─────────
-            File info  >    File, System, MD, ... (mdcif_data.INFO_SECTIONS): the window
-                            "MDCIF File Info" (info_tool.py) on that section's tab
+            File info  >    File, System, MD, ... (mdsho_data.INFO_SECTIONS): the window
+                            "MDShO File Info" (info_tool.py) on that section's tab
 
-The same entries are under Plugin > MDCIF. Each window entry does what 'mdcif_window porcupine'
+The same entries are under Plugin > MDShO. Each window entry does what 'mdsho_window porcupine'
 (animate, analyze) does, and shows that command as typed: it starts the window or brings it to
 the front. Porcupine, Animate and File Info are one per session; Analyze is one per plot, and
 the menu brings an empty one to the front, else the newest, else opens one. A File info entry
-shows and runs 'mdcif_info section=KEY'.
+shows and runs 'mdsho_info section=KEY'.
 
 ``register`` (the plugin's init) adds the menu; called again (the plugin loaded twice) it
 replaces it, so the menu bar never has two. The Plugin menu entries are added once per PyMOL.
 """
 
-MENU = "MDCIF"
-PORCUPINE, ANIMATE, ANALYZE = "MDCIF Porcupine", "MDCIF Animate", "MDCIF Analyze"
-INFO = "MDCIF File Info"
+MENU = "MDShO"
+PORCUPINE, ANIMATE, ANALYZE = "MDShO Porcupine", "MDShO Animate", "MDShO Analyze"
+INFO = "MDShO File Info"
 INFO_MENU = "File info"                 # the submenu of the file information sections
 WINDOWS = {"porcupine": PORCUPINE, "animate": ANIMATE, "analyze": ANALYZE, "info": INFO}
 ENTRIES = (
-    ("Porcupine...", "porcupine", "Arrows for one or more modes of an mdcif model, with "
+    ("Porcupine...", "porcupine", "Arrows for one or more modes of an MDShO model, with "
                                   "sliders"),
     ("Animate...", "animate", "Play a model along one of its modes, with sliders; save a "
                               "movie"),
@@ -34,12 +34,12 @@ _singletons = {}                        # "porcupine" / "animate" / "info" -> th
 
 
 def register():
-    """Add the MDCIF menu before Help (replacing an older one) and the Plugin > MDCIF
+    """Add the MDShO menu before Help (replacing an older one) and the Plugin > MDShO
     entries (once)."""
     from pymol.Qt import QtWidgets
 
     from .commands import gui_window
-    from .mdcif_data import INFO_SECTIONS, INFO_TIPS
+    from .mdsho_data import INFO_SECTIONS, INFO_TIPS
     from .widgets import guarded_call
 
     main = gui_window()
@@ -68,7 +68,7 @@ def register():
         bar.insertMenu(before, menu)
     else:
         bar.addMenu(menu)
-    if not getattr(main, "_mdcif_plugin_entries", False):
+    if not getattr(main, "_mdsho_plugin_entries", False):
         try:
             from pymol import plugins
 
@@ -78,7 +78,7 @@ def register():
             for key, name in INFO_SECTIONS:
                 plugins.addmenuitemqt(f"{MENU}|{INFO_MENU}|{name}",
                                       lambda key=key: guarded_call(menu_show_info, key))
-            main._mdcif_plugin_entries = True
+            main._mdsho_plugin_entries = True
         except Exception:                           # an old PyMOL: the menu bar is enough
             pass
 
@@ -92,20 +92,20 @@ def _remove_menus(bar):
 
 
 def menu_show(key):
-    """A menu entry: 'mdcif_window KEY', shown as typed."""
+    """A menu entry: 'mdsho_window KEY', shown as typed."""
     from .commands import log_command
 
-    log_command(f"mdcif_window {key}")
+    log_command(f"mdsho_window {key}")
     return show_window(key)
 
 
 def menu_show_info(key):
-    """A File info entry: 'mdcif_info section=KEY', shown as typed (the File Info window on
+    """A File info entry: 'mdsho_info section=KEY', shown as typed (the File Info window on
     that section)."""
-    from .commands import log_command, mdcif_info
+    from .commands import log_command, mdsho_info
 
-    log_command(f"mdcif_info section={key}")
-    return mdcif_info(section=key)
+    log_command(f"mdsho_info section={key}")
+    return mdsho_info(section=key)
 
 
 def show_window(key):
@@ -120,11 +120,11 @@ def show_window(key):
     window = _singletons.get(key)
     if window is None or window.deleted:
         if key == "porcupine":
-            from .porcupine_tool import MdcifPorcupine as Window
+            from .porcupine_tool import MdshoPorcupine as Window
         elif key == "info":
-            from .info_tool import MdcifInfo as Window
+            from .info_tool import MdshoInfo as Window
         else:
-            from .animate_tool import MdcifAnimate as Window
+            from .animate_tool import MdshoAnimate as Window
         window = _singletons[key] = Window()
         window.place()
     window.display(True)
@@ -140,7 +140,7 @@ def singleton(key, create=True):
 
 
 def close_windows():
-    """Close every MDCIF window (arrows and copies stay)."""
+    """Close every MDShO window (arrows and copies stay)."""
     for window in list(_singletons.values()):
         if not window.deleted:
             window.delete()

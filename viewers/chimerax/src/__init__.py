@@ -1,38 +1,38 @@
-"""ChimeraX-MDCIF bundle: viewer commands and windows for mdcif files.
+"""ChimeraX-MDShO bundle: viewer commands and windows for MDShO files.
 
 Self-contained on purpose: depends only on ChimeraX and numpy, never on the
-``mdcif`` core package (ChimeraX has its own Python environment).
+``mdsho`` core package (ChimeraX has its own Python environment).
 
 Custom init (``custom-init = true`` in pyproject.toml): ``initialize`` runs at startup
-and puts the "add models" handler of ``attach`` in place, so mdcif files opened any way
-get their data, and adds the MDCIF menu to the menu bar (``menu``, with the window);
+and puts the "add models" handler of ``attach`` in place, so MDShO files opened any way
+get their data, and adds the MDShO menu to the menu bar (``menu``, with the window);
 ``finish`` removes both when the bundle is unloaded (reinstall). ChimeraX 1.12 does not call
 ``finish`` on 'toolshed uninstall' (it deregisters without a session), so ``initialize`` also
 watches the toolshed's "bundle uninstalled" trigger and then removes the menu and the handler
-and closes the MDCIF windows; otherwise the next 'open' raised ModuleNotFoundError in the
+and closes the MDShO windows; otherwise the next 'open' raised ModuleNotFoundError in the
 handler and the stale menu entries gave error dialogs.
 
-The windows (Qt, imported only with the GUI), in the MDCIF menu and in Tools > Structure
-Analysis: "MDCIF Porcupine" (``porcupine_tool.py``), "MDCIF Animate" (``animate_tool.py``),
-"MDCIF Analyze" (``analyze_tool.py``, whose Geometry tab, ``geometry_tab.py``, is also
-opened by ``mdcif plot``) and "MDCIF File Info" (``info_tool.py``, the MDCIF > File info
-submenu and ``mdcif info``). Shared Qt pieces are in ``widgets.py``.
+The windows (Qt, imported only with the GUI), in the MDShO menu and in Tools > Structure
+Analysis: "MDShO Porcupine" (``porcupine_tool.py``), "MDShO Animate" (``animate_tool.py``),
+"MDShO Analyze" (``analyze_tool.py``, whose Geometry tab, ``geometry_tab.py``, is also
+opened by ``mdsho plot``) and "MDShO File Info" (``info_tool.py``, the MDShO > File info
+submenu and ``mdsho info``). Shared Qt pieces are in ``widgets.py``.
 """
 
 from chimerax.core.toolshed import BundleAPI
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 # Command name (as declared in pyproject.toml) -> function name in cmd.py
 _COMMANDS = {
-    "mdcif": "mdcif",
-    "mdcif open": "mdcif_open",
-    "mdcif modes": "mdcif_modes",
-    "mdcif morph": "mdcif_morph",
-    "mdcif animate": "mdcif_animate",
-    "mdcif porcupine": "mdcif_porcupine",
-    "mdcif plot": "mdcif_plot",
-    "mdcif info": "mdcif_info",
+    "mdsho": "mdsho",
+    "mdsho open": "mdsho_open",
+    "mdsho modes": "mdsho_modes",
+    "mdsho morph": "mdsho_morph",
+    "mdsho animate": "mdsho_animate",
+    "mdsho porcupine": "mdsho_porcupine",
+    "mdsho plot": "mdsho_plot",
+    "mdsho info": "mdsho_info",
 }
 
 
@@ -41,7 +41,7 @@ _uninstall_handlers = {}                # id(session) -> toolshed "bundle uninst
 
 def _watch_uninstall(session, bundle_info):
     """On 'toolshed uninstall' of this bundle: what ``finish`` would do, plus closing the
-    windows. The modules are bound here: once uninstalled, ``chimerax.mdcif`` is out of
+    windows. The modules are bound here: once uninstalled, ``chimerax.mdsho`` is out of
     ``sys.modules`` and its files are gone, so a relative import would fail."""
     from chimerax.core.toolshed import TOOLSHED_BUNDLE_UNINSTALLED, get_toolshed
     from chimerax.core.triggerset import DEREGISTER
@@ -70,7 +70,7 @@ def _unwatch_uninstall(session):
         get_toolshed().triggers.remove_handler(handler)
 
 
-class _MDCIFAPI(BundleAPI):
+class _MDShOAPI(BundleAPI):
     api_version = 1
 
     @staticmethod
@@ -100,27 +100,27 @@ class _MDCIFAPI(BundleAPI):
 
     @staticmethod
     def start_tool(session, bi, ti):
-        """The windows of the MDCIF menu (Qt: GUI only). Porcupine, Animate and File Info
+        """The windows of the MDShO menu (Qt: GUI only). Porcupine, Animate and File Info
         are one per session; Analyze: an empty window, else the newest, else a new one."""
         from chimerax.core.tools import get_singleton
 
         from .menu import ANIMATE, INFO, PORCUPINE
 
         if ti.name == PORCUPINE:
-            from .porcupine_tool import MdcifPorcupine
+            from .porcupine_tool import MdshoPorcupine
 
-            return get_singleton(session, MdcifPorcupine, PORCUPINE)
+            return get_singleton(session, MdshoPorcupine, PORCUPINE)
         if ti.name == ANIMATE:
-            from .animate_tool import MdcifAnimate
+            from .animate_tool import MdshoAnimate
 
-            return get_singleton(session, MdcifAnimate, ANIMATE)
+            return get_singleton(session, MdshoAnimate, ANIMATE)
         if ti.name == INFO:
-            from .info_tool import MdcifInfo
+            from .info_tool import MdshoInfo
 
-            return get_singleton(session, MdcifInfo, INFO)
+            return get_singleton(session, MdshoInfo, INFO)
         from .analyze_tool import menu_window
 
         return menu_window(session)
 
 
-bundle_api = _MDCIFAPI()
+bundle_api = _MDShOAPI()

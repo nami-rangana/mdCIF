@@ -1,8 +1,8 @@
-"""The Geometry tab of the MDCIF Analyze window: distances, angles and dihedrals along a mode
+"""The Geometry tab of the MDShO Analyze window: distances, angles and dihedrals along a mode
 animation (GUI only; ported from the ChimeraX bundle).
 
-The window around it (``analyze_tool.MdcifAnalyze``, opened from MDCIF > Analyze..., or by
-'mdcif_plot' with the GUI) hands it a page to build into and gives it its title. The plot itself
+The window around it (``analyze_tool.MdshoAnalyze``, opened from MDShO > Analyze..., or by
+'mdsho_plot' with the GUI) hands it a page to build into and gives it its title. The plot itself
 (state, drawing, files) is in plot.py and the PyMOL work in commands.py, so the tab and the
 command share their plots:
 
@@ -18,7 +18,7 @@ a distance, 3 for an angle, 4 for a dihedral); each kind gets its own panel, so 
 all three. Atoms are typed as residue number and atom name (38CA, 38 CA, 38@CA; A:38CA when the
 number is in several chains) and looked up on the plot's animation (on its model if the
 animation was deleted, which is then animated again), or in an empty tab on its target (the
-animation of the Animate window's Plot geometry... link) or else the first shown mdcif object;
+animation of the Animate window's Plot geometry... link) or else the first shown MDShO object;
 the boxes keep their text. Pick atoms starts a small PyMOL wizard: click the atoms in the viewer
 in order (a click on the cartoon picks the residue's CA), and the series is added when there are
 enough. Add picked takes PyMOL's pk1, pk2, ... (Ctrl-middle-click), in that order.
@@ -51,7 +51,7 @@ from pymol.wizard import Wizard
 
 from . import attach
 from . import commands as cx
-from .mdcif_data import MEASURES
+from .mdsho_data import MEASURES
 from .menu import ANALYZE
 from .plot import (
     A_KIND,
@@ -98,7 +98,7 @@ NO_MATPLOTLIB = ("The plot needs matplotlib in PyMOL's Python. Close PyMOL and r
                  "terminal:\n    \"<PyMOL folder>/python\" -m pip install matplotlib\n"
                  "(on Windows e.g. C:\\ProgramData\\pymol\\python.exe -m pip install "
                  "matplotlib). The values, the list and Save data work without it.")
-PICKED = "mdcif_picked"                 # the selection showing the atoms picked so far
+PICKED = "mdsho_picked"                 # the selection showing the atoms picked so far
 
 
 class PickAtoms(Wizard):
@@ -119,11 +119,11 @@ class PickAtoms(Wizard):
 
     def get_prompt(self):
         got = ", ".join(atom_label(k) for _, k in self.picked)
-        return [f"MDCIF: click atom {len(self.picked) + 1} of {self.n} for {A_KIND[self.kind]}"
+        return [f"MDShO: click atom {len(self.picked) + 1} of {self.n} for {A_KIND[self.kind]}"
                 + (f" (so far {got})" if got else "")]
 
     def get_panel(self):
-        return [[1, "MDCIF: pick atoms", ""],
+        return [[1, "MDShO: pick atoms", ""],
                 [2, "Undo last atom", "cmd.get_wizard().undo()"],
                 [2, "Cancel", "cmd.set_wizard()"]]
 
@@ -144,14 +144,14 @@ class PickAtoms(Wizard):
 
     def do_pick(self, bondFlag):
         if bondFlag:
-            print(" mdcif: please pick an atom, not a bond")
+            print(" mdsho: please pick an atom, not a bond")
             return
         found = cx._atoms_of("pk1")
         self.cmd.unpick()
         if len(found) != 1:
             return
         if found[0] in self.picked:
-            print(f" mdcif: {atom_label(found[0][1])} is picked already")
+            print(f" mdsho: {atom_label(found[0][1])} is picked already")
             return
         self.picked.append(found[0])
         self._show()
@@ -454,7 +454,7 @@ class GeometryTab(Guarded):
         self.note.show_text(text, error=bool(self._error))
 
     def _shown_entry(self):
-        """The first shown object with mdcif data (a model or an animate copy), or None."""
+        """The first shown object with MDShO data (a model or an animate copy), or None."""
         enabled = set(cmd.get_names("objects", enabled_only=1))
         return next((e for e in attach.entries() if e.data is not None and e.name in enabled),
                     None)
@@ -697,7 +697,7 @@ class GeometryTab(Guarded):
     def _add_object_keys(self, obj, keys):
         e = attach.entry(obj)
         if e is None:
-            cx._error(f"{obj} has no mdcif data (pick atoms on an mdcif model or animation)")
+            cx._error(f"{obj} has no MDShO data (pick atoms on an MDShO model or animation)")
         return self._add_keys(e, keys)
 
     def add_typed(self):
@@ -732,7 +732,7 @@ class GeometryTab(Guarded):
     def _target_entry(self):
         """Where typed atoms are looked up: the plot's animate copy; with that deleted, the
         model it animated (animated again when the atoms are added); in an empty tab, its
-        target (``set_target``), else the first shown mdcif object."""
+        target (``set_target``), else the first shown MDShO object."""
         plot = self.plot
         if self._alive():
             return plot.entry
@@ -747,7 +747,7 @@ class GeometryTab(Guarded):
             return self.target
         found = self._shown_entry()
         if found is None:
-            cx._error("no mdcif model is shown: load an mdcif file (or show its model) first")
+            cx._error("no MDShO model is shown: load an MDShO file (or show its model) first")
         return found
 
     def _add_keys(self, e, keys):

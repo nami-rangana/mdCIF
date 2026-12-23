@@ -1,6 +1,6 @@
-"""Distance / angle / dihedral plots along a mode animation ('mdcif plot', MDCIF Analyze).
+"""Distance / angle / dihedral plots along a mode animation ('mdsho plot', MDShO Analyze).
 
-A plot is one animation - an 'mdcif animate' copy, one coordinate set per frame - and the
+A plot is one animation - an 'mdsho animate' copy, one coordinate set per frame - and the
 series measured on it, one per set of atoms; the number of atoms gives a series' kind (2 =
 distance, 3 = angle, 4 = dihedral). Each kind present gets a panel, stacked in that order on
 one frame axis, with up to eight series. Atoms are kept as (chain, residue number, atom name)
@@ -20,7 +20,7 @@ import re
 import numpy as np
 
 from . import __version__
-from .mdcif_data import MEASURES
+from .mdsho_data import MEASURES
 
 UNITS = {"distance": "A", "angle": "deg", "dihedral": "deg"}          # log and CSV
 A_KIND = {"distance": "a distance", "angle": "an angle", "dihedral": "a dihedral"}
@@ -35,7 +35,7 @@ MAX_COLUMNS, LEFT_ROOM = 4, 1.0                 # legend columns; inches beside 
 TICK_STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)                 # frame axis
 MINOR_STEPS = dict(zip(TICK_STEPS, (None, 1, 1, 2, 5, 10, 20, 50, 100, 200), strict=True))
 # Categorical slots of the reference palette in their fixed order (slots 1-3 = SERIES in
-# src/mdcif/plot.py, which the viewers may not import); all eight pass the adjacent-pair
+# src/mdsho/plot.py, which the viewers may not import); all eight pass the adjacent-pair
 # colour-vision checks for lines, also on FACE. A series keeps its colour when others are
 # removed; each panel has its own eight.
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6",
@@ -44,7 +44,7 @@ PAPER, FACE, GRID = "#ffffff", "#efefed", "#ffffff"     # margins, plot area, gr
 TEXT, TEXT_2, MUTED, FRAME = "#0b0b0b", "#52514e", "#898781", "#52514e"
 
 
-PLOT_MADE = "_mdcif_plot_made"          # attribute of copies animated for a plot (not saved)
+PLOT_MADE = "_mdsho_plot_made"          # attribute of copies animated for a plot (not saved)
 
 
 def atom_label(key):
@@ -85,12 +85,12 @@ class Plot:
 
     def set_animation(self, structure, source=None):
         self.structure, self.source = structure, source
-        self.data = structure.mdcif_data
+        self.data = structure.mdsho_data
         self.path = self.data.path
-        self.model = structure.mdcif_model
-        self.scope = structure.mdcif_scope
-        self.mode = structure.mdcif_mode
-        self.amplitude = structure.mdcif_amplitude
+        self.model = structure.mdsho_model
+        self.scope = structure.mdsho_scope
+        self.mode = structure.mdsho_mode
+        self.amplitude = structure.mdsho_amplitude
         self.n_frames = structure.num_coordsets
         self.spec = f"#{structure.id_string}"
 
@@ -142,9 +142,9 @@ class Plot:
 def plots(session):
     """The session's plots, oldest first; those whose copy is closed and that no window
     shows any more are dropped."""
-    found = getattr(session, "_mdcif_plots", None)
+    found = getattr(session, "_mdsho_plots", None)
     if found is None:
-        found = session._mdcif_plots = []
+        found = session._mdsho_plots = []
     found[:] = [p for p in found if p.alive or p.listeners]
     return found
 
@@ -414,7 +414,7 @@ def save_image(plot, path):
 def header(plot):
     """The '#' lines at the top of a CSV file, without the '# '."""
     kinds = ", ".join(f"{k} ({UNITS[k]})" for k in plot.kinds) or "none"
-    return [f"mdcif plot (ChimeraX-MDCIF {__version__})",
+    return [f"mdsho plot (ChimeraX-MDShO {__version__})",
             f"file: {os.path.abspath(plot.path)}",
             f"model: {plot.model} ({plot.data.model_label(plot.model)})",
             f"scope: {plot.scope}",

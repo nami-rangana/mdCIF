@@ -1,11 +1,11 @@
-"""Qt pieces shared by the MDCIF windows (GUI only; imported only with a window).
+"""Qt pieces shared by the MDShO windows (GUI only; imported only with a window).
 
     ToolWindow      a floating window docked to PyMOL's main window (QDockWidget); its
                     ``ui_area`` holds the controls, ``display(show)`` / ``delete()``
     Lever           a slider with a number box beside it, kept in step: ``moved`` on every
                     change (live redraws), ``settled`` once a change is done (logging)
-    ObjectBox       chooser of the objects with mdcif data, kept up to date (polling)
-    FileBox         chooser of the loaded mdcif files (an ObjectBox, one entry per file)
+    ObjectBox       chooser of the objects with MDShO data, kept up to date (polling)
+    FileBox         chooser of the loaded MDShO files (an ObjectBox, one entry per file)
     ColorButton     a colour swatch that opens Qt's colour dialog; ``color_changed(rgb)``
     FrameWatcher    follows the frame PyMOL shows (polling ``cmd.get_state``)
     ElidedLabel     one-line label cut to its width, the whole text as its tooltip
@@ -53,14 +53,14 @@ def guarded_call(func, *args, **kw):
     try:
         return func(*args, **kw)
     except CmdException as exc:
-        print(f" mdcif: {message(exc)}")
+        print(f" mdsho: {message(exc)}")
     except Exception:
         traceback.print_exc()
     return None
 
 
 class ToolWindow(QtWidgets.QDockWidget):
-    """A window of the MDCIF menu: floating at first, dockable at the side of PyMOL's main
+    """A window of the MDShO menu: floating at first, dockable at the side of PyMOL's main
     window. ``closed`` is emitted once when it is closed (×) or ``delete()``d."""
 
     closed = QtCore.Signal()
@@ -211,7 +211,7 @@ class Guarded:
             result = func(*args, **kw)
         except CmdException as exc:
             self._error = message(exc)
-            print(f" mdcif: {self._error}")
+            print(f" mdsho: {self._error}")
             guarded_call(self.refresh)
             return None
         except Exception as exc:
@@ -361,7 +361,7 @@ class ColorButton(QtWidgets.QPushButton):
 
 
 def entry_label(e):
-    """How the windows name an mdcif object: ``gb1_m1  Cluster 1 medoid (...)``, or for an
+    """How the windows name an MDShO object: ``gb1_m1  Cluster 1 medoid (...)``, or for an
     animate copy ``gb1_m1_mode1  (cluster mode 1 of model 1)``."""
     if e.copy:
         return f"{e.name}  ({e.scope} mode {e.mode} of model {e.model})"
@@ -370,8 +370,8 @@ def entry_label(e):
 
 
 class ObjectBox(QtWidgets.QComboBox):
-    """The objects with mdcif data, oldest first: ``gb1_m1  Cluster 1 medoid (...)``; with
-    ``copies``, also the 'mdcif_animate' copies.
+    """The objects with MDShO data, oldest first: ``gb1_m1  Cluster 1 medoid (...)``; with
+    ``copies``, also the 'mdsho_animate' copies.
 
     Kept up to date by polling (``POLL_MS``): objects loaded, deleted or renamed. ``current()``
     is the chosen entry (None when there is none); ``set_current(e)`` chooses one without
@@ -457,7 +457,7 @@ class ObjectBox(QtWidgets.QComboBox):
 
 
 class FileBox(ObjectBox):
-    """The loaded mdcif files, one entry each, oldest first: ``2RBL.cif  (2RBL)``.
+    """The loaded MDShO files, one entry each, oldest first: ``2RBL.cif  (2RBL)``.
 
     An entry stands for the file's first object: ``current()`` is that entry (its ``data`` is
     the file), ``set_current(e)`` chooses the file of entry ``e`` (any of its objects). When the

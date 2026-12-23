@@ -1,15 +1,15 @@
-"""The MDCIF Analyze window: analyses of an mdcif file, one tab each (GUI only).
+"""The MDShO Analyze window: analyses of an MDShO file, one tab each (GUI only).
 
-    ┌ MDCIF Analyze: distance, angle on #2 ─────────────────┐
+    ┌ MDShO Analyze: distance, angle on #2 ─────────────────┐
     │ [Geometry]                                            │
     │ (the Geometry tab: geometry_tab.GeometryTab)          │
     └───────────────────────────────────────────────────────┘
 
 Geometry, the only tab so far, is the plot of distances, angles and dihedrals along a mode
-animation (the "MDCIF Plot" window until 0.4.0); its title is the window's. One window per
-plot, as before: 'mdcif plot' (with the GUI) shows its plot in the window showing it, else in
-an empty one, else a new one, and switches to the Geometry tab (``show_plot``). MDCIF >
-Analyze... (also Tools > Structure Analysis, 'ui tool show "MDCIF Analyze"') opens a new
+animation (the "MDShO Plot" window until 0.4.0); its title is the window's. One window per
+plot, as before: 'mdsho plot' (with the GUI) shows its plot in the window showing it, else in
+an empty one, else a new one, and switches to the Geometry tab (``show_plot``). MDShO >
+Analyze... (also Tools > Structure Analysis, 'ui tool show "MDShO Analyze"') opens a new
 window when none is open, else brings an empty one to the front, else the newest
 (``menu_window``). The Animate window's Plot geometry... button calls ``plot_geometry``.
 Windows are not saved in sessions.
@@ -33,7 +33,7 @@ _serial = count(1)                      # windows in the order they were opened
 
 def analyze_windows(session):
     """The open Analyze windows, oldest first (the session keeps its tools in a set)."""
-    return sorted(session.tools.find_by_class(MdcifAnalyze), key=lambda t: t.serial)
+    return sorted(session.tools.find_by_class(MdshoAnalyze), key=lambda t: t.serial)
 
 
 def windows(session):
@@ -48,20 +48,20 @@ def show_plot(session, plot):
     tab = (next((t for t in found if t.plot is plot), None)
            or next((t for t in found if t.plot is None), None))
     if tab is None:
-        return MdcifAnalyze(session, plot=plot).show_geometry()
+        return MdshoAnalyze(session, plot=plot).show_geometry()
     if tab.plot is not plot:
         tab.set_plot(plot)
     return tab.host.show_geometry()
 
 
 def menu_window(session, create=True):
-    """The window MDCIF > Analyze... shows: the newest empty one, else the newest one, else
+    """The window MDShO > Analyze... shows: the newest empty one, else the newest one, else
     (``create``) a new one."""
     found = analyze_windows(session)
     empty = [t for t in found if t.geometry.plot is None]
     if empty or found:
         return (empty or found)[-1]
-    return MdcifAnalyze(session) if create else None
+    return MdshoAnalyze(session) if create else None
 
 
 def plot_geometry(session, copy, source=None):
@@ -72,13 +72,13 @@ def plot_geometry(session, copy, source=None):
     if found:
         return show_plot(session, found[-1]).host
     tab = next((t for t in windows(session) if t.plot is None), None)
-    host = tab.host if tab is not None else MdcifAnalyze(session)
+    host = tab.host if tab is not None else MdshoAnalyze(session)
     host.geometry.set_target(copy, source)
     host.show_geometry()
     return host
 
 
-class MdcifAnalyze(ToolInstance):
+class MdshoAnalyze(ToolInstance):
     SESSION_SAVE = False                # the animate copy is saved in sessions, the window not
 
     def __init__(self, session, tool_name=ANALYZE, plot=None):

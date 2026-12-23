@@ -1,34 +1,34 @@
-"""The ``mdcif_*`` commands (ported from the ChimeraX bundle's cmd.py).
+"""The ``mdsho_*`` commands (ported from the ChimeraX bundle's cmd.py).
 
     load gb1.cif                                any mmCIF load (also File > Open, drag and
                                                 drop): group gb1 with objects gb1_m1, gb1_m2, ...
-    mdcif_load gb1.cif, gb1                     the same, as mmCIF whatever the suffix
-    mdcif_modes gb1                             list models, cluster populations and modes
-    mdcif_morph gb1, frames=20                  object gb1_morph through the models (mplay)
-    mdcif_animate gb1_m1, mode=1, amplitude=3   copy gb1_m1_mode1 oscillating along mode 1
-    mdcif_animate gb1_m2, mode=1, scope=global  ... along global PC1 (the clustering axis)
-    mdcif_porcupine gb1_m1, mode=1, scale=3     CGO arrows gb1_m1_mode1_porcupine
+    mdsho_load gb1.cif, gb1                     the same, as mmCIF whatever the suffix
+    mdsho_modes gb1                             list models, cluster populations and modes
+    mdsho_morph gb1, frames=20                  object gb1_morph through the models (mplay)
+    mdsho_animate gb1_m1, mode=1, amplitude=3   copy gb1_m1_mode1 oscillating along mode 1
+    mdsho_animate gb1_m2, mode=1, scope=global  ... along global PC1 (the clustering axis)
+    mdsho_porcupine gb1_m1, mode=1, scale=3     CGO arrows gb1_m1_mode1_porcupine
     mstop / frame 8                             stop the animation / show one frame (PyMOL)
-    mdcif_plot distance, gb1_m1///10/CA, gb1_m1///40/CA     the distance at every frame of a
+    mdsho_plot distance, gb1_m1///10/CA, gb1_m1///40/CA     the distance at every frame of a
                                                 mode animation (a copy is made for it)
-    mdcif_plot dihedral, pk1, pk2, pk3, pk4, save_data=d.csv    4 picked atoms, in order
+    mdsho_plot dihedral, pk1, pk2, pk3, pk4, save_data=d.csv    4 picked atoms, in order
 
 ``amplitude`` / ``scale`` are in standard deviations of the mode (k in k * sigma * v, sigma in
 angstroms: sqrt(lambda) for PCA, with the elements' standard masses taken out for quasi-harmonic
-modes). Text mmCIF only. The old calls on the group with ``model=`` (``mdcif_animate gb1,
+modes). Text mmCIF only. The old calls on the group with ``model=`` (``mdsho_animate gb1,
 model=2, mode=1``) still work.
 
 Objects get their data from ``attach`` (on load, on session restore). An animate copy keeps its
-model's mode data, so ``mdcif_porcupine`` works on it too; both start from the deposited
+model's mode data, so ``mdsho_porcupine`` works on it too; both start from the deposited
 coordinates (the copy's state 1). Copies play on PyMOL's movie player (``mplay``, ``mstop``,
 ``frame``; speed ``movie_fps``): every object with several states follows one frame counter.
-``mdcif_plot`` measures on an animate copy (made for it from a model, or the one given); one
+``mdsho_plot`` measures on an animate copy (made for it from a model, or the one given); one
 plot per copy holds every kind, a panel each (``new=1`` starts another). Plots are in
 ``plot.py``, the Analyze window and its Geometry tab in ``analyze_tool.py`` /
 ``geometry_tab.py``.
 
-The windows of the MDCIF menu (``menu.py``) work through the helpers here, which have no Qt:
-``porcupine_cgo`` (the arrows of 'mdcif_porcupine') and ``porcupine_command`` (the command to
+The windows of the MDShO menu (``menu.py``) work through the helpers here, which have no Qt:
+``porcupine_cgo`` (the arrows of 'mdsho_porcupine') and ``porcupine_command`` (the command to
 log), ``retune_animation`` (new frames for an animate copy, in place), ``retire_copy`` (delete or
 disable a copy no window shows any more) and ``log_command`` (an equivalent command, shown as
 PyMOL shows typed ones).
@@ -40,10 +40,10 @@ import numpy as np
 from pymol import CmdException, cmd
 
 from . import __version__, attach
-from .mdcif_data import (
+from .mdsho_data import (
     INFO_KEYS,
     MEASURES,
-    MdcifFile,
+    MdshoFile,
     arrows,
     info_sections,
     measure,
@@ -57,11 +57,11 @@ from .plot import write_csv as _write_csv
 
 MIN_ANIMATE_FRAMES = 3                  # sin() is 0 at every frame of a 1- or 2-frame cycle
 ANIMATE_DEFAULTS = (1, "cluster", 3.0, 30)      # mode, scope, amplitude, frames
-PORCUPINE_COLOR = (255, 128, 0)         # 'mdcif_porcupine' arrows without 'color' (PyMOL orange)
+PORCUPINE_COLOR = (255, 128, 0)         # 'mdsho_porcupine' arrows without 'color' (PyMOL orange)
 ANIMATE_MADE = "animate"                # Entry.made of copies the Animate window made
 SCOPES = ("cluster", "global")
-COMMANDS = ("mdcif", "mdcif_load", "mdcif_open", "mdcif_modes", "mdcif_morph", "mdcif_animate",
-            "mdcif_porcupine", "mdcif_plot", "mdcif_movie", "mdcif_info", "mdcif_window")
+COMMANDS = ("mdsho", "mdsho_load", "mdsho_open", "mdsho_modes", "mdsho_morph", "mdsho_animate",
+            "mdsho_porcupine", "mdsho_plot", "mdsho_movie", "mdsho_info", "mdsho_window")
 
 
 def _error(message):
@@ -177,7 +177,7 @@ def _rest_coords(name):
 def _check_data(e):
     if e.data is None:
         _error(f"{e.name}: its file {e.path} is gone (moved since the session was saved?); "
-               "load the mdcif file again")
+               "load the MDShO file again")
     return e
 
 
@@ -216,8 +216,8 @@ def resolve(obj, model=None):
             _error(f"{obj} has no model {model} (models {models})")
         return _check_data(found)
     if obj in cmd.get_names("all"):
-        _error(f"{obj} has no mdcif data (load an mdcif .cif file with 'load' or "
-               "'mdcif_load')")
+        _error(f"{obj} has no MDShO data (load an mdsho .cif file with 'load' or "
+               "'mdsho_load')")
     _error(f"no object {obj!r}")
 
 
@@ -295,33 +295,33 @@ def playing():
 
 # --------------------------------------------------------------------------- commands
 
-def mdcif():
+def mdsho():
     """Report the plugin's status."""
     hook = "on" if attach.is_hooked() else "off"
     where = "" if gui_window() is not None else " (when PyMOL has its window)"
-    print(f" mdcif_pymol {__version__}. Commands: mdcif_load | mdcif_modes | mdcif_morph | "
-          f"mdcif_animate | mdcif_porcupine | mdcif_plot | mdcif_movie | mdcif_info | "
-          f"mdcif_window. Attaching mdcif data to loaded .cif files: {hook}. Windows: menu "
-          f"MDCIF > Porcupine, Animate, Analyze, File info{where}.")
+    print(f" mdsho_pymol {__version__}. Commands: mdsho_load | mdsho_modes | mdsho_morph | "
+          f"mdsho_animate | mdsho_porcupine | mdsho_plot | mdsho_movie | mdsho_info | "
+          f"mdsho_window. Attaching MDShO data to loaded .cif files: {hook}. Windows: menu "
+          f"MDShO > Porcupine, Animate, Analyze, File info{where}.")
 
 
-def mdcif_load(path, name=None, quiet=0):
-    """Load an mdcif file: one object per model, in a group (also for a file without modes, or
+def mdsho_load(path, name=None, quiet=0):
+    """Load an MDShO file: one object per model, in a group (also for a file without modes, or
     a suffix other than .cif). Returns the model objects."""
     path = str(path).strip()
     try:
-        data = MdcifFile(path)
+        data = MdshoFile(path)
     except (ValueError, OSError) as exc:            # OSError: a directory, unreadable file
         _error(str(exc))
-    objects = attach.load_mdcif(path, name if _given(name) else None, data=data,
+    objects = attach.load_mdsho(path, name if _given(name) else None, data=data,
                                 quiet=_int(quiet, "quiet"))
     if not objects:
         _error(f"{os.path.basename(path)}: its models don't match the states PyMOL read")
     return objects
 
 
-def mdcif_modes(obj=None):
-    """List the models, cluster populations and modes of mdcif objects (all without ``obj``)."""
+def mdsho_modes(obj=None):
+    """List the models, cluster populations and modes of MDShO objects (all without ``obj``)."""
     found = attach.entries()
     if _given(obj):
         try:
@@ -341,10 +341,10 @@ def mdcif_modes(obj=None):
             print(" objects: " + ", ".join(objects) + (
                 f"; animations: {', '.join(copies)}" if copies else ""))
     if not seen:
-        print(" mdcif: no objects with mdcif data")
+        print(" mdsho: no objects with MDShO data")
 
 
-def mdcif_morph(obj, frames=20, wrap=1, steps=None, quiet=0):
+def mdsho_morph(obj, frames=20, wrap=1, steps=None, quiet=0):
     """Object ``<group>_morph``: a linear morph through the models in ``obj`` (a group or
     model objects; animate copies don't count), ``frames`` per step, back to the first model
     with ``wrap``. Plays with PyMOL's movie player. Returns its name."""
@@ -359,7 +359,7 @@ def mdcif_morph(obj, frames=20, wrap=1, steps=None, quiet=0):
         names = []
     targets = [e for e in (attach.entry(n) for n in names) if e is not None and not e.copy]
     if len(targets) < 2:
-        _error("need at least two models with mdcif data (animate copies don't count)")
+        _error("need at least two models with MDShO data (animate copies don't count)")
     order = {}                                      # files in load order, then model number
     for e in attach.entries():
         order.setdefault(attach.path_key(e.path), len(order))
@@ -381,7 +381,7 @@ def mdcif_morph(obj, frames=20, wrap=1, steps=None, quiet=0):
     return name
 
 
-def mdcif_animate(obj, model=None, mode=1, amplitude=3.0, frames=30, scope="cluster", quiet=0):
+def mdsho_animate(obj, model=None, mode=1, amplitude=3.0, frames=30, scope="cluster", quiet=0):
     """Object ``<model>_mode<N>`` (``_global<N>``) oscillating along one mode of a model, from
     its deposited coordinates; the model is disabled and the animation plays. Returns its
     name."""
@@ -411,8 +411,8 @@ def mdcif_animate(obj, model=None, mode=1, amplitude=3.0, frames=30, scope="clus
 
 
 def animate_command(name, mode, amplitude, frames, scope):
-    """The 'mdcif_animate' command for these settings, as text (for the log)."""
-    return (f"mdcif_animate {name}, mode={mode}, amplitude={amplitude:g}, frames={frames}, "
+    """The 'mdsho_animate' command for these settings, as text (for the log)."""
+    return (f"mdsho_animate {name}, mode={mode}, amplitude={amplitude:g}, frames={frames}, "
             f"scope={scope}")
 
 
@@ -427,7 +427,7 @@ def retune_animation(copy, mode=None, scope=None, amplitude=None, frames=None):
     copy then.
     """
     if copy is None or not copy.alive or not copy.copy:
-        _error("not an 'mdcif_animate' copy")
+        _error("not an 'mdsho_animate' copy")
     if _in_plot(copy):
         return None
     wanted = [have if v is None else v for v, have in zip(
@@ -485,7 +485,7 @@ def _arrow_cgo(starts, ends, radius, rgb):
 
 def porcupine_cgo(e, mode=1, scale=3.0, scope="cluster", min_length=0.5, radius=0.15,
                   rgb=(1.0, 0.5, 0.0)):
-    """The arrows 'mdcif_porcupine' draws, without drawing them: ``(cgo, n_arrows, n_short,
+    """The arrows 'mdsho_porcupine' draws, without drawing them: ``(cgo, n_arrows, n_short,
     mode_set)``, ``n_short`` the arrows left out as shorter than ``min_length``.
     CmdException for what the command refuses (no arrows left, a bad radius, ...)."""
     if radius <= 0:
@@ -512,14 +512,14 @@ def porcupine_name(e, scope, mode):
 
 def porcupine_command(name, mode=1, scale=3.0, color=None, scope="cluster", min_length=0.5,
                       radius=0.15):
-    """The 'mdcif_porcupine' command for these settings, as text (for the log); ``color``:
+    """The 'mdsho_porcupine' command for these settings, as text (for the log); ``color``:
     RGB 0-255 (None: the default orange)."""
     color = hex_color(PORCUPINE_COLOR if color is None else color)
-    return (f"mdcif_porcupine {name}, mode={mode}, scale={scale:g}, color={color}, "
+    return (f"mdsho_porcupine {name}, mode={mode}, scale={scale:g}, color={color}, "
             f"scope={scope}, min_length={min_length:g}, radius={radius:g}")
 
 
-def mdcif_porcupine(obj, model=None, mode=1, scale=3.0, color="orange", scope="cluster",
+def mdsho_porcupine(obj, model=None, mode=1, scale=3.0, color="orange", scope="cluster",
                     min_length=0.5, radius=0.15, name=None, quiet=0):
     """CGO arrows along one mode of a model (arrow = scale * sigma * v), object
     ``<obj>_mode<N>_porcupine`` (replaced if there); on an animate copy from its state 1.
@@ -579,7 +579,7 @@ def _video(images, path, fps, exe):
     import subprocess
     import tempfile
 
-    with tempfile.TemporaryDirectory(prefix="mdcif_movie") as folder:
+    with tempfile.TemporaryDirectory(prefix="mdsho_movie") as folder:
         for k, b in enumerate(images, start=1):
             with open(os.path.join(folder, f"frame{k:04d}.png"), "wb") as fh:
                 fh.write(b)
@@ -593,7 +593,7 @@ def _video(images, path, fps, exe):
             _error(f"ffmpeg could not write {path}: {done.stderr.strip()[-300:]}")
 
 
-def mdcif_movie(filename, obj=None, width=0, height=0, ray=None, quiet=0):
+def mdsho_movie(filename, obj=None, width=0, height=0, ray=None, quiet=0):
     """Record one cycle of an animation as a movie: frames 1 to the number of states of
     ``obj`` (any object: an animate copy, a morph, ...; default: the newest shown animate copy,
     else every frame of PyMOL's movie), at ``movie_fps``. GIF always (Pillow); MP4, WebM and MOV
@@ -634,7 +634,7 @@ def mdcif_movie(filename, obj=None, width=0, height=0, ray=None, quiet=0):
                 if ray or not (width or height):
                     raise
                 ray = 1                                 # incentive PyMOL 3.1 draws only at
-                print(" mdcif: PyMOL can't draw pictures of this size without ray tracing; "
+                print(" mdsho: PyMOL can't draw pictures of this size without ray tracing; "
                       "ray-tracing the frames")         # the viewport's size
                 images.append(cmd.png(None, width, height, ray=ray))
     finally:
@@ -651,7 +651,7 @@ def mdcif_movie(filename, obj=None, width=0, height=0, ray=None, quiet=0):
     else:
         _video(images, path, fps, exe)
     if not _int(quiet, "quiet"):
-        print(f" mdcif: movie saved to {path} ({n} frames at {fps:g} frames per second)")
+        print(f" mdsho: movie saved to {path} ({n} frames at {fps:g} frames per second)")
     return path
 
 
@@ -678,13 +678,13 @@ def shown_copies(e):
 
 
 def _animate(e, mode=None, scope=None, amplitude=None, frames=None, made=PLOT_MADE):
-    """'mdcif_animate' for a plot (``made=ANIMATE_MADE``: for the Animate window), logged as
+    """'mdsho_animate' for a plot (``made=ANIMATE_MADE``: for the Animate window), logged as
     that command; None takes its default. The copy is marked as made by them, so they may
     delete it when they animate again. Returns the copy's entry."""
     mode, scope, amplitude, frames = (d if v is None else v for v, d in zip(
         (mode, scope, amplitude, frames), ANIMATE_DEFAULTS, strict=True))
     log_command(animate_command(e.name, mode, amplitude, frames, scope))
-    copy = attach.entry(mdcif_animate(e.name, None, mode, amplitude, frames, scope))
+    copy = attach.entry(mdsho_animate(e.name, None, mode, amplitude, frames, scope))
     copy.made = made
     return copy
 
@@ -708,8 +708,8 @@ def copy_for(e, mode=None, scope=None, amplitude=None, frames=None, new=False):
     Atoms on an animate copy made with the settings given (None = any) use that copy. Atoms on
     a model (unless ``new``) use the newest copy a plot animated from it with these settings,
     else an enabled copy of that model with these settings (also one the user made with
-    'mdcif_animate', or one restored from a session). Otherwise a new copy is animated
-    ('mdcif_animate', default mode 1, cluster, 3 sd, 30 frames); other settings on a copy
+    'mdsho_animate', or one restored from a session). Otherwise a new copy is animated
+    ('mdsho_animate', default mode 1, cluster, 3 sd, 30 frames); other settings on a copy
     animate anew. ``source``: the model the copy animates, if known.
     """
     _check_data(e)
@@ -873,7 +873,7 @@ def plot_atoms(kind, atoms):
     return objects[0], [k for _, k in picked]
 
 
-def mdcif_plot(kind, atom1=None, atom2=None, atom3=None, atom4=None, mode=None, scope=None,
+def mdsho_plot(kind, atom1=None, atom2=None, atom3=None, atom4=None, mode=None, scope=None,
                amplitude=None, frames=None, new=0, save_data=None, save_image=None, quiet=0):
     """Plot a distance, angle or dihedral at every frame of a mode animation.
 
@@ -889,7 +889,7 @@ def mdcif_plot(kind, atom1=None, atom2=None, atom3=None, atom4=None, mode=None, 
     obj, keys = plot_atoms(kind, (atom1, atom2, atom3, atom4))
     e = attach.entry(obj)
     if e is None:
-        _error(f"{obj} has no mdcif data (load an mdcif .cif file with 'load')")
+        _error(f"{obj} has no MDShO data (load an mdsho .cif file with 'load')")
     mode, frames = _opt(mode, _int, "mode"), _opt(frames, _int, "frames")
     amplitude = _opt(amplitude, _float, "amplitude")
     scope = _scope(scope) if _given(scope) else None
@@ -915,13 +915,13 @@ def mdcif_plot(kind, atom1=None, atom2=None, atom3=None, atom4=None, mode=None, 
     return [float(v) for v in series.values]
 
 
-def mdcif_info(obj=None, section=None):
-    """What the mdcif file of an object holds: its provenance and the results of 'mdcif
-    build', in sections (``mdcif_data.INFO_SECTIONS``; ``section`` one of their keys).
+def mdsho_info(obj=None, section=None):
+    """What the MDShO file of an object holds: its provenance and the results of 'mdsho
+    build', in sections (``mdsho_data.INFO_SECTIONS``; ``section`` one of their keys).
 
     With PyMOL's window: the File Info window, on the file of ``obj`` (else the file it shows,
     else the first) and the tab of ``section``. Without: printed, once per file (``section``,
-    else every section but "all"), the object's model's rows marked with '*'. ``mdcif_info md``
+    else every section but "all"), the object's model's rows marked with '*'. ``mdsho_info md``
     (a section key that is no object's name) means ``section=md``. Returns the sections
     printed (the last file's), or the window.
     """
@@ -955,12 +955,12 @@ def mdcif_info(obj=None, section=None):
         print(f"{x.data.path} ({x.name}, model {x.model})\n\n"
               + "\n\n".join(section_text(s) for s in sections))
     if not seen:
-        print(" mdcif: no objects with mdcif data")
+        print(" mdsho: no objects with MDShO data")
     return sections
 
 
-def mdcif_window(name="analyze"):
-    """Open (or bring to the front) a window of the MDCIF menu: porcupine, animate, analyze or
+def mdsho_window(name="analyze"):
+    """Open (or bring to the front) a window of the MDShO menu: porcupine, animate, analyze or
     info."""
     from .menu import WINDOWS, show_window
 
@@ -968,5 +968,5 @@ def mdcif_window(name="analyze"):
     if key not in WINDOWS:
         _error(f"no window {name!r} ({', '.join(WINDOWS)})")
     if gui_window() is None:
-        _error("the MDCIF windows need PyMOL's window (not available with -c)")
+        _error("the MDShO windows need PyMOL's window (not available with -c)")
     return show_window(key)

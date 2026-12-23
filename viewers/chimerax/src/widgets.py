@@ -1,9 +1,9 @@
-"""Qt pieces shared by the MDCIF windows (GUI only; imported only with the window).
+"""Qt pieces shared by the MDShO windows (GUI only; imported only with the window).
 
     Lever           a slider with a number box beside it, kept in step: ``moved`` on every
                     change (live redraws), ``settled`` once a change is done (logging)
-    StructureBox    chooser of the open structures with mdcif data, kept up to date
-    FileBox         chooser of the open mdcif files (a StructureBox, one entry per file)
+    StructureBox    chooser of the open structures with MDShO data, kept up to date
+    FileBox         chooser of the open MDShO files (a StructureBox, one entry per file)
     FrameWatcher    follows the frame (active coordinate set) a structure shows
     ElidedLabel     one-line label cut to its width, the whole text as its tooltip
     Note            the grey / red line under a window's controls
@@ -239,8 +239,8 @@ class Lever(QWidget):
 
 
 class StructureBox(QComboBox):
-    """The open structures with mdcif data, by id: ``#1.1 Cluster 1 medoid (...)``; with
-    ``copies``, also the 'mdcif animate' copies.
+    """The open structures with MDShO data, by id: ``#1.1 Cluster 1 medoid (...)``; with
+    ``copies``, also the 'mdsho animate' copies.
 
     Kept up to date one Qt tick after models are added, closed or renamed (so the "add models"
     handler of ``attach`` has run first). ``current()`` is the chosen structure (None when there
@@ -270,9 +270,9 @@ class StructureBox(QComboBox):
         from chimerax.atomic import AtomicStructure
 
         return sorted((s for s in self.session.models.list(type=AtomicStructure)
-                       if getattr(s, "mdcif_data", None) is not None
+                       if getattr(s, "mdsho_data", None) is not None
                        and not getattr(s, "deleted", False)
-                       and (self.copies or not getattr(s, "mdcif_copy", False))),
+                       and (self.copies or not getattr(s, "mdsho_copy", False))),
                       key=lambda s: s.id)
 
     def current(self):
@@ -335,10 +335,10 @@ class StructureBox(QComboBox):
 
 
 class FileBox(StructureBox):
-    """The open mdcif files, one entry each, by id: ``#1 2RBL.cif``.
+    """The open MDShO files, one entry each, by id: ``#1 2RBL.cif``.
 
     An entry stands for the file's first open model: ``current()`` is that structure (its
-    ``mdcif_data`` is the file), ``set_current(s)`` chooses the file of ``s`` (any of its
+    ``mdsho_data`` is the file), ``set_current(s)`` chooses the file of ``s`` (any of its
     models). When the chosen entry's model is closed, the box stays on its file if another of
     its models is open.
     """
@@ -346,15 +346,15 @@ class FileBox(StructureBox):
     def structures(self):
         first = {}
         for s in super().structures():                  # by id: the first model of each file
-            first.setdefault(id(s.mdcif_data), s)
+            first.setdefault(id(s.mdsho_data), s)
         return list(first.values())
 
     def label(self, structure):
-        return f"#{structure.id[0]} {os.path.basename(structure.mdcif_data.path)}"
+        return f"#{structure.id[0]} {os.path.basename(structure.mdsho_data.path)}"
 
     def _of_file(self, structures, structure):
-        data = getattr(structure, "mdcif_data", None)
-        return next((s for s in structures if data is not None and s.mdcif_data is data), None)
+        data = getattr(structure, "mdsho_data", None)
+        return next((s for s in structures if data is not None and s.mdsho_data is data), None)
 
     def _kept(self, found):
         return self._of_file(found, self._last)

@@ -1,6 +1,6 @@
-"""Distance / angle / dihedral plots along a mode animation ('mdcif_plot', MDCIF Analyze).
+"""Distance / angle / dihedral plots along a mode animation ('mdsho_plot', MDShO Analyze).
 
-A plot is one animation - an 'mdcif_animate' copy, one state per frame - and the series measured
+A plot is one animation - an 'mdsho_animate' copy, one state per frame - and the series measured
 on it, one per set of atoms; the number of atoms gives a series' kind (2 = distance, 3 = angle,
 4 = dihedral). Each kind present gets a panel, stacked in that order on one frame axis, with up
 to eight series. Atoms are kept as (chain, residue number, atom name) keys, so a plot can move to
@@ -22,7 +22,7 @@ import re
 import numpy as np
 
 from . import __version__
-from .mdcif_data import MEASURES
+from .mdsho_data import MEASURES
 
 UNITS = {"distance": "A", "angle": "deg", "dihedral": "deg"}          # log and CSV
 A_KIND = {"distance": "a distance", "angle": "an angle", "dihedral": "a dihedral"}
@@ -37,7 +37,7 @@ MAX_COLUMNS, LEFT_ROOM = 4, 1.0                 # legend columns; inches beside 
 TICK_STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)                 # frame axis
 MINOR_STEPS = dict(zip(TICK_STEPS, (None, 1, 1, 2, 5, 10, 20, 50, 100, 200), strict=True))
 # Categorical slots of the reference palette in their fixed order (slots 1-3 = SERIES in
-# src/mdcif/plot.py, which the viewers may not import); all eight pass the adjacent-pair
+# src/mdsho/plot.py, which the viewers may not import); all eight pass the adjacent-pair
 # colour-vision checks for lines, also on FACE. A series keeps its colour when others are
 # removed; each panel has its own eight.
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6",
@@ -415,7 +415,7 @@ def save_image(plot, path):
 def header(plot):
     """The '#' lines at the top of a CSV file, without the '# '."""
     kinds = ", ".join(f"{k} ({UNITS[k]})" for k in plot.kinds) or "none"
-    return [f"mdcif plot (mdcif_pymol {__version__})",
+    return [f"mdsho plot (mdsho_pymol {__version__})",
             f"file: {os.path.abspath(plot.path)}",
             f"model: {plot.model} ({plot.data.model_label(plot.model)})",
             f"scope: {plot.scope}",

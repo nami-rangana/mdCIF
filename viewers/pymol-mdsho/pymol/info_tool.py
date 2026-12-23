@@ -1,6 +1,6 @@
-"""The MDCIF File Info window: what an mdcif file holds, one tab per section (GUI only).
+"""The MDShO File Info window: what an MDShO file holds, one tab per section (GUI only).
 
-    ┌ MDCIF File Info ─────────────────────────────────────────────────┐
+    ┌ MDShO File Info ─────────────────────────────────────────────────┐
     │ File  [gb1_meld_300K.cif  (gb1)                      ▾]  [Copy]  │
     │ [File][System][MD][Sources][Cluster][Modes][Landscape]...        │
     │  Engine          AMBER 24 (pmemd.cuda.MPI, multipmemd)           │
@@ -9,12 +9,12 @@
     │  ...                                                             │
     └──────────────────────────────────────────────────────────────────┘
 
-One per session (MDCIF > File info > a section, Plugin > MDCIF > File info, 'mdcif_window
-info'). Ported from the ChimeraX bundle. A File info entry runs 'mdcif_info section=KEY', which
-opens the window (or brings it to the front) on that section's tab; 'mdcif_info gb1_m2,
+One per session (MDShO > File info > a section, Plugin > MDShO > File info, 'mdsho_window
+info'). Ported from the ChimeraX bundle. A File info entry runs 'mdsho_info section=KEY', which
+opens the window (or brings it to the front) on that section's tab; 'mdsho_info gb1_m2,
 cluster' also chooses the file (of object gb1_m2). Everything shown comes from the file, the
 same for each of its objects, so the window chooses among the loaded files (``FileBox``), not
-objects, and highlights no model's rows. The tabs are ``mdcif_data.INFO_SECTIONS`` and show
+objects, and highlights no model's rows. The tabs are ``mdsho_data.INFO_SECTIONS`` and show
 ``info_sections`` of the chosen file, as HTML (``section_html``) with working links. A tab is
 filled when it is first shown for a file; All data reads the file again. Copy puts the tab on
 the clipboard as text (``section_text``).
@@ -25,7 +25,7 @@ import os
 
 from pymol.Qt import QtWidgets
 
-from .mdcif_data import (
+from .mdsho_data import (
     INFO_KEYS,
     INFO_SECTIONS,
     INFO_TIPS,
@@ -37,11 +37,11 @@ from .menu import INFO
 from .widgets import NOTE_COLOR, FileBox, Note, ToolWindow, guarded_call
 
 
-class MdcifInfo(ToolWindow):
+class MdshoInfo(ToolWindow):
 
     def __init__(self):
         super().__init__(INFO, width=620)
-        self.data = None                    # the MdcifFile shown
+        self.data = None                    # the MdshoFile shown
         self.sections = {}                  # key -> section shown for self.data
         self._filled = set()                # keys whose tab shows self.data
         self._build(self.ui_area)
@@ -54,7 +54,7 @@ class MdcifInfo(ToolWindow):
         top = QtWidgets.QHBoxLayout()
         top.addWidget(QtWidgets.QLabel("File"))
         self.box = FileBox()
-        self.box.setToolTip("The mdcif file shown (with several files loaded, choose one)")
+        self.box.setToolTip("The MDShO file shown (with several files loaded, choose one)")
         self.box.picked.connect(lambda e: guarded_call(self._picked, e))
         top.addWidget(self.box, stretch=1)
         self.copy_button = QtWidgets.QPushButton("Copy")
@@ -87,7 +87,7 @@ class MdcifInfo(ToolWindow):
         self._fill(key)
 
     def set_entry(self, e):
-        """Show the file of entry ``e`` (an mdcif object)."""
+        """Show the file of entry ``e`` (an MDShO object)."""
         self.box.set_current(e)
         self._picked(self.box.current())
 
@@ -137,7 +137,7 @@ class MdcifInfo(ToolWindow):
             view.setHtml(f'<p style="color:{NOTE_COLOR}">{html.escape(str(exc))}</p>')
             return
         if section is None:
-            view.setHtml(f'<p style="color:{NOTE_COLOR}">No mdcif object: load an mdcif file '
+            view.setHtml(f'<p style="color:{NOTE_COLOR}">No MDShO object: load an MDShO file '
                          "('load FILE' or File &gt; Open).</p>")
             return
         view.setHtml(section_html(section))

@@ -1,6 +1,6 @@
-"""The MDCIF Porcupine window: porcupine arrows for one or more modes, with sliders (GUI only).
+"""The MDShO Porcupine window: porcupine arrows for one or more modes, with sliders (GUI only).
 
-    ┌ MDCIF Porcupine ───────────────────────────────────────────────┐
+    ┌ MDShO Porcupine ───────────────────────────────────────────────┐
     │ Structure   [#1.1 Cluster 1 medoid (frame 142700, ...)      ▾] │
     │ Scope       (•) cluster  ( ) global                            │
     │ Modes       [x] 1   26% variance   sd 1.21 Å   [colour]        │
@@ -12,10 +12,10 @@
     │ #1.1.1 mode 1: 51 arrows (5 shorter than 0.5 Å not drawn)      │
     └────────────────────────────────────────────────────────────────┘
 
-One per session (MDCIF > Porcupine..., Tools > Structure Analysis, 'ui tool show "MDCIF
-Porcupine"'). The arrows are those of 'mdcif porcupine' (``cmd.porcupine_geometry``): Length is
+One per session (MDShO > Porcupine..., Tools > Structure Analysis, 'ui tool show "MDShO
+Porcupine"'). The arrows are those of 'mdsho porcupine' (``cmd.porcupine_geometry``): Length is
 its ``scale`` (sd), Thickness its ``radius`` and Min length its ``minLength``. The structures
-are the open mdcif models and their 'mdcif animate' copies (arrows on a copy start from its
+are the open MDShO models and their 'mdsho animate' copies (arrows on a copy start from its
 first frame, the deposited model, as the command's do).
 
 Every ticked mode is drawn, one arrow model (a Surface) per mode under the structure, in its
@@ -27,7 +27,7 @@ settings side by side); Clear closes the window's arrows that were not kept. Ano
 or scope closes the window's arrows (not the kept ones) and draws anew. Closing the window
 keeps its arrows.
 
-The Log gets one 'mdcif porcupine ...' line per ticked mode once a change has settled (slider
+The Log gets one 'mdsho porcupine ...' line per ticked mode once a change has settled (slider
 released, Enter, or 0.4 s without a change), not one per slider step. A hidden structure (the
 model an animation was made from) hides its arrows: a note says so and offers the shown
 animation of that model. "Animate this mode" opens the Animate window on the structure, scope
@@ -74,7 +74,7 @@ MODE_COLORS = [np.array(cmd.PORCUPINE_COLOR, dtype=np.uint8)] + [
     _rgba(c) for c in COLORS if c != "#eb6834"]
 
 
-class MdcifPorcupine(Guarded, ToolInstance):
+class MdshoPorcupine(Guarded, ToolInstance):
     SESSION_SAVE = False                # the arrows are saved in sessions, the window not
 
     def __init__(self, session, tool_name=PORCUPINE):
@@ -115,7 +115,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
         row = 0
 
         self.box = StructureBox(self.session, copies=True)
-        self.box.setToolTip("The mdcif model (or animation) to draw the arrows on")
+        self.box.setToolTip("The MDShO model (or animation) to draw the arrows on")
         self.box.picked.connect(lambda s: self._guard(self._structure_picked, s))
         grid.addWidget(QLabel("Structure"), row, 0)
         grid.addWidget(self.box, row, 1)
@@ -186,7 +186,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
         self.clear_button.setToolTip("Close the arrows of this window (not the kept ones)")
         self.clear_button.clicked.connect(lambda: self._guard(self.clear))
         self.animate_button = QPushButton("Animate this mode")
-        self.animate_button.setToolTip("Play the lowest ticked mode in the MDCIF Animate window")
+        self.animate_button.setToolTip("Play the lowest ticked mode in the MDShO Animate window")
         self.animate_button.clicked.connect(lambda: self._guard(self.animate_mode))
         for w in (self.live_box, self.draw_button, self.keep_button, self.clear_button):
             buttons.addWidget(w)
@@ -233,7 +233,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
         self._rows = {}
         ms = self._mode_set()
         if ms is None or ms.n_modes == 0:
-            what = "no mdcif structure" if self.structure is None else f"no {self.scope} modes"
+            what = "no MDShO structure" if self.structure is None else f"no {self.scope} modes"
             self.modes_grid.addWidget(QLabel(what), 0, 0)
             self._fit_modes(1)
             return
@@ -317,7 +317,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
         """Show ``structure`` with ``scope`` and just ``modes`` ticked (the Animate window's
         Arrows for this mode)."""
         if not self.box.set_current(structure):
-            raise UserError(f"#{structure.id_string} has no mdcif data")
+            raise UserError(f"#{structure.id_string} has no MDShO data")
         self.ticked = set(modes)
         self._close_live()
         self.structure, self.scope = structure, scope
@@ -412,7 +412,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
             self.session.models.close(alive)
 
     def _flush_log(self, *_):
-        """Log the drawn arrows as 'mdcif porcupine' commands, one per mode, once a change
+        """Log the drawn arrows as 'mdsho porcupine' commands, one per mode, once a change
         has settled (a pending redraw is done first)."""
         self._log_timer.stop()
         if self._redraw_due:
@@ -432,20 +432,20 @@ class MdcifPorcupine(Guarded, ToolInstance):
         from chimerax.core.commands import StringArg
         from chimerax.core.tools import get_singleton
 
-        from .animate_tool import MdcifAnimate
+        from .animate_tool import MdshoAnimate
 
         if not cmd._alive(self.structure):
-            raise UserError("no mdcif structure is chosen")
+            raise UserError("no MDShO structure is chosen")
         mode = min(self.ticked) if self.ticked else 1
         run(self.session, f"ui tool show {StringArg.unparse(ANIMATE)}")
-        tool = get_singleton(self.session, MdcifAnimate, ANIMATE)
+        tool = get_singleton(self.session, MdshoAnimate, ANIMATE)
         tool.preset(self.structure, self.scope, mode)
         return tool
 
     def _shown_copy(self):
         """The shown animation of the chosen (hidden) model, if any."""
         s = self.structure
-        if not cmd._alive(s) or getattr(s, "mdcif_copy", False):
+        if not cmd._alive(s) or getattr(s, "mdsho_copy", False):
             return None
         found = cmd._shown_copies(self.session, s)
         return found[-1] if found else None
@@ -459,7 +459,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
     def refresh(self):
         """Controls from the state: scope buttons, mode rows, buttons, note."""
         s = self.structure
-        data = getattr(s, "mdcif_data", None) if s is not None else None
+        data = getattr(s, "mdsho_data", None) if s is not None else None
         has_global = data is not None and data.global_set is not None
         if self.scope == "global" and not has_global:
             self.scope = "cluster"
@@ -494,7 +494,7 @@ class MdcifPorcupine(Guarded, ToolInstance):
             self.note.show_text(self._error, error=True)
             return
         if not alive:
-            self.note.show_text("Open an mdcif file (File > Open) to draw its modes' arrows.")
+            self.note.show_text("Open an MDShO file (File > Open) to draw its modes' arrows.")
             return
         parts = []
         for mode in sorted(self.drawn):

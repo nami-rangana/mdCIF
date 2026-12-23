@@ -1,16 +1,16 @@
-"""The MDCIF menu in ChimeraX's menu bar, just before Help (GUI only):
+"""The MDShO menu in ChimeraX's menu bar, just before Help (GUI only):
 
-    MDCIF > Porcupine...    the window "MDCIF Porcupine" (porcupine_tool.py)
-            Animate...      the window "MDCIF Animate"   (animate_tool.py)
-            Analyze...      the window "MDCIF Analyze"   (analyze_tool.py)
+    MDShO > Porcupine...    the window "MDShO Porcupine" (porcupine_tool.py)
+            Animate...      the window "MDShO Animate"   (animate_tool.py)
+            Analyze...      the window "MDShO Analyze"   (analyze_tool.py)
             ─────────
-            File info  >    File, System, MD, ... (mdcif_data.INFO_SECTIONS): the window
-                            "MDCIF File Info" (info_tool.py) on that section's tab
+            File info  >    File, System, MD, ... (mdsho_data.INFO_SECTIONS): the window
+                            "MDShO File Info" (info_tool.py) on that section's tab
 
-Each window entry runs 'ui tool show "MDCIF ..."', logged, which starts the window or brings it
+Each window entry runs 'ui tool show "MDShO ..."', logged, which starts the window or brings it
 to the front (the windows are also in Tools > Structure Analysis). Porcupine, Animate and File
 Info are one per session. Analyze is one per plot: 'ui tool show' raises all of them, and the
-menu then puts an empty one on top, else the newest. A File info entry runs 'mdcif info section
+menu then puts an empty one on top, else the newest. A File info entry runs 'mdsho info section
 KEY', logged.
 
 ChimeraX puts a new submenu among a menu's entries in alphabetical order, so File info (made
@@ -28,18 +28,18 @@ not call a bundle's ``finish`` on 'toolshed uninstall', so ``__init__.py`` also 
 ``close_windows``) from the toolshed's "bundle uninstalled" trigger. ChimeraX's
 ``remove_menu`` only schedules the menu's deletion (``deleteLater``), and a 'devel install' in
 the same session would find that dying menu by name and add its entries to it. ``register``
-also removes an MDCIF menu that is already there, so the menu bar never has two.
+also removes an MDShO menu that is already there, so the menu bar never has two.
 
 No Qt imports: the menu bar is reached through the main window (Qt objects' own methods), so the
 tests can use stand-ins.
 """
 
-MENU = "MDCIF"
-PORCUPINE, ANIMATE, ANALYZE = "MDCIF Porcupine", "MDCIF Animate", "MDCIF Analyze"
-INFO = "MDCIF File Info"
+MENU = "MDShO"
+PORCUPINE, ANIMATE, ANALYZE = "MDShO Porcupine", "MDShO Animate", "MDShO Analyze"
+INFO = "MDShO File Info"
 INFO_MENU = "File info"                 # the submenu of the file information sections
 ENTRIES = (
-    ("Porcupine...", PORCUPINE, "Arrows for one or more modes of an mdcif model, with sliders"),
+    ("Porcupine...", PORCUPINE, "Arrows for one or more modes of an MDShO model, with sliders"),
     ("Animate...", ANIMATE, "Play a model along one of its modes, with sliders; save a movie"),
     ("Analyze...", ANALYZE, "Plot distances, angles and dihedrals along a mode animation"),
 )
@@ -48,7 +48,7 @@ _registered = {}                        # id(session) -> {"actions": [...], "rea
 
 
 def register(session):
-    """Add the MDCIF menu (now if the main window exists, else when the GUI is ready)."""
+    """Add the MDShO menu (now if the main window exists, else when the GUI is ready)."""
     ui = session.ui
     if not getattr(ui, "is_gui", False):
         return
@@ -61,7 +61,7 @@ def register(session):
 
 
 def unregister(session):
-    """Take the MDCIF menu out of the menu bar, at once."""
+    """Take the MDShO menu out of the menu bar, at once."""
     state = _registered.pop(id(session), None)
     ui = session.ui
     if state is not None and state["ready"] is not None:
@@ -76,7 +76,7 @@ def is_registered(session):
 
 
 def close_windows(session):
-    """Close the open MDCIF windows (the bundle is uninstalled: their code is gone, and a
+    """Close the open MDShO windows (the bundle is uninstalled: their code is gone, and a
     window would go on logging commands that no longer exist). Arrows and copies stay."""
     names = {name for _, name, _ in ENTRIES} | {INFO}
     for tool in list(session.tools.list()):
@@ -91,10 +91,10 @@ def _add_entries(session):
     state = _registered.get(id(session))
     if state is None:                           # unregistered before the GUI was ready
         return
-    from .mdcif_data import INFO_SECTIONS, INFO_TIPS
+    from .mdsho_data import INFO_SECTIONS, INFO_TIPS
 
     main_window = session.ui.main_window
-    _remove_menus(main_window)                  # never two MDCIF menus, never entries twice
+    _remove_menus(main_window)                  # never two MDShO menus, never entries twice
     actions = [
         main_window.add_menu_entry([MENU], label, lambda *_, name=name: show_tool(session, name),
                                    tool_tip=tip)
@@ -120,7 +120,7 @@ def _child_menus(widget, name=None):
 
 
 def _menus(main_window):
-    """The MDCIF menus in the menu bar."""
+    """The MDShO menus in the menu bar."""
     return _child_menus(main_window.menuBar(), MENU)
 
 
@@ -140,7 +140,7 @@ def _clear(menu):
 
 
 def _remove_menus(main_window):
-    """Remove the MDCIF menus now: their entries, their place in the menu bar and their name;
+    """Remove the MDShO menus now: their entries, their place in the menu bar and their name;
     Qt deletes the menus later."""
     bar = main_window.menuBar()
     for menu in _menus(main_window):
@@ -166,8 +166,8 @@ def show_tool(session, name):
 
 
 def show_info(session, key):
-    """A File info entry: 'mdcif info section KEY' (logged), which opens the File Info window
+    """A File info entry: 'mdsho info section KEY' (logged), which opens the File Info window
     on that section."""
     from chimerax.core.commands import run
 
-    return run(session, f"mdcif info section {key}")
+    return run(session, f"mdsho info section {key}")

@@ -1,8 +1,8 @@
-"""The Geometry tab of the MDCIF Analyze window: distances, angles and dihedrals along a mode
-animation (GUI only; until 0.4.0 the "MDCIF Plot" window).
+"""The Geometry tab of the MDShO Analyze window: distances, angles and dihedrals along a mode
+animation (GUI only; until 0.4.0 the "MDShO Plot" window).
 
-The window around it (``analyze_tool.MdcifAnalyze``, opened from MDCIF > Analyze..., or by
-'mdcif plot' with the GUI) hands it a page to build into and gives it its title; the tab is a
+The window around it (``analyze_tool.MdshoAnalyze``, opened from MDShO > Analyze..., or by
+'mdsho plot' with the GUI) hands it a page to build into and gives it its title; the tab is a
 plain object, imported only with the GUI (Qt). The plot itself (state, drawing, files) is in
 plot.py and the ChimeraX work in cmd.py, so the tab and the command share their plots:
 
@@ -18,7 +18,7 @@ distance, 3 for an angle, 4 for a dihedral); each kind gets its own panel, so a 
 all three. Atoms are typed as residue number and atom name (38CA, 38 CA, 38@CA; A:38CA when
 the number is in several chains) and looked up on the plot's animation (on its model if the
 animation was closed, which is then animated again), or in an empty tab on its target (the
-animation of the Animate window's Plot geometry... link) or else the first shown mdcif
+animation of the Animate window's Plot geometry... link) or else the first shown mdsho
 structure; the boxes keep their text. Add selected atoms takes the selection in picking order.
 
 Changing Model, Scope, Mode, Amplitude or Frames animates again (``cmd.reanimate``) and
@@ -33,7 +33,7 @@ after each full draw, and only the panels are repainted; frame changes that arri
 runs are shown once. The values line under the plot is cut to the window's width (the whole
 of it is its tooltip), so it never widens the window.
 
-For scripts (``runscript``, ``mdcif.chimerax.ChimeraX``): ``analyze_tool.windows(session)``
+For scripts (``runscript``, ``mdsho.chimerax.ChimeraX``): ``analyze_tool.windows(session)``
 lists the Geometry tabs of the open Analyze windows, oldest first. Each has ``host`` (its
 window), ``plot`` (a ``plot.Plot``: ``series``, ``kinds``, ``structure``, ...),
 ``figure`` / ``canvas`` (matplotlib; ``figure.axes`` = the panels, top to bottom),
@@ -68,7 +68,7 @@ from Qt.QtWidgets import (
 )
 
 from . import attach, cmd
-from .mdcif_data import MEASURES
+from .mdsho_data import MEASURES
 from .menu import ANALYZE
 from .plot import (
     A_KIND,
@@ -123,7 +123,7 @@ class GeometryTab(Guarded):
         self._delete_handler = self.session.triggers.add_handler(END_DELETE_MODELS,
                                                                  self._models_deleted)
 
-    # the whole window, for scripts written for the MDCIF Plot window (0.3.0 - 0.4.0)
+    # the whole window, for scripts written for the MDShO Plot window (0.3.0 - 0.4.0)
     @property
     def tool_window(self):
         return self.host.tool_window
@@ -274,10 +274,10 @@ class GeometryTab(Guarded):
         its Plot geometry... button; ``source``: the model it animates), whose settings the
         controls then show."""
         self.target, self._target_source = structure, source
-        if getattr(structure, "mdcif_copy", False):
-            have = {"mode": getattr(structure, "mdcif_mode", None),
-                    "scope": getattr(structure, "mdcif_scope", None),
-                    "amplitude": getattr(structure, "mdcif_amplitude", None),
+        if getattr(structure, "mdsho_copy", False):
+            have = {"mode": getattr(structure, "mdsho_mode", None),
+                    "scope": getattr(structure, "mdsho_scope", None),
+                    "amplitude": getattr(structure, "mdsho_amplitude", None),
                     "frames": structure.num_coordsets}
             self.settings.update({k: v for k, v in have.items() if v is not None})
         self.refresh()
@@ -360,16 +360,16 @@ class GeometryTab(Guarded):
         self.note.show_text(text, error=bool(self._error))
 
     def _shown_structure(self):
-        """The first shown structure with mdcif data (a model or an animate copy), or None."""
+        """The first shown structure with MDShO data (a model or an animate copy), or None."""
         from chimerax.atomic import AtomicStructure
 
         return next((s for s in self.session.models.list(type=AtomicStructure)
-                     if getattr(s, "mdcif_data", None) is not None and s.visible), None)
+                     if getattr(s, "mdsho_data", None) is not None and s.visible), None)
 
     def _show_atoms(self, structure=None):
         """The commands that make atoms pickable (a click on the cartoon selects whole
         residues), for ``structure``, else the plot's copy (an empty tab's target), else a
-        shown mdcif structure."""
+        shown MDShO structure."""
         if structure is None and self._alive():
             structure = self.plot.structure
         if structure is None and self.plot is None and cmd._alive(self.target):
@@ -625,7 +625,7 @@ class GeometryTab(Guarded):
     def _target_structure(self):
         """Where typed atoms are looked up: the plot's animate copy; with that closed, the
         model it animated (animated again when the atoms are added); in an empty tab, its
-        target (``set_target``), else the first shown mdcif structure."""
+        target (``set_target``), else the first shown MDShO structure."""
         plot = self.plot
         if self._alive():
             return plot.structure
@@ -640,7 +640,7 @@ class GeometryTab(Guarded):
             return self.target
         found = self._shown_structure()
         if found is None:
-            raise UserError("no mdcif model is shown: open an mdcif file (or show its model) "
+            raise UserError("no MDShO model is shown: open an MDShO file (or show its model) "
                             "first")
         return found
 
@@ -650,7 +650,7 @@ class GeometryTab(Guarded):
         data, _ = cmd._data(self.session, structure)
         plot = self.plot
         if plot is None:
-            if getattr(structure, "mdcif_copy", False):
+            if getattr(structure, "mdsho_copy", False):
                 copy, source = cmd.copy_for(self.session, structure)
                 if source is None and copy is self.target:      # the Animate window's model
                     source = self._target_source

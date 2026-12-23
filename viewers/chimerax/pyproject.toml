@@ -1,10 +1,10 @@
-# ChimeraX bundle for mdcif files.
+# ChimeraX bundle for MDShO files.
 # Install for development (delete dist/ first: the builder installs the first wheel it finds):
-#   devel install <path to mdcif>/viewers/chimerax
+#   devel install <path to mdsho>/viewers/chimerax
 # Update an installed copy in one session, no restart (the bundle is in use from startup
 # because of custom init, so a plain re-install is deferred to the next start, which then
 # skips a same-version wheel):
-#   toolshed uninstall ChimeraX-MDCIF; devel install <path to mdcif>/viewers/chimerax
+#   toolshed uninstall ChimeraX-MDShO; devel install <path to mdsho>/viewers/chimerax
 # or headless: chimerax --nogui --safemode --cmd "devel install ..." (--safemode with the
 # window crashes ChimeraX 1.12: 'Session' object has no attribute 'main_view').
 
@@ -13,25 +13,25 @@ requires = ["setuptools", "ChimeraX-BundleBuilder"]
 build-backend = "chimerax.bundle_builder.cx_pep517"
 
 [project]
-name = "ChimeraX-MDCIF"
+name = "ChimeraX-MDShO"
 license = { text = "MIT" }
-authors = [{ name = "The mdcif authors" }]
-description = "Read mdcif files (opened as usual or with 'mdcif open'): switch between MD cluster models, animate essential modes, draw porcupine plots, plot distances/angles/dihedrals along a mode, show the file's provenance and results; commands and an MDCIF menu of windows with sliders"
+authors = [{ name = "The MDShO authors" }]
+description = "Read MDShO files (opened as usual or with 'mdsho open'): switch between MD cluster models, animate essential modes, draw porcupine plots, plot distances/angles/dihedrals along a mode, show the file's provenance and results; commands and an MDShO menu of windows with sliders"
 dependencies = ["ChimeraX-Core ~=1.7"]   # Python >= 3.10 (zip strict)
 dynamic = ["classifiers", "requires-python", "version"]
 
 [project.readme]
 content-type = "text"
-text = """Viewer for mdcif files (MD trajectories summarized as PDB-IHM-compatible
+text = """Viewer for MDShO files (MD trajectories summarized as PDB-IHM-compatible
 mmCIF): switch between cluster representatives, animate each model along its
 own PCA / quasi-harmonic modes, draw porcupine plots, and plot a distance,
-angle or dihedral at every frame of a mode animation (command 'mdcif plot').
-The MDCIF menu (before Help) opens four windows: Porcupine (arrows for one or
+angle or dihedral at every frame of a mode animation (command 'mdsho plot').
+The MDShO menu (before Help) opens four windows: Porcupine (arrows for one or
 more modes, with sliders), Animate (play a mode with sliders, save a movie),
 Analyze (tabs; Geometry plots distances, angles and dihedrals) and, from its
 File info submenu, File Info (what the file holds: simulation conditions, data
-sources, clusters, modes, software, citations; command 'mdcif info'). Every
-window action writes the equivalent command to the Log. mdcif files opened the
+sources, clusters, modes, software, citations; command 'mdsho info'). Every
+window action writes the equivalent command to the Log. MDShO files opened the
 normal way (open, File > Open, drag and drop) get their mode data too."""
 
 [tool.setuptools.dynamic]
@@ -39,57 +39,57 @@ version = { attr = "src.__version__" }
 
 [tool.chimerax]
 custom-init = true                      # BundleAPI.initialize: "add models" handler (attach.py),
-                                        # the MDCIF menu (menu.py)
+                                        # the MDShO menu (menu.py)
 min-session-version = 1
 max-session-version = 1
 categories = ["Structure Analysis"]
 classifiers = ["Development Status :: 2 - Pre-Alpha"]
 
-[tool.chimerax.command.mdcif]
+[tool.chimerax.command.mdsho]
 category = "Structure Analysis"
-description = "Report mdcif bundle status"
+description = "Report MDShO bundle status"
 
-[tool.chimerax.command."mdcif open"]
+[tool.chimerax.command."mdsho open"]
 category = "Structure Analysis"
-description = "Open an mdcif file and read its essential modes"
+description = "Open an MDShO file and read its essential modes"
 
-[tool.chimerax.command."mdcif modes"]
+[tool.chimerax.command."mdsho modes"]
 category = "Structure Analysis"
 description = "List the essential modes stored for each model"
 
-[tool.chimerax.command."mdcif morph"]
+[tool.chimerax.command."mdsho morph"]
 category = "Structure Analysis"
 description = "Morph through the cluster representative models"
 
-[tool.chimerax.command."mdcif animate"]
+[tool.chimerax.command."mdsho animate"]
 category = "Structure Analysis"
 description = "Animate a model along one of its essential modes"
 
-[tool.chimerax.command."mdcif porcupine"]
+[tool.chimerax.command."mdsho porcupine"]
 category = "Structure Analysis"
 description = "Draw porcupine arrows for one mode of a model"
 
-[tool.chimerax.command."mdcif plot"]
+[tool.chimerax.command."mdsho plot"]
 category = "Structure Analysis"
 description = "Plot a distance, angle or dihedral along a mode animation"
 
-[tool.chimerax.command."mdcif info"]
+[tool.chimerax.command."mdsho info"]
 category = "Structure Analysis"
-description = "Show what an mdcif file holds: provenance, clusters, modes"
+description = "Show what an MDShO file holds: provenance, clusters, modes"
 
-# The windows of the MDCIF menu (menu.py); BundleAPI.start_tool dispatches on the name
-[tool.chimerax.tool."MDCIF Porcupine"]
+# The windows of the MDShO menu (menu.py); BundleAPI.start_tool dispatches on the name
+[tool.chimerax.tool."MDShO Porcupine"]
 category = "Structure Analysis"
-description = "Porcupine arrows for one or more modes of an mdcif model, with sliders"
+description = "Porcupine arrows for one or more modes of an MDShO model, with sliders"
 
-[tool.chimerax.tool."MDCIF Animate"]
+[tool.chimerax.tool."MDShO Animate"]
 category = "Structure Analysis"
-description = "Play an mdcif model along one of its modes, with sliders; save a movie"
+description = "Play an MDShO model along one of its modes, with sliders; save a movie"
 
-[tool.chimerax.tool."MDCIF Analyze"]
+[tool.chimerax.tool."MDShO Analyze"]
 category = "Structure Analysis"
-description = "Analyses of an mdcif file in tabs: distances, angles and dihedrals along a mode animation"
+description = "Analyses of an MDShO file in tabs: distances, angles and dihedrals along a mode animation"
 
-[tool.chimerax.tool."MDCIF File Info"]
+[tool.chimerax.tool."MDShO File Info"]
 category = "Structure Analysis"
-description = "What an mdcif file holds, in tabs: simulation, data sources, clusters, modes, software, citations"
+description = "What an MDShO file holds, in tabs: simulation, data sources, clusters, modes, software, citations"

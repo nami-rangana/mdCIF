@@ -1,6 +1,6 @@
-"""The MDCIF Animate window: play a model along one of its modes, with sliders (GUI only).
+"""The MDShO Animate window: play a model along one of its modes, with sliders (GUI only).
 
-    ┌ MDCIF Animate ─────────────────────────────────────────────────┐
+    ┌ MDShO Animate ─────────────────────────────────────────────────┐
     │ Object     [gb1_m1  Cluster 1 medoid (frame 142700, ...)     ▾] │
     │ Scope      (•) cluster  ( ) global     Mode [1 ▾]  26% variance │
     │ Amplitude  ├────────●───────┤ [3.0 sd]       -10 to 10 sd       │
@@ -11,13 +11,13 @@
     │ gb1_m1_mode1: cluster mode 1 of model 1, ±3 sd, 26% ... playing │
     └─────────────────────────────────────────────────────────────────┘
 
-One per session (MDCIF > Animate..., Plugin > MDCIF, 'mdcif_window animate'). Ported from the
+One per session (MDShO > Animate..., Plugin > MDShO, 'mdsho_window animate'). Ported from the
 ChimeraX bundle. The first Play, or any change of a setting, makes an animate copy of the chosen
-model exactly as 'mdcif_animate' does (that command is shown) and marks it as the window's
+model exactly as 'mdsho_animate' does (that command is shown) and marks it as the window's
 (``commands.ANIMATE_MADE``). After that a new mode, scope, amplitude or number of frames rewrites
 that copy's states in place (``commands.retune_animation``: the same object, renamed to follow
 the mode when that name is free, and it keeps playing); once the change has settled PyMOL's
-output says what the copy now plays and the 'mdcif_animate' command that makes a copy like it.
+output says what the copy now plays and the 'mdsho_animate' command that makes a copy like it.
 A copy that a plot measures on is not rewritten (the plot's values would no longer match): a new
 copy is made instead. Another model also gets a new copy. The copy the window moves off is
 deleted if the window made it, else disabled (``commands.retire_copy``, the rule plots follow).
@@ -26,7 +26,7 @@ The copy deleted elsewhere: the next Play makes a new one.
 The animation plays on PyMOL's movie player, which every object with several states follows:
 Play is 'frame 1; mplay', Stop 'mstop', Speed PyMOL's ``movie_fps`` ('set movie_fps, N'). The
 frame slider follows the frame shown; dragging it stops the animation on that frame. Save
-movie... records one cycle at this speed ('mdcif_movie': GIF always, MP4 / WebM / MOV with
+movie... records one cycle at this speed ('mdsho_movie': GIF always, MP4 / WebM / MOV with
 ffmpeg); the window is busy meanwhile, and the animation plays on afterwards if it was playing.
 
 Arrows for this mode opens the Porcupine window on the copy (or the model) with this mode
@@ -69,7 +69,7 @@ def _alive(e):
     return e is not None and e.alive
 
 
-class MdcifAnimate(Guarded, ToolWindow):
+class MdshoAnimate(Guarded, ToolWindow):
 
     def __init__(self):
         super().__init__(ANIMATE, width=480)
@@ -101,7 +101,7 @@ class MdcifAnimate(Guarded, ToolWindow):
         grid.setColumnStretch(1, 1)
 
         self.box = ObjectBox()
-        self.box.setToolTip("The mdcif model to animate")
+        self.box.setToolTip("The MDShO model to animate")
         self.box.picked.connect(lambda e: self._guard(self._structure_picked, e))
         grid.addWidget(QtWidgets.QLabel("Object"), 0, 0)
         grid.addWidget(self.box, 0, 1)
@@ -161,7 +161,7 @@ class MdcifAnimate(Guarded, ToolWindow):
         row = QtWidgets.QHBoxLayout()
         self.play_button = QtWidgets.QPushButton("Play")
         self.play_button.setToolTip("Play the animation in a loop, from frame 1 (the first "
-                                    "time: make it, as 'mdcif_animate' does)")
+                                    "time: make it, as 'mdsho_animate' does)")
         self.play_button.clicked.connect(lambda: self._guard(self.play))
         self.stop_button = QtWidgets.QPushButton("Stop")
         self.stop_button.clicked.connect(lambda: self._guard(self.stop))
@@ -180,12 +180,12 @@ class MdcifAnimate(Guarded, ToolWindow):
 
         row = QtWidgets.QHBoxLayout()
         self.arrows_button = QtWidgets.QPushButton("Arrows for this mode")
-        self.arrows_button.setToolTip("Porcupine arrows of this mode, in the MDCIF Porcupine "
+        self.arrows_button.setToolTip("Porcupine arrows of this mode, in the MDShO Porcupine "
                                       "window")
         self.arrows_button.clicked.connect(lambda: self._guard(self.arrows_for_mode))
         self.plot_button = QtWidgets.QPushButton("Plot geometry...")
         self.plot_button.setToolTip("Distances, angles or dihedrals along this animation, in "
-                                    "the MDCIF Analyze window")
+                                    "the MDShO Analyze window")
         self.plot_button.clicked.connect(lambda: self._guard(self.plot_geometry))
         self.movie_button = QtWidgets.QPushButton("Save movie...")
         self.movie_button.setToolTip("Record one cycle at this speed as a movie (GIF; MP4, WebM "
@@ -307,7 +307,7 @@ class MdcifAnimate(Guarded, ToolWindow):
         self._apply_due = False
         e = self.entry
         if e is None or not e.alive:
-            cx._error("no mdcif model is loaded: load an mdcif file first")
+            cx._error("no MDShO model is loaded: load an MDShO file first")
         mode, scope, amplitude, frames = self.settings()
         copy = self.copy
         if _alive(copy) and self.source is e:
@@ -321,7 +321,7 @@ class MdcifAnimate(Guarded, ToolWindow):
         return self._new_copy(e, mode, scope, amplitude, frames)
 
     def _new_copy(self, e, mode, scope, amplitude, frames):
-        """'mdcif_animate' (shown) for the window; the copy it moves off is put away."""
+        """'mdsho_animate' (shown) for the window; the copy it moves off is put away."""
         old = self.copy
         copy = cx._animate(e, mode, scope, amplitude, frames, made=cx.ANIMATE_MADE)
         self.copy, self.source, self._retuned = copy, e, False
@@ -417,8 +417,8 @@ class MdcifAnimate(Guarded, ToolWindow):
         n = copy.n_frames
         self._busy(f"Recording one cycle of {copy.name} ({n} frames)...")
         try:
-            cx.log_command(f"mdcif_movie {path}, {copy.name}")
-            path = cx.mdcif_movie(path, copy.name)
+            cx.log_command(f"mdsho_movie {path}, {copy.name}")
+            path = cx.mdsho_movie(path, copy.name)
         finally:
             self._busy(None)
         self._notice = f"Movie saved to {path}"
@@ -441,11 +441,11 @@ class MdcifAnimate(Guarded, ToolWindow):
 
         target = self.copy if _alive(self.copy) else self.entry
         if target is None:
-            cx._error("no mdcif model is loaded: load an mdcif file first")
+            cx._error("no MDShO model is loaded: load an MDShO file first")
         mode, scope, _, _ = self.settings()
         if target is self.copy:
             mode, scope = self.copy.mode, self.copy.scope
-        cx.log_command("mdcif_window porcupine")
+        cx.log_command("mdsho_window porcupine")
         window = singleton("porcupine")
         window.preset(target, scope, [mode])
         return window
@@ -470,7 +470,7 @@ class MdcifAnimate(Guarded, ToolWindow):
                               "loaded")
                 e = model
         if not self.box.set_current(e):
-            cx._error(f"{e.name} has no mdcif data")
+            cx._error(f"{e.name} has no MDShO data")
         self.entry, self.scope = e, scope
         self._fill_modes()
         if not 1 <= mode <= self.mode_box.count():
@@ -529,9 +529,9 @@ class MdcifAnimate(Guarded, ToolWindow):
                     f"({state}{'' if shown else ', hidden: Play shows it'})")
         elif self.entry is not None:
             text = (f"Play (or a change) animates a copy of {self.entry.name}, as "
-                    "'mdcif_animate' does.")
+                    "'mdsho_animate' does.")
         else:
-            text = "Load an mdcif file (File > Open) to animate its modes."
+            text = "Load an MDShO file (File > Open) to animate its modes."
         if text != self._status:
             self._status = text
             self.status.setText(text)

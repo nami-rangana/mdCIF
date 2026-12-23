@@ -1,18 +1,18 @@
-"""Attach mdcif data to PyMOL objects, however the file was loaded.
+"""Attach MDShO data to PyMOL objects, however the file was loaded.
 
 ``load file.cif`` (also File > Open, drag and drop, ``fetch`` of a saved file) goes through
 ``pymol.importing.loadfunctions["cif"]``, where ``register`` puts ``load_hook``. Ordinary mmCIF
-files cost a byte scan for "_mdcif_" (about 0.15 s per 300 MB from the page cache) and go on to
-PyMOL's own reader unchanged. An mdcif file is read by PyMOL's reader into a temporary object,
+files cost a byte scan for "_mdsho_" (about 0.15 s per 300 MB from the page cache) and go on to
+PyMOL's own reader unchanged. An MDShO file is read by PyMOL's reader into a temporary object,
 whose states (one per model) become one object each, in a group named after the file:
 
     gb1                 group (the name 'load' would give the object)
       gb1_m1            model 1 (state 1 of the file), 'dss' run, its title the cluster label
       gb1_m2            model 2, ...
 
-PyMOL objects can't carry Python attributes, so the mdcif data lives in a registry here,
-``name -> Entry``: the ``MdcifFile``, the model number, the file's path and group, and for
-'mdcif_animate' copies the mode, scope and amplitude they play and the model object they animate.
+PyMOL objects can't carry Python attributes, so the MDShO data lives in a registry here,
+``name -> Entry``: the ``MdshoFile``, the model number, the file's path and group, and for
+'mdsho_animate' copies the mode, scope and amplitude they play and the model object they animate.
 An entry is alive while its object exists (and was not replaced by another object of the same
 name). Sessions keep the registry (``session_save`` / ``session_restore``, PyMOL's session tasks);
 a restored session reads the files again.
@@ -22,8 +22,10 @@ import os
 
 REGISTRY = {}                           # object name -> Entry, in the order they were made
 CIF_SUFFIXES = (".cif", ".mmcif")
-MARK = b"_mdcif_"
-SESSION_KEY = "mdcif_pymol"
+MARK = b"_mdsho_"
+# files from before the rename of mdCIF to MDShO: read so that the user is told to upgrade
+OLD_MARK = b"_mdcif_"
+SESSION_KEY = "mdsho_pymol"
 
 
 def path_key(path):
@@ -37,7 +39,7 @@ def _cmd():
 
 
 class Entry:
-    """The mdcif data of one PyMOL object: a model of a file or an 'mdcif_animate' copy.
+    """The MDShO data of one PyMOL object: a model of a file or an 'mdsho_animate' copy.
 
     ``data`` is None when the file was gone at session restore (``path`` says which file).
     ``source``: for a copy, the name of the model object it animates; ``made``: who made a copy
@@ -56,7 +58,7 @@ class Entry:
 
     def __repr__(self):
         what = f"copy of model {self.model}" if self.copy else f"model {self.model}"
-        return f"<mdcif Entry {self.name}: {what}>"
+        return f"<mdsho Entry {self.name}: {what}>"
 
     @property
     def alive(self):
@@ -117,14 +119,16 @@ def rename(entry, new):
             e.source = new
 
 
-def has_mdcif_categories(path, chunk=1 << 22):
-    """Whether the file contains "_mdcif_" (a byte scan in 4 MB blocks, no parsing)."""
+def has_mdsho_categories(path, chunk=1 << 22):
+    """Whether the file contains "_mdsho_" or the old "_mdcif_" (a byte scan in 4 MB blocks,
+    no parsing)."""
     keep = len(MARK) - 1
     tail = b""
     try:
         with open(path, "rb") as fh:
             while block := fh.read(chunk):
-                if MARK in block or MARK in tail + block[:keep]:
+                buf = tail + block
+                if MARK in buf or OLD_MARK in buf:
                     return True
                 tail = block[-keep:]
     except OSError:
@@ -156,27 +160,27 @@ def _raw_load(path, name, quiet=1):
             importing.loadfunctions["cif"] = mine
 
 
-def load_mdcif(path, name=None, data=None, quiet=0, zoom=-1):
-    """Load an mdcif file as one object per model in a group; returns the model objects.
+def load_mdsho(path, name=None, data=None, quiet=0, zoom=-1):
+    """Load an MDShO file as one object per model in a group; returns the model objects.
 
-    ``data`` (an ``MdcifFile``) skips reading the file again. A file whose states don't match
+    ``data`` (an ``MdshoFile``) skips reading the file again. A file whose states don't match
     its models (or without models) is left as PyMOL's reader gives it, with a warning.
     """
-    from .mdcif_data import MdcifFile
+    from .mdsho_data import MdshoFile
 
     cmd = _cmd()
     path = os.path.abspath(os.path.expanduser(str(path)))
     if data is None:
-        data = MdcifFile(path)
+        data = MdshoFile(path)
     name = str(name or os.path.splitext(os.path.basename(path))[0]).strip()
-    tmp = cmd.get_unused_name("_mdcif_load")
+    tmp = cmd.get_unused_name("_mdsho_load")
     _raw_load(path, tmp)
     n_states = cmd.count_states(f"%{tmp}")
     if n_states != len(data.models):
         cmd.delete(name)
         cmd.set_name(tmp, name)
-        print(f" mdcif: {os.path.basename(path)} has {len(data.models)} models but PyMOL read "
-              f"{n_states} states; loaded as one object {name} without mdcif data")
+        print(f" mdsho: {os.path.basename(path)} has {len(data.models)} models but PyMOL read "
+              f"{n_states} states; loaded as one object {name} without MDShO data")
         return []
     for old in [e.name for e in entries() if e.group == name and not e.copy]:
         cmd.delete(old)                             # the same file loaded again
@@ -187,7 +191,7 @@ def load_mdcif(path, name=None, data=None, quiet=0, zoom=-1):
         cmd.delete(obj)
         cmd.create(obj, f"%{tmp}", source_state=state, target_state=1, quiet=1, zoom=0)
         cmd.set_title(obj, 1, data.model_label(model))
-        cmd.dss(obj, state=1)                       # mdcif files carry no secondary structure
+        cmd.dss(obj, state=1)                       # MDShO files carry no secondary structure
         objects.append(obj)
     cmd.delete(tmp)
     cmd.group(name, " ".join(objects))
@@ -197,27 +201,27 @@ def load_mdcif(path, name=None, data=None, quiet=0, zoom=-1):
         cmd.zoom(name)
     if not int(quiet):
         print(data.summary())
-        print(" mdcif: " + ", ".join(f"{o} = model {m}" for o, m in zip(
+        print(" mdsho: " + ", ".join(f"{o} = model {m}" for o, m in zip(
             objects, data.models, strict=True)) + f" (group {name})")
     return objects
 
 
 def load_hook(**kw):
-    """``loadfunctions["cif"]``: an mdcif file loads as one object per model (``load_mdcif``),
+    """``loadfunctions["cif"]``: an MDShO file loads as one object per model (``load_mdsho``),
     anything else goes to PyMOL's reader (or the hook that was there before) unchanged."""
     import pymol.internal
 
     filename, state = kw.get("filename"), int(kw.get("state") or 0)
     if (state == 0 and not int(kw.get("partial") or 0) and isinstance(filename, str)
-            and has_mdcif_categories(filename)):
-        from .mdcif_data import MdcifFile
+            and has_mdsho_categories(filename)):
+        from .mdsho_data import MdshoFile
 
         try:
-            data = MdcifFile(filename)
+            data = MdshoFile(filename)
         except (ValueError, OSError) as exc:        # not readable here (BinaryCIF, ...)
-            print(f" mdcif: {exc}; loading it as plain mmCIF")
+            print(f" mdsho: {exc}; loading it as plain mmCIF")
         else:
-            load_mdcif(filename, kw.get("object"), data=data, quiet=kw.get("quiet", 1),
+            load_mdsho(filename, kw.get("object"), data=data, quiet=kw.get("quiet", 1),
                        zoom=kw.get("zoom", -1))
             return None
     previous = _previous.get("cif")
@@ -283,7 +287,7 @@ def session_save(session, _self=None):
 def session_restore(session, _self=None):
     """Session task: entries again for the saved objects, each file read once; a file that is
     gone leaves entries without data (the commands then say so). Must return True."""
-    from .mdcif_data import MdcifFile
+    from .mdsho_data import MdshoFile
 
     saved = session.get(SESSION_KEY) if isinstance(session, dict) else None
     if not saved:
@@ -299,7 +303,7 @@ def session_restore(session, _self=None):
         key = path_key(path)
         if key not in files and key not in gone:
             try:
-                files[key] = MdcifFile(path)
+                files[key] = MdshoFile(path)
             except (ValueError, OSError):
                 gone.add(key)
         data = files.get(key)
@@ -309,10 +313,10 @@ def session_restore(session, _self=None):
                              source=f.get("source")))
         attached.append(name)
     for key in sorted(gone):
-        print(f" mdcif: {key} is gone (moved since the session was saved?): its objects have "
-              "no modes; load the mdcif file again")
+        print(f" mdsho: {key} is gone (moved since the session was saved?): its objects have "
+              "no modes; load the MDShO file again")
     if attached:
-        print(f" mdcif: data attached to {' '.join(attached)}")
+        print(f" mdsho: data attached to {' '.join(attached)}")
     return True
 
 
