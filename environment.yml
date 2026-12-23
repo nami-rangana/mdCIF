@@ -1,12 +1,12 @@
-# Conda environment for mdcif development.
+# Conda environment for mdsho development.
 #   mamba env create -f environment.yml     (or: conda env create -f environment.yml)
-#   conda activate mdcif
+#   conda activate mdsho
 #   pip install -e . --no-deps              (deps come from conda; see note below)
 #   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb"  (see below)
 #   pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"  (see below)
 # Update after editing this file:
 #   mamba env update -f environment.yml --prune
-name: mdcif
+name: mdsho
 channels:
   - conda-forge
 variables:
@@ -24,7 +24,7 @@ dependencies:
   # MD trajectories & analysis
   - mdanalysis>=2.8
   - scikit-learn>=1.3        # HDBSCAN (and any other clustering you bring)
-  # replica exchange: MBAR reweighting (mdcif.remd)
+  # replica exchange: MBAR reweighting (mdsho.remd)
   - pymbar-core>=4.2         # pymbar 4 without JAX (JAX failed to converge on MELD data)
   - netcdf4                  # per-frame temp0 / remd_crdidx of Amber NetCDF trajectories
   # mmCIF / PDB-IHM
@@ -47,13 +47,13 @@ dependencies:
   - pytest-cov
   - ruff
   - pre-commit
-# mdcif itself is installed separately with `pip install -e . --no-deps`, so that
+# mdsho itself is installed separately with `pip install -e . --no-deps`, so that
 # pip never re-resolves (and replaces) the conda-provided dependencies.
-# `mdcif provenance` (mdcif.runprov) and replica exchange (mdcif.remd) need mddbmeta's run-file
+# `mdsho provenance` (mdsho.runprov) and replica exchange (mdsho.remd) need mddbmeta's run-file
 # parsers, pinned and without its openmm/parmed dependencies (only its MELD topology export
 # imports openmm):
 #   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"
-# `mdcif validate` runs the mdcif data rules with python-ihm's ihm.data_rules, which is on
+# `mdsho validate` runs the MDShO data rules with python-ihm's ihm.data_rules, which is on
 # python-ihm main but not in a release yet (2.13 lacks it). Until it is released, install main
 # at a fixed commit over the conda package (without it the data rules are skipped and reported
 # as such; the dictionary and procedural checks still run):

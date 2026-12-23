@@ -1,0 +1,1775 @@
+data_mdsho_ext.dic
+
+_datablock.id                 mdsho_ext.dic
+_datablock.description
+;
+     Extension dictionary for MDShO (MD Shareable Object): molecular dynamics simulations
+     as PDBx/mmCIF files following IHMCIF (not a new file format). It defines the
+     conditions of the simulation, the force fields, the clustering of the frames,
+     essential (PCA or quasi-harmonic) modes of all frames and of each cluster, the
+     projection of the frames onto the global modes and the reweighting of frames from
+     several thermodynamic states. It is used together with
+     mmcif_pdbx_v50.dic and mmcif_ihm.dic (IHMCIF 1.29); no item restates an item of
+     those dictionaries. Simulation quantities are in the Amber unit system
+     (picoseconds, kelvins, bars, kilocalories per mole, atomic mass units, angstroms).
+     Rules that go beyond this dictionary are in mdsho_data_rules.cif (python-ihm
+     ihm.data_rules format).
+;
+
+_dictionary.title             mdsho_ext.dic
+_dictionary.datablock_id      mdsho_ext.dic
+_dictionary.version           1.0.0
+
+loop_
+_dictionary_history.version
+_dictionary_history.update
+_dictionary_history.revision
+0.0.1 2026-10-05 'Initial draft: mdsho_simulation, mdsho_mode, mdsho_mode_vector.'
+0.0.2 2026-10-06
+;   Mode sets (global + per cluster): new mdsho_mode_set, mdsho_mode_origin,
+    mdsho_projection; mdsho_mode now points at a mode set.
+;
+0.0.3 2026-10-13
+;   New mdsho_mode.cartesian_variance: display amplitude in square angstroms,
+    also for mass-weighted (quasi-harmonic) modes.
+;
+0.0.4 2026-10-13
+;   Removed items that follow from others: mdsho_mode_set.scope (ensemble_id),
+    mass_weighted (method), details; mdsho_mode.mode_index (eigenvalue rank),
+    variance_fraction and cumulative_variance_fraction (eigenvalue /
+    total_variance), cartesian_variance (eigenvalue and element masses);
+    mdsho_projection.id and mode_set_id (always the global set; the key is
+    now frame).
+;
+0.0.5 2026-11-28
+;   Reweighted replica-exchange frames (MBAR): new mdsho_reweighting and
+    mdsho_ensemble_population; new mdsho_projection.weight.
+;
+1.0.0 2026-12-17
+;   Version 1.0: controlled vocabularies, units and ranges for every item; no
+    item restates an IHM item; python-ihm-native keys.
+    + Units: the Amber unit system. mdsho_simulation.timestep, length and
+      frame_interval are in picoseconds (were fs, ns, ps).
+    + mdsho_simulation: protocol_id + step_id name the IHM step (was
+      protocol_id alone); removed software_id (the step's software), details
+      (the step's description), force_field (now mdsho_force_field) and
+      enhanced_sampling (now sampling_method, enumerated); temperature is the
+      reference temperature; new solvent_type, implicit_solvent_model,
+      thermostat, barostat, electrostatics, nonbonded_cutoff, constraints,
+      hydrogen_mass_repartitioning, box_type and *_details items; ensemble and
+      water_model are enumerated.
+    + New mdsho_force_field: one row per force field, enumerated names.
+    + New mdsho_clustering and mdsho_clustering_parameter: algorithm (about 35
+      values, each naming its IHM clustering class), feature, metric, atoms,
+      frames, seed and parameters of an IHM cluster step.
+    + mdsho_ensemble replaces mdsho_ensemble_population (population renamed
+      weighted_population) and adds reference_rmsd.
+    + mdsho_mode_set: removed model_id (the ensemble's representative),
+      num_frames (IHM ensemble or cluster step) and atom_selection
+      (mdsho_clustering); new method_details.
+    + mdsho_mode_vector, mdsho_mode_origin: atoms named by asym_id, seq_id and
+      atom_id (as in IHMCIF), not by _atom_site.id.
+    + mdsho_projection: ensemble_id replaces model_id.
+    + mdsho_reweighting: removed software_id, engine, num_frames_read and
+      num_frames_used (the IHM rescore step), remd_type
+      (mdsho_simulation.sampling_method) and target_temperature
+      (mdsho_simulation.temperature); target renamed target_state; method
+      enumerated; new overlap_scalar and min_neighbour_overlap.
+    + Renamed before release (2026-12-22): mdCIF is now MDShO (MD Shareable
+      Object). The category prefix mdcif_ became mdsho_, the rule IDs mdcif-
+      became mdsho-, and mdcif_ext.dic became mdsho_ext.dic; the items are
+      unchanged. This history gives every category under its new name.
+      mdsho upgrade converts files with mdcif_ tables.
+;
+
+loop_
+_category_group_list.id
+_category_group_list.parent_id
+_category_group_list.description
+mdsho_group inclusive_group
+'Categories that describe molecular dynamics simulations, their analysis and essential modes (MDShO).'
+
+loop_
+_item_units_list.code
+_item_units_list.detail
+picoseconds             'picoseconds (seconds * 10^(-12)^)'
+bars                    'bars (pascals * 10^(5)^)'
+kilocalories_per_mole   'kilocalories per mole'
+atomic_mass_units       'unified atomic mass units (daltons)'
+amu_angstroms_squared   'atomic mass units * square angstroms'
+reciprocal_picoseconds  'reciprocal picoseconds'
+
+loop_
+_item_units_conversion.from_code
+_item_units_conversion.to_code
+_item_units_conversion.operator
+_item_units_conversion.factor
+picoseconds             femtoseconds   *  1.0E+03
+picoseconds             nanoseconds    *  1.0E-03
+picoseconds             microseconds   *  1.0E-06
+picoseconds             seconds        *  1.0E-12
+bars                    kilopascals    *  1.0E+02
+bars                    pascals        *  1.0E+05
+atomic_mass_units       kilodaltons    *  1.0E-03
+
+loop_
+_pdbx_item_linked_group_list.child_category_id
+_pdbx_item_linked_group_list.link_group_id
+_pdbx_item_linked_group_list.child_name
+_pdbx_item_linked_group_list.parent_name
+_pdbx_item_linked_group_list.parent_category_id
+mdsho_simulation    1 '_mdsho_simulation.protocol_id'  '_ihm_modeling_protocol_details.protocol_id' ihm_modeling_protocol_details
+mdsho_simulation    1 '_mdsho_simulation.step_id'      '_ihm_modeling_protocol_details.step_id'     ihm_modeling_protocol_details
+
+##############################################################################
+#                              MDSHO_SIMULATION                              #
+##############################################################################
+
+save_mdsho_simulation
+    _category.description
+;
+    Conditions of one MD simulation step (an ihm_modeling_protocol_details row whose
+    step_method is molecular dynamics) that the IHM categories have no items for. Values
+    are in the Amber unit system: time in picoseconds, temperature in kelvins, pressure
+    in bars, lengths in angstroms. The MD engine is the step's software
+    (ihm_modeling_protocol_details .software_id); free-text details of the setup are the
+    step's description. The force fields are in mdsho_force_field.
+;
+    _category.id                  mdsho_simulation
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_simulation.id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_simulation.id
+    _item_description.description  'Unique identifier for this simulation.'
+    _item.name                     '_mdsho_simulation.id'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           yes
+    _item_type.code                int
+    save_
+
+save__mdsho_simulation.protocol_id
+    _item_description.description  'The IHM modeling protocol of the simulation step.'
+    _item.name                     '_mdsho_simulation.protocol_id'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_simulation.protocol_id'
+    _item_linked.parent_name       '_ihm_modeling_protocol.id'
+    save_
+
+save__mdsho_simulation.step_id
+    _item_description.description
+;
+    The simulation step within that protocol (_ihm_modeling_protocol_details.step_id of
+    the row with the same protocol_id).
+;
+    _item.name                     '_mdsho_simulation.step_id'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_simulation.step_id'
+    _item_linked.parent_name       '_ihm_modeling_protocol_details.step_id'
+    save_
+
+save__mdsho_simulation.sampling_method
+    _item_description.description  'How the conformations were sampled.'
+    _item.name                     '_mdsho_simulation.sampling_method'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           yes
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        unbiased                    'Conventional (unbiased) MD of one thermodynamic state.'
+        T-REMD                      'Temperature replica exchange.'
+        H-REMD                      'Hamiltonian replica exchange.'
+        REST                        'Replica exchange with solute tempering.'
+        REST2                       'Replica exchange with solute tempering 2 (solute scaling).'
+        pH-REMD                     'pH replica exchange.'
+        constant-pH                 'Constant-pH MD without replica exchange.'
+        multidimensional-REMD       'Replica exchange in more than one dimension.'
+        MELD                        'MELD: temperature and Hamiltonian replica exchange with restraints from sparse or ambiguous data (Modeling Employing Limited Data).'
+        simulated-tempering         'Simulated tempering.'
+        metadynamics                Metadynamics.
+        well-tempered-metadynamics  'Well-tempered metadynamics.'
+        OPES                        'On-the-fly probability enhanced sampling.'
+        AWH                         'Accelerated weight histogram.'
+        GaMD                        'Gaussian accelerated MD.'
+        aMD                         'Accelerated MD.'
+        umbrella-sampling           'Umbrella sampling.'
+        steered-MD                  'Steered MD.'
+        adaptive-sampling           'Adaptive sampling (many short trajectories restarted from selected states).'
+        weighted-ensemble           'Weighted ensemble.'
+        other                       'Another method: describe it in sampling_method_details.'
+    save_
+
+save__mdsho_simulation.sampling_method_details
+    _item_description.description
+;
+    Description of the sampling method when sampling_method is 'other'; 'none' when a
+    listed value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.sampling_method_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.temperature
+    _item_description.description
+;
+    Reference temperature: the thermostat temperature of a single-temperature run; for
+    replica exchange and other enhanced-sampling runs, the temperature of the target
+    ensemble the analysed frames represent (300 K unless stated otherwise).
+;
+    _item.name                     '_mdsho_simulation.temperature'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               kelvins
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    .
+    save_
+
+save__mdsho_simulation.pressure
+    _item_description.description  'Reference pressure (NPT, NPAT, NPgammaT and NPH ensembles).'
+    _item.name                     '_mdsho_simulation.pressure'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               bars
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+save__mdsho_simulation.timestep
+    _item_description.description  'Integration timestep (0.002 for 2 fs).'
+    _item.name                     '_mdsho_simulation.timestep'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               picoseconds
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    .
+    save_
+
+save__mdsho_simulation.length
+    _item_description.description  'Simulated time per replica.'
+    _item.name                     '_mdsho_simulation.length'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               picoseconds
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+save__mdsho_simulation.frame_interval
+    _item_description.description  'Time between the saved frames that were analysed.'
+    _item.name                     '_mdsho_simulation.frame_interval'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               picoseconds
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    .
+    save_
+
+save__mdsho_simulation.num_replicas
+    _item_description.description  'Number of replicas (replica exchange) or independent copies.'
+    _item.name                     '_mdsho_simulation.num_replicas'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_simulation.ensemble
+    _item_description.description  'Thermodynamic ensemble.'
+    _item.name                     '_mdsho_simulation.ensemble'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        NVE       Microcanonical.
+        NVT       Canonical.
+        NPT       Isothermal-isobaric.
+        NPAT      'Constant normal pressure and area (membranes).'
+        NPgammaT  'Constant normal pressure and surface tension (membranes).'
+        NPH       Isoenthalpic-isobaric.
+        muVT      'Grand canonical.'
+        other     'Another ensemble: describe it in ensemble_details.'
+    save_
+
+save__mdsho_simulation.ensemble_details
+    _item_description.description
+;
+    Description of the ensemble when ensemble is 'other'; 'none' when a listed value is
+    used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.ensemble_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.solvent_type
+    _item_description.description  'Whether the solvent is explicit, implicit, or absent.'
+    _item.name                     '_mdsho_simulation.solvent_type'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        explicit  'Explicit solvent: give water_model.'
+        implicit  'Implicit solvent: give implicit_solvent_model.'
+        vacuum    'No solvent.'
+    save_
+
+save__mdsho_simulation.water_model
+    _item_description.description  'Explicit water model (solvent_type explicit).'
+    _item.name                     '_mdsho_simulation.water_model'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        TIP3P         '3-site TIP3P (Jorgensen et al. 1983).'
+        TIP3P-CHARMM  'CHARMM-modified TIP3P (Lennard-Jones on hydrogen).'
+        TIP3P-FB      '3-site ForceBalance TIP3P.'
+        TIP4P         '4-site TIP4P.'
+        TIP4P-Ew      'TIP4P for Ewald summation.'
+        TIP4P/2005    TIP4P/2005.
+        TIP4P-D       'TIP4P-D (dispersion-corrected).'
+        TIP4P-FB      '4-site ForceBalance TIP4P.'
+        TIP5P         '5-site TIP5P.'
+        OPC           '4-site optimal point charge model.'
+        OPC3          '3-site OPC.'
+        SPC           'Simple point charge.'
+        SPC/E         'Extended simple point charge.'
+        SPC/Eb        'SPC/E reparametrized for bonded water (Takemura-Kitao).'
+        OPC3-pol      'Polarizable 3-site OPC.'
+        other         'Another water model: describe it in water_model_details.'
+    save_
+
+save__mdsho_simulation.water_model_details
+    _item_description.description
+;
+    Description of the water model when water_model is 'other'; 'none' when a listed
+    value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.water_model_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.implicit_solvent_model
+    _item_description.description  'Implicit solvent model (solvent_type implicit).'
+    _item.name                     '_mdsho_simulation.implicit_solvent_model'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        GB-HCT      'Generalized Born, Hawkins-Cramer-Truhlar (Amber igb=1).'
+        GB-OBC(I)   'Generalized Born, Onufriev-Bashford-Case I (Amber igb=2).'
+        GB-OBC(II)  'Generalized Born, Onufriev-Bashford-Case II (Amber igb=5).'
+        GBn         'Generalized Born neck model (Amber igb=7).'
+        GB-Neck2    'Generalized Born neck model 2 (Amber igb=8).'
+        GBSA        'Generalized Born with a surface-area term (GROMACS / OpenMM GBSA-OBC).'
+        GBSW        'Generalized Born with simple switching (CHARMM).'
+        GBMV        'Generalized Born using molecular volume (CHARMM).'
+        EEF1        'Effective energy function 1 (CHARMM).'
+        FACTS       'Fast analytical continuum treatment of solvation (CHARMM).'
+        PB          Poisson-Boltzmann.
+        other       'Another model: describe it in implicit_solvent_model_details.'
+    save_
+
+save__mdsho_simulation.implicit_solvent_model_details
+    _item_description.description
+;
+    Description of the implicit solvent model when implicit_solvent_model is 'other';
+    'none' when a listed value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.implicit_solvent_model_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.thermostat
+    _item_description.description  'Thermostat.'
+    _item.name                     '_mdsho_simulation.thermostat'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        Langevin           'Langevin dynamics.'
+        Langevin-BAOAB     'Langevin dynamics with the BAOAB / middle scheme.'
+        Berendsen          'Berendsen weak coupling.'
+        Andersen           Andersen.
+        Bussi              'Bussi-Donadio-Parrinello stochastic velocity rescaling (v-rescale).'
+        Nose-Hoover        Nose-Hoover.
+        Nose-Hoover-chain  'Nose-Hoover chain.'
+        OIN                'Optimized isokinetic Nose-Hoover (Amber ntt=9).'
+        SINR               'Stochastic isokinetic Nose-Hoover RESPA (Amber ntt=10).'
+        none               'No thermostat.'
+        other              'Another thermostat: describe it in thermostat_details.'
+    save_
+
+save__mdsho_simulation.thermostat_details
+    _item_description.description
+;
+    Description of the thermostat when thermostat is 'other'; 'none' when a listed value
+    is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.thermostat_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.barostat
+    _item_description.description  'Barostat.'
+    _item.name                     '_mdsho_simulation.barostat'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        Monte-Carlo        'Monte Carlo barostat.'
+        Berendsen          'Berendsen weak coupling.'
+        Parrinello-Rahman  Parrinello-Rahman.
+        C-rescale          'Stochastic cell rescaling.'
+        Langevin-piston    'Nose-Hoover Langevin piston.'
+        MTTK               Martyna-Tuckerman-Tobias-Klein.
+        none               'No barostat.'
+        other              'Another barostat: describe it in barostat_details.'
+    save_
+
+save__mdsho_simulation.barostat_details
+    _item_description.description
+;
+    Description of the barostat when barostat is 'other'; 'none' when a listed value is
+    used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.barostat_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.electrostatics
+    _item_description.description  'Treatment of long-range electrostatics.'
+    _item.name                     '_mdsho_simulation.electrostatics'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        PME               'Particle mesh Ewald.'
+        Ewald             'Ewald summation.'
+        PPPM              'Particle-particle particle-mesh.'
+        reaction-field    'Reaction field.'
+        cutoff            'Plain cutoff, no long-range treatment.'
+        generalized-Born  'Electrostatics of an implicit-solvent run.'
+        other             'Another method: describe it in electrostatics_details.'
+    save_
+
+save__mdsho_simulation.electrostatics_details
+    _item_description.description
+;
+    Description of the electrostatics when electrostatics is 'other'; 'none' when a
+    listed value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.electrostatics_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.nonbonded_cutoff
+    _item_description.description  'Direct-space cutoff of the nonbonded interactions.'
+    _item.name                     '_mdsho_simulation.nonbonded_cutoff'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               angstroms
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    .
+    save_
+
+save__mdsho_simulation.constraints
+    _item_description.description  'Bond constraints.'
+    _item.name                     '_mdsho_simulation.constraints'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        none       'No bond constraints.'
+        h-bonds    'Bonds to hydrogen (SHAKE, LINCS, ...).'
+        all-bonds  'All bonds.'
+        h-angles   'All bonds and angles involving hydrogen.'
+        other      'Other constraints: describe them in constraints_details.'
+    save_
+
+save__mdsho_simulation.constraints_details
+    _item_description.description
+;
+    Description of the constraints when constraints is 'other'; 'none' when a listed
+    value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_simulation.constraints_details'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_simulation.hydrogen_mass_repartitioning
+    _item_description.description  'Whether hydrogen masses were repartitioned.'
+    _item.name                     '_mdsho_simulation.hydrogen_mass_repartitioning'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        YES  .
+        NO   .
+    save_
+
+save__mdsho_simulation.box_type
+    _item_description.description  'Shape of the periodic box.'
+    _item.name                     '_mdsho_simulation.box_type'
+    _item.category_id              mdsho_simulation
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        cubic                 'Cubic box.'
+        rectangular           'Rectangular (orthorhombic) box.'
+        truncated-octahedron  'Truncated octahedron.'
+        rhombic-dodecahedron  'Rhombic dodecahedron.'
+        triclinic             'General triclinic box.'
+        none                  'No periodic box.'
+    save_
+
+##############################################################################
+#                             MDSHO_FORCE_FIELD                              #
+##############################################################################
+
+save_mdsho_force_field
+    _category.description
+;
+    The force fields of a simulation, one row each (protein, nucleic acid, lipid, small
+    molecule, ion and coarse-grained parameter sets). The water model is
+    mdsho_simulation.water_model.
+;
+    _category.id                  mdsho_force_field
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_force_field.simulation_id'
+        '_mdsho_force_field.ordinal'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_force_field.simulation_id
+    _item_description.description  'The simulation.'
+    _item.name                     '_mdsho_force_field.simulation_id'
+    _item.category_id              mdsho_force_field
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_force_field.simulation_id'
+    _item_linked.parent_name       '_mdsho_simulation.id'
+    save_
+
+save__mdsho_force_field.ordinal
+    _item_description.description  'Position of the force field in the list.'
+    _item.name                     '_mdsho_force_field.ordinal'
+    _item.category_id              mdsho_force_field
+    _item.mandatory_code           yes
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_force_field.name
+    _item_description.description  'Force field.'
+    _item.name                     '_mdsho_force_field.name'
+    _item.category_id              mdsho_force_field
+    _item.mandatory_code           yes
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        ff94            'Amber protein and nucleic acid (Cornell et al.).'
+        ff96            'Amber protein and nucleic acid.'
+        Parm99          'Amber protein and nucleic acid (parm99).'
+        ff99SB          'Amber protein.'
+        ff99SB-ILDN     'Amber protein.'
+        ff99SBws        'Amber protein (scaled water interactions, Best et al.).'
+        ff99SB*-ILDN    'Amber protein (Best-Hummer backbone correction).'
+        ff03            'Amber protein.'
+        ff10            'Amber protein and nucleic acid.'
+        ff12SB          'Amber protein.'
+        ff03ws          'Amber protein (scaled water interactions).'
+        ff14SB          'Amber protein.'
+        ff14SBonlysc    'Amber protein (side chains only).'
+        ff15ipq         'Amber protein (implicitly polarized charges).'
+        ff15FB          'Amber protein (ForceBalance).'
+        ff19SB          'Amber protein.'
+        ff14IDPSFF      'Amber protein (intrinsically disordered proteins).'
+        a99SB-disp      'Amber protein (DE Shaw, with TIP4P-D-like water).'
+        DES-Amber       'Amber protein (DE Shaw).'
+        bsc0            'Amber nucleic acid.'
+        bsc1            'Amber DNA.'
+        OL3             'Amber RNA.'
+        OL15            'Amber DNA.'
+        OL21            'Amber DNA.'
+        Lipid14         'Amber lipid.'
+        Lipid17         'Amber lipid.'
+        Lipid21         'Amber lipid.'
+        GLYCAM06        'Amber carbohydrate (GLYCAM-06j and earlier 06 releases).'
+        GLYCAM06-EWH    'Amber carbohydrate (GLYCAM-06EWH, for TIP5P/TIP4P-Ew water).'
+        GAFF            'Amber small molecule.'
+        GAFF2           'Amber small molecule.'
+        CHARMM19        'CHARMM united-atom protein.'
+        CHARMM22        'CHARMM protein.'
+        CHARMM22*       'CHARMM protein (Piana et al.).'
+        CHARMM27        'CHARMM protein and nucleic acid.'
+        CHARMM36        'CHARMM protein, nucleic acid, lipid and carbohydrate.'
+        CHARMM36m       'CHARMM protein.'
+        CGenFF          'CHARMM small molecule.'
+        CHARMM-Drude    'CHARMM polarizable (Drude oscillator).'
+        OPLS-AA         'OPLS all-atom.'
+        OPLS-AA/L       'OPLS all-atom protein (2001).'
+        OPLS-AA/M       'OPLS all-atom protein (2015).'
+        OPLS3e          'OPLS (Schrodinger).'
+        OPLS4           'OPLS (Schrodinger).'
+        GROMOS-43A1     'GROMOS united-atom.'
+        GROMOS-53A6     'GROMOS united-atom.'
+        GROMOS-54A7     'GROMOS united-atom.'
+        GROMOS-54A8     'GROMOS united-atom.'
+        OpenFF-Parsley  'Open Force Field 1.x small molecule.'
+        OpenFF-Sage     'Open Force Field 2.x small molecule.'
+        Joung-Cheatham  'Monovalent ion parameters.'
+        Li-Merz         'Ion parameters.'
+        AMOEBA          'Polarizable (AMOEBA).'
+        Martini2        'Coarse-grained (Martini 2).'
+        Martini3        'Coarse-grained (Martini 3).'
+        SIRAH           'Coarse-grained (SIRAH).'
+        other           'Another force field: describe it in details.'
+    save_
+
+save__mdsho_force_field.details
+    _item_description.description
+;
+    Description of the force field when name is 'other' (required then); 'none' for a
+    listed force field unless something needs adding (a version or modification).
+;
+    _item.name                     '_mdsho_force_field.details'
+    _item.category_id              mdsho_force_field
+    _item.mandatory_code           yes
+    _item_type.code                text
+    save_
+
+##############################################################################
+#                              MDSHO_CLUSTERING                              #
+##############################################################################
+
+save_mdsho_clustering
+    _category.description
+;
+    How the analysed frames were clustered: one row per IHM post-processing step of type
+    'cluster'. ihm_ensemble_info.ensemble_clustering_method keeps IHM's coarse class,
+    which the detail of each method value names.
+;
+    _category.id                  mdsho_clustering
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_clustering.id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_clustering.id
+    _item_description.description  'Unique identifier for this clustering.'
+    _item.name                     '_mdsho_clustering.id'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           yes
+    _item_type.code                int
+    save_
+
+save__mdsho_clustering.post_process_id
+    _item_description.description  'The IHM post-processing step (type cluster).'
+    _item.name                     '_mdsho_clustering.post_process_id'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_clustering.post_process_id'
+    _item_linked.parent_name       '_ihm_modeling_post_process.id'
+    save_
+
+save__mdsho_clustering.method
+    _item_description.description  'Clustering algorithm.'
+    _item.name                     '_mdsho_clustering.method'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           yes
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        HDBSCAN               'Hierarchical density-based clustering (Campello et al.) [IHM: Density based threshold-clustering]'
+        DBSCAN                'Density-based clustering (Ester et al.) [IHM: Density based threshold-clustering]'
+        OPTICS                'Ordering points to identify the clustering structure [IHM: Density based threshold-clustering]'
+        density-peaks         'Clustering by fast search of density peaks (Rodriguez-Laio) [IHM: Density based threshold-clustering]'
+        CNN                   'Common-nearest-neighbour clustering [IHM: Density based threshold-clustering]'
+        mean-shift            'Mean shift [IHM: Density based threshold-clustering]'
+        gromos                'Neighbour-count clustering of Daura et al. (GROMACS gmx cluster gromos) [IHM: Density based threshold-clustering]'
+        Jarvis-Patrick        'Shared-nearest-neighbour clustering (Jarvis-Patrick) [IHM: Density based threshold-clustering]'
+        eQual                 'Extended-quality clustering (MDANCE) [IHM: Density based threshold-clustering]'
+        k-means               'k-means (Lloyd) [IHM: Partitioning (k-means)]'
+        mini-batch-k-means    'Mini-batch k-means [IHM: Partitioning (k-means)]'
+        bisecting-k-means     'Bisecting k-means [IHM: Partitioning (k-means)]'
+        k-medoids             'k-medoids (PAM) [IHM: Partitioning (k-means)]'
+        CLARA                 'Clustering large applications (sampled k-medoids) [IHM: Partitioning (k-means)]'
+        k-centers             'k-centers [IHM: Partitioning (k-means)]'
+        regular-space         'Regular-space clustering (deeptime, PyEMMA) [IHM: Partitioning (k-means)]'
+        NANI                  'k-means with N-ary natural initiation (MDANCE) [IHM: Partitioning (k-means)]'
+        single-linkage        'Agglomerative, single linkage [IHM: Hierarchical]'
+        complete-linkage      'Agglomerative, complete linkage [IHM: Hierarchical]'
+        average-linkage       'Agglomerative, average linkage (UPGMA) [IHM: Hierarchical]'
+        Ward                  'Agglomerative, Ward linkage [IHM: Hierarchical]'
+        centroid-linkage      'Agglomerative, centroid linkage [IHM: Hierarchical]'
+        BIRCH                 'Balanced iterative reducing and clustering using hierarchies [IHM: Hierarchical]'
+        HELM                  'Hierarchical extended linkage method (MDANCE) [IHM: Hierarchical]'
+        DIVINE                'Divisive hierarchical clustering (MDANCE) [IHM: Hierarchical]'
+        spectral              'Spectral clustering [IHM: Other]'
+        affinity-propagation  'Affinity propagation [IHM: Other]'
+        MCL                   'Markov clustering [IHM: Other]'
+        Leiden                'Leiden community detection [IHM: Other]'
+        Louvain               'Louvain community detection [IHM: Other]'
+        PCCA+                 'Robust Perron cluster analysis (Markov state models) [IHM: Other]'
+        GMM                   'Gaussian mixture model [IHM: Other]'
+        Bayesian-GMM          'Variational Bayesian Gaussian mixture model [IHM: Other]'
+        SOM                   'Self-organizing map [IHM: Other]'
+        other                 'Another algorithm: describe it in method_details [IHM: Other]'
+    save_
+
+save__mdsho_clustering.method_details
+    _item_description.description
+;
+    Description of the algorithm when method is 'other'; 'none' when a listed value is
+    used and nothing needs adding.
+;
+    _item.name                     '_mdsho_clustering.method_details'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_clustering.feature
+    _item_description.description  'What was clustered.'
+    _item.name                     '_mdsho_clustering.feature'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           yes
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        PCA-projection   'Frame coordinates on the leading global PCA modes [IHM: other]'
+        TICA-projection  'Frame coordinates on time-lagged independent components [IHM: other]'
+        Cartesian        'Superposed Cartesian coordinates [IHM: RMSD]'
+        pairwise-RMSD    'Pairwise RMSD matrix [IHM: RMSD]'
+        dihedrals        'Backbone and/or side-chain dihedral angles [IHM: other]'
+        contact-map      'Residue contact map [IHM: other]'
+        distance-matrix  'Interatomic distance matrix [IHM: dRMSD]'
+        other            'Another feature: describe it in feature_details [IHM: other]'
+    save_
+
+save__mdsho_clustering.feature_details
+    _item_description.description
+;
+    Description of the feature when feature is 'other'; 'none' when a listed value is
+    used and nothing needs adding.
+;
+    _item.name                     '_mdsho_clustering.feature_details'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_clustering.num_feature_dimensions
+    _item_description.description  'Number of feature dimensions (e.g. 3 PCs).'
+    _item.name                     '_mdsho_clustering.num_feature_dimensions'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_clustering.distance_metric
+    _item_description.description  'Distance between frames in feature space.'
+    _item.name                     '_mdsho_clustering.distance_metric'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        euclidean  'Euclidean distance in feature space.'
+        RMSD       'Root-mean-square deviation after superposition.'
+        manhattan  'Manhattan (L1) distance.'
+        cosine     'Cosine distance.'
+        other      'Another metric: describe it in distance_metric_details.'
+    save_
+
+save__mdsho_clustering.distance_metric_details
+    _item_description.description
+;
+    Description of the metric when distance_metric is 'other'; 'none' when a listed
+    value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_clustering.distance_metric_details'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_clustering.atom_selection
+    _item_description.description
+;
+    Atoms the frames were analysed on (superposition, global PCA, clustering), in
+    selection_syntax.
+;
+    _item.name                     '_mdsho_clustering.atom_selection'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                line
+    save_
+
+save__mdsho_clustering.selection_syntax
+    _item_description.description  'Syntax of atom_selection.'
+    _item.name                     '_mdsho_clustering.selection_syntax'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        MDAnalysis  .
+        MDTraj      .
+        VMD         .
+        PyMOL       .
+        ChimeraX    .
+        NGL         .
+        cpptraj     'Amber mask.'
+        GROMACS     'GROMACS selection or index group.'
+        other       'Another syntax: describe it in selection_syntax_details.'
+    save_
+
+save__mdsho_clustering.selection_syntax_details
+    _item_description.description
+;
+    Description of the selection syntax when selection_syntax is 'other'; 'none' when a
+    listed value is used and nothing needs adding.
+;
+    _item.name                     '_mdsho_clustering.selection_syntax_details'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_clustering.first_frame
+    _item_description.description  '0-based index of the first trajectory frame analysed.'
+    _item.name                     '_mdsho_clustering.first_frame'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0      0
+        0      .
+    save_
+
+save__mdsho_clustering.last_frame
+    _item_description.description  '0-based index of the last trajectory frame analysed.'
+    _item.name                     '_mdsho_clustering.last_frame'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0      0
+        0      .
+    save_
+
+save__mdsho_clustering.frame_stride
+    _item_description.description  'Stride between analysed frames.'
+    _item.name                     '_mdsho_clustering.frame_stride'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_clustering.fitted_frames
+    _item_description.description
+;
+    Number of frames the algorithm was fitted on, when fewer than all analysed frames
+    (the others took the label of their nearest fitted frame).
+;
+    _item.name                     '_mdsho_clustering.fitted_frames'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_clustering.random_seed
+    _item_description.description
+;
+    Seed of the random draw of fitted_frames or of the algorithm.
+;
+    _item.name                     '_mdsho_clustering.random_seed'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                int
+    save_
+
+save__mdsho_clustering.noise_fraction
+    _item_description.description
+;
+    Fraction of the frames (of the weight, for weighted frames) in no cluster.
+;
+    _item.name                     '_mdsho_clustering.noise_fraction'
+    _item.category_id              mdsho_clustering
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    1.0
+        1.0    1.0
+    save_
+
+##############################################################################
+#                         MDSHO_CLUSTERING_PARAMETER                         #
+##############################################################################
+
+save_mdsho_clustering_parameter
+    _category.description
+;
+    Parameters of a clustering algorithm, one row per parameter, as the algorithm names
+    them.
+;
+    _category.id                  mdsho_clustering_parameter
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_clustering_parameter.clustering_id'
+        '_mdsho_clustering_parameter.name'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_clustering_parameter.clustering_id
+    _item_description.description  'The clustering.'
+    _item.name                     '_mdsho_clustering_parameter.clustering_id'
+    _item.category_id              mdsho_clustering_parameter
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_clustering_parameter.clustering_id'
+    _item_linked.parent_name       '_mdsho_clustering.id'
+    save_
+
+save__mdsho_clustering_parameter.name
+    _item_description.description  'Parameter name, e.g. min_cluster_size.'
+    _item.name                     '_mdsho_clustering_parameter.name'
+    _item.category_id              mdsho_clustering_parameter
+    _item.mandatory_code           yes
+    _item_type.code                code
+    save_
+
+save__mdsho_clustering_parameter.value
+    _item_description.description  'Parameter value.'
+    _item.name                     '_mdsho_clustering_parameter.value'
+    _item.category_id              mdsho_clustering_parameter
+    _item.mandatory_code           yes
+    _item_type.code                line
+    save_
+
+##############################################################################
+#                               MDSHO_ENSEMBLE                               #
+##############################################################################
+
+save_mdsho_ensemble
+    _category.description
+;
+    Items of a cluster (IHM ensemble) that IHM has no place for. A row is written when
+    one of its items applies.
+;
+    _category.id                  mdsho_ensemble
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_ensemble.ensemble_id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_ensemble.ensemble_id
+    _item_description.description  'The cluster.'
+    _item.name                     '_mdsho_ensemble.ensemble_id'
+    _item.category_id              mdsho_ensemble
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_ensemble.ensemble_id'
+    _item_linked.parent_name       '_ihm_ensemble_info.ensemble_id'
+    save_
+
+save__mdsho_ensemble.reference_rmsd
+    _item_description.description
+;
+    CA RMSD of the cluster's representative model to the first model of the reference
+    entry, after superposition (the validation post-processing step names the entry).
+;
+    _item.name                     '_mdsho_ensemble.reference_rmsd'
+    _item.category_id              mdsho_ensemble
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               angstroms
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+save__mdsho_ensemble.weighted_population
+    _item_description.description
+;
+    Fraction of the total weight at the target state held by the cluster's frames
+    (mdsho_reweighting); ihm_ensemble_info.num_ensemble_models stays the number of
+    frames.
+;
+    _item.name                     '_mdsho_ensemble.weighted_population'
+    _item.category_id              mdsho_ensemble
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    1.0
+        1.0    1.0
+    save_
+
+save__mdsho_ensemble.effective_frames
+    _item_description.description
+;
+    Kish effective number of frames of the cluster, (sum w)^2 / sum w^2.
+;
+    _item.name                     '_mdsho_ensemble.effective_frames'
+    _item.category_id              mdsho_ensemble
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+##############################################################################
+#                               MDSHO_MODE_SET                               #
+##############################################################################
+
+save_mdsho_mode_set
+    _category.description
+;
+    Essential modes (eigenvectors of a covariance) from one analysis. Without
+    ensemble_id it is the global set: all analysed frames superposed on their average;
+    its leading modes are the axes of mdsho_projection. With ensemble_id it is the set
+    of that cluster: its frames superposed on the cluster's representative model. The
+    number of frames is ihm_ensemble_info.num_ensemble_models (cluster sets) or the
+    num_models_begin of the clustering step (global set); the atoms are those of
+    mdsho_mode_vector.
+;
+    _category.id                  mdsho_mode_set
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_mode_set.id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_mode_set.id
+    _item_description.description  'Unique identifier for the mode set.'
+    _item.name                     '_mdsho_mode_set.id'
+    _item.category_id              mdsho_mode_set
+    _item.mandatory_code           yes
+    _item_type.code                int
+    save_
+
+save__mdsho_mode_set.ensemble_id
+    _item_description.description
+;
+    The cluster whose frames were analysed; '.' for the global set.
+;
+    _item.name                     '_mdsho_mode_set.ensemble_id'
+    _item.category_id              mdsho_mode_set
+    _item.mandatory_code           no
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_mode_set.ensemble_id'
+    _item_linked.parent_name       '_ihm_ensemble_info.ensemble_id'
+    save_
+
+save__mdsho_mode_set.method
+    _item_description.description  'Method used to obtain the modes.'
+    _item.name                     '_mdsho_mode_set.method'
+    _item.category_id              mdsho_mode_set
+    _item.mandatory_code           yes
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        PCA             'Covariance of superposed Cartesian coordinates, not mass-weighted. Eigenvalues in square angstroms.'
+        quasi-harmonic  'Mass-weighted covariance with standard element masses. Eigenvalues in atomic mass units times square angstroms.'
+        ANM             'Anisotropic network model.'
+        GNM             'Gaussian network model.'
+        NMA             'Normal mode analysis of a force field.'
+        other           'Another method: describe it in method_details.'
+    save_
+
+save__mdsho_mode_set.method_details
+    _item_description.description
+;
+    Description of the method when method is 'other'; 'none' when a listed value is used
+    and nothing needs adding.
+;
+    _item.name                     '_mdsho_mode_set.method_details'
+    _item.category_id              mdsho_mode_set
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_mode_set.total_variance
+    _item_description.description
+;
+    Trace of the covariance (sum of all its eigenvalues): square angstroms for PCA,
+    atomic mass units times square angstroms for quasi-harmonic sets. The fraction of
+    the motion a mode carries is its eigenvalue / total_variance.
+;
+    _item.name                     '_mdsho_mode_set.total_variance'
+    _item.category_id              mdsho_mode_set
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+##############################################################################
+#                                 MDSHO_MODE                                 #
+##############################################################################
+
+save_mdsho_mode
+    _category.description
+;
+    One mode of a mode set and its eigenvalue. Mode 1 of a set has the largest
+    eigenvalue. For a quasi-harmonic set the Cartesian variance along the unit vector v
+    is eigenvalue / sum_j m_j |v_j|^2, m_j the standard mass of atom j's element.
+;
+    _category.id                  mdsho_mode
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_mode.id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_mode.id
+    _item_description.description  'Unique identifier for the mode.'
+    _item.name                     '_mdsho_mode.id'
+    _item.category_id              mdsho_mode
+    _item.mandatory_code           yes
+    _item_type.code                int
+    save_
+
+save__mdsho_mode.mode_set_id
+    _item_description.description  'The mode set.'
+    _item.name                     '_mdsho_mode.mode_set_id'
+    _item.category_id              mdsho_mode
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_mode.mode_set_id'
+    _item_linked.parent_name       '_mdsho_mode_set.id'
+    save_
+
+save__mdsho_mode.eigenvalue
+    _item_description.description
+;
+    Eigenvalue: square angstroms (PCA) or atomic mass units times square angstroms
+    (quasi-harmonic).
+;
+    _item.name                     '_mdsho_mode.eigenvalue'
+    _item.category_id              mdsho_mode
+    _item.mandatory_code           yes
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+##############################################################################
+#                             MDSHO_MODE_VECTOR                              #
+##############################################################################
+
+save_mdsho_mode_vector
+    _category.description
+;
+    Component of a mode on one atom: a Cartesian direction in the frame of the deposited
+    models. The full vector over the atoms of the set has unit length. Atoms are named
+    by chain, residue and atom name, which every deposited model shares.
+;
+    _category.id                  mdsho_mode_vector
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_mode_vector.mode_id'
+        '_mdsho_mode_vector.asym_id'
+        '_mdsho_mode_vector.seq_id'
+        '_mdsho_mode_vector.atom_id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_mode_vector.mode_id
+    _item_description.description  'The mode.'
+    _item.name                     '_mdsho_mode_vector.mode_id'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_mode_vector.mode_id'
+    _item_linked.parent_name       '_mdsho_mode.id'
+    save_
+
+save__mdsho_mode_vector.asym_id
+    _item_description.description  'The chain (struct_asym) of the atom.'
+    _item.name                     '_mdsho_mode_vector.asym_id'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                code
+    _item_linked.child_name        '_mdsho_mode_vector.asym_id'
+    _item_linked.parent_name       '_struct_asym.id'
+    save_
+
+save__mdsho_mode_vector.seq_id
+    _item_description.description  'The residue of the atom (entity_poly_seq numbering).'
+    _item.name                     '_mdsho_mode_vector.seq_id'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_mode_vector.seq_id'
+    _item_linked.parent_name       '_entity_poly_seq.num'
+    save_
+
+save__mdsho_mode_vector.atom_id
+    _item_description.description  'The atom name.'
+    _item.name                     '_mdsho_mode_vector.atom_id'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                atcode
+    _item_linked.child_name        '_mdsho_mode_vector.atom_id'
+    _item_linked.parent_name       '_chem_comp_atom.atom_id'
+    save_
+
+save__mdsho_mode_vector.dx
+    _item_description.description  'X component of the unit vector on this atom.'
+    _item.name                     '_mdsho_mode_vector.dx'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                float
+    save_
+
+save__mdsho_mode_vector.dy
+    _item_description.description  'Y component of the unit vector on this atom.'
+    _item.name                     '_mdsho_mode_vector.dy'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                float
+    save_
+
+save__mdsho_mode_vector.dz
+    _item_description.description  'Z component of the unit vector on this atom.'
+    _item.name                     '_mdsho_mode_vector.dz'
+    _item.category_id              mdsho_mode_vector
+    _item.mandatory_code           yes
+    _item_type.code                float
+    save_
+
+##############################################################################
+#                             MDSHO_MODE_ORIGIN                              #
+##############################################################################
+
+save_mdsho_mode_origin
+    _category.description
+;
+    The mean structure a mode set was computed about, on the atoms of its vectors, in
+    the frame of the deposited models. Written for the global set, so that any structure
+    superposed on it can be projected onto the modes: p_i = (x - origin) . v_i.
+;
+    _category.id                  mdsho_mode_origin
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_mode_origin.mode_set_id'
+        '_mdsho_mode_origin.asym_id'
+        '_mdsho_mode_origin.seq_id'
+        '_mdsho_mode_origin.atom_id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_mode_origin.mode_set_id
+    _item_description.description  'The mode set.'
+    _item.name                     '_mdsho_mode_origin.mode_set_id'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_mode_origin.mode_set_id'
+    _item_linked.parent_name       '_mdsho_mode_set.id'
+    save_
+
+save__mdsho_mode_origin.asym_id
+    _item_description.description  'The chain (struct_asym) of the atom.'
+    _item.name                     '_mdsho_mode_origin.asym_id'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                code
+    _item_linked.child_name        '_mdsho_mode_origin.asym_id'
+    _item_linked.parent_name       '_struct_asym.id'
+    save_
+
+save__mdsho_mode_origin.seq_id
+    _item_description.description  'The residue of the atom (entity_poly_seq numbering).'
+    _item.name                     '_mdsho_mode_origin.seq_id'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_mode_origin.seq_id'
+    _item_linked.parent_name       '_entity_poly_seq.num'
+    save_
+
+save__mdsho_mode_origin.atom_id
+    _item_description.description  'The atom name.'
+    _item.name                     '_mdsho_mode_origin.atom_id'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                atcode
+    _item_linked.child_name        '_mdsho_mode_origin.atom_id'
+    _item_linked.parent_name       '_chem_comp_atom.atom_id'
+    save_
+
+save__mdsho_mode_origin.x
+    _item_description.description  'Mean X coordinate.'
+    _item.name                     '_mdsho_mode_origin.x'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                float
+    _item_units.code               angstroms
+    save_
+
+save__mdsho_mode_origin.y
+    _item_description.description  'Mean Y coordinate.'
+    _item.name                     '_mdsho_mode_origin.y'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                float
+    _item_units.code               angstroms
+    save_
+
+save__mdsho_mode_origin.z
+    _item_description.description  'Mean Z coordinate.'
+    _item.name                     '_mdsho_mode_origin.z'
+    _item.category_id              mdsho_mode_origin
+    _item.mandatory_code           yes
+    _item_type.code                float
+    _item_units.code               angstroms
+    save_
+
+##############################################################################
+#                              MDSHO_PROJECTION                              #
+##############################################################################
+
+save_mdsho_projection
+    _category.description
+;
+    Coordinates of analysed frames on modes 1-3 of the global mode set, with the cluster
+    of each frame: enough to redraw the conformational landscape from the file alone.
+    May hold a regular subsample of the frames; the frame of each cluster's
+    representative is always included.
+;
+    _category.id                  mdsho_projection
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_projection.frame'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_projection.frame
+    _item_description.description  '0-based index of the frame in the (concatenated) trajectory.'
+    _item.name                     '_mdsho_projection.frame'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           yes
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0      0
+        0      .
+    save_
+
+save__mdsho_projection.time
+    _item_description.description  'Simulation time of the frame.'
+    _item.name                     '_mdsho_projection.time'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               picoseconds
+    save_
+
+save__mdsho_projection.ensemble_id
+    _item_description.description
+;
+    The deposited cluster of the frame; '.' for noise or a cluster that was not
+    deposited.
+;
+    _item.name                     '_mdsho_projection.ensemble_id'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           no
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_projection.ensemble_id'
+    _item_linked.parent_name       '_ihm_ensemble_info.ensemble_id'
+    save_
+
+save__mdsho_projection.proj_1
+    _item_description.description  'Coordinate along global mode 1, (x - origin) . v_1.'
+    _item.name                     '_mdsho_projection.proj_1'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           yes
+    _item_type.code                float
+    _item_units.code               angstroms
+    save_
+
+save__mdsho_projection.proj_2
+    _item_description.description  'Coordinate along global mode 2.'
+    _item.name                     '_mdsho_projection.proj_2'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               angstroms
+    save_
+
+save__mdsho_projection.proj_3
+    _item_description.description  'Coordinate along global mode 3.'
+    _item.name                     '_mdsho_projection.proj_3'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           no
+    _item_type.code                float
+    _item_units.code               angstroms
+    save_
+
+save__mdsho_projection.weight
+    _item_description.description
+;
+    Weight of the row at the target state (mdsho_reweighting), normalized to sum to 1
+    over the stored rows so that sums over the rows estimate sums over all frames
+    (Horvitz-Thompson weights when the frames were subsampled). Absent when all frames
+    count equally.
+;
+    _item.name                     '_mdsho_projection.weight'
+    _item.category_id              mdsho_projection
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    1.0
+        1.0    1.0
+    save_
+
+##############################################################################
+#                             MDSHO_REWEIGHTING                              #
+##############################################################################
+
+save_mdsho_reweighting
+    _category.description
+;
+    How frames from several thermodynamic states (replica exchange, MELD, biased runs)
+    were given weights at one target state before the analysis: one row per IHM post-
+    processing step of type 'rescore'. The target temperature is
+    mdsho_simulation.temperature; the software and the numbers of frames read and used
+    are those of the IHM step.
+;
+    _category.id                  mdsho_reweighting
+    _category.mandatory_code      no
+    loop_
+    _category_key.name
+        '_mdsho_reweighting.id'
+    loop_
+    _category_group.id
+        'inclusive_group'
+        'mdsho_group'
+    save_
+
+save__mdsho_reweighting.id
+    _item_description.description  'Unique identifier for this reweighting.'
+    _item.name                     '_mdsho_reweighting.id'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           yes
+    _item_type.code                int
+    save_
+
+save__mdsho_reweighting.post_process_id
+    _item_description.description  'The IHM post-processing step (type rescore).'
+    _item.name                     '_mdsho_reweighting.post_process_id'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           yes
+    _item_type.code                int
+    _item_linked.child_name        '_mdsho_reweighting.post_process_id'
+    _item_linked.parent_name       '_ihm_modeling_post_process.id'
+    save_
+
+save__mdsho_reweighting.method
+    _item_description.description  'How the weights were obtained.'
+    _item.name                     '_mdsho_reweighting.method'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           yes
+    _item_type.code                ucode
+    loop_
+    _item_enumeration.value
+    _item_enumeration.detail
+        MBAR           'Multistate Bennett acceptance ratio.'
+        WHAM           'Weighted histogram analysis method.'
+        binless-WHAM   'Binless WHAM.'
+        UWHAM          'Unbinned WHAM.'
+        TRAM           'Transition-based reweighting analysis method.'
+        dTRAM          'Discrete TRAM.'
+        Zwanzig        'Exponential averaging (free energy perturbation).'
+        user-supplied  'Weights supplied by the user.'
+        other          'Another method: describe it in method_details.'
+    save_
+
+save__mdsho_reweighting.method_details
+    _item_description.description
+;
+    Description of the method when method is 'other'; 'none' when a listed value is used
+    and nothing needs adding.
+;
+    _item.name                     '_mdsho_reweighting.method_details'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_
+
+save__mdsho_reweighting.target_state
+    _item_description.description
+;
+    The target state besides its temperature, e.g. 'alpha 0 (restrained ensemble)' for
+    MELD or 'state 1 (lambda 0)' for H-REMD; '.' for a temperature alone.
+;
+    _item.name                     '_mdsho_reweighting.target_state'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                line
+    save_
+
+save__mdsho_reweighting.energy_source
+    _item_description.description
+;
+    Where the energies came from, e.g. 'rem.log Eptot'.
+;
+    _item.name                     '_mdsho_reweighting.energy_source'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                line
+    save_
+
+save__mdsho_reweighting.num_states
+    _item_description.description  'Number of thermodynamic states the frames were drawn from.'
+    _item.name                     '_mdsho_reweighting.num_states'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_reweighting.num_sections
+    _item_description.description
+;
+    Number of separately fitted stretches of the run (e.g. the constant-ladder sections
+    of an adaptive MELD run); 1 for an ordinary run.
+;
+    _item.name                     '_mdsho_reweighting.num_sections'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                int
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        1      1
+        1      .
+    save_
+
+save__mdsho_reweighting.effective_sample_size
+    _item_description.description
+;
+    Kish effective sample size of the analysed frame weights, (sum w)^2 / sum w^2.
+;
+    _item.name                     '_mdsho_reweighting.effective_sample_size'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    .
+    save_
+
+save__mdsho_reweighting.overlap_scalar
+    _item_description.description
+;
+    Spectral gap of the MBAR overlap matrix (1 minus its second largest eigenvalue): 0
+    when the states are disconnected, larger when better connected. The smallest over
+    the sections.
+;
+    _item.name                     '_mdsho_reweighting.overlap_scalar'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    1.0
+        1.0    1.0
+    save_
+
+save__mdsho_reweighting.min_neighbour_overlap
+    _item_description.description
+;
+    Smallest overlap between adjacent states of the ladder (overlap matrix element
+    O[k,k+1]): the weakest link. The smallest over the sections.
+;
+    _item.name                     '_mdsho_reweighting.min_neighbour_overlap'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                float
+    loop_
+    _item_range.minimum
+    _item_range.maximum
+        0.0    0.0
+        0.0    1.0
+        1.0    1.0
+    save_
+
+save__mdsho_reweighting.details
+    _item_description.description  'Sections, burn-in, restraint ramp and the clustering subset.'
+    _item.name                     '_mdsho_reweighting.details'
+    _item.category_id              mdsho_reweighting
+    _item.mandatory_code           no
+    _item_type.code                text
+    save_

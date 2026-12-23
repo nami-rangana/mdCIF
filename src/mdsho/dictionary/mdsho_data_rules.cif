@@ -1,0 +1,221 @@
+data_mdsho_data_rules
+#
+# Data rules of MDShO 1.0 in the form python-ihm's ihm.data_rules reads
+# (_pdbx_data_rule* categories). They state what the dictionary cannot: conditions between
+# items and categories, sums, and links to IHM categories. Joins use on_no_match SKIP: an ID
+# with no parent row is already an error of the dictionary's parent-child check, and
+# ihm.data_rules evaluates a FAIL join even for the notional row of an absent scope
+# category.
+#
+#   import ihm.data_rules
+#   rules = ihm.data_rules.read(open("mdsho_data_rules.cif")) \
+#       + ihm.data_rules.read(open("mdsho_data_rules_generated.cif"))
+#   rules.validate(open("entry.cif"), dictionary=d, context="deposition")
+#
+# `mdsho validate` does this with the PDBx + IHM + MDShO dictionary. Rules of family
+# 'procedural' are checks the rule grammar cannot express; ihm.data_rules skips them
+# (UnsupportedRuleWarning) and mdsho.validate runs the function named in procedural_method.
+#
+# This file is written by hand. mdsho_data_rules_generated.cif (ranges, 'other' needs a
+# description, IHM classes of the clustering vocabulary, the MD engine and MD database lists)
+# is generated from the dictionary and mdsho.vocab by scripts/build_dictionary_docs.py.
+#
+loop_
+_pdbx_data_rule.id
+_pdbx_data_rule.family
+_pdbx_data_rule.scope_category
+_pdbx_data_rule.procedural_method
+_pdbx_data_rule.message
+_pdbx_data_rule.param_flag
+_pdbx_data_rule.join_flag
+_pdbx_data_rule.row_selection_flag
+mdsho-solvent-explicit-water conditional_presence mdsho_simulation .
+'An explicit-solvent simulation gives its water model' NO NO NO
+mdsho-solvent-implicit-model conditional_presence mdsho_simulation .
+'An implicit-solvent simulation gives its implicit solvent model' NO NO NO
+mdsho-solvent-implicit-no-water conditional_value mdsho_simulation .
+'An implicit-solvent simulation has no water model' NO NO NO
+mdsho-solvent-explicit-no-implicit conditional_value mdsho_simulation .
+'An explicit-solvent simulation has no implicit solvent model' NO NO NO
+mdsho-solvent-vacuum conditional_value mdsho_simulation .
+'A simulation in vacuum has neither a water model nor an implicit solvent model' NO NO NO
+mdsho-ensemble-pressure conditional_presence mdsho_simulation .
+'A constant-pressure ensemble gives the reference pressure' NO NO NO
+mdsho-ensemble-barostat conditional_value mdsho_simulation .
+'A constant-volume ensemble has no barostat' NO NO NO
+mdsho-reference-temperature conditional_presence mdsho_simulation .
+'An enhanced-sampling simulation gives the reference temperature of the ensemble its frames represent' NO NO NO
+mdsho-weights-need-reweighting cross_category mdsho_reweighting .
+'Weighted projection rows need the mdsho_reweighting row that says how the weights were obtained' NO NO NO
+mdsho-populations-need-reweighting cross_category mdsho_reweighting .
+'Weighted populations need the mdsho_reweighting row that says how the weights were obtained' NO NO NO
+mdsho-projection-global-set cross_category mdsho_projection .
+'Projections are coordinates on the global mode set (an mdsho_mode_set row without ensemble_id)' NO NO NO
+mdsho-global-set-origin cross_category mdsho_mode_set .
+'The global mode set comes with its origin (mdsho_mode_origin rows)' NO NO NO
+mdsho-weights-sum aggregate mdsho_projection .
+'Projection weights sum to 1 over the stored rows' YES NO NO
+mdsho-populations-sum aggregate mdsho_ensemble .
+'Weighted populations of the deposited clusters sum to at most 1' YES NO NO
+mdsho-eigenvalues-total aggregate mdsho_mode .
+'The eigenvalues of a mode set sum to at most its total variance' YES YES NO
+mdsho-clustering-frames pairwise_order mdsho_clustering .
+'The last analysed frame does not precede the first' NO NO NO
+mdsho-clustering-step cross_category mdsho_clustering .
+'A clustering describes an IHM post-processing step of type cluster' NO YES NO
+mdsho-reweighting-step cross_category mdsho_reweighting .
+'A reweighting describes an IHM post-processing step of type rescore' NO YES NO
+mdsho-mbar-quality-reported conditional_presence mdsho_reweighting .
+'MBAR reweighting reports its quality: effective sample size, overlap spectral gap and smallest neighbour overlap' NO NO NO
+mdsho-mbar-neighbour-overlap range mdsho_reweighting .
+'Adjacent thermodynamic states overlap poorly (below 0.03): the weights at the target are unreliable' NO NO NO
+mdsho-mbar-effective-sample-size range mdsho_reweighting .
+'Fewer than 100 effective frames at the target state' NO NO NO
+mdsho-mddb-accession conditional_value ihm_dataset_related_db_reference .
+'An MDDB accession is MD- followed by six characters and optionally the MD number (MD-A007ZX.1)' NO NO NO
+mdsho-keys-resolve procedural mdsho_simulation mdsho.validate:keys_resolve
+'Every key of the _mdsho_ categories names an existing IHM object: the protocol step (protocol_id + step_id), post-processing steps, ensembles, chains, residues and atoms' NO NO NO
+mdsho-unit-vectors procedural mdsho_mode_vector mdsho.validate:unit_vectors
+'Every mode vector has unit length over its atoms' NO NO NO
+mdsho-orthonormal-global-modes procedural mdsho_mode_vector mdsho.validate:orthonormal_global_modes
+'The global modes are orthonormal' NO NO NO
+mdsho-mode-atoms procedural mdsho_mode_vector mdsho.validate:mode_atoms
+'Mode vectors and origin name atoms of the deposited models, the same atoms for every mode of a set, each once' NO NO NO
+mdsho-quasi-harmonic-masses procedural mdsho_mode_set mdsho.validate:quasi_harmonic_masses
+'Every atom of a quasi-harmonic mode set has a standard element mass (atom_site.type_symbol)' NO NO NO
+#
+loop_
+_pdbx_data_rule_context.rule_id
+_pdbx_data_rule_context.context
+_pdbx_data_rule_context.severity
+_pdbx_data_rule_context.enabled
+mdsho-solvent-explicit-water deposition WARNING YES
+mdsho-solvent-explicit-water archive WARNING YES
+mdsho-solvent-implicit-model deposition WARNING YES
+mdsho-solvent-implicit-model archive WARNING YES
+mdsho-solvent-implicit-no-water deposition ERROR YES
+mdsho-solvent-implicit-no-water archive ERROR YES
+mdsho-solvent-explicit-no-implicit deposition ERROR YES
+mdsho-solvent-explicit-no-implicit archive ERROR YES
+mdsho-solvent-vacuum deposition ERROR YES
+mdsho-solvent-vacuum archive ERROR YES
+mdsho-ensemble-pressure deposition WARNING YES
+mdsho-ensemble-pressure archive WARNING YES
+mdsho-ensemble-barostat deposition ERROR YES
+mdsho-ensemble-barostat archive ERROR YES
+mdsho-reference-temperature deposition WARNING YES
+mdsho-reference-temperature archive WARNING YES
+mdsho-weights-need-reweighting deposition ERROR YES
+mdsho-weights-need-reweighting archive ERROR YES
+mdsho-populations-need-reweighting deposition ERROR YES
+mdsho-populations-need-reweighting archive ERROR YES
+mdsho-projection-global-set deposition ERROR YES
+mdsho-projection-global-set archive ERROR YES
+mdsho-global-set-origin deposition ERROR YES
+mdsho-global-set-origin archive ERROR YES
+mdsho-weights-sum deposition ERROR YES
+mdsho-weights-sum archive ERROR YES
+mdsho-populations-sum deposition ERROR YES
+mdsho-populations-sum archive ERROR YES
+mdsho-eigenvalues-total deposition ERROR YES
+mdsho-eigenvalues-total archive ERROR YES
+mdsho-clustering-frames deposition ERROR YES
+mdsho-clustering-frames archive ERROR YES
+mdsho-clustering-step deposition ERROR YES
+mdsho-clustering-step archive ERROR YES
+mdsho-reweighting-step deposition ERROR YES
+mdsho-reweighting-step archive ERROR YES
+mdsho-keys-resolve deposition ERROR YES
+mdsho-keys-resolve archive ERROR YES
+mdsho-mbar-quality-reported deposition WARNING YES
+mdsho-mbar-quality-reported archive WARNING YES
+mdsho-mbar-neighbour-overlap deposition WARNING YES
+mdsho-mbar-neighbour-overlap archive INFO YES
+mdsho-mbar-effective-sample-size deposition WARNING YES
+mdsho-mbar-effective-sample-size archive INFO YES
+mdsho-mddb-accession deposition ERROR YES
+mdsho-mddb-accession archive ERROR YES
+mdsho-unit-vectors deposition ERROR YES
+mdsho-unit-vectors archive ERROR YES
+mdsho-orthonormal-global-modes deposition ERROR YES
+mdsho-orthonormal-global-modes archive ERROR YES
+mdsho-mode-atoms deposition ERROR YES
+mdsho-mode-atoms archive ERROR YES
+mdsho-quasi-harmonic-masses deposition ERROR YES
+mdsho-quasi-harmonic-masses archive ERROR YES
+#
+loop_
+_pdbx_data_rule_condition.rule_id
+_pdbx_data_rule_condition.ordinal
+_pdbx_data_rule_condition.role
+_pdbx_data_rule_condition.item_name
+_pdbx_data_rule_condition.operator
+_pdbx_data_rule_condition.value
+_pdbx_data_rule_condition.compare_item_name
+_pdbx_data_rule_condition.group_operator
+_pdbx_data_rule_condition.quantifier
+_pdbx_data_rule_condition.value_transform
+mdsho-solvent-explicit-water 1 WHEN '_mdsho_simulation.solvent_type' EQ explicit . . . .
+mdsho-solvent-explicit-water 2 THEN '_mdsho_simulation.water_model' NOT_EMPTY . . . . .
+mdsho-solvent-implicit-model 1 WHEN '_mdsho_simulation.solvent_type' EQ implicit . . . .
+mdsho-solvent-implicit-model 2 THEN '_mdsho_simulation.implicit_solvent_model' NOT_EMPTY . . . . .
+mdsho-solvent-implicit-no-water 1 WHEN '_mdsho_simulation.solvent_type' EQ implicit . . . .
+mdsho-solvent-implicit-no-water 2 THEN '_mdsho_simulation.water_model' EMPTY . . . . .
+mdsho-solvent-explicit-no-implicit 1 WHEN '_mdsho_simulation.solvent_type' EQ explicit . . . .
+mdsho-solvent-explicit-no-implicit 2 THEN '_mdsho_simulation.implicit_solvent_model' EMPTY . . . . .
+mdsho-solvent-vacuum 1 WHEN '_mdsho_simulation.solvent_type' EQ vacuum . . . .
+mdsho-solvent-vacuum 2 THEN '_mdsho_simulation.water_model' EMPTY . . . . .
+mdsho-solvent-vacuum 3 THEN '_mdsho_simulation.implicit_solvent_model' EMPTY . . . . .
+mdsho-ensemble-pressure 1 WHEN '_mdsho_simulation.ensemble' IN 'NPT, NPAT, NPgammaT, NPH' . . . .
+mdsho-ensemble-pressure 2 THEN '_mdsho_simulation.pressure' NOT_EMPTY . . . . .
+mdsho-ensemble-barostat 1 WHEN '_mdsho_simulation.ensemble' IN 'NVE, NVT' . . . .
+mdsho-ensemble-barostat 2 THEN '_mdsho_simulation.barostat' EQ none . . . .
+mdsho-reference-temperature 1 WHEN '_mdsho_simulation.sampling_method' NE unbiased . . . .
+mdsho-reference-temperature 2 THEN '_mdsho_simulation.temperature' NOT_EMPTY . . . . .
+mdsho-weights-need-reweighting 1 WHEN '_mdsho_projection.weight' NOT_EMPTY . . . ANY .
+mdsho-weights-need-reweighting 2 THEN '_mdsho_reweighting.post_process_id' NOT_EMPTY . . . . .
+mdsho-populations-need-reweighting 1 WHEN '_mdsho_ensemble.weighted_population' NOT_EMPTY . . . ANY .
+mdsho-populations-need-reweighting 2 THEN '_mdsho_reweighting.post_process_id' NOT_EMPTY . . . . .
+mdsho-projection-global-set 1 WHEN '_mdsho_projection.frame' NOT_EMPTY . . . . .
+mdsho-projection-global-set 2 THEN '_mdsho_mode_set.ensemble_id' EMPTY . . . ANY .
+mdsho-global-set-origin 1 WHEN '_mdsho_mode_set.id' NOT_EMPTY . . AND . .
+mdsho-global-set-origin 2 WHEN '_mdsho_mode_set.ensemble_id' EMPTY . . AND . .
+mdsho-global-set-origin 3 THEN '_mdsho_mode_origin.mode_set_id' NOT_EMPTY . . . ANY .
+mdsho-weights-sum 1 THEN '_mdsho_projection.weight' GE 0.999 . . . .
+mdsho-weights-sum 2 THEN '_mdsho_projection.weight' LE 1.001 . . . .
+mdsho-populations-sum 1 THEN '_mdsho_ensemble.weighted_population' LE 1.001 . . . .
+mdsho-eigenvalues-total 1 THEN '_mdsho_mode.eigenvalue' LE_ITEM . '_mdsho_mode_set.total_variance' . . .
+mdsho-clustering-frames 1 THEN '_mdsho_clustering.last_frame' GE_ITEM . '_mdsho_clustering.first_frame' . . .
+mdsho-clustering-step 1 THEN '_ihm_modeling_post_process.type' EQ cluster . . . .
+mdsho-reweighting-step 1 THEN '_ihm_modeling_post_process.type' EQ rescore . . . .
+mdsho-mbar-quality-reported 1 WHEN '_mdsho_reweighting.method' EQ MBAR . . . .
+mdsho-mbar-quality-reported 2 THEN '_mdsho_reweighting.effective_sample_size' NOT_EMPTY . . . . .
+mdsho-mbar-quality-reported 3 THEN '_mdsho_reweighting.overlap_scalar' NOT_EMPTY . . . . .
+mdsho-mbar-quality-reported 4 THEN '_mdsho_reweighting.min_neighbour_overlap' NOT_EMPTY . . . . .
+mdsho-mbar-neighbour-overlap 1 WHEN '_mdsho_reweighting.method' EQ MBAR . . . .
+mdsho-mbar-neighbour-overlap 2 THEN '_mdsho_reweighting.min_neighbour_overlap' GE 0.03 . . . .
+mdsho-mbar-effective-sample-size 1 WHEN '_mdsho_reweighting.method' EQ MBAR . . . .
+mdsho-mbar-effective-sample-size 2 THEN '_mdsho_reweighting.effective_sample_size' GE 100 . . . .
+mdsho-mddb-accession 1 WHEN '_ihm_dataset_related_db_reference.db_name' EQ Other . AND . .
+mdsho-mddb-accession 2 WHEN '_ihm_dataset_related_db_reference.details' EQ MDDB . AND . .
+mdsho-mddb-accession 3 THEN '_ihm_dataset_related_db_reference.accession_code' MATCHES '^MD-[A-Z0-9]{6}([.][0-9]+)?$' . . . .
+#
+loop_
+_pdbx_data_rule_join.rule_id
+_pdbx_data_rule_join.ordinal
+_pdbx_data_rule_join.scope_item_names
+_pdbx_data_rule_join.partner_item_names
+_pdbx_data_rule_join.on_no_match
+mdsho-eigenvalues-total 1 '_mdsho_mode.mode_set_id' '_mdsho_mode_set.id' SKIP
+mdsho-clustering-step 1 '_mdsho_clustering.post_process_id' '_ihm_modeling_post_process.id' SKIP
+mdsho-reweighting-step 1 '_mdsho_reweighting.post_process_id' '_ihm_modeling_post_process.id' SKIP
+#
+loop_
+_pdbx_data_rule_param.rule_id
+_pdbx_data_rule_param.name
+_pdbx_data_rule_param.value
+mdsho-weights-sum aggregate SUM
+mdsho-populations-sum aggregate SUM
+mdsho-eigenvalues-total aggregate SUM
+mdsho-eigenvalues-total group_by '_mdsho_mode.mode_set_id'
+#

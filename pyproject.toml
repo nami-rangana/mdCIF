@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mdcif"
+name = "mdsho"
 version = "0.0.1"
 description = "Shareable mmCIF objects for MD trajectories: cluster centroids, provenance and per-state essential modes (PDB-IHM compatible)."
 readme = "README.md"
@@ -29,13 +29,13 @@ dependencies = [
 
 [project.optional-dependencies]
 viz = ["matplotlib", "py3Dmol"]
-# replica exchange + MBAR reweighting (mdcif reweight, mdcif build RUN_DIR)
+# replica exchange + MBAR reweighting (mdsho reweight, mdsho build RUN_DIR)
 remd = [
     "pymbar>=4.0",
     "netCDF4",
     "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b",
 ]
-# provenance from MD run files (mdcif provenance); pip install --no-deps, as in environment.yml
+# provenance from MD run files (mdsho provenance); pip install --no-deps, as in environment.yml
 runprov = [
     "netCDF4",
     "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b",
@@ -43,14 +43,14 @@ runprov = [
 dev = ["pytest", "pytest-cov", "ruff", "pre-commit", "MDAnalysisTests"]
 
 [project.scripts]
-mdcif = "mdcif.cli:app"
+mdsho = "mdsho.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-# the mdCIF dictionary and its data rules ship with the package (mdcif.vocab, mdcif.validate)
-mdcif = ["dictionary/*.dic", "dictionary/*.cif"]
+# the MDShO dictionary and its data rules ship with the package (mdsho.vocab, mdsho.validate)
+mdsho = ["dictionary/*.dic", "dictionary/*.cif"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -67,4 +67,4 @@ select = ["E", "F", "I", "UP", "B"]
 extend-immutable-calls = ["typer.Argument", "typer.Option"]
 
 [tool.ruff.lint.isort]
-known-third-party = ["pymol"]   # PyMOL's package (the plugin is viewers/pymol-mdcif)
+known-third-party = ["pymol"]   # PyMOL's package (the plugin is viewers/pymol-mdsho)
