@@ -27,8 +27,10 @@ jobs:
       - name: Install mdsho
         run: pip install -e . --no-deps   # the dictionary and rules are package data (src/mdsho/dictionary)
 
+      # --force-reinstall: main still reports version 2.13, the same as the conda-forge package,
+      # so without it pip sees "2.13 already installed" and silently skips the URL install.
       - name: Install python-ihm main (ihm.data_rules is not in a release yet; pinned)
-        run: pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"
+        run: pip install --no-deps --force-reinstall "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"
 
       - name: Install mddbmeta (run-file parsers for mdsho.runprov / mdsho.remd; pinned, no openmm/parmed)
         run: pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"

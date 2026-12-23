@@ -3,7 +3,7 @@
 #   conda activate mdsho
 #   pip install -e . --no-deps              (deps come from conda; see note below)
 #   pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb"  (see below)
-#   pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"  (see below)
+#   pip install --no-deps --force-reinstall "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"  (see below)
 # Update after editing this file:
 #   mamba env update -f environment.yml --prune
 name: mdsho
@@ -56,5 +56,6 @@ dependencies:
 # `mdsho validate` runs the MDShO data rules with python-ihm's ihm.data_rules, which is on
 # python-ihm main but not in a release yet (2.13 lacks it). Until it is released, install main
 # at a fixed commit over the conda package (without it the data rules are skipped and reported
-# as such; the dictionary and procedural checks still run):
-#   pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"
+# as such; the dictionary and procedural checks still run). --force-reinstall because main still
+# reports version 2.13, like the conda package, so pip would skip it as already installed:
+#   pip install --no-deps --force-reinstall "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"

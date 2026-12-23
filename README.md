@@ -104,10 +104,11 @@ pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb
 
 For `mdsho validate` to run the MDShO data rules, install python-ihm's `main` (its
 `ihm.data_rules` module is not in a release yet; without it the rules are skipped and the
-report says so):
+report says so). `--force-reinstall` is needed because `main` still reports version 2.13, the
+same as the conda package, and pip would otherwise skip it as already installed:
 
 ```bash
-pip install --no-deps "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"
+pip install --no-deps --force-reinstall "ihm @ https://github.com/ihmwg/python-ihm/archive/9de0d200511de6ada295fc80e2176814da1a8422.zip"
 ```
 
 Developers can check the installation with `pytest` (~60 s).
