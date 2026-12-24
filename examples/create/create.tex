@@ -1,0 +1,1424 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amssymb}   % \square: the checklist of Section 3.3
+\usepackage{caption}
+\usepackage{parskip}
+\usepackage{xurl}
+\usepackage[colorlinks=true, linkcolor=MidnightBlue, urlcolor=MidnightBlue]{hyperref}
+
+% ======================================================================== style
+% Same style as viewers/view.tex. Figures: all in figures/, all made on macOS for this guide
+% (github_download.png: the GitHub page in Chrome; mddb_browse.png: the MDposit browse page in
+% headless Chrome, searched for 2GB1; landscape_simple.png and landscape_mddb.png:
+% `mdsho landscape`; chimerax_*.png: ChimeraX 1.12 with the MDShO plugin). Sections 2 and 3:
+% `mdsho fetch`, `mdsho build` (MD-A000GI) and `mdsho provenance` (on the GB1 run files in
+% tests/data/runprov/amber_meld_3gb1) were run on macOS on 2026-11-30 with the provenance branch
+% at f450208, mddbmeta 4991dfb; the outputs shown are those runs'. "Files in several folders":
+% the same GB1 files split into setup/ (leap.in, leap.log, HMR.in) and production/ (the rest,
+% without 100cont/); 16/22 fields with both, 14/22 with production/ alone. The production:
+% line of Section 3.3: tests/data/runprov/amber_npt. Sections 4-6: the outputs of
+% the repository's example files (built-in clustering); the HELM commands were checked with
+% MDANCE 0.5.0 on the AdK test trajectory of MDAnalysisTests (the GB1 trajectory is not in the
+% repository). Compile from this folder (examples/create/), e.g. `pdflatex create.tex`, twice
+% for the references.
+\definecolor{mark}{HTML}{D7263D}        % callouts on the screenshots
+\definecolor{cmdbg}{HTML}{F4F5F7}
+\definecolor{cmdframe}{HTML}{C9CDD3}
+\definecolor{notebg}{HTML}{EEF5FC}
+\definecolor{noteframe}{HTML}{8DB5DE}
+\captionsetup{font=small, labelfont=bf}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% \needspace{8\baselineskip}: start a new page unless that much room is left (keeps a heading
+% with what follows it).
+\makeatletter
+\newcommand{\needspace}[1]{\par\begingroup\setlength{\dimen@}{#1}%
+  \vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@
+  \vskip\dimen@\penalty9999\vskip-\dimen@\vskip\z@skip\endgroup}
+\makeatother
+
+% Words on the screen: \gui{Code} (a label), \menu{File \then Open} (a menu path), \btn{Yes}
+% (a button), \key{Enter} (a key), \typed{Terminal} (text you type in a box).
+\newcommand{\gui}[1]{\textsf{\textbf{#1}}}
+\newcommand{\then}{\unskip~$\triangleright$\ }
+\newcommand{\menu}[1]{\textsf{\textbf{#1}}}
+\newcommand{\btn}[1]{\tikz[baseline=(b.base)]\node[draw=gray!65, fill=gray!8, rounded corners=2pt,
+  inner xsep=4pt, inner ysep=1.5pt, font=\sffamily\small](b){\strut #1};}
+\newcommand{\key}[1]{\tikz[baseline=(k.base)]\node[draw=gray!65, fill=white, rounded corners=1pt,
+  inner xsep=3pt, inner ysep=1pt, font=\sffamily\footnotesize](k){\strut #1};}
+\newcommand{\typed}[1]{\colorbox{yellow!35}{\ttfamily\small #1}}
+
+% Numbered red badges. A numbered step (\begin{steps}) matches the badge with the same
+% number on its figure.
+\tikzset{
+  badge/.style={circle, fill=mark, text=white, font=\sffamily\bfseries\footnotesize,
+                inner sep=0pt, minimum size=1.35em},
+  figbadge/.style={badge, font=\sffamily\bfseries\scriptsize, minimum size=1.3em},
+  hl/.style={draw=mark, line width=1.2pt, rounded corners=2pt},
+}
+\newcommand{\badge}[1]{\tikz[baseline=(n.base)]\node[badge](n){#1};}
+\newlist{steps}{enumerate}{1}
+\setlist[steps]{label=\protect\badge{\arabic*}, ref=\arabic*, leftmargin=2.4em, labelsep=0.6em,
+                itemsep=3pt, topsep=4pt}
+
+% \begin{shot}{width}{file}{W}{H} ... \end{shot}: a screenshot with callouts. W x H is the
+% image size in pixels; callouts take pixel coordinates from the image's top-left corner.
+%   \hlbox{x1}{y1}{x2}{y2}                          a red box from (x1,y1) to (x2,y2)
+%   \calloutL / \calloutR / \calloutT / \calloutB   red box, badge left of / right of / above / below
+\newcommand{\shotW}{1}
+\newcommand{\shotH}{1}
+\newenvironment{shot}[4]{%
+  \renewcommand{\shotW}{#3}\renewcommand{\shotH}{#4}%
+  \begin{tikzpicture}
+  \node[anchor=south west, inner sep=0, outer sep=0] (img) at (0,0)
+       {\includegraphics[width=#1]{#2}};
+  \draw[gray!45] (img.south west) rectangle (img.north east);
+  \begin{scope}[x={(img.south east)}, y={(img.north west)}]}
+  {\end{scope}\end{tikzpicture}}
+\newcommand{\hlbox}[4]{\draw[hl] ({#1/\shotW},{1-#2/\shotH}) rectangle ({#3/\shotW},{1-#4/\shotH});}
+\newcommand{\calloutL}[5]{\hlbox{#1}{#2}{#3}{#4}
+  \node[figbadge, anchor=east, xshift=-2pt] at ({#1/\shotW},{1-(#2+#4)/2/\shotH}) {#5};}
+\newcommand{\calloutR}[5]{\hlbox{#1}{#2}{#3}{#4}
+  \node[figbadge, anchor=west, xshift=2pt] at ({#3/\shotW},{1-(#2+#4)/2/\shotH}) {#5};}
+\newcommand{\calloutT}[5]{\hlbox{#1}{#2}{#3}{#4}
+  \node[figbadge, anchor=south, yshift=2pt] at ({(#1+#3)/2/\shotW},{1-#2/\shotH}) {#5};}
+\newcommand{\calloutB}[5]{\hlbox{#1}{#2}{#3}{#4}
+  \node[figbadge, anchor=north, yshift=-2pt] at ({(#1+#3)/2/\shotW},{1-#4/\shotH}) {#5};}
+
+% Commands: \begin{cli} ... \end{cli} (a block to type), \inl|...| (inline),
+% \begin{logtext} ... \end{logtext} (what the program prints back; logsmall: the same, smaller,
+% for wide output) and \begin{filetext} ... \end{filetext} (lines of a file); \begin{cliurl} is
+% cli for lines with long URLs. A line too long for the page continues on the next one after a
+% grey arrow: type it as one line.
+\lstdefinestyle{cli}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  upquote=true, showstringspaces=false, breaklines=true, breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}, backgroundcolor=\color{cmdbg},
+  frame=single, rulecolor=\color{cmdframe}, framesep=5pt, xleftmargin=5pt, xrightmargin=5pt,
+  aboveskip=6pt, belowskip=6pt, literate={~}{{\textasciitilde}}1}
+\lstdefinestyle{logtext}{basicstyle=\ttfamily\footnotesize\color{black!70}, columns=fullflexible,
+  keepspaces=true, upquote=true, breaklines=true, frame=leftline, rulecolor=\color{noteframe},
+  framerule=2pt, xleftmargin=8pt, aboveskip=4pt, belowskip=6pt,
+  literate={—}{{\textemdash}}1}
+\lstdefinestyle{filetext}{basicstyle=\ttfamily\small, columns=fixed, basewidth=0.5em,
+  keepspaces=true, upquote=true, showstringspaces=false, frame=single,
+  rulecolor=\color{noteframe}, framesep=5pt, xleftmargin=5pt, xrightmargin=5pt,
+  aboveskip=6pt, belowskip=6pt}
+\lstnewenvironment{cli}{\lstset{style=cli}}{}
+\lstnewenvironment{cliurl}{\lstset{style=cli, breakatwhitespace=false}}{}  % breaks inside URLs
+\lstnewenvironment{logtext}{\lstset{style=logtext}}{}
+\lstnewenvironment{logsmall}{\lstset{style=logtext,
+  basicstyle=\ttfamily\scriptsize\color{black!70}}}{}
+\lstnewenvironment{filetext}{\lstset{style=filetext}}{}
+\newcommand{\inl}{\lstinline[basicstyle=\ttfamily, columns=fullflexible, keepspaces=true,
+  upquote=true, literate={~}{{\textasciitilde}}1]}
+
+% A shaded note: \begin{note}[Tip] ... \end{note}
+\newsavebox{\notebox}
+\newenvironment{note}[1][Note]{%
+  \par\smallskip\noindent
+  \begin{lrbox}{\notebox}\begin{minipage}{\dimexpr\linewidth-12.8pt\relax}
+  \setlength{\parskip}{4pt}\textsf{\textbf{#1.}}~\ignorespaces}
+  {\end{minipage}\end{lrbox}%
+  {\setlength{\fboxsep}{6pt}\fcolorbox{noteframe}{notebg}{\usebox{\notebox}}}\par\smallskip}
+
+% Links to the two sample provenance files
+\newcommand{\simpleyaml}{\href{https://github.com/nami-rangana/mdCIF/blob/main/examples/create/1_basic/provenance.yaml}{simple sample}}
+\newcommand{\advancedyaml}{\href{https://github.com/nami-rangana/mdCIF/blob/main/examples/create/4_massweighted_heavy_atoms/provenance.yaml}{advanced sample}}
+
+\begin{document}
+
+\title{\textbf{MDShO}: Create Quick Guide\\
+\small From a simulation to an MDShO file, on the command line}
+\author{}
+\date{}
+\maketitle
+\vspace{-3em}
+\noindent\rule{\linewidth}{0.4pt}
+
+\tableofcontents
+
+% ============================================================================
+\section*{Overview}
+\addcontentsline{toc}{section}{Overview}
+
+An \textbf{MDShO file} packs a whole molecular dynamics (MD) simulation into one small
+structure file (\texttt{.cif}) that any molecular viewer can open: one \textbf{model} for each
+main state of the protein, the largest \textbf{modes} (motions) of each state, and how the
+simulation was run. This guide shows how to make one, and how little you have to type
+(Figure~\ref{fig:flow}):
+
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+  \item \textbf{A published simulation} (Section~\ref{sec:mddb}). \inl|mdsho fetch| downloads
+        it from the MDDB, a public archive of simulations, and writes down how it was run;
+        \inl|mdsho build| writes the MDShO file. Two commands, nothing to edit, and no
+        simulation of your own needed: the best first try.
+  \item \textbf{Your own simulation} (Sections~\ref{sec:prov}--\ref{sec:advanced}).
+        \inl|mdsho provenance| reads the files your simulation left behind, from one folder or
+        several, and writes down how it was run; you add your name and a title. If you like,
+        you group the frames into states with the \textbf{HELM} clustering method of MDANCE
+        (Section~\ref{sec:cluster}). Then \inl|mdsho build| writes the file.
+\end{itemize}
+No programming is needed: you type a few commands and fill in a few lines of one text file,
+the \textbf{provenance file}. Whichever way you take, \textbf{read the provenance file before
+you build}: it goes into the MDShO file as it is, and everyone who opens your file will rely
+on it (Section~\ref{sec:check}).
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\sffamily\small, align=center},
+    infile/.style={draw=cmdframe, fill=cmdbg, rounded corners=3pt, text width=4.3cm,
+                   minimum height=1.15cm, inner sep=3pt},
+    madefile/.style={infile, draw=noteframe, fill=notebg},
+    optfile/.style={infile, dashed, draw=mark!70, text width=3.0cm},
+    run/.style={draw=mark, line width=1pt, fill=white, rounded corners=3pt, minimum height=0.8cm,
+                inner xsep=8pt, font=\ttfamily\small},
+    outfile/.style={draw=noteframe, fill=notebg, rounded corners=3pt, text width=9.4cm,
+                    inner sep=5pt},
+    lane/.style={font=\sffamily\bfseries\small, text=black!75},
+    arr/.style={-{Stealth[length=2.6mm]}, line width=0.9pt, color=black!60}]
+  % A: a published simulation
+  \node[lane]     at (0, 1.0)      {A.\ A published simulation};
+  \node[infile]   (acc)   at (0, 0)     {\textbf{An MDDB entry}\\[1pt]{\footnotesize its accession code, e.g.\ MD-A000GI}};
+  \node[run]      (fetch) at (0,-1.45)  {mdsho fetch};
+  \node[madefile] (dl)    at (0,-2.9)   {\textbf{Downloaded for you}\\[1pt]{\footnotesize structure, trajectory and\\the provenance file: read it}};
+  % B: your own simulation
+  \node[lane]     at (6.3, 1.0)    {B.\ Your own simulation};
+  \node[infile]   (run)   at (6.3, 0)   {\textbf{Your simulation files}\\[1pt]{\footnotesize topology, trajectory,\\input and log files}};
+  \node[run]      (prov)  at (6.3,-1.45) {mdsho provenance};
+  \node[madefile] (yaml)  at (6.3,-2.9) {\textbf{provenance.yaml}\\[1pt]{\footnotesize written for you: read it,\\add your name and a title}};
+  \node[optfile]  (lab)   at (10.75,-2.9) {\textbf{labels\_helm.txt}\\[1pt]{\footnotesize each frame's state\\(HELM; optional)}};
+  % build and the result
+  \node[run]      (build) at (3.15,-4.55) {mdsho build};
+  \node[outfile]  (out)   at (3.15,-5.95) {\textbf{my\_protein.cif}\\[2pt]{\footnotesize
+      one model per state \,$\cdot$\, 3 modes per model, 3 global modes\\
+      how the simulation was run \,$\cdot$\, a map of all frames}};
+  \draw[arr] (acc) -- (fetch);
+  \draw[arr] (fetch) -- (dl);
+  \draw[arr] (run) -- (prov);
+  \draw[arr] (prov) -- (yaml);
+  \draw[arr] (run.west) -- ++(-0.45,0) coordinate (bend) -- (bend |- build.north)
+    node[pos=0.5, left, font=\sffamily\scriptsize, text=black!60, align=right]
+    {topology +\\trajectory};
+  \draw[arr] (dl.south) -- (build);
+  \draw[arr] (yaml.south) -- (build);
+  \draw[arr] (lab.south) -- (build);
+  \draw[arr] (build) -- (out);
+\end{tikzpicture}
+\caption{Two ways to an MDShO file, two commands each. Blue boxes are written for you.
+\textbf{A}: \texttt{mdsho fetch} downloads a published simulation from the MDDB and writes its
+provenance file (how the simulation was run) from the archive's record
+(Section~\ref{sec:mddb}). \textbf{B}: \texttt{mdsho provenance} reads your simulation's own
+files, in one folder or several, and writes the provenance file (Section~\ref{sec:prov}).
+Either way, read the provenance file before you build (Section~\ref{sec:check}). The labels
+file (dashed) says
+which state each frame belongs to; you make it with HELM (Section~\ref{sec:cluster}). Without
+it, \texttt{mdsho build} finds the states itself. For each state it keeps the most typical
+frame as a model, computes the modes, and writes them all, with the provenance, into one
+MDShO file.}
+\label{fig:flow}
+\end{figure}
+
+\needspace{9\baselineskip}
+\noindent\textbf{What you need.} For a published simulation (A): its accession code and an
+internet connection. For your own simulation (B):
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.17\linewidth}L{0.49\linewidth}L{0.28\linewidth}@{}}
+\toprule
+\textbf{Input} & \textbf{What it is} & \textbf{In the example} \\
+\midrule
+Topology        & The atoms of your system (names, residues). Written by your MD program. & \texttt{3gb1\_HMR.prmtop} (Amber) \\
+Trajectory      & The positions of the atoms in every saved frame. One file, or several (for example, replicas). & \texttt{meld.nc.001} \\
+Input and log files & The files your MD program read and wrote while it ran. \inl|mdsho provenance| reads them, from one folder or several (Section~\ref{sec:keep}). & \texttt{meld.mdin.001}, \texttt{meld.mdout.001}, \texttt{leap.log}, \ldots \\
+Provenance file & A short text file that says how the simulation was run. Written for you by \inl|mdsho provenance|; you add your name and a title (Section~\ref{sec:prov}). & \texttt{provenance.yaml} \\
+Labels file (optional) & The state of every frame, from a clustering. You make it with HELM (Section~\ref{sec:cluster}). & \texttt{labels\_helm.txt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Two recipes.} This guide makes the file in two ways, from the same HELM labels:
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.2\linewidth}L{0.36\linewidth}L{0.38\linewidth}@{}}
+\toprule
+ & \textbf{Simple} (Section~\ref{sec:simple}) & \textbf{Advanced} (Section~\ref{sec:advanced}) \\
+\midrule
+Atoms used     & C$\alpha$ only: one per residue & all heavy atoms (C, N, O): backbone and side chains \\
+Modes          & plain PCA, no mass weighting & mass-weighted (quasi-harmonic) \\
+How to get it  & nothing to do: it is the default & add two options to \inl|mdsho build| \\
+Choose it for  & the backbone motion; a first try & side-chain motion; atoms of very different masses \\
+Example file size & 280 KB & 600 KB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Examples used in this guide.} Section~\ref{sec:mddb}: MDDB entry \texttt{MD-A000GI},
+the protein GB1 (56 residues) simulated for 1\,$\mu$s in water at 300\,K. Anyone can download
+it, and the outputs shown are those of a real run. Sections~\ref{sec:prov}--\ref{sec:advanced}:
+the same protein folded with MELD $\times$ Amber at 300\,K, the simulation of the tutorials in
+\texttt{examples/create} of the \href{https://github.com/nami-rangana/mdCIF}{mdCIF repository}.
+Its trajectory (2\,GB) is not in the repository: type the names of \emph{your} files in the
+commands. The outputs shown come from the run's input and log files (a copy is in the
+repository) and from the repository's example files,
+\texttt{examples/create/3\_cli/gb1.cif} (simple) and
+\texttt{examples/create/4\_massweighted\_heavy\_atoms/gb1\_heavy\_mw.cif} (advanced), which
+were made with the built-in clustering; with HELM, your states and numbers will differ.
+
+\begin{note}[\large Words to know]\\
+\textbf{Terminal}: a window where you type commands; press \key{Enter} after each one.\\
+\textbf{Provenance}: how the simulation was made (program, force field, temperature, \ldots).\\
+\textbf{MDDB}: the Molecular Dynamics Data Bank, a public archive of published simulations.
+Each one has an \textbf{accession code}, such as \texttt{MD-A000GI}.\\
+\textbf{PDB ID}: the 4-character code of an experimental structure in the Protein Data Bank,
+such as \texttt{3GB1}.\\
+\textbf{Clustering}: grouping similar frames; each group (cluster) is one state of the
+protein (Section~\ref{sec:cluster}).\\
+\textbf{C$\alpha$ / heavy atoms}: C$\alpha$ is the central carbon of each amino acid (one per
+residue); heavy atoms are all atoms except hydrogens.\\
+\textbf{Mass weighting}: heavier atoms count more when the modes are computed.\\
+\textbf{Model / mode}: a typical structure of one state / one way the whole protein moves
+(mode~1 is the largest).
+\end{note}
+
+\noindent\textbf{System and compatibility:}
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.22\linewidth}L{0.74\linewidth}@{}}
+\toprule
+Operating system & Windows, macOS, Linux \\
+Software         & Miniforge (free; provides \texttt{conda}); \texttt{mdsho}, from the MDShO
+                   repository, and the file readers it uses (\texttt{mddbmeta}); MDANCE 0.5.0
+                   and its scripts, for HELM (Section~\ref{sec:install}) \\
+Disk space       & about 2\,GB for the \texttt{mdsho} environment \\
+Simulation files & any format MDAnalysis reads: Amber (\texttt{.prmtop} + \texttt{.nc}),
+                   GROMACS (\texttt{.tpr} or \texttt{.gro} + \texttt{.xtc} or \texttt{.trr}),
+                   CHARMM, NAMD and OpenMM (\texttt{.psf} or \texttt{.pdb} + \texttt{.dcd}),
+                   and more \\
+Runs read by \texttt{mdsho provenance} & AMBER (sander, pmemd), GROMACS, NAMD, OpenMM and
+                   MELD \\
+Internet         & to install; for \inl|mdsho fetch| and \inl|mdsho provenance|; to download a
+                   PDB entry used as reference; once for \inl|mdsho validate| \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In this guide, \texttt{/path/to/mdCIF} and \texttt{/path/to/MDANCE} stand for the folders of
+your copies of the two repositories, and \texttt{/path/to/my\_simulation} for the folder that
+holds your simulation files. Every command is typed in a terminal, one line at a time.
+
+% ============================================================================
+\needspace{16\baselineskip}
+\section{Installation}
+\label{sec:install}
+
+You do this only once.
+
+\begin{steps}
+  \item \textbf{Open a terminal.}
+        \begin{itemize}[itemsep=1pt, topsep=2pt]
+          \item macOS: press \key{Cmd}\,+\,\key{Space}, type \typed{Terminal}, press
+                \key{Enter}.
+          \item Windows: open \gui{Miniforge Prompt} from the Start menu (it appears after
+                step~2).
+          \item Linux: open \gui{Terminal} (often \key{Ctrl}\,+\,\key{Alt}\,+\,\key{T}).
+        \end{itemize}
+        \inl|cd| moves the terminal into a folder: type \inl|cd| and a space, then drag the
+        folder from your file browser onto the terminal window to paste its path, and press
+        \key{Enter}.
+  \item \textbf{Install Miniforge} (skip this if \inl|conda --version| already prints a
+        version: Anaconda or Miniconda work too).
+        \begin{itemize}[itemsep=1pt, topsep=2pt]
+          \item Windows: download the Windows installer (\texttt{.exe}) from
+                \url{https://github.com/conda-forge/miniforge}, run it and keep the
+                defaults.
+          \item macOS and Linux: type these two lines.
+\begin{cliurl}
+curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash Miniforge3-$(uname)-$(uname -m).sh
+\end{cliurl}
+                Answer \texttt{yes} to the license and to ``initialize conda'', and press
+                \key{Enter} for the default folder. (Linux without \inl|curl|: type
+                \inl|wget| instead of \inl|curl -L -O|.)
+        \end{itemize}
+        Then close the terminal and open a new one.
+  \item \textbf{Get the mdCIF repository}, \url{https://github.com/nami-rangana/mdCIF}: click
+        \btn{Code} \then \gui{Download ZIP} and unzip it, or clone it with \texttt{git clone}
+        and the address above.
+  \item \textbf{Install mdsho.} Type these four lines (use your own path):
+\begin{cli}
+cd /path/to/mdCIF
+conda env create -f environment.yml
+conda activate mdsho
+pip install -e . --no-deps
+\end{cli}
+        Line by line: go to the repository; make an environment called \texttt{mdsho} with
+        everything mdsho needs (about 2\,GB; it takes a few minutes); switch it on (the
+        prompt now starts with \texttt{(mdsho)}); install mdsho itself. Then install the file
+        readers that \inl|mdsho provenance| uses (one line):
+\begin{cliurl}
+pip install --no-deps https://github.com/ImeCMR/mddbmeta/archive/4991dfb18ed53707d4d95afd34a2ac4265cbf07b.zip
+\end{cliurl}
+  \item \textbf{Install MDANCE}, for the HELM clustering, in the same environment:
+\begin{cli}
+pip install mdance
+\end{cli}
+        Then get MDANCE's scripts, \url{https://github.com/mqcomplab/MDANCE}: click
+        \btn{Code} \then \gui{Download ZIP} and unzip it, or clone it with \texttt{git clone}
+        and the address above. You will edit three of its scripts (Section~\ref{sec:helm}).
+        Skip this step if you will not use HELM.
+  \item \textbf{Check.} Type these two lines:
+\begin{cli}
+mdsho --help
+python -c "import mdance; print(mdance.__version__)"
+\end{cli}
+        The first lists seven commands, among them \texttt{fetch}, \texttt{provenance} and
+        \texttt{build}. The second prints MDANCE's version (we used \texttt{0.5.0}).
+\end{steps}
+
+\begin{note}[Every new terminal]
+Type \inl|conda activate mdsho| first. Without it, the terminal answers
+``\texttt{mdsho: command not found}''.
+\end{note}
+
+% ============================================================================
+\needspace{14\baselineskip}
+\section{The quickest way: a published simulation}
+\label{sec:mddb}
+
+The \textbf{MDDB} (Molecular Dynamics Data Bank) is a public archive of thousands of published
+simulations. For each one, it keeps the trajectory and a record of how it was run: the
+program, force field, water model, temperature, length and authors. \inl|mdsho fetch|
+downloads one simulation and turns that record into a provenance file, so \textbf{two
+commands} give you an MDShO file, with nothing to write or edit. You need internet, but no
+simulation of your own.
+
+\subsection{Find an entry}
+
+Every simulation in the MDDB has an accession code, such as \texttt{MD-A000GI}, the example
+of this guide: GB1, 1\,$\mu$s in water at 300\,K, from the MoDEL library of simulations.
+
+\begin{steps}
+  \item Open \url{https://mdposit.mddbr.eu} in a web browser and click \gui{BROWSE}
+        (Figure~\ref{fig:browse}).
+  \item Type the name of your protein or its PDB ID in the search box and press \key{Enter}.
+  \item The accession code is in the first column. Click it to see the entry's record.
+\end{steps}
+
+\begin{figure}[!htb]
+\centering
+\begin{shot}{0.9\linewidth}{figures/mddb_browse.png}{1240}{485}
+  \calloutB{344}{12}{443}{52}{1}
+  \calloutL{316}{96}{744}{154}{2}
+  \calloutB{323}{316}{416}{344}{3}
+\end{shot}
+\caption{The MDDB, searched for \texttt{2GB1}. \textbf{1}~\textsf{BROWSE}; \textbf{2}~the
+search box; \textbf{3}~the accession code, \texttt{MD-A000GI}.}
+\label{fig:browse}
+\end{figure}
+
+\needspace{10\baselineskip}
+\subsection{Download it and make the file}
+
+\begin{steps}
+  \item Go to the folder where the files should go, for example your Documents folder:
+\begin{cli}
+cd Documents
+\end{cli}
+  \item \textbf{Download the simulation} (type your accession code instead of
+        \texttt{MD-A000GI}):
+\begin{cli}
+mdsho fetch MD-A000GI
+\end{cli}
+        It prints:
+\begin{logtext}
+MD-A000GI.1: MoDEL 2GB1, downloading 10000 of 1000000 frames (1 in 100), atoms: protein and not _H
+  md1.xtc: 16.9 MB in 126 s
+MD-A000GI.1: MoDEL 2GB1, 1000000 frames (1000 ns) in the MDDB
+  structure   mddb/MD-A000GI/md1.pdb (436 atoms: protein and not _H)
+  trajectory  mddb/MD-A000GI/md1.xtc (10000 frames, 1 in 100, 16.9 MB)
+  provenance  mddb/MD-A000GI/md1_provenance.yaml (from the MDDB metadata; trajectory_doi and reference_PDB_id are yours to fill in)
+next: mdsho build mddb/MD-A000GI/md1.pdb mddb/MD-A000GI/md1.xtc --provenance mddb/MD-A000GI/md1_provenance.yaml --output MD-A000GI.cif
+\end{logtext}
+        To keep the download small, it takes 10,000 frames spread over the whole simulation
+        (here every 100th of a million) and only the protein's heavy atoms: 17\,MB. The first
+        time takes a few minutes, most of it the MDDB preparing the file; a second
+        \inl|mdsho fetch| finds the files already there. Three files land in a new folder,
+        \texttt{mddb/MD-A000GI}: \texttt{md1.pdb} (the atoms), \texttt{md1.xtc} (the frames)
+        and \texttt{md1\_provenance.yaml} (the provenance file, written from the MDDB
+        record).
+  \item \textbf{Read the provenance file before you build.} \inl|mdsho build| copies it into
+        the MDShO file as it is, so read it once. Open it in a text editor (Windows: type
+        \inl|notepad| instead of \inl|open -e|; Linux: use any text editor):
+\begin{cli}
+open -e mddb/MD-A000GI/md1_provenance.yaml
+\end{cli}
+        These are its first lines (\ldots{} marks lines left out here):
+\begin{filetext}
+dataset:
+  title: 'MoDEL 2GB1 (MDDB MD-A000GI): MD cluster representatives
+    and essential modes'
+  authors:
+  - Tim Meyer
+  ...
+  trajectory_doi: ''
+  trajectory_database: MDDB (MDposit)
+  trajectory_accession: MD-A000GI
+system:
+  name: MoDEL 2GB1
+  source_structure: 2GB1
+  reference_PDB_id: ''
+  composition: protein (56 residues) in TIP3P water
+simulation:
+  engine: Amber
+  engine_version: '8'
+  force_field: Amber Parm99
+  water_model: TIP3P
+  ensemble: NPT
+  temperature_K: 300
+  pressure_bar: null
+  ...
+  details: '10 ns simulation of 2GB1 pdb structure from MoDEL dataset;
+    the MDDB entry says LENGTH 10 ns, but this MD holds 1000 ns of frames;
+    the latter is used; ...
+\end{filetext}
+        It holds what the depositors entered in the MDDB. Here, two lines deserve a look:
+        \texttt{details} notes that the record says 10\,ns while the trajectory holds
+        1000\,ns (mdsho used the frames), and \texttt{pressure\_bar} is empty although the
+        run was NPT, as the record gives no pressure. Two fields are left for you:
+        \texttt{trajectory\_doi} and \texttt{reference\_PDB\_id} (the \inl|--reference|
+        option below takes its place). If a value is wrong, correct it and save;
+        Section~\ref{sec:check} lists what to look at. Keep a copy of the file you corrected:
+        a new \inl|mdsho fetch| of the same entry writes it again.
+  \item \textbf{Make the file.} The last line that \inl|mdsho fetch| printed, after
+        \texttt{next:}, is the command to type: copy it (without \texttt{next:}), and add
+        \inl|--reference| and the PDB ID
+        of the structure the simulation started from (\texttt{2GB1}; the MDDB page and the
+        provenance file give it). The models are then superposed on that structure.
+\begin{cli}
+mdsho build mddb/MD-A000GI/md1.pdb mddb/MD-A000GI/md1.xtc --provenance mddb/MD-A000GI/md1_provenance.yaml --output MD-A000GI.cif --reference 2GB1
+\end{cli}
+        In a few seconds, it prints:
+\begin{logtext}
+MD-A000GI.cif: 10000 frames, 56 analysis atoms, 436 deposited atoms
+  global PCA var% 54/23/6 (cum 83%)
+  clustering: HDBSCAN on PCA projection (global PCs 1-3), min_cluster_size 100, min_samples 100, cluster_selection eom, 4 clusters, noise 7.4%
+  model 1:  3353 frames (33.5%), medoid frame 8773, precision 0.92 A, RMSD to PDB 2GB1 model 1 3.06 A, modes var% 24/18/7 (cum 48%)
+  model 2:  3048 frames (30.5%), medoid frame 5931, precision 1.04 A, RMSD to PDB 2GB1 model 1 3.68 A, modes var% 50/9/6 (cum 65%)
+  model 3:  2555 frames (25.6%), medoid frame 822, precision 1.01 A, RMSD to PDB 2GB1 model 1 1.29 A, modes var% 29/22/6 (cum 57%)
+  model 4:   302 frames ( 3.0%), medoid frame 6960, precision 0.94 A, RMSD to PDB 2GB1 model 1 2.55 A, modes var% 29/13/9 (cum 51%)
+  timings: read+pca 0.7s, cluster 1.7s, modes 0.1s, reference 0.0s, write 0.0s
+\end{logtext}
+        mdsho found four states of the folded protein and kept one model for each; model~3 is
+        the closest to the NMR structure 2GB1 (1.3\,\AA). Section~\ref{sec:simple} explains
+        each line.
+  \item \textbf{Check the file, and see the states:}
+\begin{cli}
+mdsho validate MD-A000GI.cif
+mdsho landscape MD-A000GI.cif --reference 2GB1
+\end{cli}
+        The first answers \inl|MD-A000GI.cif: valid (PDBx + IHM + mdsho_ext, mode checks)|;
+        the second draws \texttt{MD-A000GI\_landscape.png} (Figure~\ref{fig:landscapemddb}).
+\end{steps}
+
+That is all: \texttt{MD-A000GI.cif} (310\,KB, from a 17\,MB download) holds the four models,
+their modes, and the simulation's record from the MDDB, authors included. Open it in ChimeraX
+or PyMOL as shown in the \emph{Plugin Quick Guide}. On Windows, the paths print with
+\texttt{\textbackslash} instead of \texttt{/}; both work.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/landscape_mddb.png}
+\caption{\texttt{mdsho landscape} of \texttt{MD-A000GI.cif}: the stored frames on global
+modes 1--3, colored by state. M1--M4 are the models; $\times$ marks the NMR structure 2GB1.}
+\label{fig:landscapemddb}
+\end{figure}
+
+\needspace{8\baselineskip}
+\noindent\textbf{Options of \texttt{mdsho fetch}}
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.33\linewidth}L{0.63\linewidth}@{}}
+\toprule
+\textbf{Option} & \textbf{What it does} \\
+\midrule
+\inl|MD-A000GI.2| & the second simulation of an entry that holds several (for example,
+                    repeats or several temperatures); without \texttt{.2}, the entry's main
+                    one \\
+\inl|--max-frames 2000| & download at most 2000 frames (default 10000) \\
+\inl|--selection "protein"| & the atoms to download (default \inl|"protein and not _H"|:
+                    the protein without hydrogens; \inl|"protein"| keeps them) \\
+\inl|--out downloads| & the folder for the downloads (default \texttt{mddb}) \\
+\inl|--provenance my.yaml| & where to write the provenance file \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\needspace{10\baselineskip}
+\section{The provenance file}
+\label{sec:prov}
+
+The provenance file is a short text file (YAML format) that says how the simulation was run.
+\inl|mdsho build| copies it into the MDShO file, so that anyone who opens the file knows what
+it holds. You do not have to type it: \inl|mdsho provenance| reads the files your simulation
+left behind and writes it for you, whether they sit in one folder or in several
+(Section~\ref{sec:autoprov}). You then add what no file knows, such as your name
+(Section~\ref{sec:finish}), and read the file through before you build
+(Section~\ref{sec:check}).
+
+\subsection{Let mdsho write it}
+\label{sec:autoprov}
+
+\needspace{6\baselineskip}
+\begin{steps}
+  \item Go to your simulation folder, the one with the input and log files, the topology and
+        the trajectory:
+\begin{cli}
+cd /path/to/my_simulation
+\end{cli}
+  \item Type this line, with the PDB ID of \emph{your} protein instead of \texttt{3GB1}:
+\begin{cli}
+mdsho provenance . --pdb 3GB1
+\end{cli}
+        The dot (\texttt{.}) means ``this folder''; keep a space on each side of it. The PDB
+        ID names an experimental structure of the same protein: mdsho checks that it has your
+        sequence and takes the protein's name from it. No such structure? Leave out
+        \inl|--pdb 3GB1|.
+\end{steps}
+
+It prints each value as soon as it finds it, how sure it is, and the file it came from. For
+the GB1 run, it printed (shortened; \ldots{} marks lines left out here):
+\begin{logsmall}
+reading the run files ...
+engine: AMBER (66 control/log file(s) of amber: meld.groupfile (groupfile), meld.mdin.001 (mdin), meld.mdin.002 (mdin), meld.mdin.003 (mdin) ...)
+production: one production candidate: meld.groupfile
+simulation:
+  engine             AMBER                                      high   meld.mdout.001 [banner]
+  engine_version     24 (pmemd.cuda.MPI, multipmemd)            high   meld.mdout.001 [banner / Executable path]
+  force_field        ff19SB                                     high   leap.log [source leaprc]
+  water_model        implicit: GB-Neck2 (igb=8, mbondi3 radii)  high   meld.mdout.001 [CONTROL DATA]
+  ensemble           NVT                                        high   meld.mdout.001 [CONTROL DATA]
+  temperature_K      —
+  pressure_bar       —
+  timestep_fs        4 fs                                       high   meld.mdout.001 [CONTROL DATA]
+  length_ns          403.65 ns                                  high   meld.mdinfo.001 [NSTEP/TIME(PS)]
+  n_replicas         30                                         high   rem.log [ladder rows]
+  enhanced_sampling  MELD: temperature + Hamiltonian replica ex high   meld.mdout.001 [CONTROL DATA]
+  save_interval_ps   2 ps                                       high   meld.mdout.001 [CONTROL DATA]
+  ...
+10/12 fields filled, 2 empty, 1 item(s) to review
+  review: replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature_K is left empty; it depends on the replica you analyse or on reweighting to a reference temperature
+  ...
+PDB 3GB1 (RCSB) ...
+  PDB 3GB1: STRUCTURES OF B1 DOMAIN OF STREPTOCOCCAL PROTEIN G (SOLUTION NMR)
+  ...
+  check: simulated chain 1 (56 residues, leap.in (tleap sequence)) vs entity 1 of 3GB1: identical (56 residues)
+  system.name                   Immunoglobulin G-binding protein G, B1 domain                medium RCSB 3GB1 [entity 1]
+  ...
+MDDB: simulations of UniProt P06654 ...
+  MDDB: 6 simulation(s) of UniProt P06654 or built from 3GB1
+    MD-A000GI  MoDEL 2GB1: Amber 8, Amber Parm99, TIP3P, 1000 ns at 300 K, from PDB 2GB1
+    ...
+16/22 fields filled from the AMBER run files in my_simulation/, PDB 3GB1 (RCSB), MDDB search, PDB-IHM search (RCSB)
+  empty: dataset.authors, dataset.trajectory_doi, dataset.trajectory_database, dataset.trajectory_accession, simulation.temperature_K, simulation.pressure_bar
+  review: dataset.title was composed from the system and simulation values: rewrite it as you like
+wrote provenance.yaml and provenance_report.md
+\end{logsmall}
+
+\textbf{How to read it.} Each line gives a field, its value, how sure mdsho is, and where the
+value came from: \textbf{high}, written by the MD program while it ran (a log file);
+\textbf{medium}, from an input file or a database; \textbf{low}, a weaker hint, such as the
+draft title. A dash (---) means not found: \textbf{nothing is guessed}. The last lines list
+what stayed empty and what to check (\texttt{review}). For GB1, two fields are rightly empty:
+the 30 replicas ran at different temperatures (300 to 550\,K), so the temperature depends on
+the replica you use, and the volume was constant, so there is no pressure. mdsho also lists
+simulations of the same protein in the MDDB, to compare with; nothing is copied from them.
+
+It writes two files into the folder the terminal is in: the provenance file,
+\texttt{provenance.yaml}, ready for \inl|mdsho build|, and a report that gives the source of
+every value, \texttt{provenance\_report.md} (open it in a text editor).
+
+\needspace{10\baselineskip}
+\subsubsection*{Files in several folders}
+
+Often the files are not all in one folder: the system was built in one, the simulation ran in
+another, and the trajectory went to a third, or onto an external disk. Then give
+\inl|mdsho provenance| each folder, one after the other, with a space between them. Single
+files work too, and you can mix files and folders. Say GB1 was built in a folder
+\texttt{setup} and run in a folder \texttt{production}:
+\begin{cli}
+mdsho provenance /path/to/gb1/setup /path/to/gb1/production --pdb 3GB1
+\end{cli}
+To enter a path without typing it, drag the folder or file from your file browser onto the
+terminal window (as with \inl|cd|, Section~\ref{sec:install}, step~1), then type a space. It
+does not matter which folder the terminal is in: the two files are written there, never into
+your simulation folders.
+
+\needspace{6\baselineskip}
+For GB1, it fills the same 16 of 22 fields as before; each source now starts with its folder:
+\begin{logsmall}
+  force_field        ff19SB                                     high   setup/leap.log [source leaprc]
+  water_model        implicit: GB-Neck2 (igb=8, mbondi3 radii)  high   production/meld.mdout.001 [CONTROL DATA]
+\end{logsmall}
+Give it all the folders: with \texttt{production} alone, the force field stays empty (14 of 22
+fields), because only the files that built the system name it (Section~\ref{sec:keep}).
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+  \item \textbf{A single file} works as well as a folder, for example
+        \inl|/path/to/gb1/setup/leap.log|.
+  \item \textbf{Sub-folders are read too}, four levels down. When one folder holds all the
+        others, it is enough: \inl|mdsho provenance /path/to/gb1 --pdb 3GB1|.
+  \item \textbf{A sub-folder to skip}, such as a test run or a run that crashed: add
+        \inl|--exclude| and its name. In the GB1 folder of the repository,
+        \inl|--exclude 100cont| skips a continuation that stopped early. Repeat it for each
+        folder to skip.
+\end{itemize}
+
+\begin{note}[Try it now]
+No simulation at hand? The repository holds a copy of the GB1 run's input and log files. This
+line drafts their provenance file, in the folder your terminal is in:
+\begin{cli}
+mdsho provenance /path/to/mdCIF/tests/data/runprov/amber_meld_3gb1 --pdb 3GB1
+\end{cli}
+\end{note}
+
+\subsection{Finish it}
+\label{sec:finish}
+
+Open \texttt{provenance.yaml} in a text editor: type \inl|open -e provenance.yaml| (macOS,
+TextEdit) or \inl|notepad provenance.yaml| (Windows); on Linux, use any text editor. Fill in
+what no file knows, then save. For GB1:
+\begin{filetext}
+dataset:
+  title: "GB1 folded with MELD x Amber: 300 K replica"
+  authors: ["Smith, J.", "Doe, A."]
+  ...
+simulation:
+  ...
+  temperature_K: 300
+\end{filetext}
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+  \item \texttt{title}: the drafted title is a start; write your own. It may run over two
+        lines: replace both.
+  \item \texttt{authors}: who ran the simulation, in quotes, separated by commas.
+  \item \texttt{trajectory\_doi}: the DOI of your trajectory, if you shared it (for example,
+        on Zenodo).
+  \item \texttt{temperature\_K}: only for replica exchange, the temperature of the replica you
+        use (here replica~1, 300\,K).
+\end{itemize}
+Leave the last three blocks (\texttt{analysis}, \texttt{clustering}, \texttt{modes}) as they
+are: \inl|mdsho build| then uses the simple recipe (Section~\ref{sec:simple}). If you cluster
+with HELM, fill in the \texttt{clustering:} block as in Section~\ref{sec:helm},
+step~\ref{step:yaml}.
+
+\begin{note}[Trajectory in the MDDB]
+Add \inl|--mddb| and its accession code; the authors and the link to the MDDB are then filled
+in too:
+\begin{cli}
+mdsho provenance . --pdb 3GB1 --mddb MD-A000GI
+\end{cli}
+\end{note}
+
+\needspace{14\baselineskip}
+\subsection{Check it before you build}
+\label{sec:check}
+
+\inl|mdsho build| copies the provenance file into the MDShO file as it is: it cannot tell a
+wrong value from a right one. Everyone who opens your MDShO file will take it as the record of
+your simulation. So, as good practice, read the file through once before you build, whoever
+wrote it: \inl|mdsho provenance|, \inl|mdsho fetch| or you. Check:
+
+\begin{itemize}[label=$\square$, itemsep=2pt, topsep=3pt]
+  \item \textbf{The \texttt{review} lines}, at the end of the output and in
+        \texttt{provenance\_report.md}. Settle each one; for GB1, the drafted title and the
+        temperature of the replica (Section~\ref{sec:finish}).
+  \item \textbf{The run it read.} The \texttt{production:} line, near the top of the output,
+        names the files the values come from. They should be your production run, not the
+        heating or equilibration. For a folder with the steps \texttt{min}, \texttt{heat},
+        \texttt{equil}, \texttt{prod1} and \texttt{prod2}, it reads:
+\begin{logsmall}
+production: 2 contiguous segments combined: prod1.out, prod2.out
+\end{logsmall}
+        If it names the wrong files, give only the production folder or files, or skip a
+        folder with \inl|--exclude| (Section~\ref{sec:autoprov}).
+  \item \textbf{The molecule.} \texttt{name}, \texttt{composition} and
+        \texttt{reference\_PDB\_id} describe what you simulated; the \texttt{check:} line of
+        the output says whether your sequence matches the PDB entry.
+  \item \textbf{Numbers and units.} Compare each number with your notes or your methods
+        section, in the units of the file: \texttt{temperature\_K} in kelvin,
+        \texttt{pressure\_bar} in bar (1\,atm = 1.013\,bar), \texttt{timestep\_fs} in
+        femtoseconds, \texttt{length\_ns} in nanoseconds, \texttt{save\_interval\_ps} in
+        picoseconds.
+  \item \textbf{Values not marked high.} A \textbf{medium} or \textbf{low} value comes from an
+        input file, a database or a hint, not from what the program wrote while it ran: look
+        at these first.
+  \item \textbf{Empty values} (\texttt{null} or \texttt{""}). Fill in only what you know for
+        sure, and leave the rest empty: an empty value is honest, a guessed one misleads.
+  \item \textbf{From the MDDB}, the values are what the depositors typed. If the simulation
+        has a paper, compare them with its methods section.
+\end{itemize}
+
+After the build, \inl|mdsho info| shows what went into the file, for a last look. For the
+file of Section~\ref{sec:mddb}, \inl|mdsho info MD-A000GI.cif| begins:
+\begin{logsmall}
+MD-A000GI.cif: MoDEL 2GB1 (MDDB MD-A000GI): MD cluster representatives and essential modes
+  simulation: force_field=Amber Parm99, water_model=TIP3P, ensemble=NPT, temperature_K=300.0, timestep_fs=2.0, length_ns=1000.0, n_replicas=1, save_interval_ps=100.0, enhanced_sampling=none
+\end{logsmall}
+
+\needspace{12\baselineskip}
+\subsection{Which files to keep}
+\label{sec:keep}
+
+\inl|mdsho provenance| tells the MD program from the files themselves. The more of the run's
+files it finds, the more it fills in. The force field and the water model are written only in
+the files that \emph{built} the system (for example \texttt{leap.log} or
+\texttt{topol.top}), so keep those with the run.
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.17\linewidth}L{0.28\linewidth}L{0.49\linewidth}@{}}
+\toprule
+\textbf{MD program} & \textbf{Enough for a start} & \textbf{Keep as well, for a complete record} \\
+\midrule
+AMBER (sander, pmemd) & the output (\texttt{mdout}), or only the input (\texttt{mdin}) &
+  the tleap input or \texttt{leap.log}; the topology and the trajectory; for replica exchange,
+  the groupfile and \texttt{rem.log}; for MELD, \texttt{restraints.indxf} \\
+GROMACS & \texttt{md.log}, or only the \texttt{.mdp} &
+  \texttt{topol.top} and the files it includes; the \texttt{.tpr}; the \texttt{.xtc} or
+  \texttt{.trr} \\
+NAMD & the log, or only the configuration file &
+  the parameter files it names, or the tleap files; the \texttt{.psf}; the \texttt{.dcd} \\
+OpenMM & the Python script that ran it (read, never run) &
+  the \texttt{.csv} of its reporter; the System, Integrator and State \texttt{.xml} files;
+  the trajectory \\
+MELD (OpenMM) & \texttt{setup\_meld.py} &
+  \texttt{Logs/remd\_*.log} and \texttt{Data/Blocks/block\_*.nc} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{note}[Safe on any folder]
+\inl|mdsho provenance| only reads: it never runs a script or changes a file. It sends only
+public codes to the databases: the PDB ID, the protein's UniProt code and, with
+\inl|--mddb|, the MDDB accession code. Simulations run with other programs
+(CHARMM as the MD program, LAMMPS, Desmond, GROMOS, ACEMD) are not read: start from a sample
+file instead (Section~\ref{sec:sample}).
+\end{note}
+
+\subsection{Or start from a sample}
+\label{sec:sample}
+
+Without \inl|mdsho provenance| (another MD program, or no internet), download a sample file
+and type the values yourself. In the terminal, in your simulation folder, download the sample
+of your recipe. It is saved as \texttt{provenance.yaml}.
+
+\textbf{Simple} (C$\alpha$, no mass weighting):
+\begin{cliurl}
+curl -o provenance.yaml https://raw.githubusercontent.com/nami-rangana/mdCIF/main/examples/create/1_basic/provenance.yaml
+\end{cliurl}
+\textbf{Advanced} (heavy atoms, mass weighting):
+\begin{cliurl}
+curl -o provenance.yaml https://raw.githubusercontent.com/nami-rangana/mdCIF/main/examples/create/4_massweighted_heavy_atoms/provenance.yaml
+\end{cliurl}
+\inl|curl| comes with macOS and with Windows 10 and 11. On Linux without it, type
+\inl|wget -O provenance.yaml| instead of \inl|curl -o provenance.yaml|, with the same address.
+
+\textbf{Or with a web browser:} open the page of the \simpleyaml{} or the \advancedyaml{} on
+GitHub and click the download button \badge{1} (Figure~\ref{fig:download}). Then move
+\texttt{provenance.yaml} from your Downloads folder to your simulation folder. Both samples are
+also in your copy of the repository, at these same paths. Then replace the GB1 values with
+those of your simulation (Section~\ref{sec:fields}).
+
+\begin{figure}[!htb]
+\centering
+\begin{shot}{0.85\linewidth}{figures/github_download.png}{1905}{760}
+  \calloutB{1606}{247}{1660}{301}{1}
+\end{shot}
+\caption{The simple sample on GitHub. \textbf{1}~\textsf{Download raw file}.}
+\label{fig:download}
+\end{figure}
+
+\needspace{12\baselineskip}
+\subsection{What is in the file}
+\label{sec:fields}
+
+Whether written for you or from a sample, the file has six blocks:
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{0.14\linewidth}L{0.49\linewidth}L{0.31\linewidth}@{}}
+\toprule
+\textbf{Block} & \textbf{What to write} & \textbf{Example (GB1)} \\
+\midrule
+\texttt{dataset}    & A title; the authors; where the trajectory is shared (DOI, or database and accession code), if it is. &
+                      \texttt{authors: ["Smith, J."]} \\
+\texttt{system}     & A short name; the PDB entry the simulation started from; \texttt{reference\_PDB\_id}:
+                      an experimental structure of the same protein (see the note below); what is in the box. &
+                      \texttt{reference\_PDB\_id: 3GB1} \\
+\texttt{simulation} & MD program and version, force field, water model, ensemble, temperature, pressure,
+                      time step, length, number of replicas, enhanced sampling, how often frames were
+                      saved, and free-text \texttt{details}. & \texttt{temperature\_K: 300} \\
+\texttt{analysis}   & Which frames you used, in words. & \texttt{"50-403.65 ns, every 20 ps"} \\
+\texttt{clustering} & How the frames were grouped into states. For HELM, write the lines of
+                      Section~\ref{sec:helm}, step~\ref{step:yaml}. & \texttt{method: HELM} \\
+\texttt{modes}      & The recipe: which atoms, and mass weighting or not (Sections~\ref{sec:simple}
+                      and~\ref{sec:advanced}). Empty: the simple recipe. & \texttt{selection: "name CA"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{note}[Change the reference]
+With \texttt{reference\_PDB\_id}, the file reuses that PDB entry's chains, numbering and
+citations, and the models are superposed on it. \inl|mdsho provenance --pdb| fills it in; in a
+sample, write the PDB ID of \emph{your} protein, or \texttt{""} for none. If you leave
+\texttt{3GB1}, the build stops with ``sequence of chain \ldots{} is not found in any polymer
+entity of PDB 3GB1''.
+\end{note}
+
+\begin{note}[Rules of the file]
+Each line is \texttt{name: value}. Keep the names and the indentation (2 spaces) as they are,
+and use spaces, never tabs. Put text in double quotes when it holds a \texttt{:} or a
+\texttt{\#}, for example \texttt{title: "GB1: folded"}. Text after \texttt{\#} is a comment.
+Write \texttt{null} for an unknown number and \texttt{""} for unknown text. A misspelled name
+is ignored without a warning: check the result with \inl|mdsho info| (Section~\ref{sec:check}).
+\end{note}
+
+% ============================================================================
+\needspace{14\baselineskip}
+\section{Clustering}
+\label{sec:cluster}
+
+\subsection{Clustering in brief}
+
+A trajectory holds thousands of frames, and most of them look alike: the protein spends its
+time in a few \textbf{states} and moves between them. \textbf{Clustering} sorts the frames into
+groups of similar frames, the \textbf{clusters}. Two frames are similar when their atoms are
+close after the two structures are superposed (a small RMSD, root-mean-square deviation).
+
+In an MDShO file, \textbf{each cluster becomes one model}: its \textbf{medoid}, the frame
+closest to all the others in the cluster, together with the modes of the cluster's own motion.
+So the clustering decides how many models the file has and what each one stands for. You
+choose:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+  \item \textbf{the atoms compared}, usually the C$\alpha$ atoms;
+  \item \textbf{the number of clusters}: too few mixes different states, too many splits one
+        state. Two scores help: the Davies--Bouldin index (\textbf{DBI}, lower is better) and
+        the Calinski--Harabasz index (\textbf{CHI}, higher is better);
+  \item \textbf{what to do with frames between states}: they can be left out of every
+        cluster (``noise'').
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=0.95cm, y=0.9cm, every node/.style={font=\sffamily\footnotesize},
+    leaf/.style={circle, inner sep=0pt, minimum size=7pt, draw=black!50}]
+  % merge tree: (0,1) a 0.6, (2,3) b 0.9, (a,b) c 1.5, (4,5) d 0.7, (d,6) e 1.2, (e,7) f 2.6, (c,f) 3.3
+  \draw[black!60, line width=0.8pt]
+    (0,0) |- (1,0.6) -- (1,0)   (2,0) |- (3,0.9) -- (3,0)
+    (0.5,0.6) |- (2.5,1.5) -- (2.5,0.9)
+    (4,0) |- (5,0.7) -- (5,0)   (4.5,0.7) |- (6,1.2) -- (6,0)
+    (5.25,1.2) |- (7,2.6) -- (7,0)
+    (1.5,1.5) |- (6.125,3.3) -- (6.125,2.6);
+  \foreach \x in {0,1,2,3} \node[leaf, fill=MidnightBlue!70] at (\x,0) {};
+  \foreach \x in {4,5,6}   \node[leaf, fill=BurntOrange!80] at (\x,0) {};
+  \node[leaf, fill=ForestGreen!70] at (7,0) {};
+  \draw[color=mark, dashed, line width=1pt] (-0.5,2.0) -- (7.6,2.0)
+    node[right, text=mark, align=left] {cut here:\\3 clusters};
+  \node[below, align=center] at (3.5,-0.25) {NANI: many small clusters to start with};
+  \draw[-{Stealth[length=2mm]}, black!60] (-1.0,0.2) -- (-1.0,3.2)
+    node[midway, left, align=right] {HELM merges\\the two most\\similar clusters,\\step by step};
+\end{tikzpicture}
+\caption{How HELM works. It starts from many small clusters (made by NANI) and merges the two
+most similar ones, again and again, building a tree. Cutting the tree at one height gives
+that many clusters (here 3: blue, orange, green). The DBI and CHI scores of each cut help you
+choose where to cut.}
+\label{fig:helm}
+\end{figure}
+
+There are three ways to cluster for MDShO; this guide uses HELM:
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.25\linewidth}L{0.71\linewidth}@{}}
+\toprule
+\textbf{Way} & \textbf{How} \\
+\midrule
+Built-in (automatic) & \inl|mdsho build| clusters the frames itself (HDBSCAN on the three
+                       largest global modes) when you give it no labels file. Nothing to do;
+                       Section~\ref{sec:mddb} used it. \\
+\textbf{HELM} (MDANCE) & Hierarchical clustering (Figure~\ref{fig:helm}); you choose the
+                       number of clusters from the scores (Section~\ref{sec:helm}). \\
+Your own             & Any method you like, even by hand: you write the labels file yourself
+                       (Section~\ref{sec:own}). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Cluster with HELM (MDANCE)}
+\label{sec:helm}
+
+HELM (Hierarchical Extended Linkage Method) is part of
+\href{https://github.com/mqcomplab/MDANCE}{MDANCE}. You run it with MDANCE's own scripts: you
+change a few lines at the top of each script, then run it. All the commands below are typed in
+your simulation folder, with the environment active; the scripts write their results into a
+folder called \texttt{outputs}. For GB1, the C$\alpha$ atoms are compared.
+
+\needspace{7\baselineskip}
+\begin{steps}
+  \item Go to your folder and activate the environment:
+\begin{cli}
+conda activate mdsho
+cd /path/to/my_simulation
+\end{cli}
+  \item \textbf{Make the coordinates for MDANCE.} This line reads the frames, superposes them
+        and saves the C$\alpha$ coordinates in \texttt{gb1\_ca.npy}:
+\begin{cli}
+python -c "from mdsho.pipeline import load_trajectory; import numpy as np; t = load_trajectory('3gb1_HMR.prmtop', 'meld.nc.001', selection='name CA', start=25000, step=10); np.save('gb1_ca.npy', t.aligned.reshape(t.n_frames, -1)); print(t.n_frames, 'frames,', len(t.analysis), 'atoms')"
+\end{cli}
+        It prints the number of frames and atoms (GB1: 17683 frames, 56 atoms). Use your file
+        names, and the same \texttt{start} and \texttt{step} that you will give
+        \inl|mdsho build| (here \inl|--start 25000 --step 10|), so that both use the same
+        frames.
+  \needspace{8\baselineskip}
+  \item \textbf{Start with many small clusters (NANI).} Open
+        \nolinkurl{/path/to/MDANCE/scripts/nani/assign_labels.py} in a text editor and change
+        these three lines (keep the rest), then save:
+\begin{filetext}
+input_traj_numpy = 'gb1_ca.npy'
+N_atoms = 56
+n_clusters = 60
+\end{filetext}
+        \texttt{N\_atoms} is the atom count printed in step~2. Run the script:
+\begin{cli}
+python /path/to/MDANCE/scripts/nani/assign_labels.py
+\end{cli}
+        It writes \nolinkurl{outputs/nani_labels_60.csv}: 60 small clusters to start from.
+  \item \textbf{Run HELM.} In \nolinkurl{/path/to/MDANCE/scripts/helm/run_helm.py}, change:
+\begin{filetext}
+input_traj_numpy = 'gb1_ca.npy'
+cluster_labels = 'outputs/nani_labels_60.csv'
+N_atoms = 56
+x_min = 2
+\end{filetext}
+        and run it:
+\begin{cli}
+python /path/to/MDANCE/scripts/helm/run_helm.py
+\end{cli}
+        It merges the 60 clusters step by step and saves the whole tree
+        (\nolinkurl{outputs/helm_intra.pkl}), the scores of every number of clusters
+        (\nolinkurl{outputs/helm_intra_scores.csv}) and two plots of them.
+  \item \textbf{Choose the number of clusters.} Open the two plots,
+        \nolinkurl{outputs/helm_intra_scores_dbi.png} and
+        \nolinkurl{outputs/helm_intra_scores_chi.png} (double-click them in your file
+        browser). Each plot marks its suggested numbers: the lowest DBI or highest CHI, and
+        where the curve bends most. Pick one; a number both plots suggest is a good choice.
+        \texttt{x\_min = 2} lets them suggest 2 clusters or more.
+  \item \textbf{Label every frame.} In \nolinkurl{/path/to/MDANCE/scripts/helm/assign_labels.py},
+        change these lines (here for 3 clusters):
+\begin{filetext}
+input_traj_numpy = 'gb1_ca.npy'
+N_atoms = 56
+n_clusters = 3
+pre_cluster_labels = 'outputs/nani_labels_60.csv'
+\end{filetext}
+        and run it:
+\begin{cli}
+python /path/to/MDANCE/scripts/helm/assign_labels.py
+\end{cli}
+        It writes \nolinkurl{outputs/helm_labels_3.csv}, the cluster of each frame (cluster~0
+        is the largest), and \nolinkurl{outputs/helm_summary_3.csv}, the size of each cluster.
+  \needspace{7\baselineskip}
+  \item \textbf{Make the labels file for mdsho}: one number per frame, $-1$ for a frame in no
+        cluster.
+\begin{cli}
+python -c "import numpy as np; f, c = np.loadtxt('outputs/helm_labels_3.csv', delimiter=',', dtype=int, unpack=True); labels = np.full(len(np.load('gb1_ca.npy')), -1); labels[f] = c; np.savetxt('labels_helm.txt', labels, fmt='%d')"
+\end{cli}
+        This writes \texttt{labels\_helm.txt}.
+  \item \label{step:yaml}\textbf{Say so in the provenance file.} Replace the first four lines
+        of its \texttt{clustering:} block (in a file written by \inl|mdsho provenance|, they
+        read \texttt{null}) with:
+\begin{filetext}
+clustering:
+  software: MDANCE
+  method: HELM
+  feature: RMSD
+  selection: "name CA"
+\end{filetext}
+\end{steps}
+
+\begin{note}[Tips]
+Copy the two \inl|python -c| lines exactly, with double quotes outside and single quotes
+inside; they work in every terminal. NANI needs at least as many starting frames as clusters:
+keep \texttt{n\_clusters} in step~3 at or below 10\% of your frames. More about HELM and NANI:
+the MDANCE tutorials, \url{https://mdance.readthedocs.io/en/latest/tutorials/helm.html}. If
+you use HELM, cite its paper: \href{https://doi.org/10.1021/acs.jcim.5c00539}{J.\ Chem.\ Inf.\
+Model.\ 2025, doi:10.1021/acs.jcim.5c00539}.
+\end{note}
+
+\subsection{Your own clustering}
+\label{sec:own}
+
+Clustering is your choice: you can use another MDANCE method, any other program, a rule (for
+example, RMSD to a reference below 5\,\AA{} = folded), or even sort frames by hand. mdsho only
+needs a \textbf{labels file}: a text file with one whole number per frame used, in order,
+\texttt{0}, \texttt{1}, \texttt{2}, \ldots{} for the clusters and \texttt{-1} for a frame in no
+cluster. It must cover the same frames as \inl|mdsho build| (the same \inl|--start|,
+\inl|--stop| and \inl|--step|). Then give it to \inl|mdsho build| with \inl|--labels|, as in
+the next sections, and describe your method in the \texttt{clustering:} block. The tutorial
+\texttt{examples/create/2\_custom\_clustering} in the mdCIF repository shows two examples.
+
+% ============================================================================
+\needspace{14\baselineskip}
+\section{Simple: C\texorpdfstring{$\alpha$}{-alpha} atoms, no mass weighting}
+\label{sec:simple}
+
+The simple recipe follows one atom per residue, the C$\alpha$. That is enough to see how the
+backbone moves, and it gives the smallest file. Mass weighting is off: all C$\alpha$ atoms
+weigh the same, so it would change nothing. It is what \inl|mdsho build| does when the
+\texttt{modes:} block of the provenance file is empty, as in a file written by
+\inl|mdsho provenance|. The simple sample, and a file written by \inl|mdsho fetch|, spell it
+out:
+\begin{filetext}
+modes:
+  method: PCA
+  selection: "name CA"
+  mass_weighted: false
+  n_modes: 3
+  per_cluster: true
+\end{filetext}
+\texttt{selection} sets the atoms, \texttt{mass\_weighted} the mass weighting, and
+\texttt{n\_modes} how many modes each model gets.
+
+\needspace{8\baselineskip}
+\noindent\textbf{Make the file}
+\begin{steps}
+  \item With the environment active and the provenance file checked
+        (Section~\ref{sec:check}), build the file. Put your topology first, then your
+        trajectory, then the options:
+\begin{cli}
+mdsho build my_topology.prmtop my_trajectory.nc --provenance provenance.yaml --labels labels_helm.txt --features cartesian --output my_protein.cif
+\end{cli}
+        For the GB1 example, the line is:
+\begin{cli}
+mdsho build 3gb1_HMR.prmtop meld.nc.001 --provenance provenance.yaml --start 25000 --step 10 --labels labels_helm.txt --features cartesian --output gb1.cif
+\end{cli}
+        \inl|--start 25000| skips the first 25,000 frames (the first 50\,ns, while the protein
+        was still folding) and \inl|--step 10| then uses every 10th frame: the same frames as
+        the HELM clustering. \inl|--labels| gives the HELM states; \inl|--features cartesian|
+        records that they come from the superposed coordinates. Leave out both to let mdsho
+        cluster by itself. Several trajectory files? List them all after the topology.
+        Files in other folders? Give their whole paths, as for \inl|mdsho provenance|
+        (Section~\ref{sec:autoprov}): drag each file onto the terminal window. For example:
+\begin{cli}
+mdsho build /path/to/gb1/setup/3gb1_HMR.prmtop /path/to/gb1/production/meld.nc.001 --provenance provenance.yaml --output gb1.cif
+\end{cli}
+  \item Check the file:
+\begin{cli}
+mdsho validate gb1.cif
+\end{cli}
+        It answers \inl|gb1.cif: valid (PDBx + IHM + mdsho_ext, mode checks)|.
+  \item See the states (optional):
+\begin{cli}
+mdsho landscape gb1.cif --reference 3GB1
+\end{cli}
+        This draws \texttt{gb1\_landscape.png} (Figure~\ref{fig:landscape}). Leave out
+        \inl|--reference 3GB1| to skip the PDB models.
+\end{steps}
+
+\needspace{10\baselineskip}
+\noindent\textbf{Output}
+
+When it is done, \inl|mdsho build| prints a short report. This is the report of the
+repository's example file, made with the built-in clustering:
+\begin{logtext}
+gb1.cif: 17683 frames, 56 analysis atoms, 435 deposited atoms
+  global PCA var% 60/11/8 (cum 79%)
+  clustering: HDBSCAN on PCA projection (global PCs 1-3), min_cluster_size 177, min_samples 177, cluster_selection eom, 2 clusters
+  model 1: 16847 frames (95.3%), medoid frame 142700, t = 285.402 ns, precision 1.61 A, RMSD to PDB 3GB1 model 1 2.61 A, modes var% 26/20/8 (cum 54%)
+  model 2:   836 frames ( 4.7%), medoid frame 127120, t = 254.242 ns, precision 0.93 A, RMSD to PDB 3GB1 model 1 9.04 A, modes var% 20/14/9 (cum 43%)
+  timings: read+pca 1.6s, cluster 3.0s, modes 0.5s, reference 0.2s, write 0.1s
+\end{logtext}
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+  \item Line 1: the frames used; the atoms analysed (56 C$\alpha$); the atoms written for each
+        model (435: every heavy atom, whatever the recipe).
+  \item \texttt{global PCA}: the share of the whole motion in the three largest global modes.
+  \item \texttt{clustering}: how the frames were grouped. With your labels it reads
+        \texttt{clustering: HELM on aligned Cartesian coordinates, 3 clusters}.
+  \item One \texttt{model} line per cluster: its share of the frames; the frame kept as its
+        model (the medoid); \texttt{precision}, how spread the cluster is; the RMSD to the PDB
+        reference; the share of the cluster's motion in each of its 3~modes.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/landscape_simple.png}
+\caption{\texttt{mdsho landscape} of the repository's example file: every stored frame on
+global modes 1--3, colored by cluster (here the 2 clusters of the built-in clustering; with
+HELM, your clusters). M1 and M2 are the models; $\times$ marks the 32 NMR models of 3GB1.}
+\label{fig:landscape}
+\end{figure}
+
+\noindent\textbf{Next:} open \texttt{gb1.cif} in ChimeraX or PyMOL with the MDShO plugins,
+as shown in the \emph{Plugin Quick Guide} (\texttt{viewers/view.tex} in the repository).
+Figure~\ref{fig:compare}, left, shows a mode of the example file.
+
+% ============================================================================
+\needspace{12\baselineskip}
+\section{Advanced: heavy atoms with mass weighting}
+\label{sec:advanced}
+
+The advanced recipe follows every heavy atom (C, N and O) of the protein, so the modes also
+show how the \textbf{side chains} move. With \textbf{mass weighting} (quasi-harmonic analysis)
+each atom counts in proportion to its mass, as in a vibration analysis. Two options of
+\inl|mdsho build| switch it on, with any provenance file, also one written for you.
+
+\needspace{8\baselineskip}
+\noindent\textbf{Make the file}
+\begin{steps}
+  \item Build the file with the same labels file and two more options, \inl|--selection|
+        (the atoms) and \inl|--mass-weighted|. Keep the quotes around the selection.
+\begin{cli}
+mdsho build 3gb1_HMR.prmtop meld.nc.001 --provenance provenance.yaml --start 25000 --step 10 --labels labels_helm.txt --features cartesian --selection "protein and element C N O" --mass-weighted --output gb1_heavy_mw.cif
+\end{cli}
+        Options typed on the command line win over the provenance file.
+  \item Check the file with \inl|mdsho validate gb1_heavy_mw.cif|, then see what it holds:
+\begin{cli}
+mdsho info gb1_heavy_mw.cif
+\end{cli}
+        \inl|mdsho info| prints the title, the simulation, the global modes, then one line per
+        model. Each model line now reads \texttt{3 quasi-harmonic modes on 434 atoms}.
+\end{steps}
+
+\textbf{Or write the recipe into the provenance file}, as the \advancedyaml{} does
+(Section~\ref{sec:sample}), and build without the two options. These are its last lines; the
+comments name the options that do the same:
+\begin{filetext}
+modes:
+  method: quasi-harmonic
+  selection: "protein and element C N O"   # mdsho build --selection
+  mass_weighted: true                      # mdsho build --mass-weighted
+  n_modes: 3
+  per_cluster: true
+\end{filetext}
+
+\begin{note}[One labels file, any atoms]
+The labels belong to frames, not atoms, so the same \texttt{labels\_helm.txt} works for both
+recipes, as long as \inl|--start| and \inl|--step| stay the same: both files then have the
+same clusters. To cluster on the heavy atoms instead, make the coordinates in step~2 of
+Section~\ref{sec:helm} with \inl|selection='protein and element C N O'| and use the atom count
+it prints (434 for GB1) as \texttt{N\_atoms} in the three scripts.
+\end{note}
+
+Compared with the simple file, the modes are \textbf{quasi-harmonic} and use \textbf{434
+atoms} instead of 56 (the global modes stay plain PCA), and the file is about twice as large
+(Figure~\ref{fig:compare}).
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/chimerax_simple.png}\\[2pt]
+{\small\sffamily Simple: 21 arrows on C$\alpha$ atoms}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/chimerax_advanced.png}\\[2pt]
+{\small\sffamily Advanced: 145 arrows on heavy atoms}
+\end{minipage}
+\caption{Mode~1 of model~1 of the repository's two example files in ChimeraX, as porcupine
+plots (arrows of 2\,sd; arrows shorter than 1\,\AA{} hidden). Left: one arrow per residue.
+Right: arrows on backbone and side-chain atoms.}
+\label{fig:compare}
+\end{figure}
+
+\begin{note}[Mass weighting]
+It matters only when the masses differ a lot. C, N and O weigh about the same (12 to 16), so
+for GB1 the mass-weighted modes are almost the same as plain PCA. Mass weighting matters when
+the atoms include hydrogens (1) or heavier atoms such as metals, S, P or halogens in ligands.
+mdsho uses the standard mass of each element, not the topology's, so hydrogen mass
+repartitioning does not change the result.
+\end{note}
+
+\begin{note}[Other atom selections]
+\texttt{selection} uses the MDAnalysis selection language
+(\url{https://userguide.mdanalysis.org/stable/selections.html}). For example:
+\inl|"name CA"| (C$\alpha$, simple), \inl|"backbone"| (N, C$\alpha$, C, O),
+\inl|"protein and element C N O"| (advanced), or \inl|"protein and not name H*"| (all heavy
+atoms, sulfur included; use this one when your topology has no element information, as with
+CHARMM \texttt{.psf} files).
+\end{note}
+
+% ============================================================================
+\needspace{14\baselineskip}
+\section{More options}
+
+Add any of these to \inl|mdsho build|. \inl|mdsho build --help| lists them all; so do
+\inl|mdsho fetch --help| and \inl|mdsho provenance --help| for theirs.
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.33\linewidth}L{0.63\linewidth}@{}}
+\toprule
+\textbf{Option} & \textbf{What it does} \\
+\midrule
+\inl|--start 1000| & skip the first 1000 frames (for example, equilibration) \\
+\inl|--stop 50000| & stop before frame 50,000 \\
+\inl|--step 10|    & use every 10th frame: faster, for long trajectories \\
+\inl|--labels labels.txt| & your clustering (HELM or any other): one number per frame used, $-1$ for none \\
+\inl|--features cartesian| & the labels come from superposed coordinates (leave it out if they come from the global modes) \\
+\inl|--output my.bcif| & write BinaryCIF, about half the size (the ChimeraX and PyMOL plugins read only \texttt{.cif}) \\
+\inl|--reference 1ABC| & use this PDB entry (or an mmCIF file) as reference, instead of \texttt{reference\_PDB\_id} \\
+\inl|--n-modes 5| & 5 modes per model instead of 3 \\
+\inl|--max-models 3| & keep only the 3 largest clusters \\
+\inl|--min-cluster-size 100| & built-in clustering only: the smallest cluster, in frames \\
+\inl|--format NC| & the trajectory format, when mdsho cannot tell it from the file \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\needspace{14\baselineskip}
+\section{Troubleshooting and Help}
+
+When a command fails, its \textbf{last line} says why. The most common cases:
+
+\needspace{12\baselineskip}
+\noindent\textbf{Installing, and the published simulations (\texttt{mdsho fetch})}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}L{0.42\linewidth}L{0.54\linewidth}@{}}
+\toprule
+\textbf{Problem} & \textbf{What to do} \\
+\midrule
+\texttt{conda: command not found} (Windows: ``not recognized''). &
+  Close the terminal and open a new one after installing Miniforge. On Windows, use the
+  \gui{Miniforge Prompt}. \\
+\texttt{mdsho: command not found}, or \texttt{No module named 'mdance'}. &
+  Type \inl|conda activate mdsho| first; the prompt then starts with \texttt{(mdsho)}. Still
+  missing? Install it again (Section~\ref{sec:install}). \\
+\texttt{No module named 'mddbmeta'}. &
+  Install the file readers: the last line of step~4, Section~\ref{sec:install}. \\
+Windows: ``An Application Control policy has blocked this file''. &
+  Smart App Control blocks two packages: replace them (the note below the tables). \\
+\inl|mdsho fetch| prints \texttt{downloading} \ldots{} and then nothing for minutes. &
+  Normal the first time: the MDDB is preparing the file. Wait a few minutes. \\
+\texttt{MD-\ldots{} is not in the MDDB}, or \texttt{\ldots{} is not in the PDB}. &
+  Check the code: \texttt{MD-} then six letters and digits (\texttt{0} is a zero); a PDB ID
+  has four characters. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{12\baselineskip}
+\noindent\textbf{The provenance file (\texttt{mdsho provenance})}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}L{0.42\linewidth}L{0.54\linewidth}@{}}
+\toprule
+\textbf{Problem} & \textbf{What to do} \\
+\midrule
+\texttt{provenance.yaml, provenance\_report.md exists (use -{}-force to overwrite)}. &
+  A provenance file is already there (a sample, or an earlier draft). Add \inl|--force| to
+  replace it, or \inl|-o new.yaml| to write another file. \\
+\texttt{Invalid value for PATHS: not found:} \ldots &
+  A folder or file name is mistyped; nothing was written. Drag the folder onto the terminal
+  window instead of typing its path (Section~\ref{sec:autoprov}). \\
+\texttt{no provenance written: no control or log file of a supported engine was recognised}. &
+  The folders given (with \texttt{.}, the folder the terminal is in) hold none of the run's
+  input or log files, or the MD program is not one it reads: give the right folders
+  (Section~\ref{sec:keep}), or start from a sample (Section~\ref{sec:sample}). \\
+\texttt{force\_field —}: the force field is empty. &
+  The files that built the system (\texttt{leap.log}, \texttt{topol.top}, \ldots) are in
+  another folder: add that folder to the command (Section~\ref{sec:autoprov}). \\
+\texttt{review: the simulated chain 1 is not entity 1 of 1UBQ} \ldots{}
+  \texttt{is 1UBQ the right entry?} &
+  The PDB ID is not your protein: run it again with the right one, and \inl|--force|. \\
+\texttt{mapping values are not allowed here}, or \texttt{found character '\textbackslash t'}. &
+  A mistake in \texttt{provenance.yaml}: put text with a \texttt{:} in quotes; indent with
+  spaces, not tabs. \\
+\ldots\ \texttt{is not found in any polymer entity of PDB 3GB1}. &
+  Change \texttt{reference\_PDB\_id} to your protein's PDB ID, or \texttt{""}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{12\baselineskip}
+\noindent\textbf{Clustering and building the file}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}L{0.42\linewidth}L{0.54\linewidth}@{}}
+\toprule
+\textbf{Problem} & \textbf{What to do} \\
+\midrule
+\texttt{The number of initiators is less than the number of clusters}. &
+  NANI: lower \texttt{n\_clusters} in \texttt{nani/assign\_labels.py} to 10\% of your frames
+  or less. \\
+\nolinkurl{outputs/nani_labels_60.csv} \texttt{not found}. &
+  Run the scripts in order, all from your simulation folder; use the same numbers in the file
+  names as in the scripts. \\
+\texttt{need one label per analysed frame (17683), got} \ldots &
+  The labels file and the build use different frames: give \inl|mdsho build| the same
+  \texttt{start} and \texttt{step} as step~2 of Section~\ref{sec:helm}. \\
+\texttt{selection 'name XX' matched no atoms}. &
+  Check the atom names of your topology, or use another selection. \\
+\texttt{'Topology' object has no attribute 'elements'}. &
+  Your topology has no element information (e.g. \texttt{.psf}): use
+  \inl|--selection "protein and not name H*"|. \\
+\texttt{can't tell the trajectory format of} \ldots &
+  Add \inl|--format| and the format: \texttt{NC}, \texttt{DCD}, \texttt{XTC}, \texttt{TRR},
+  \texttt{MDCRD}, \ldots \\
+A file or folder name has spaces. & Put it in quotes: \inl|"my run/traj.nc"|. \\
+Where did my file go? & Into the folder the terminal is in; \inl|pwd| (macOS, Linux) or
+  \inl|cd| (Windows) shows it. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{note}[Windows with Smart App Control]
+Smart App Control blocks the conda-forge builds of scipy and scikit-learn. Replace them with
+the same versions from PyPI:
+\begin{cli}
+conda remove -n mdsho --force scipy scikit-learn
+pip install --no-deps scipy==1.17.1 scikit-learn==1.9.1
+\end{cli}
+\end{note}
+
+\needspace{10\baselineskip}
+\noindent\textbf{Where to get help}
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+  \item Every option of a command: \inl|mdsho build --help| (also \texttt{fetch},
+        \texttt{provenance}, \texttt{info}, \texttt{validate}, \texttt{landscape}).
+  \item More MDShO tutorials, step by step:
+        \url{https://github.com/nami-rangana/mdCIF/tree/main/examples/create}.
+        \texttt{1\_basic} explains the whole method in plain language;
+        \texttt{2\_custom\_clustering} uses your own clustering; \texttt{3\_cli} covers the
+        command line; \texttt{4\_massweighted\_heavy\_atoms} the advanced recipe;
+        \texttt{5\_mddb} a published simulation from the MDDB; \texttt{6\_provenance} the
+        provenance file written for you, for each MD program.
+  \item The MDDB and its simulations: \url{https://mdposit.mddbr.eu}.
+  \item HELM, NANI and the other MDANCE methods: \url{https://mdance.readthedocs.io}.
+  \item Viewing the file: the \emph{Plugin Quick Guide}, \texttt{viewers/view.tex} in the
+        repository.
+  \item Report a problem: \url{https://github.com/nami-rangana/mdCIF/issues}.
+\end{itemize}
+
+\end{document}
