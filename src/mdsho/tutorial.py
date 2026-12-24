@@ -971,16 +971,16 @@ def mode_profile(source, structure=None, n_modes=3, *, size=(4.6, 3.4), save=Non
 # ---------------------------------------------------------------------------- PyMOL
 
 def load_pymol_plugin():
-    """The mdsho PyMOL plugin (``viewers/pymol-mdsho`` of the checkout), imported as the
+    """The mdsho PyMOL plugin (``viewers/pymol-mdsho/pymol`` of the checkout), imported as the
     package ``mdsho_pymol`` the way PyMOL loads it. Needs PyMOL as a Python module
     (``from pymol import cmd``; conda-forge's ``pymol-open-source``)."""
     import importlib.util
 
     if "mdsho_pymol" in sys.modules:
         return sys.modules["mdsho_pymol"]
-    init = _checkout_file("viewers", "pymol-mdsho", "__init__.py")
+    init = _checkout_file("viewers", "pymol-mdsho", "pymol", "__init__.py")
     if init is None:
-        raise FileNotFoundError("viewers/pymol-mdsho/ not found: run this inside the mdsho "
+        raise FileNotFoundError("viewers/pymol-mdsho/pymol/ not found: run this inside the mdsho "
                                 "checkout (or install the plugin in PyMOL and use it there)")
     spec = importlib.util.spec_from_file_location("mdsho_pymol", init)
     module = importlib.util.module_from_spec(spec)

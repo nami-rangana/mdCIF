@@ -118,7 +118,7 @@ download, Section 4 for HELM.
    frame (the medoid) as a model, superposed on the PDB entry (except the three files marked
    †), and computes the state's three largest modes (plain PCA on the Cα atoms).
 5. **Check the file.** `mdsho validate`: all 34 files answer
-   `valid (PDBx + IHM + mdsho_ext, mode checks)`.
+   `valid (PDBx + IHM + MDShO dictionaries, 77 data rules, mode checks)`.
 
 NANI and HELM ran with MDANCE 0.5.0, through the same functions and settings as its scripts
 `nani/assign_labels.py`, `helm/run_helm.py` and `helm/assign_labels.py`, in one batch script

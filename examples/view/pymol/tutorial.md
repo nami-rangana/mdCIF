@@ -73,12 +73,12 @@ print(cmd.get_version()[0])
 
 1. In PyMOL, choose **Plugin → Plugin Manager**, then the **Install New Plugin** tab.
 2. Under "Install from local file", click **Choose file…** and pick
-   `viewers/pymol-mdsho/__init__.py` in your copy of this repository.
+   `viewers/pymol-mdsho/pymol/__init__.py` in your copy of this repository.
 3. PyMOL may ask which plugin directory to use: take the first one. If it then says it is
    "Unable to write to the plugin directory" and offers to create a user plugin directory,
    answer **Yes**.
 
-PyMOL says `Plugin "pymol-mdsho" has been installed.` (the Plugin Manager names a plugin after
+PyMOL says `Plugin "pymol" has been installed.` (the Plugin Manager names a plugin after
 the folder it comes from), and its output shows
 
 ```
@@ -111,7 +111,7 @@ tutorial works without it.
 The plugin stays installed: it loads every time PyMOL starts. To check it, type `mdsho`:
 
 ```
- mdsho_pymol 0.2.0. Commands: mdsho_load | mdsho_modes | mdsho_morph | mdsho_animate | mdsho_porcupine | mdsho_plot | mdsho_movie | mdsho_window. Attaching MDShO data to loaded .cif files: on. Windows: menu MDShO > Porcupine, Animate, Analyze. Plots: matplotlib 3.11.2.
+ mdsho_pymol 0.4.0. Commands: mdsho_load | mdsho_modes | mdsho_morph | mdsho_animate | mdsho_porcupine | mdsho_plot | mdsho_movie | mdsho_info | mdsho_window. Attaching MDShO data to loaded .cif files: on. Windows: menu MDShO > Porcupine, Animate, Analyze, File info.
 ```
 
 "Attaching MDShO data to loaded .cif files: on" matters: the plugin looks at every `.cif` file
@@ -134,7 +134,7 @@ protein, or double-click the title bar to dock it at the side of PyMOL's window.
 whether to install it again, or anyway: answer OK), then restart PyMOL. The plugin's files are
 copied into PyMOL's plugin directory, so later changes to your copy of the repository need this
 step. **Plugin → Plugin Manager → Installed Plugins** can disable or uninstall it (it is listed
-as `pymol-mdsho`).
+as `pymol`).
 
 ## 3. Open the file
 
@@ -950,7 +950,7 @@ it uses the restored copy's frames and makes no new copy.
 | save a plot and its numbers | `mdsho_plot … save_image=plot.png, save_data=plot.csv` | Analyze…: Save plot… / Save data… (every panel) |
 | open a window | `mdsho_window porcupine` (or `animate`, `analyze`) | the MDShO menu, or Plugin → MDShO |
 | every option of a command | `help mdsho_porcupine` | |
-| install or update the plugin | Plugin → Plugin Manager → Install New Plugin → `viewers/pymol-mdsho/__init__.py`, then restart PyMOL (matplotlib comes with it) | |
+| install or update the plugin | Plugin → Plugin Manager → Install New Plugin → `viewers/pymol-mdsho/pymol/__init__.py`, then restart PyMOL (matplotlib comes with it) | |
 | colour a model | `color 0x6495ed, gb1_m1` | |
 | show some residues as sticks | `show sticks, gb1_m1 and resi 9-13` | |
 | save a picture | `png picture.png, width=1200, ray=1` | |

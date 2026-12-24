@@ -173,7 +173,7 @@ def s2_plugin():
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(  # the plugin as the package mdsho_pymol
-        "mdsho_pymol", os.path.join(REPO, "viewers", "pymol-mdsho", "__init__.py"))
+        "mdsho_pymol", os.path.join(REPO, "viewers", "pymol-mdsho", "pymol", "__init__.py"))
     mdsho_pymol = importlib.util.module_from_spec(spec)
     sys.modules["mdsho_pymol"] = mdsho_pymol
     spec.loader.exec_module(mdsho_pymol)

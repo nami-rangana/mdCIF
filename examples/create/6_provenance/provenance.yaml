@@ -1,5 +1,5 @@
 # Drafted by `mdsho provenance ../../data/3gb1/meld --pdb 3GB1` (gb1_drafted_report.md),
-# then title, temperature_K and frames_used set by hand.
+# then title, temperature and frames_used set by hand.
 dataset:
   title: 'Protein G B1 domain (PDB 3GB1) folded with MELD x Amber: 300 K replica ensemble'
   authors: []
@@ -13,37 +13,46 @@ system:
   composition: Immunoglobulin G-binding protein G, B1 domain (56 residues, UniProt P06654); implicit solvent
 simulation:
   engine: AMBER
+  engine_details: ''
   engine_version: 24 (pmemd.cuda.MPI, multipmemd)
   sampling_method: MELD
+  sampling_method_details: none
   force_fields:
-    - name: ff19SB
+  - name: ff19SB
+    details: none
   solvent_type: implicit
+  water_model: ''
+  water_model_details: ''
   implicit_solvent_model: GB-Neck2
   implicit_solvent_model_details: igb=8, mbondi3 radii
   ensemble: NVT
-  temperature: 300                      # K
-  timestep: 0.004                       # ps
-  length: 403650                        # ps
+  ensemble_details: none
+  temperature: 300
+  pressure: null
+  timestep: 0.004
+  length: 403650.0
+  frame_interval: 2.0
   num_replicas: 30
-  frame_interval: 2                     # ps
   thermostat: Langevin
   thermostat_details: Langevin thermostat (ntt=3, gamma_ln=2 ps^-1)
+  barostat: ''
+  barostat_details: ''
   electrostatics: generalized-Born
-  electrostatics_details: generalized Born
+  electrostatics_details: generalized Born, no cutoff
+  nonbonded_cutoff: null
   constraints: h-bonds
   constraints_details: SHAKE on bonds to hydrogen (ntc=2)
   hydrogen_mass_repartitioning: true
-  details: Langevin thermostat (ntt=3, gamma_ln=2 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized
-    Born, no cutoff; hydrogen mass repartitioning (ParmEd hmassrepartition, HMR.in); exchange attempts
-    every 50 ps; temperature ladder 300.00-550.00 K over 30 rungs (geometric, TSCALE alpha 0-0.3, restraints.indxf);
-    MELD restraints (restraints.indxf, restraints.disang)
+  box_type: ''
+  details: exchange attempts every 50 ps; temperature ladder 300.00-550.00 K over 30 rungs (geometric,
+    TSCALE alpha 0-0.3, restraints.indxf); MELD restraints (restraints.indxf, restraints.disang)
 analysis:
   frames_used: replica 1 (300 K), 50-403.65 ns, every 10th saved frame (20 ps)
   alignment_selection: name CA
 clustering:
   software: ''
   method: ''
-  feature: RMSD
+  feature: ''
   selection: name CA
   n_clusters: null
   cutoff_angstrom: null

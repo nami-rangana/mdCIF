@@ -2,7 +2,7 @@
 # Drafted by `mdsho provenance <1POU run folder> --pdb 1POU` (about 4 min there: /orange
 # opens files slowly); completed by hand: dataset.title, water_model (setup_grappa.py:
 # base force field amber14/protein.ff14SB.xml + implicit/gbn2.xml under Grappa).
-# temperature_K stays empty: the weighted build writes the target temperature.
+# temperature stays empty: the weighted build writes the target temperature.
 dataset:
   title: 'Oct-1 POU-specific domain (PDB 1POU) folded with MELD x Grappa (OpenMM), reweighted to the restrained ensemble at 300 K (test run)'
   authors: []

@@ -11,8 +11,8 @@ _audit_conform.dict_version
 _audit_conform.dict_location
 mmcif_ihm.dic 1.29
 https://raw.githubusercontent.com/ihmwg/IHMCIF/630553d/dist/mmcif_ihm.dic
-mdcif_ext.dic 1.0.0
-https://raw.githubusercontent.com/nami-rangana/mdCIF/main/src/mdcif/dictionary/mdcif_ext.dic
+mdsho_ext.dic 1.0.0
+https://raw.githubusercontent.com/nami-rangana/mdCIF/main/src/mdsho/dictionary/mdsho_ext.dic
 #
 #
 loop_
@@ -1795,64 +1795,64 @@ _ihm_ensemble_info.sub_sampling_type
 #
 #
 loop_
-_mdcif_simulation.id
-_mdcif_simulation.protocol_id
-_mdcif_simulation.step_id
-_mdcif_simulation.sampling_method
-_mdcif_simulation.sampling_method_details
-_mdcif_simulation.temperature
-_mdcif_simulation.timestep
-_mdcif_simulation.length
-_mdcif_simulation.frame_interval
-_mdcif_simulation.num_replicas
-_mdcif_simulation.ensemble
-_mdcif_simulation.ensemble_details
-_mdcif_simulation.solvent_type
-_mdcif_simulation.water_model
-_mdcif_simulation.water_model_details
-_mdcif_simulation.box_type
+_mdsho_simulation.id
+_mdsho_simulation.protocol_id
+_mdsho_simulation.step_id
+_mdsho_simulation.sampling_method
+_mdsho_simulation.sampling_method_details
+_mdsho_simulation.temperature
+_mdsho_simulation.timestep
+_mdsho_simulation.length
+_mdsho_simulation.frame_interval
+_mdsho_simulation.num_replicas
+_mdsho_simulation.ensemble
+_mdsho_simulation.ensemble_details
+_mdsho_simulation.solvent_type
+_mdsho_simulation.water_model
+_mdsho_simulation.water_model_details
+_mdsho_simulation.box_type
 1 1 1 unbiased none 320 0.004 500000 1000 1 NVT none explicit TIP3P none cubic
 #
 #
 loop_
-_mdcif_force_field.simulation_id
-_mdcif_force_field.ordinal
-_mdcif_force_field.name
-_mdcif_force_field.details
+_mdsho_force_field.simulation_id
+_mdsho_force_field.ordinal
+_mdsho_force_field.name
+_mdsho_force_field.details
 1 1 CHARMM22* none
 #
 #
 loop_
-_mdcif_clustering.id
-_mdcif_clustering.post_process_id
-_mdcif_clustering.method
-_mdcif_clustering.method_details
-_mdcif_clustering.feature
-_mdcif_clustering.feature_details
-_mdcif_clustering.distance_metric
-_mdcif_clustering.distance_metric_details
-_mdcif_clustering.atom_selection
-_mdcif_clustering.selection_syntax
-_mdcif_clustering.selection_syntax_details
-_mdcif_clustering.noise_fraction
+_mdsho_clustering.id
+_mdsho_clustering.post_process_id
+_mdsho_clustering.method
+_mdsho_clustering.method_details
+_mdsho_clustering.feature
+_mdsho_clustering.feature_details
+_mdsho_clustering.distance_metric
+_mdsho_clustering.distance_metric_details
+_mdsho_clustering.atom_selection
+_mdsho_clustering.selection_syntax
+_mdsho_clustering.selection_syntax_details
+_mdsho_clustering.noise_fraction
 1 1 HELM none Cartesian none euclidean none 'name CA' MDAnalysis none 0
 #
 #
 loop_
-_mdcif_mode_set.id
-_mdcif_mode_set.ensemble_id
-_mdcif_mode_set.method
-_mdcif_mode_set.method_details
-_mdcif_mode_set.total_variance
+_mdsho_mode_set.id
+_mdsho_mode_set.ensemble_id
+_mdsho_mode_set.method
+_mdsho_mode_set.method_details
+_mdsho_mode_set.total_variance
 1 . PCA none 372.448
 2 1 PCA none 227.573
 3 2 PCA none 216.171
 #
 #
 loop_
-_mdcif_mode.id
-_mdcif_mode.mode_set_id
-_mdcif_mode.eigenvalue
+_mdsho_mode.id
+_mdsho_mode.mode_set_id
+_mdsho_mode.eigenvalue
 1 1 185.755
 2 1 32.2494
 3 1 25.9799
@@ -1865,13 +1865,13 @@ _mdcif_mode.eigenvalue
 #
 #
 loop_
-_mdcif_mode_vector.mode_id
-_mdcif_mode_vector.asym_id
-_mdcif_mode_vector.seq_id
-_mdcif_mode_vector.atom_id
-_mdcif_mode_vector.dx
-_mdcif_mode_vector.dy
-_mdcif_mode_vector.dz
+_mdsho_mode_vector.mode_id
+_mdsho_mode_vector.asym_id
+_mdsho_mode_vector.seq_id
+_mdsho_mode_vector.atom_id
+_mdsho_mode_vector.dx
+_mdsho_mode_vector.dy
+_mdsho_mode_vector.dz
 1 A 33 CA -0.034494 0.0561191 -0.0400905
 1 A 34 CA -0.0175832 0.0646717 -0.0380935
 1 A 35 CA -0.0163053 0.0647234 -0.0376326
@@ -2514,13 +2514,13 @@ _mdcif_mode_vector.dz
 #
 #
 loop_
-_mdcif_mode_origin.mode_set_id
-_mdcif_mode_origin.asym_id
-_mdcif_mode_origin.seq_id
-_mdcif_mode_origin.atom_id
-_mdcif_mode_origin.x
-_mdcif_mode_origin.y
-_mdcif_mode_origin.z
+_mdsho_mode_origin.mode_set_id
+_mdsho_mode_origin.asym_id
+_mdsho_mode_origin.seq_id
+_mdsho_mode_origin.atom_id
+_mdsho_mode_origin.x
+_mdsho_mode_origin.y
+_mdsho_mode_origin.z
 1 A 33 CA 42.385 40.960 17.572
 1 A 34 CA 41.056 44.294 17.957
 1 A 35 CA 41.281 46.001 21.281
@@ -2595,11 +2595,11 @@ _mdcif_mode_origin.z
 #
 #
 loop_
-_mdcif_projection.frame
-_mdcif_projection.ensemble_id
-_mdcif_projection.proj_1
-_mdcif_projection.proj_2
-_mdcif_projection.proj_3
+_mdsho_projection.frame
+_mdsho_projection.ensemble_id
+_mdsho_projection.proj_1
+_mdsho_projection.proj_2
+_mdsho_projection.proj_3
 0 1 -10.157 0.675 0.061
 1 1 0.788 6.008 4.043
 2 1 0.242 7.819 0.330

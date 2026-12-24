@@ -11,8 +11,8 @@ _audit_conform.dict_version
 _audit_conform.dict_location
 mmcif_ihm.dic 1.29
 https://raw.githubusercontent.com/ihmwg/IHMCIF/630553d/dist/mmcif_ihm.dic
-mdcif_ext.dic 1.0.0
-https://raw.githubusercontent.com/nami-rangana/mdCIF/main/src/mdcif/dictionary/mdcif_ext.dic
+mdsho_ext.dic 1.0.0
+https://raw.githubusercontent.com/nami-rangana/mdCIF/main/src/mdsho/dictionary/mdsho_ext.dic
 #
 #
 loop_
@@ -56,8 +56,8 @@ _software.version
 _software.type
 _software.location
 _software.citation_id
-1 Amber 'molecular dynamics' 'MD engine used for the simulation' 8 program . .
-2 mdcif 'data processing'
+1 AMBER 'molecular dynamics' 'MD engine used for the simulation' 8 program . .
+2 mdsho 'data processing'
 'PCA, clustering, essential-mode analysis and mmCIF output' 0.0.1 program . .
 3 scikit-learn 'data processing' 'HDBSCAN clustering' 1.9.1 program
 https://scikit-learn.org .
@@ -140,7 +140,7 @@ _struct_ref.pdbx_db_isoform
 _struct_ref.pdbx_align_begin
 _struct_ref.pdbx_seq_one_letter_code
 _struct_ref.details
-1 1 UNP SPG1_STRSG P06654 . 228
+1 1 UNP SPG1_STRSG P06654 ? 228
 TYKLILNGKTLKGETTTEAVDAATAEKVFKQYANDNGVDGEWTYDDATKTFTVTE .
 #
 #
@@ -427,7 +427,7 @@ _ihm_modeling_protocol_details.software_id
 _ihm_modeling_protocol_details.script_file_id
 _ihm_modeling_protocol_details.description
 1 1 1 1 1 'Production MD' 'Molecular dynamics' 0 10000 NO NO NO YES 1 .
-'10 ns simulation of 2GB1 pdb structure from MoDEL dataset; the MDDB entry says LENGTH 10 ns, but this MD holds 1000 ns of frames; the latter is used; box octahedral; citation: DOI: 10.1016/j.str.2010.07.013; This trajectory dataset is released under a Creative Commons Attribution 4.0 International Public License'
+'10 ns simulation of 2GB1 pdb structure from MoDEL dataset; the MDDB entry says LENGTH 10 ns, but this MD holds 1000 ns of frames; the latter is used; citation: DOI: 10.1016/j.str.2010.07.013; This trajectory dataset is released under a Creative Commons Attribution 4.0 International Public License'
 #
 #
 loop_
@@ -2299,103 +2299,115 @@ _ihm_ensemble_info.sub_sampling_type
 #
 #
 loop_
-_mdcif_simulation.id
-_mdcif_simulation.protocol_id
-_mdcif_simulation.step_id
-_mdcif_simulation.sampling_method
-_mdcif_simulation.sampling_method_details
-_mdcif_simulation.temperature
-_mdcif_simulation.timestep
-_mdcif_simulation.length
-_mdcif_simulation.frame_interval
-_mdcif_simulation.num_replicas
-_mdcif_simulation.ensemble
-_mdcif_simulation.ensemble_details
-_mdcif_simulation.solvent_type
-_mdcif_simulation.water_model
-_mdcif_simulation.water_model_details
-_mdcif_simulation.box_type
+_mdsho_simulation.id
+_mdsho_simulation.protocol_id
+_mdsho_simulation.step_id
+_mdsho_simulation.sampling_method
+_mdsho_simulation.sampling_method_details
+_mdsho_simulation.temperature
+_mdsho_simulation.timestep
+_mdsho_simulation.length
+_mdsho_simulation.frame_interval
+_mdsho_simulation.num_replicas
+_mdsho_simulation.ensemble
+_mdsho_simulation.ensemble_details
+_mdsho_simulation.solvent_type
+_mdsho_simulation.water_model
+_mdsho_simulation.water_model_details
+_mdsho_simulation.box_type
 1 1 1 unbiased none 300 0.002 1000000 100 1 NPT none explicit TIP3P none
 truncated-octahedron
 #
 #
 loop_
-_mdcif_force_field.simulation_id
-_mdcif_force_field.ordinal
-_mdcif_force_field.name
-_mdcif_force_field.details
+_mdsho_force_field.simulation_id
+_mdsho_force_field.ordinal
+_mdsho_force_field.name
+_mdsho_force_field.details
 1 1 Parm99 none
 #
 #
 loop_
-_mdcif_clustering.id
-_mdcif_clustering.post_process_id
-_mdcif_clustering.method
-_mdcif_clustering.method_details
-_mdcif_clustering.feature
-_mdcif_clustering.feature_details
-_mdcif_clustering.num_feature_dimensions
-_mdcif_clustering.distance_metric
-_mdcif_clustering.distance_metric_details
-_mdcif_clustering.atom_selection
-_mdcif_clustering.selection_syntax
-_mdcif_clustering.selection_syntax_details
-_mdcif_clustering.noise_fraction
+_mdsho_clustering.id
+_mdsho_clustering.post_process_id
+_mdsho_clustering.method
+_mdsho_clustering.method_details
+_mdsho_clustering.feature
+_mdsho_clustering.feature_details
+_mdsho_clustering.num_feature_dimensions
+_mdsho_clustering.distance_metric
+_mdsho_clustering.distance_metric_details
+_mdsho_clustering.atom_selection
+_mdsho_clustering.selection_syntax
+_mdsho_clustering.selection_syntax_details
+_mdsho_clustering.first_frame
+_mdsho_clustering.last_frame
+_mdsho_clustering.frame_stride
+_mdsho_clustering.noise_fraction
 1 1 HDBSCAN none PCA-projection none 3 euclidean none 'name CA' MDAnalysis none
-0.074
+0 9999 1 0.0742
 #
 #
 loop_
-_mdcif_clustering_parameter.clustering_id
-_mdcif_clustering_parameter.name
-_mdcif_clustering_parameter.value
+_mdsho_clustering_parameter.clustering_id
+_mdsho_clustering_parameter.name
+_mdsho_clustering_parameter.value
 1 min_cluster_size 100
 1 min_samples 100
 1 cluster_selection eom
 #
 #
 loop_
-_mdcif_mode_set.id
-_mdcif_mode_set.ensemble_id
-_mdcif_mode_set.method
-_mdcif_mode_set.method_details
-_mdcif_mode_set.total_variance
-1 . PCA none 180.469
-2 1 PCA none 39.6547
-3 2 PCA none 53.5072
-4 3 PCA none 49.2131
-5 4 PCA none 40.0535
+_mdsho_ensemble.ensemble_id
+_mdsho_ensemble.reference_rmsd
+1 3.058523
+2 3.680296
+3 1.293942
+4 2.554526
 #
 #
 loop_
-_mdcif_mode.id
-_mdcif_mode.mode_set_id
-_mdcif_mode.eigenvalue
-1 1 97.8133
-2 1 41.5447
-3 1 10.9081
-4 2 9.43377
-5 2 6.93139
-6 2 2.69021
-7 3 26.6016
-8 3 4.81382
-9 3 3.33211
-10 4 14.2508
-11 4 10.6695
-12 4 3.08747
+_mdsho_mode_set.id
+_mdsho_mode_set.ensemble_id
+_mdsho_mode_set.method
+_mdsho_mode_set.method_details
+_mdsho_mode_set.total_variance
+1 . PCA none 180.4695
+2 1 PCA none 39.65465
+3 2 PCA none 53.50719
+4 3 PCA none 49.21309
+5 4 PCA none 40.05345
+#
+#
+loop_
+_mdsho_mode.id
+_mdsho_mode.mode_set_id
+_mdsho_mode.eigenvalue
+1 1 97.81329
+2 1 41.54475
+3 1 10.90808
+4 2 9.433767
+5 2 6.931388
+6 2 2.690212
+7 3 26.60162
+8 3 4.813815
+9 3 3.332108
+10 4 14.25075
+11 4 10.66947
+12 4 3.087469
 13 5 11.6133
 14 5 5.21828
-15 5 3.56806
+15 5 3.568057
 #
 #
 loop_
-_mdcif_mode_vector.mode_id
-_mdcif_mode_vector.asym_id
-_mdcif_mode_vector.seq_id
-_mdcif_mode_vector.atom_id
-_mdcif_mode_vector.dx
-_mdcif_mode_vector.dy
-_mdcif_mode_vector.dz
+_mdsho_mode_vector.mode_id
+_mdsho_mode_vector.asym_id
+_mdsho_mode_vector.seq_id
+_mdsho_mode_vector.atom_id
+_mdsho_mode_vector.dx
+_mdsho_mode_vector.dy
+_mdsho_mode_vector.dz
 1 A 1 CA -0.0222279 0.0299146 -0.0118643
 1 A 2 CA -0.0248803 0.0386643 0.00166993
 1 A 3 CA -0.0243196 0.0184087 0.00359918
@@ -2669,7 +2681,7 @@ _mdcif_mode_vector.dz
 5 A 47 CA 0.0202175 -0.00559879 0.0048136
 5 A 48 CA 0.0165463 -0.00416543 0.00979767
 5 A 49 CA 0.00950421 0.000319728 0.0135023
-5 A 50 CA 0.00204799 2.4283e-05 0.00914122
+5 A 50 CA 0.00204799 2.42827e-05 0.00914122
 5 A 51 CA -0.000927052 0.00577665 0.0239349
 5 A 52 CA 0.00802099 -0.00459203 0.0236086
 5 A 53 CA 0.00149399 -0.0297563 0.0283655
@@ -3239,13 +3251,13 @@ _mdcif_mode_vector.dz
 #
 #
 loop_
-_mdcif_mode_origin.mode_set_id
-_mdcif_mode_origin.asym_id
-_mdcif_mode_origin.seq_id
-_mdcif_mode_origin.atom_id
-_mdcif_mode_origin.x
-_mdcif_mode_origin.y
-_mdcif_mode_origin.z
+_mdsho_mode_origin.mode_set_id
+_mdsho_mode_origin.asym_id
+_mdsho_mode_origin.seq_id
+_mdsho_mode_origin.atom_id
+_mdsho_mode_origin.x
+_mdsho_mode_origin.y
+_mdsho_mode_origin.z
 1 A 1 CA -13.832 -0.771 3.486
 1 A 2 CA -10.487 -1.725 4.985
 1 A 3 CA -7.388 -1.656 2.786
@@ -3305,11 +3317,11 @@ _mdcif_mode_origin.z
 #
 #
 loop_
-_mdcif_projection.frame
-_mdcif_projection.ensemble_id
-_mdcif_projection.proj_1
-_mdcif_projection.proj_2
-_mdcif_projection.proj_3
+_mdsho_projection.frame
+_mdsho_projection.ensemble_id
+_mdsho_projection.proj_1
+_mdsho_projection.proj_2
+_mdsho_projection.proj_3
 0 3 13.013 -8.078 3.068
 2 3 11.833 -6.714 3.240
 4 3 13.091 -7.129 3.272

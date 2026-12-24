@@ -44,8 +44,8 @@ before 3.
 
 - **1_basic:** the folding as a movie, PCA of the trajectory from 50 ns on, HDBSCAN states on
   PCs 1–3, one medoid per state, each state's three largest modes, a tour of the `_mdsho_`
-  categories read back from the file (the saved outputs show draft 0.5; the committed `.cif`
-  files are 1.0), 3D views.
+  categories read back from the file (the simulation, the clustering, the modes, the map), 3D
+  views.
 - **2_custom_clustering:** `cluster(traj, GaussianMixture(...))` (any scikit-learn-style
   estimator) and `cluster(traj, labels=...)` from an RMSD-to-3GB1 rule.
 - **3_cli:** `mdsho build`, `info`, `validate`, `landscape`, and the main options.
@@ -153,7 +153,7 @@ first run is the MDDB server cutting the trajectory (about 3 min).
 | model 1 | 95.3% of frames, CA RMSD to 3GB1 2.61 Å, modes 26/20/8% | 26.2%, 2.97 Å | 53.0%, 2.54 Å |
 | model 2 | 4.7%, 9.04 Å (misfolded) | 16.3%, 2.78 Å | 42.2%, 3.06 Å |
 | models 3–4 | – | 4.7% (misfolded, 9.04 Å), 1.5% (2.63 Å) | 4.7% (misfolded, 9.04 Å) |
-| file size | 280 KB (.cif), 148 KB (.bcif) | 180 KB (.bcif) | 315 KB (.cif) |
+| file size | 273 KB (.cif), 158 KB (.bcif) | 190 KB (.bcif) | 311 KB (.cif) |
 
 PC1 separates the misfolded state from the folded basin; PCs 2–3 separate substates inside the
 folded basin, which `eom` keeps as one state whose own modes describe the motion between them.

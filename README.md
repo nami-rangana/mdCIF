@@ -202,8 +202,8 @@ of the mode.
 ### 4. Install the PyMOL plugin
 
 In PyMOL (incentive or open-source, 2.x or newer): *Plugin → Plugin Manager → Install New
-Plugin → Choose file…*, pick `viewers/pymol-mdsho/__init__.py`, and restart PyMOL (the Plugin
-Manager names a plugin after its folder, so it lists this one as `pymol-mdsho`). Then
+Plugin → Choose file…*, pick `viewers/pymol-mdsho/pymol/__init__.py`, and restart PyMOL (the Plugin
+Manager names a plugin after its folder, so it lists this one as `pymol`). Then
 `load` opens an MDShO file as one object per model, in a group:
 
 ```
@@ -221,11 +221,11 @@ the Analyze window draws its plots with matplotlib, which the plugin installs in
 Python (pip, in the background) when it loads and PyMOL lacks it; the output says how it went.
 Step by step: [examples/view/pymol/tutorial.md](examples/view/pymol/tutorial.md).
 Without installing (development): `cd` to your copy of this repository at PyMOL's command line,
-then type this on one line; it loads `viewers/pymol-mdsho` as the package `mdsho_pymol` (the
-folder's name isn't a Python name):
+then type this on one line; it loads `viewers/pymol-mdsho/pymol` as the package `mdsho_pymol`
+(PyMOL's own package is already called `pymol`):
 
 ```
-/import importlib.util as u, os, sys; s = u.spec_from_file_location("mdsho_pymol", os.path.abspath("viewers/pymol-mdsho/__init__.py")); m = sys.modules["mdsho_pymol"] = u.module_from_spec(s); s.loader.exec_module(m); m.__init_plugin__()
+/import importlib.util as u, os, sys; s = u.spec_from_file_location("mdsho_pymol", os.path.abspath("viewers/pymol-mdsho/pymol/__init__.py")); m = sys.modules["mdsho_pymol"] = u.module_from_spec(s); s.loader.exec_module(m); m.__init_plugin__()
 ```
 
 ### 5. View in a Jupyter notebook (py3Dmol)

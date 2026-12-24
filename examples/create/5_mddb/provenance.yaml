@@ -18,7 +18,7 @@ dataset:
   - Josep Lluís Gelpí
   - Modesto Orozco
   trajectory_doi: ''
-  trajectory_database: MDDB (MDposit)
+  trajectory_database: MDDB
   trajectory_accession: MD-A000GI
 system:
   name: MoDEL 2GB1
@@ -27,21 +27,39 @@ system:
   composition: protein (56 residues) in TIP3P water
 simulation:
   engine: AMBER
+  engine_details: ''
   engine_version: '8'
   sampling_method: unbiased
+  sampling_method_details: none
   force_fields:
-    - name: Parm99
+  - name: Parm99
+    details: none
   solvent_type: explicit
   water_model: TIP3P
+  water_model_details: none
+  implicit_solvent_model: ''
+  implicit_solvent_model_details: ''
   ensemble: NPT
-  temperature: 300                      # K
-  timestep: 0.002                       # ps
-  length: 1000000                       # ps
+  ensemble_details: none
+  temperature: 300.0
+  pressure: null
+  timestep: 0.002
+  length: 1000000.0
+  frame_interval: 100.0
   num_replicas: 1
-  frame_interval: 100                   # ps
+  thermostat: ''
+  thermostat_details: ''
+  barostat: ''
+  barostat_details: ''
+  electrostatics: ''
+  electrostatics_details: ''
+  nonbonded_cutoff: null
+  constraints: ''
+  constraints_details: ''
+  hydrogen_mass_repartitioning: null
   box_type: truncated-octahedron
   details: '10 ns simulation of 2GB1 pdb structure from MoDEL dataset; the MDDB entry says LENGTH 10 ns,
-    but this MD holds 1000 ns of frames; the latter is used; box octahedral; citation: DOI: 10.1016/j.str.2010.07.013;
+    but this MD holds 1000 ns of frames; the latter is used; citation: DOI: 10.1016/j.str.2010.07.013;
     This trajectory dataset is released under a Creative Commons Attribution 4.0 International Public
     License'
 analysis:
@@ -51,7 +69,7 @@ analysis:
 clustering:
   software: ''
   method: ''
-  feature: RMSD
+  feature: ''
   selection: name CA
   n_clusters: null
   cutoff_angstrom: null

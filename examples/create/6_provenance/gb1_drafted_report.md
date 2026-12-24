@@ -14,16 +14,23 @@
 | engine_version | 24 (pmemd.cuda.MPI, multipmemd) |  | found | high | log | meld.mdout.001 [banner / Executable path] | Amber 24 PMEMD pmemd.cuda.MPI |
 | force_field | ff19SB |  | found | high | log | leap.log [source leaprc] | tleap log: Amber ff19SB; saved the run's topology (3gb1.prmtop -> 3gb1_HMR.prmtop via HMR.in) |
 | water_model | implicit: GB-Neck2 (igb=8, mbondi3 radii) |  | found | high | log | meld.mdout.001 [CONTROL DATA] | igb=8; radii mbondi3 from meld.mdout.001 [Implicit solvent radii are ...] |
+| sampling_method | MELD: temperature + Hamiltonian replica exchange |  | found | high | log | meld.mdout.001 [CONTROL DATA] | rem=6 |
 | ensemble | NVT |  | found | high | log | meld.mdout.001 [CONTROL DATA] | ntt=3, ntb=0, ntp=None |
-| temperature_K | — | K | missing |  |  |  | replica exchange ladder 300.00-550.00 K: left empty on purpose |
-| pressure_bar | — | bar | missing |  |  |  |  |
-| timestep_fs | 4 | fs | found | high | log | meld.mdout.001 [CONTROL DATA] | dt=0.004 ps |
-| length_ns | 403.65 | ns | found | high | trajectory | meld.nc.001 [last frame time] | t 0 -> 403650 ps (rung 1); the run reached 403.65 of 500 ns planned (meld.mdout.001 [nstlim x dt x numexchg]) |
-| n_replicas | 30 |  | found | high | log | rem.log [ladder rows] |  |
-| enhanced_sampling | MELD: temperature + Hamiltonian replica exchange |  | found | high | log | meld.mdout.001 [CONTROL DATA] | rem=6 |
-| save_interval_ps | 2 | ps | found | high | trajectory | meld.nc.001 [median time step between frames] | 201825 frames (rung 1) |
+| temperature | — | K | missing |  |  |  | replica exchange ladder 300.00-550.00 K: left empty on purpose |
+| pressure | — | bar | missing |  |  |  |  |
+| timestep | 0.004 ps (4 fs) | ps | found | high | log | meld.mdout.001 [CONTROL DATA] | dt=0.004 ps |
+| length | 403650 ps (403.65 ns) | ps | found | high | trajectory | meld.nc.001 [last frame time] | t 0 -> 403650 ps (rung 1); the run reached 403650 ps (403.65 ns) of 500000 ps (500 ns) planned (meld.mdout.001 [nstlim x dt x numexchg]) |
+| frame_interval | 2 ps | ps | found | high | trajectory | meld.nc.001 [median time step between frames] | 201825 frames (rung 1) |
+| num_replicas | 30 |  | found | high | log | rem.log [ladder rows] |  |
+| thermostat | Langevin |  | found | high | log | meld.mdout.001 [ntt] | ntt=3 |
+| barostat | — |  | missing |  |  |  |  |
+| electrostatics | generalized-Born |  | found | high | log | meld.mdout.001 [igb] | igb=8 |
+| nonbonded_cutoff | — | Å | missing |  |  |  |  |
+| constraints | h-bonds |  | found | high | log | meld.mdout.001 [ntc] | ntc=2 |
+| hydrogen_mass_repartitioning | True |  | found | medium | input | HMR.in [hmassrepartition] | HMassRepartition |
+| box_type | — |  | missing |  |  |  |  |
 
-**details:** Langevin thermostat (ntt=3, gamma_ln=2 ps^-1); SHAKE on bonds to hydrogen (ntc=2); generalized Born, no cutoff; hydrogen mass repartitioning (ParmEd hmassrepartition, HMR.in); exchange attempts every 50 ps; temperature ladder 300.00-550.00 K over 30 rungs (geometric, TSCALE alpha 0-0.3, restraints.indxf); MELD restraints (restraints.indxf, restraints.disang)
+**details:** exchange attempts every 50 ps; temperature ladder 300.00-550.00 K over 30 rungs (geometric, TSCALE alpha 0-0.3, restraints.indxf); MELD restraints (restraints.indxf, restraints.disang)
 
 | detail | text | confidence | source |
 |---|---|---|---|
@@ -41,15 +48,15 @@
 |---|---|---|---|---|---|
 | force_field | ff19SB | medium | input | leap.in [source leaprc] | tleap input: Amber ff19SB |
 | water_model | implicit: GB-Neck2 (igb=8) | medium | input | meld.mdin.001 [&cntrl] | igb=8 |
+| sampling_method | MELD: temperature + Hamiltonian replica exchange | high | log | rem.log [header] | MELD |
+| sampling_method | MELD: temperature + Hamiltonian replica exchange | medium | input | meld.groupfile [-rem] | -rem 6 |
 | ensemble | NVT | medium | input | meld.mdin.001 [&cntrl] | ntt=3, ntb=0, ntp=None |
-| timestep_fs | 4 | medium | input | meld.mdin.001 [&cntrl] | dt=0.004 ps |
-| length_ns | 403.65 | high | log | meld.mdinfo.001 [NSTEP/TIME(PS)] | TIME(PS) 0 -> 403650 |
-| length_ns | 403.648 | high | log | meld.mdout.001 [last energy record] | TIME(PS) 0 -> 403648 (run did not finish) |
-| n_replicas | 30 | medium | input | meld.groupfile [groupfile lines] | 30 lines |
-| enhanced_sampling | MELD: temperature + Hamiltonian replica exchange | high | log | rem.log [header] | MELD |
-| enhanced_sampling | MELD: temperature + Hamiltonian replica exchange | medium | input | meld.groupfile [-rem] | -rem 6 |
-| save_interval_ps | 2 | high | log | meld.mdout.001 [CONTROL DATA] | ntwx=500 x dt=0.004 ps |
-| save_interval_ps | 2 | medium | input | meld.mdin.001 [&cntrl] | ntwx=500 x dt=0.004 ps |
+| timestep | 0.004 | medium | input | meld.mdin.001 [&cntrl] | dt=0.004 ps |
+| length | 403650 | high | log | meld.mdinfo.001 [NSTEP/TIME(PS)] | TIME(PS) 0 -> 403650 |
+| length | 403648 | high | log | meld.mdout.001 [last energy record] | TIME(PS) 0 -> 403648 (run did not finish) |
+| frame_interval | 2 | high | log | meld.mdout.001 [CONTROL DATA] | ntwx=500 x dt=0.004 ps |
+| frame_interval | 2 | medium | input | meld.mdin.001 [&cntrl] | ntwx=500 x dt=0.004 ps |
+| num_replicas | 30 | medium | input | meld.groupfile [groupfile lines] | 30 lines |
 
 ## Dataset and system
 
@@ -59,7 +66,7 @@ Simulated system: 1 protein chain (56 residues), from 3gb1_HMR.prmtop
 
 | field | value | confidence | source | notes |
 |---|---|---|---|---|
-| dataset.title | Immunoglobulin G-binding protein G, B1 domain (PDB 3GB1): AMBER ff19SB, MELD: temperature + Hamiltonian replica exchange | low | composed from system and simulation |  |
+| dataset.title | Immunoglobulin G-binding protein G, B1 domain (PDB 3GB1): AMBER ff19SB, MELD | low | composed from system and simulation |  |
 | dataset.authors | — |  |  | who ran the simulation is in no database unless the trajectory was deposited (--mddb) |
 | dataset.trajectory_doi | — |  |  | deposit the trajectory (e.g. Zenodo) and add its DOI |
 | dataset.trajectory_database | — |  |  | only for a trajectory held by a database (--mddb) |
@@ -77,7 +84,7 @@ Simulated system: 1 protein chain (56 residues), from 3gb1_HMR.prmtop
 
 Simulations and models of the same protein by others: useful to compare with, but they do not describe this run.
 
-**MDDB:** 6 simulation(s) of UniProt P06654 or built from 3GB1
+**MDDB:** 9 simulation(s) of UniProt P06654 or built from 3GB1
 
 | entry | title | summary |
 |---|---|---|
@@ -87,6 +94,9 @@ Simulations and models of the same protein by others: useful to compare with, bu
 | [MD-A000U5](https://mdposit.mddbr.eu/#/id/MD-A000U5/overview) | MoDEL 1PGX | Amber 8, Amber Parm99, TIP3P, 10 ns at 300 K, from PDB 1PGX |
 | [MD-A000VK](https://mdposit.mddbr.eu/#/id/MD-A000VK/overview) | MoDEL 1PGB | Amber 8, Amber Parm99, TIP3P, 10 ns at 300 K, from PDB 1PGB |
 | [MD-A008VZ](https://mdposit.mddbr.eu/#/id/MD-A008VZ/overview) | mdCATH 1em7A00 | ACEMD, CHARMM22*, TIP3P, 440 ns at 320 K, 25 MDs, from PDB 1EM7 |
+| [MD-A00C8D](https://mdposit.mddbr.eu/#/id/MD-A00C8D/overview) | MELD simulation for protein G (3GB1) using Grappa force field. | MELD 0.6.1, Grappa, Amber ff14SB, 570.943 ns at 300 K, Replica Exchange Molecular Dynamics, 30 MDs, from PDB 3GB1 |
+| [MD-A00C8E](https://mdposit.mddbr.eu/#/id/MD-A00C8E/overview) | MELD-Adapt simulation for protein 3GB1 using Grappa force field. | MELD 0.6.1, Grappa, Amber ff14SB, 570.943 ns at 300 K, Replica Exchange Molecular Dynamics, 30 MDs, from PDB 3GB1 |
+| [MD-A00HD7](https://mdposit.mddbr.eu/#/id/MD-A00HD7/overview) | Deciphering the Folding Mechanism of Proteins G and L and Their Mutants | MELD 0.4.14, ff14sbside,  at 300 K, Replica exchange (MELD: temperature + Hamiltonian), 30 MDs, from PDB 3GB1 |
 
 **PDB-IHM:** 2 integrative entries of UniProt P06654
 
@@ -97,13 +107,16 @@ Simulations and models of the same protein by others: useful to compare with, bu
 
 ## For review
 
-- replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature_K is left empty; it depends on the replica you analyse or on reweighting to a reference temperature
+- replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature is left empty; it depends on the replica you analyse or on reweighting to a reference temperature
 - dataset.title was composed from the system and simulation values: rewrite it as you like
 
 ## Not found
 
-- **temperature_K**: replica exchange ladder 300.00-550.00 K: left empty on purpose
-- **pressure_bar**
+- **temperature**: replica exchange ladder 300.00-550.00 K: left empty on purpose
+- **pressure**
+- **barostat**
+- **nonbonded_cutoff**
+- **box_type**
 
 Files that would add information:
 
@@ -115,7 +128,7 @@ Files that would add information:
 |---|---|---|---|---|---|---|
 | meld.groupfile | production | unrestrained MD | 0 → 403650 | 30 | yes | temperature ladder 300.00-550.00 K over 30 rungs (rem.log) |
 
-Planned length (not written): 500 ns from meld.mdout.001 [nstlim x dt x numexchg] (12500 x 0.004 ps x 10000)
+Planned length (not written): 500000 ps (500 ns) from meld.mdout.001 [nstlim x dt x numexchg] (12500 x 0.004 ps x 10000)
 
 ## Files
 
@@ -146,6 +159,7 @@ Planned length (not written): 500 ns from meld.mdout.001 [nstlim x dt x numexchg
 - Replica-exchange rungs other than the first are checked through their mdins only; their mdouts are not read.
 - ASCII mdcrd trajectories are not timed (they store no times).
 - Not in the run files: dataset (title, authors, DOI/accession) and most of system (name, reference PDB entry). `mdsho provenance --pdb ID` fills what the PDB holds and `--mddb ACC` what the MDDB holds (mdsho.autoprov); the rest is yours, as are the analysis, clustering and modes choices.
-- Replica exchange: temperature_K is left empty when the replicas run at different temperatures (pending reweighting / per-trajectory choice).
-- n_replicas follows the GB1 example (replica-exchange replica count); the dictionary text of _mdsho_simulation.num_replicas says 'independent replicas'.
+- Replica exchange: temperature is left empty when the replicas run at different temperatures; it is the reference (target) temperature, which `mdsho build --reweight` sets (300 K by default for T-REMD).
+- num_replicas counts the replicas of a replica-exchange run (1 for a plain run).
+- Labels the dictionary does not list are written as 'other' with the label in the matching *_details key: check them before building.
 - CHARMM (as an engine), LAMMPS, Desmond, GROMOS and ACEMD runs are not supported.

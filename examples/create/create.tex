@@ -26,7 +26,7 @@
 % tests/data/runprov/amber_meld_3gb1) were run on macOS on 2026-11-30 with the provenance branch
 % at f450208, mddbmeta 4991dfb; the outputs shown are those runs'. "Files in several folders":
 % the same GB1 files split into setup/ (leap.in, leap.log, HMR.in) and production/ (the rest,
-% without 100cont/); 16/22 fields with both, 14/22 with production/ alone. The production:
+% without 100cont/); 25/40 fields with both, 22/40 with production/ alone (counts and examples updated for MDShO 1.0, 2026-12-24). The production:
 % line of Section 3.3: tests/data/runprov/amber_npt. Sections 4-6: the outputs of
 % the repository's example files (built-in clustering); the HELM commands were checked with
 % MDANCE 0.5.0 on the AdK test trajectory of MDAnalysisTests (the GB1 trajectory is not in the
@@ -481,7 +481,7 @@ dataset:
   - Tim Meyer
   ...
   trajectory_doi: ''
-  trajectory_database: MDDB (MDposit)
+  trajectory_database: MDDB
   trajectory_accession: MD-A000GI
 system:
   name: MoDEL 2GB1
@@ -489,13 +489,19 @@ system:
   reference_PDB_id: ''
   composition: protein (56 residues) in TIP3P water
 simulation:
-  engine: Amber
+  engine: AMBER
   engine_version: '8'
-  force_field: Amber Parm99
+  sampling_method: unbiased
+  force_fields:
+  - name: Parm99
+    details: none
+  solvent_type: explicit
   water_model: TIP3P
   ensemble: NPT
-  temperature_K: 300
-  pressure_bar: null
+  temperature: 300.0
+  pressure: null
+  timestep: 0.002
+  length: 1000000.0
   ...
   details: '10 ns simulation of 2GB1 pdb structure from MoDEL dataset;
     the MDDB entry says LENGTH 10 ns, but this MD holds 1000 ns of frames;
@@ -503,7 +509,7 @@ simulation:
 \end{filetext}
         It holds what the depositors entered in the MDDB. Here, two lines deserve a look:
         \texttt{details} notes that the record says 10\,ns while the trajectory holds
-        1000\,ns (mdsho used the frames), and \texttt{pressure\_bar} is empty although the
+        1000\,ns (mdsho used the frames), and \texttt{pressure} is empty although the
         run was NPT, as the record gives no pressure. Two fields are left for you:
         \texttt{trajectory\_doi} and \texttt{reference\_PDB\_id} (the \inl|--reference|
         option below takes its place). If a value is wrong, correct it and save;
@@ -536,7 +542,7 @@ MD-A000GI.cif: 10000 frames, 56 analysis atoms, 436 deposited atoms
 mdsho validate MD-A000GI.cif
 mdsho landscape MD-A000GI.cif --reference 2GB1
 \end{cli}
-        The first answers \inl|MD-A000GI.cif: valid (PDBx + IHM + mdsho_ext, mode checks)|;
+        The first answers that \inl|MD-A000GI.cif| is \inl|valid| and lists what it checked;
         the second draws \texttt{MD-A000GI\_landscape.png} (Figure~\ref{fig:landscapemddb}).
 \end{steps}
 
@@ -617,17 +623,17 @@ simulation:
   engine_version     24 (pmemd.cuda.MPI, multipmemd)            high   meld.mdout.001 [banner / Executable path]
   force_field        ff19SB                                     high   leap.log [source leaprc]
   water_model        implicit: GB-Neck2 (igb=8, mbondi3 radii)  high   meld.mdout.001 [CONTROL DATA]
+  sampling_method    MELD: temperature + Hamiltonian replica ex high   meld.mdout.001 [CONTROL DATA]
   ensemble           NVT                                        high   meld.mdout.001 [CONTROL DATA]
-  temperature_K      —
-  pressure_bar       —
-  timestep_fs        4 fs                                       high   meld.mdout.001 [CONTROL DATA]
-  length_ns          403.65 ns                                  high   meld.mdinfo.001 [NSTEP/TIME(PS)]
-  n_replicas         30                                         high   rem.log [ladder rows]
-  enhanced_sampling  MELD: temperature + Hamiltonian replica ex high   meld.mdout.001 [CONTROL DATA]
-  save_interval_ps   2 ps                                       high   meld.mdout.001 [CONTROL DATA]
+  temperature        —
+  pressure           —
+  timestep           0.004 ps (4 fs)                            high   meld.mdout.001 [CONTROL DATA]
+  length             403650 ps (403.65 ns)                      high   meld.mdinfo.001 [NSTEP/TIME(PS)]
+  frame_interval     2 ps                                       high   meld.mdout.001 [CONTROL DATA]
+  num_replicas       30                                         high   rem.log [ladder rows]
   ...
-10/12 fields filled, 2 empty, 1 item(s) to review
-  review: replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature_K is left empty; it depends on the replica you analyse or on reweighting to a reference temperature
+14/19 fields filled, 5 empty, 1 item(s) to review
+  review: replica exchange temperature ladder 300.00-550.00 K (30 rungs): temperature is left empty; it depends on the replica you analyse or on reweighting to a reference temperature
   ...
 PDB 3GB1 (RCSB) ...
   PDB 3GB1: STRUCTURES OF B1 DOMAIN OF STREPTOCOCCAL PROTEIN G (SOLUTION NMR)
@@ -636,11 +642,11 @@ PDB 3GB1 (RCSB) ...
   system.name                   Immunoglobulin G-binding protein G, B1 domain                medium RCSB 3GB1 [entity 1]
   ...
 MDDB: simulations of UniProt P06654 ...
-  MDDB: 6 simulation(s) of UniProt P06654 or built from 3GB1
+  MDDB: 9 simulation(s) of UniProt P06654 or built from 3GB1
     MD-A000GI  MoDEL 2GB1: Amber 8, Amber Parm99, TIP3P, 1000 ns at 300 K, from PDB 2GB1
     ...
-16/22 fields filled from the AMBER run files in my_simulation/, PDB 3GB1 (RCSB), MDDB search, PDB-IHM search (RCSB)
-  empty: dataset.authors, dataset.trajectory_doi, dataset.trajectory_database, dataset.trajectory_accession, simulation.temperature_K, simulation.pressure_bar
+25/40 fields filled from the AMBER run files in my_simulation/, PDB 3GB1 (RCSB), MDDB search, PDB-IHM search (RCSB)
+  empty: dataset.authors, dataset.trajectory_doi, dataset.trajectory_database, dataset.trajectory_accession, ..., simulation.temperature, simulation.pressure, ...
   review: dataset.title was composed from the system and simulation values: rewrite it as you like
 wrote provenance.yaml and provenance_report.md
 \end{logsmall}
@@ -649,7 +655,7 @@ wrote provenance.yaml and provenance_report.md
 value came from: \textbf{high}, written by the MD program while it ran (a log file);
 \textbf{medium}, from an input file or a database; \textbf{low}, a weaker hint, such as the
 draft title. A dash (---) means not found: \textbf{nothing is guessed}. The last lines list
-what stayed empty and what to check (\texttt{review}). For GB1, two fields are rightly empty:
+what stayed empty and what to check (\texttt{review}). For GB1, two of the empty fields matter most, and rightly stay empty:
 the 30 replicas ran at different temperatures (300 to 550\,K), so the temperature depends on
 the replica you use, and the volume was constant, so there is no pressure. mdsho also lists
 simulations of the same protein in the MDDB, to compare with; nothing is copied from them.
@@ -675,12 +681,12 @@ does not matter which folder the terminal is in: the two files are written there
 your simulation folders.
 
 \needspace{6\baselineskip}
-For GB1, it fills the same 16 of 22 fields as before; each source now starts with its folder:
+For GB1, it fills the same 25 of 40 fields as before; each source now starts with its folder:
 \begin{logsmall}
   force_field        ff19SB                                     high   setup/leap.log [source leaprc]
   water_model        implicit: GB-Neck2 (igb=8, mbondi3 radii)  high   production/meld.mdout.001 [CONTROL DATA]
 \end{logsmall}
-Give it all the folders: with \texttt{production} alone, the force field stays empty (14 of 22
+Give it all the folders: with \texttt{production} alone, the force field stays empty (22 of 40
 fields), because only the files that built the system name it (Section~\ref{sec:keep}).
 \begin{itemize}[itemsep=1pt, topsep=2pt]
   \item \textbf{A single file} works as well as a folder, for example
@@ -714,7 +720,7 @@ dataset:
   ...
 simulation:
   ...
-  temperature_K: 300
+  temperature: 300
 \end{filetext}
 \begin{itemize}[itemsep=1pt, topsep=2pt]
   \item \texttt{title}: the drafted title is a start; write your own. It may run over two
@@ -722,7 +728,7 @@ simulation:
   \item \texttt{authors}: who ran the simulation, in quotes, separated by commas.
   \item \texttt{trajectory\_doi}: the DOI of your trajectory, if you shared it (for example,
         on Zenodo).
-  \item \texttt{temperature\_K}: only for replica exchange, the temperature of the replica you
+  \item \texttt{temperature}: only for replica exchange, the temperature of the replica you
         use (here replica~1, 300\,K).
 \end{itemize}
 Leave the last three blocks (\texttt{analysis}, \texttt{clustering}, \texttt{modes}) as they
@@ -764,10 +770,10 @@ production: 2 contiguous segments combined: prod1.out, prod2.out
         \texttt{reference\_PDB\_id} describe what you simulated; the \texttt{check:} line of
         the output says whether your sequence matches the PDB entry.
   \item \textbf{Numbers and units.} Compare each number with your notes or your methods
-        section, in the units of the file: \texttt{temperature\_K} in kelvin,
-        \texttt{pressure\_bar} in bar (1\,atm = 1.013\,bar), \texttt{timestep\_fs} in
-        femtoseconds, \texttt{length\_ns} in nanoseconds, \texttt{save\_interval\_ps} in
-        picoseconds.
+        section, in the units of the file: \texttt{temperature} in kelvin,
+        \texttt{pressure} in bar (1\,atm = 1.013\,bar), and the three times
+        (\texttt{timestep}, \texttt{length}, \texttt{frame\_interval}) in picoseconds:
+        2\,fs is 0.002, and 100\,ns is 100000.
   \item \textbf{Values not marked high.} A \textbf{medium} or \textbf{low} value comes from an
         input file, a database or a hint, not from what the program wrote while it ran: look
         at these first.
@@ -781,7 +787,11 @@ After the build, \inl|mdsho info| shows what went into the file, for a last look
 file of Section~\ref{sec:mddb}, \inl|mdsho info MD-A000GI.cif| begins:
 \begin{logsmall}
 MD-A000GI.cif: MoDEL 2GB1 (MDDB MD-A000GI): MD cluster representatives and essential modes
-  simulation: force_field=Amber Parm99, water_model=TIP3P, ensemble=NPT, temperature_K=300.0, timestep_fs=2.0, length_ns=1000.0, n_replicas=1, save_interval_ps=100.0, enhanced_sampling=none
+  simulation: AMBER 8, unbiased, Parm99, TIP3P water, NPT, temperature 300 K,
+    timestep 0.002 ps (2 fs), length 1e+06 ps (1 us), frame_interval 100 ps,
+    num_replicas 1, box_type truncated-octahedron
+  clustering: HDBSCAN on PCA-projection (3 dimensions) [min_cluster_size=100,
+    min_samples=100, cluster_selection=eom], atoms 'name CA'
 \end{logsmall}
 
 \needspace{12\baselineskip}
@@ -875,8 +885,8 @@ Whether written for you or from a sample, the file has six blocks:
                       an experimental structure of the same protein (see the note below); what is in the box. &
                       \texttt{reference\_PDB\_id: 3GB1} \\
 \texttt{simulation} & MD program and version, force field, water model, ensemble, temperature, pressure,
-                      time step, length, number of replicas, enhanced sampling, how often frames were
-                      saved, and free-text \texttt{details}. & \texttt{temperature\_K: 300} \\
+                      time step, length, number of replicas, sampling method, how often frames were
+                      saved, and free-text \texttt{details}. & \texttt{temperature: 300} \\
 \texttt{analysis}   & Which frames you used, in words. & \texttt{"50-403.65 ns, every 20 ps"} \\
 \texttt{clustering} & How the frames were grouped into states. For HELM, write the lines of
                       Section~\ref{sec:helm}, step~\ref{step:yaml}. & \texttt{method: HELM} \\
@@ -1135,7 +1145,7 @@ mdsho build /path/to/gb1/setup/3gb1_HMR.prmtop /path/to/gb1/production/meld.nc.0
 \begin{cli}
 mdsho validate gb1.cif
 \end{cli}
-        It answers \inl|gb1.cif: valid (PDBx + IHM + mdsho_ext, mode checks)|.
+        It answers that \inl|gb1.cif| is \inl|valid| and lists what it checked.
   \item See the states (optional):
 \begin{cli}
 mdsho landscape gb1.cif --reference 3GB1

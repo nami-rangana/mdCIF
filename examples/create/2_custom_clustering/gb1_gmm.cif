@@ -11,8 +11,8 @@ _audit_conform.dict_version
 _audit_conform.dict_location
 mmcif_ihm.dic 1.29
 https://raw.githubusercontent.com/ihmwg/IHMCIF/630553d/dist/mmcif_ihm.dic
-mdcif_ext.dic 1.0.0
-https://raw.githubusercontent.com/nami-rangana/mdCIF/main/src/mdcif/dictionary/mdcif_ext.dic
+mdsho_ext.dic 1.0.0
+https://raw.githubusercontent.com/nami-rangana/mdCIF/main/src/mdsho/dictionary/mdsho_ext.dic
 #
 #
 loop_
@@ -70,9 +70,9 @@ _software.location
 _software.citation_id
 1 AMBER 'molecular dynamics' 'MD engine used for the simulation'
 '24 (pmemd.cuda.MPI, multipmemd)' program . .
-2 mdcif 'data processing'
+2 mdsho 'data processing'
 'PCA, clustering, essential-mode analysis and mmCIF output' 0.0.1 program . .
-3 sklearn 'data processing' 'GaussianMixture clustering' 1.9.1 program . .
+3 sklearn 'data processing' 'GMM clustering' 1.9.1 program . .
 4 MDAnalysis 'data processing' 'Trajectory reading' 2.10.0 program
 https://www.mdanalysis.org .
 #
@@ -149,7 +149,7 @@ _struct_ref.pdbx_db_isoform
 _struct_ref.pdbx_align_begin
 _struct_ref.pdbx_seq_one_letter_code
 _struct_ref.details
-1 1 PDB 3GB1 3GB1 . 1 ? .
+1 1 PDB 3GB1 3GB1 ? 1 ? .
 #
 #
 loop_
@@ -1857,101 +1857,114 @@ _ihm_ensemble_info.sub_sampling_type
 #
 #
 loop_
-_mdcif_simulation.id
-_mdcif_simulation.protocol_id
-_mdcif_simulation.step_id
-_mdcif_simulation.sampling_method
-_mdcif_simulation.sampling_method_details
-_mdcif_simulation.temperature
-_mdcif_simulation.timestep
-_mdcif_simulation.length
-_mdcif_simulation.frame_interval
-_mdcif_simulation.num_replicas
-_mdcif_simulation.ensemble
-_mdcif_simulation.ensemble_details
-_mdcif_simulation.solvent_type
-_mdcif_simulation.implicit_solvent_model
-_mdcif_simulation.implicit_solvent_model_details
-_mdcif_simulation.thermostat
-_mdcif_simulation.thermostat_details
-_mdcif_simulation.constraints
-_mdcif_simulation.constraints_details
+_mdsho_simulation.id
+_mdsho_simulation.protocol_id
+_mdsho_simulation.step_id
+_mdsho_simulation.sampling_method
+_mdsho_simulation.sampling_method_details
+_mdsho_simulation.temperature
+_mdsho_simulation.timestep
+_mdsho_simulation.length
+_mdsho_simulation.frame_interval
+_mdsho_simulation.num_replicas
+_mdsho_simulation.ensemble
+_mdsho_simulation.ensemble_details
+_mdsho_simulation.solvent_type
+_mdsho_simulation.implicit_solvent_model
+_mdsho_simulation.implicit_solvent_model_details
+_mdsho_simulation.thermostat
+_mdsho_simulation.thermostat_details
+_mdsho_simulation.constraints
+_mdsho_simulation.constraints_details
+_mdsho_simulation.hydrogen_mass_repartitioning
 1 1 1 MELD none 300 0.004 403650 2 30 NVT none implicit GB-Neck2
 'igb=8, mbondi3 radii' Langevin 'Langevin thermostat (gamma 2/ps)' h-bonds
-'SHAKE on bonds to hydrogen'
+'SHAKE on bonds to hydrogen' YES
 #
 #
 loop_
-_mdcif_force_field.simulation_id
-_mdcif_force_field.ordinal
-_mdcif_force_field.name
-_mdcif_force_field.details
+_mdsho_force_field.simulation_id
+_mdsho_force_field.ordinal
+_mdsho_force_field.name
+_mdsho_force_field.details
 1 1 ff19SB none
 #
 #
 loop_
-_mdcif_clustering.id
-_mdcif_clustering.post_process_id
-_mdcif_clustering.method
-_mdcif_clustering.method_details
-_mdcif_clustering.feature
-_mdcif_clustering.feature_details
-_mdcif_clustering.num_feature_dimensions
-_mdcif_clustering.distance_metric
-_mdcif_clustering.distance_metric_details
-_mdcif_clustering.atom_selection
-_mdcif_clustering.selection_syntax
-_mdcif_clustering.selection_syntax_details
-_mdcif_clustering.noise_fraction
-1 1 GMM none PCA-projection none 3 euclidean none 'name CA' MDAnalysis none 0
+_mdsho_clustering.id
+_mdsho_clustering.post_process_id
+_mdsho_clustering.method
+_mdsho_clustering.method_details
+_mdsho_clustering.feature
+_mdsho_clustering.feature_details
+_mdsho_clustering.num_feature_dimensions
+_mdsho_clustering.distance_metric
+_mdsho_clustering.distance_metric_details
+_mdsho_clustering.atom_selection
+_mdsho_clustering.selection_syntax
+_mdsho_clustering.selection_syntax_details
+_mdsho_clustering.first_frame
+_mdsho_clustering.last_frame
+_mdsho_clustering.frame_stride
+_mdsho_clustering.noise_fraction
+1 1 GMM none PCA-projection none 3 euclidean none 'name CA' MDAnalysis none
+25000 201820 10 0
 #
 #
 loop_
-_mdcif_clustering_parameter.clustering_id
-_mdcif_clustering_parameter.name
-_mdcif_clustering_parameter.value
+_mdsho_clustering_parameter.clustering_id
+_mdsho_clustering_parameter.name
+_mdsho_clustering_parameter.value
 1 n_components 3
 1 random_state 0
 #
 #
 loop_
-_mdcif_mode_set.id
-_mdcif_mode_set.ensemble_id
-_mdcif_mode_set.method
-_mdcif_mode_set.method_details
-_mdcif_mode_set.total_variance
-1 . PCA none 335.956
-2 1 PCA none 156.495
-3 2 PCA none 63.0782
-4 3 PCA none 38.6431
+_mdsho_ensemble.ensemble_id
+_mdsho_ensemble.reference_rmsd
+1 2.540201
+2 3.056808
+3 9.043312
 #
 #
 loop_
-_mdcif_mode.id
-_mdcif_mode.mode_set_id
-_mdcif_mode.eigenvalue
-1 1 203.127
-2 1 35.4994
-3 1 25.6249
-4 2 49.0149
-5 2 20.4899
-6 2 14.0697
-7 3 14.4015
-8 3 8.04649
-9 3 4.78417
-10 4 7.5921
-11 4 5.5748
+_mdsho_mode_set.id
+_mdsho_mode_set.ensemble_id
+_mdsho_mode_set.method
+_mdsho_mode_set.method_details
+_mdsho_mode_set.total_variance
+1 . PCA none 335.9556
+2 1 PCA none 156.4949
+3 2 PCA none 63.07823
+4 3 PCA none 38.64309
+#
+#
+loop_
+_mdsho_mode.id
+_mdsho_mode.mode_set_id
+_mdsho_mode.eigenvalue
+1 1 203.1271
+2 1 35.49938
+3 1 25.62495
+4 2 49.01487
+5 2 20.48985
+6 2 14.06967
+7 3 14.40154
+8 3 8.046492
+9 3 4.784171
+10 4 7.592104
+11 4 5.574796
 12 4 3.34847
 #
 #
 loop_
-_mdcif_mode_vector.mode_id
-_mdcif_mode_vector.asym_id
-_mdcif_mode_vector.seq_id
-_mdcif_mode_vector.atom_id
-_mdcif_mode_vector.dx
-_mdcif_mode_vector.dy
-_mdcif_mode_vector.dz
+_mdsho_mode_vector.mode_id
+_mdsho_mode_vector.asym_id
+_mdsho_mode_vector.seq_id
+_mdsho_mode_vector.atom_id
+_mdsho_mode_vector.dx
+_mdsho_mode_vector.dy
+_mdsho_mode_vector.dz
 1 A 1 CA -0.415786 -0.0555718 0.163326
 1 A 2 CA -0.324332 -0.0195538 0.137928
 1 A 3 CA -0.240946 -0.0481291 0.0725412
@@ -2250,7 +2263,7 @@ _mdcif_mode_vector.dz
 6 A 16 CA -0.105408 0.0623956 -0.0102668
 6 A 17 CA -0.0981913 -0.0275684 -0.0317036
 6 A 18 CA -0.101923 0.098655 -0.0295305
-6 A 19 CA -0.104848 -4.9909e-05 -0.0381919
+6 A 19 CA -0.104848 -4.99089e-05 -0.0381919
 6 A 20 CA -0.0534242 0.0805668 -0.130204
 6 A 21 CA -0.13404 0.00213757 -0.039676
 6 A 22 CA -0.0292833 -0.0142431 -0.0744774
@@ -2474,7 +2487,7 @@ _mdcif_mode_vector.dz
 10 A 16 CA 0.0371056 -0.115997 -0.169487
 10 A 17 CA 0.0831446 -0.0641278 -0.0912396
 10 A 18 CA 0.0908264 -0.0364024 -0.0384532
-10 A 19 CA 0.0973926 6.109e-05 0.00742122
+10 A 19 CA 0.0973926 6.10904e-05 0.00742122
 10 A 20 CA 0.0604696 0.00571488 0.0366739
 10 A 21 CA 0.062098 -0.0211858 0.0697788
 10 A 22 CA 0.0532635 -0.0336171 0.0818951
@@ -2627,13 +2640,13 @@ _mdcif_mode_vector.dz
 #
 #
 loop_
-_mdcif_mode_origin.mode_set_id
-_mdcif_mode_origin.asym_id
-_mdcif_mode_origin.seq_id
-_mdcif_mode_origin.atom_id
-_mdcif_mode_origin.x
-_mdcif_mode_origin.y
-_mdcif_mode_origin.z
+_mdsho_mode_origin.mode_set_id
+_mdsho_mode_origin.asym_id
+_mdsho_mode_origin.seq_id
+_mdsho_mode_origin.atom_id
+_mdsho_mode_origin.x
+_mdsho_mode_origin.y
+_mdsho_mode_origin.z
 1 A 1 CA -13.447 -4.511 4.364
 1 A 2 CA -10.721 -3.565 4.492
 1 A 3 CA -7.770 -3.896 2.795
@@ -2693,12 +2706,12 @@ _mdcif_mode_origin.z
 #
 #
 loop_
-_mdcif_projection.frame
-_mdcif_projection.time
-_mdcif_projection.ensemble_id
-_mdcif_projection.proj_1
-_mdcif_projection.proj_2
-_mdcif_projection.proj_3
+_mdsho_projection.frame
+_mdsho_projection.time
+_mdsho_projection.ensemble_id
+_mdsho_projection.proj_1
+_mdsho_projection.proj_2
+_mdsho_projection.proj_3
 25000 50002 1 7.073 -3.288 2.653
 25040 50082 1 3.584 -1.548 0.587
 25070 50142 1 4.240 -8.569 -1.811

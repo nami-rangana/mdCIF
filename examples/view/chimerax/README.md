@@ -67,11 +67,11 @@ devel install /path/to/mdCIF/viewers/chimerax
 `devel clean` removes old build files first. Without it, an older copy of the bundle left in
 `viewers/chimerax/dist/` by an earlier install can be installed instead of the new one.
 
-The Log ends with `Installed ChimeraX-MDShO (0.5.0)`. The bundle stays installed when you
+The Log ends with `Installed ChimeraX-MDShO (0.7.0)`. The bundle stays installed when you
 restart ChimeraX. To check it, type `mdsho`. The Log shows:
 
 ```
-ChimeraX-MDShO 0.5.0. Subcommands: mdsho open | modes | morph | animate | porcupine | plot. Attaching MDShO data to opened .cif files: on. Windows: menu MDShO > Porcupine, Animate, Analyze.
+ChimeraX-MDShO 0.7.0. Subcommands: mdsho open | modes | morph | animate | porcupine | plot | info. Attaching MDShO data to opened .cif files: on. Windows: menu MDShO > Porcupine, Animate, Analyze, File info.
 ```
 
 (Without a window, `chimerax --nogui`, the line ends `... Analyze (when ChimeraX has its
@@ -397,7 +397,7 @@ named by its atoms (2 atoms = a distance, 3 = an angle, 4 = a dihedral), in the 
 were added:
 
 ```
-# mdsho plot (ChimeraX-MDShO 0.5.0)
+# mdsho plot (ChimeraX-MDShO 0.7.0)
 # file: /path/to/examples/create/1_basic/gb1_meld_300K.cif
 # model: 1 (Cluster 1 medoid (frame 142700, t = 285.402 ns))
 # scope: cluster
