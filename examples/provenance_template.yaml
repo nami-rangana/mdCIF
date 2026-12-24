@@ -1,6 +1,6 @@
-# mdcif provenance template: copy and fill in for each dataset.
-# Fields map onto IHM categories or the _mdcif_ extension categories (mdCIF 1.0; see
-# docs/spec/category_mapping.md). Files written for mdCIF 0.5 (temperature_K, timestep_fs,
+# mdsho provenance template: copy and fill in for each dataset.
+# Fields map onto IHM categories or the _mdsho_ extension categories (MDShO 1.0; see
+# docs/spec/category_mapping.md). Files written for MDShO 0.5 (temperature_K, timestep_fs,
 # length_ns, force_field, ...) still load, converted, with a deprecation warning.
 
 dataset:
@@ -14,11 +14,11 @@ system:
   name: ""
   source_structure: ""        # PDB ID or model the simulation started from
   reference_PDB_id: ""        # experimental PDB entry of the same molecule (entity, citations,
-                              # superposition, RMSD); same as `mdcif build --reference`
+                              # superposition, RMSD); same as `mdsho build --reference`
   composition: ""             # protein / ligands / membrane / ions
 
 simulation:
-  # Enumerated items take the values of the mdcif dictionary (docs/spec/dictionary.md);
+  # Enumerated items take the values of the MDShO dictionary (docs/spec/dictionary.md);
   # common spellings are accepted (pmemd.cuda -> AMBER, tip3p -> TIP3P, amber99sb-ildn ->
   # ff99SB-ILDN). A value the dictionary does not list is an error naming the nearest one:
   # give 'other' and describe it in the matching *_details key instead.
@@ -57,11 +57,11 @@ analysis:
   alignment_selection: "name CA"
 
 clustering:
-  software: ""                # only needed for your own labels (mdcif build --labels)
+  software: ""                # only needed for your own labels (mdsho build --labels)
   method: ""                  # HDBSCAN (built in), or the algorithm behind --labels: a value of
-                              # _mdcif_clustering.method (k-means, GMM, gromos, Ward, ...);
+                              # _mdsho_clustering.method (k-means, GMM, gromos, Ward, ...);
                               # other text is written as 'other' with this text as details
-  feature: ""                 # set by mdcif build (PCA-projection | Cartesian)
+  feature: ""                 # set by mdsho build (PCA-projection | Cartesian)
   selection: "name CA"
   n_clusters: null
   cutoff_angstrom: null

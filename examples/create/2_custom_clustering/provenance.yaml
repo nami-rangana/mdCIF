@@ -54,7 +54,7 @@ analysis:
   alignment_selection: "name CA"
 
 clustering:                   # names a clustering that comes as labels (an estimator such as
-                              # GaussianMixture names itself); mdcif build --labels reads it too
+                              # GaussianMixture names itself); mdsho build --labels reads it too
   software: numpy
   method: "CA RMSD to 3GB1 model 1 (folded < 5 A, misfolded > 8 A)"
   feature: RMSD

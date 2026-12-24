@@ -1,4 +1,4 @@
-# Drafted by `mdcif provenance ../../data/3gb1/meld --pdb 3GB1` (gb1_drafted_report.md),
+# Drafted by `mdsho provenance ../../data/3gb1/meld --pdb 3GB1` (gb1_drafted_report.md),
 # then title, temperature_K and frames_used set by hand.
 dataset:
   title: 'Protein G B1 domain (PDB 3GB1) folded with MELD x Amber: 300 K replica ensemble'

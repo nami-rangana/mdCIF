@@ -43,7 +43,7 @@ started by Andrej Sali's group: reuse IHM/PDBx categories and python-ihm whereve
 
 ## Deliverables
 
-- `mdcif` Python package + CLI: trajectory → clustered, mode-annotated mmCIF (and BinaryCIF).
+- `mdsho` Python package + CLI: trajectory → clustered, mode-annotated mmCIF (and BinaryCIF).
 - Draft format spec + DDL2 extension dictionary, validated with python-ihm.
 - ChimeraX bundle and PyMOL plugin with model switching, mode animation and porcupine plots.
 - Worked examples: a public trajectory (AdK closed → open) and a MELD folding run of GB1
@@ -55,7 +55,7 @@ started by Andrej Sali's group: reuse IHM/PDBx categories and python-ihm whereve
 |-|-----------|-----------|
 | M0 | Scaffold | Repo, environment, stubs, smoke test pass |
 | M1 | Analysis | AdK → align → cluster → centroids → per-cluster PCA/QHA (top 3) → overlap with ANM |
-| M2 | Format | Writer/reader with `_mdcif_` categories; round-trip + dictionary validation tests pass |
+| M2 | Format | Writer/reader with `_mdsho_` categories; round-trip + dictionary validation tests pass |
 | M3 | ChimeraX | Model switching, per-model mode animation, porcupine plots |
 | M4 | PyMOL | Same three features (states, mode animation, CGO porcupines) |
 | M5 | Sharing | Spec write-up for the PI; possible proposal to the IHM working group |

@@ -1,20 +1,20 @@
-# Viewing an mdCIF file in ChimeraX: a step-by-step tutorial
+# Viewing an MDShO file in ChimeraX: a step-by-step tutorial
 
-An mdCIF file captures a simulation's main states as model structures, plus the three largest
+An MDShO file captures a simulation's main states as model structures, plus the three largest
 **modes** of each state. A mode shows how the atoms move together. This tutorial looks at such
-a file in [UCSF ChimeraX](https://www.cgl.ucsf.edu/chimerax/) with the mdcif plugin for
-ChimeraX (the ChimeraX-MDCIF bundle in [`viewers/chimerax`](../../../viewers/chimerax)). The
-plugin adds a few `mdcif` commands, and a menu, **MDCIF**, whose windows do the main ones with
+a file in [UCSF ChimeraX](https://www.cgl.ucsf.edu/chimerax/) with the MDShO plugin for
+ChimeraX (the ChimeraX-MDShO bundle in [`viewers/chimerax`](../../../viewers/chimerax)). The
+plugin adds a few `mdsho` commands, and a menu, **MDShO**, whose windows do the main ones with
 sliders and buttons instead of typing:
 
-| Command | Or, in the MDCIF menu | What it does |
+| Command | Or, in the MDShO menu | What it does |
 |---|---|---|
-| `mdcif porcupine` | Porcupine… | arrows showing how each Cα moves in one mode |
-| `mdcif animate` | Animate… | a copy of a model that swings back and forth along one mode |
-| `mdcif morph` | | a movie that morphs from one model to the next |
-| `mdcif plot` | Analyze… | a distance, angle or dihedral at every frame of a mode, in a window you can click |
-| `mdcif modes` | | lists the models and their modes in the Log |
-| `mdcif open` | | another way to open the file (the same as File → Open) |
+| `mdsho porcupine` | Porcupine… | arrows showing how each Cα moves in one mode |
+| `mdsho animate` | Animate… | a copy of a model that swings back and forth along one mode |
+| `mdsho morph` | | a movie that morphs from one model to the next |
+| `mdsho plot` | Analyze… | a distance, angle or dihedral at every frame of a mode, in a window you can click |
+| `mdsho modes` | | lists the models and their modes in the Log |
+| `mdsho open` | | another way to open the file (the same as File → Open) |
 
 We use the GB1 example, `examples/create/1_basic/gb1_meld_300K.cif`, made by
 [`1_basic.ipynb`](../../create/1_basic/1_basic.ipynb): a 300 K MELD simulation of the protein G
@@ -24,11 +24,11 @@ B1 domain, summarised as two states.
 box at the bottom of the window), in order: each block continues from the one before. Where it
 helps, the text that ChimeraX's **Log** shows comes after the commands. Every picture and movie
 here was made by ChimeraX 1.12 with these same commands. The notebook
-[`view_mdcif.ipynb`](view_mdcif.ipynb) runs the same steps for you, if you would rather not type
+[`view_mdsho.ipynb`](view_mdsho.ipynb) runs the same steps for you, if you would rather not type
 them.
 
 **Commands or windows.** Sections 4, 5 and 7 show each step twice: first as commands, then with
-the window from the MDCIF menu that does the same (sections 4.3, 5.2 and 7.2). Use whichever
+the window from the MDShO menu that does the same (sections 4.3, 5.2 and 7.2). Use whichever
 you like, or both. Whatever you do in a window, it writes the matching command to the Log, so
 the windows are also a good way to learn the commands.
 
@@ -36,7 +36,7 @@ the windows are also a good way to learn the commands.
 plugin), and the example file above.
 
 **Contents:** [1. Install ChimeraX](#1-install-chimerax) ·
-[2. Add the plugin](#2-add-the-mdcif-plugin) · [3. Open the file](#3-open-the-file) ·
+[2. Add the plugin](#2-add-the-mdsho-plugin) · [3. Open the file](#3-open-the-file) ·
 [4. Porcupine plots](#4-porcupine-plots) · [5. Movies of the modes](#5-bring-the-modes-to-life) ·
 [6. Morph](#6-morph-between-the-models) ·
 [7. Plot a distance, angle or dihedral](#7-plot-a-distance-angle-or-dihedral-along-a-mode) ·
@@ -58,42 +58,42 @@ The plugin needs ChimeraX 1.7 or newer (we used 1.12). To check which one you ha
 UCSF ChimeraX version: 1.12 (2026-06-12)
 ```
 
-## 2. Add the mdcif plugin
+## 2. Add the MDShO plugin
 
 Type these two commands, with the path to your copy of this repository:
 
 ```
-devel clean /path/to/mdcif/viewers/chimerax
-devel install /path/to/mdcif/viewers/chimerax
+devel clean /path/to/mdCIF/viewers/chimerax
+devel install /path/to/mdCIF/viewers/chimerax
 ```
 
 `devel clean` removes files left by an earlier build: without it, `devel install` can install
 an old copy it finds there. The Log ends with
 
 ```
-Installed ChimeraX-MDCIF (0.5.0)
+Installed ChimeraX-MDShO (0.7.0)
 ```
 
 and the plugin stays installed when you restart ChimeraX. On Windows the commands are the same,
-with forward slashes: `devel install C:/Users/you/code/mdcif/viewers/chimerax` (not tested
-yet). To check the plugin, type `mdcif`:
+with forward slashes: `devel install C:/Users/you/code/mdCIF/viewers/chimerax` (not tested
+yet). To check the plugin, type `mdsho`:
 
 ```
-ChimeraX-MDCIF 0.5.0. Subcommands: mdcif open | modes | morph | animate | porcupine | plot. Attaching mdcif data to opened .cif files: on. Windows: menu MDCIF > Porcupine, Animate, Analyze.
+ChimeraX-MDShO 0.7.0. Subcommands: mdsho open | modes | morph | animate | porcupine | plot | info. Attaching MDShO data to opened .cif files: on. Windows: menu MDShO > Porcupine, Animate, Analyze, File info.
 ```
 
-"Attaching mdcif data to opened .cif files: on" matters: the plugin attaches mdcif data to every
-`.cif` file you open, so you open an mdCIF file the normal way and the `mdcif` commands just
+"Attaching MDShO data to opened .cif files: on" matters: the plugin attaches MDShO data to every
+`.cif` file you open, so you open an MDShO file the normal way and the `mdsho` commands just
 work.
 
-The plugin also adds the menu **MDCIF** to ChimeraX's menu bar, just before Help. Its three
-entries open the windows of sections 4.3, 5.2 and 7. Hold the pointer over an entry to see what
-it does:
+The plugin also adds the menu **MDShO** to ChimeraX's menu bar, just before Help. Its first
+three entries open the windows of sections 4.3, 5.2 and 7; **File info** shows what the file
+holds (provenance, clusters, modes). Hold the pointer over an entry to see what it does:
 
-![The MDCIF menu, open, with the pointer on Porcupine...](figures/mdcif_menu.png)
+![The MDShO menu, open, with the pointer on Porcupine...](figures/mdsho_menu.png)
 
-The same windows are also in **Tools → Structure Analysis** (MDCIF Porcupine, MDCIF Animate and
-MDCIF Analyze). A window opened before any mdCIF file says so ("Open an mdcif file (File >
+The same windows are also in **Tools → Structure Analysis** (MDShO Porcupine, MDShO Animate and
+MDShO Analyze). A window opened before any MDShO file says so ("Open an MDShO file (File >
 Open) …"), with its buttons greyed out, and fills in as soon as you open one. The windows float
 on top of ChimeraX's main window: drag one aside by its title bar if it covers the protein.
 
@@ -101,29 +101,29 @@ on top of ChimeraX's main window: drag one aside by its title bar if it covers t
 the same ChimeraX:
 
 ```
-toolshed uninstall ChimeraX-MDCIF
-devel clean /path/to/mdcif/viewers/chimerax
-devel install /path/to/mdcif/viewers/chimerax
+toolshed uninstall ChimeraX-MDShO
+devel clean /path/to/mdCIF/viewers/chimerax
+devel install /path/to/mdCIF/viewers/chimerax
 ```
 
-The new version works at once. `toolshed uninstall` takes the MDCIF menu away and closes its
+The new version works at once. `toolshed uninstall` takes the MDShO menu away and closes its
 windows, and `devel install` brings back a new menu. Don't just run `devel install` again: the
-plugin is in use from the moment ChimeraX starts (it watches for mdCIF files being opened), so
+plugin is in use from the moment ChimeraX starts (it watches for MDShO files being opened), so
 ChimeraX asks to restart, and after the restart it keeps the old code if the version number
 hasn't changed. If an install ends with "custom initialization failed", restart ChimeraX.
 
 ## 3. Open the file
 
-Open the mdCIF file the way you open any structure in ChimeraX: **File → Open…** and pick the
+Open the MDShO file the way you open any structure in ChimeraX: **File → Open…** and pick the
 file, drag the file onto the window, or type
 
 ```
-open /path/to/mdcif/examples/create/1_basic/gb1_meld_300K.cif
+open /path/to/mdCIF/examples/create/1_basic/gb1_meld_300K.cif
 ```
 
 ![ChimeraX's File → Open dialog with gb1_meld_300K.cif picked](figures/file_open.png)
 
-The Log shows ChimeraX's usual report on the file, then the plugin's summary of what the mdCIF
+The Log shows ChimeraX's usual report on the file, then the plugin's summary of what the MDShO
 file holds:
 
 ```
@@ -146,7 +146,7 @@ For each set of modes it gives the number of frames it was computed from, the si
   along which the frames were sorted into states.
 
 ChimeraX also says that the file "contains IHM (integrative hybrid model) data" and suggests
-opening it with `format ihm`. Ignore that: the normal open gives the `mdcif` commands everything
+opening it with `format ihm`. Ignore that: the normal open gives the `mdsho` commands everything
 they need, and they don't work on a file opened as an Integrative Hybrid Model. Use the text
 `.cif` file: the plugin doesn't read BinaryCIF (`.bcif`) or gzipped files.
 
@@ -169,8 +169,8 @@ the command line at the bottom is where you type.
 Both models are aligned to the NMR structure 3GB1, so they overlap and you can compare their
 shapes: the folded model 1 and the misfolded model 2.
 
-`mdcif open` with the file's path does the same as `open`; it also reads a file whose name
-doesn't end in `.cif`. `mdcif modes` prints the summary again, which is handy after the Log has
+`mdsho open` with the file's path does the same as `open`; it also reads a file whose name
+doesn't end in `.cif`. `mdsho modes` prints the summary again, which is handy after the Log has
 scrolled away.
 
 The pictures below were saved with `save picture.png width 700 supersample 3`.
@@ -185,7 +185,7 @@ out. Modes move in both directions, so the arrows could point the other way too.
 
 ```
 hide #1.2 models
-mdcif porcupine #1.1 mode 1
+mdsho porcupine #1.1 mode 1
 ```
 
 ```
@@ -215,7 +215,7 @@ Mode 2 of model 1, with shorter (2σ) green arrows:
 
 ```
 close #1.1.1
-mdcif porcupine #1.1 mode 2 scale 2 color forestgreen
+mdsho porcupine #1.1 mode 2 scale 2 color forestgreen
 ```
 
 ```
@@ -229,7 +229,7 @@ were sorted into states), drawn in purple on the misfolded model 2:
 
 ```
 close #1.1.1; hide #1.1 models; show #1.2 models
-mdcif porcupine #1.2 mode 1 scope global color #6a3d9a
+mdsho porcupine #1.2 mode 1 scope global color #6a3d9a
 ```
 
 ```
@@ -238,9 +238,9 @@ mdcif porcupine #1.2 mode 1 scope global color #6a3d9a
 
 ![Porcupine plot of global mode 1 on model 2, purple arrows](figures/porcupine_2_global_1.png)
 
-### 4.3. With the window: MDCIF → Porcupine…
+### 4.3. With the window: MDShO → Porcupine…
 
-The **MDCIF Porcupine** window draws the same arrows with sliders, and can show several modes
+The **MDShO Porcupine** window draws the same arrows with sliders, and can show several modes
 at once. Put model 1 back on screen, in light grey this time so that the blue arrows of mode 2
 stand out:
 
@@ -249,27 +249,27 @@ close #1.2.1; hide #1.2 models; show #1.1 models
 color #1.1 #c8c8c8
 ```
 
-Then choose **MDCIF → Porcupine…** in the menu bar. The window opens on model 1 (#1.1) with
-mode 1 ticked, and draws its arrows at once: the same arrows as `mdcif porcupine #1.1 mode 1`,
+Then choose **MDShO → Porcupine…** in the menu bar. The window opens on model 1 (#1.1) with
+mode 1 ticked, and draws its arrows at once: the same arrows as `mdsho porcupine #1.1 mode 1`,
 as model #1.1.1. The Log shows what happened, as commands:
 
 ```
-> ui tool show "MDCIF Porcupine"
-> mdcif porcupine #1.1 mode 1 scale 3 color #ff8c00 radius 0.15 minLength 0.5 scope cluster
+> ui tool show "MDShO Porcupine"
+> mdsho porcupine #1.1 mode 1 scale 3 color #ff8c00 radius 0.15 minLength 0.5 scope cluster
 ```
 
 Now tick modes **2** and **3** too. Each mode gets its own arrows, in the colour of the button
 at the end of its row:
 
-![The MDCIF Porcupine window with modes 1-3 ticked, and their arrows on model 1](figures/window_porcupine.png)
+![The MDShO Porcupine window with modes 1-3 ticked, and their arrows on model 1](figures/window_porcupine.png)
 
 **Figure 2.** Modes 1, 2 and 3 of model 1 at once: orange, blue and green arrows, each set its
 own model (#1.1.1, #1.1.2 and #1.1.3). Each row gives the mode's share of the motion and its
 size (one standard deviation, sd). The line at the bottom says how many arrows each mode has.
 
-Each control of the window is an option of `mdcif porcupine` (section 4.2):
+Each control of the window is an option of `mdsho porcupine` (section 4.2):
 
-| In the window | Option of `mdcif porcupine` |
+| In the window | Option of `mdsho porcupine` |
 |---|---|
 | **Structure** | the model to draw on (#1.1, #1.2, or a playing copy from section 5) |
 | **Scope**: cluster or global | `scope` ("global" is greyed out for a file without global modes) |
@@ -293,7 +293,7 @@ the Log gets one command per ticked mode, not one for every step of the slider. 
 one is
 
 ```
-> mdcif porcupine #1.1 mode 2 scale 2 color #228b22 radius 0.15 minLength 0.5 scope cluster
+> mdsho porcupine #1.1 mode 2 scale 2 color #228b22 radius 0.15 minLength 0.5 scope cluster
 ```
 
 What else the window does:
@@ -317,7 +317,7 @@ color #1.1 #2a78d6
 
 ## 5. Bring the modes to life
 
-Each mode gives every Cα a direction and a typical displacement, measured in Å. `mdcif animate`
+Each mode gives every Cα a direction and a typical displacement, measured in Å. `mdsho animate`
 turns that into a movie: it makes a copy of the model (a new model, #2 here) that swings back
 and forth up to 3σ (option `amplitude`) and keeps playing. The original is hidden. Other atoms
 follow their residue's Cα.
@@ -339,7 +339,7 @@ Mode 1 of the folded model 1:
 
 ```
 close #1.2.1; hide #1.2 models; show #1.1 models
-mdcif animate #1.1 mode 1
+mdsho animate #1.1 mode 1
 ```
 
 ```
@@ -354,14 +354,14 @@ as the porcupine plot showed.
 
 The copy keeps playing until you stop it; the Log says how (`coordset stop #2`). To hold one
 frame for a picture, stop first and then pick the frame: `coordset #2 8` is the +3σ turning
-point with the default 30 frames. The copy keeps its model's modes, so `mdcif porcupine #2`
+point with the default 30 frames. The copy keeps its model's modes, so `mdsho porcupine #2`
 works on it too.
 
 The misfolded model 2 along its own mode 1:
 
 ```
 coordset stop #2; close #2; hide #1.1 models; show #1.2 models
-mdcif animate #1.2 mode 1
+mdsho animate #1.2 mode 1
 ```
 
 ```
@@ -374,33 +374,33 @@ mdcif animate #1.2 mode 1
 seen in only 5% of the frames, and its modes are smaller (σ = 2.8 Å for mode 1, against 6.1 Å
 in model 1).
 
-### 5.2. With the window: MDCIF → Animate…
+### 5.2. With the window: MDShO → Animate…
 
-The **MDCIF Animate** window plays a mode with sliders, and changes it while it plays. Stop the
+The **MDShO Animate** window plays a mode with sliders, and changes it while it plays. Stop the
 copy of model 2 and put model 1 back:
 
 ```
 coordset stop #2; close #2; hide #1.2 models; show #1.1 models
 ```
 
-Choose **MDCIF → Animate…**. The window opens on model 1 (#1.1), mode 1, and nothing moves
-yet: the line at the bottom says `Play (or a change) animates a copy of #1.1, as 'mdcif
-animate' does.` Click **Play**. The window makes a playing copy (#2), exactly as `mdcif animate`
+Choose **MDShO → Animate…**. The window opens on model 1 (#1.1), mode 1, and nothing moves
+yet: the line at the bottom says `Play (or a change) animates a copy of #1.1, as 'mdsho
+animate' does.` Click **Play**. The window makes a playing copy (#2), exactly as `mdsho animate`
 does, and the Log shows that command:
 
 ```
-> mdcif animate #1.1 mode 1 amplitude 3 frames 30 scope cluster
+> mdsho animate #1.1 mode 1 amplitude 3 frames 30 scope cluster
 #2: cluster mode 1 of model 1, 26% variance, +/-3 sd ('coordset stop #2' to stop)
 ```
 
-![The MDCIF Animate window while #2 plays](figures/window_animate.png)
+![The MDShO Animate window while #2 plays](figures/window_animate.png)
 
-**Figure 3.** The MDCIF Animate window while copy #2 plays. The line at the bottom says what
+**Figure 3.** The MDShO Animate window while copy #2 plays. The line at the bottom says what
 plays, and the **Frame** slider follows the motion.
 
-The controls are the options of `mdcif animate` (section 5.1), plus a speed:
+The controls are the options of `mdsho animate` (section 5.1), plus a speed:
 
-| In the window | Option of `mdcif animate` |
+| In the window | Option of `mdsho animate` |
 |---|---|
 | **Structure** | the model to play |
 | **Scope**: cluster or global, and **Mode** | `scope`, `mode` (the mode's share of the motion is shown next to it) |
@@ -424,7 +424,7 @@ Try these, in order:
    changing things, the Log says what the copy now plays, and which command makes a copy like it:
 
    ```
-   #2 now plays cluster mode 2 of model 1, 20% variance, +/-3 sd, 30 frames (changed in place; a new copy like it: mdcif animate #1.1 mode 2 amplitude 3 frames 30 scope cluster)
+   #2 now plays cluster mode 2 of model 1, 20% variance, +/-3 sd, 30 frames (changed in place; a new copy like it: mdsho animate #1.1 mode 2 amplitude 3 frames 30 scope cluster)
    ```
 
    Amplitude, Frames and Scope change the copy in place the same way. Choosing another
@@ -448,27 +448,27 @@ motion plays on. The Log shows the commands it ran:
 > movie encode /path/to/gb1_meld_300K_model1_cluster_mode1.mp4 framerate 25 quality good wait true
 ```
 
-With commands, close the window's copy first (or `mdcif animate` makes a second one). Then start
+With commands, close the window's copy first (or `mdsho animate` makes a second one). Then start
 recording, start the motion, let it play for as many frames as you want (60 = two cycles at
 full speed), and write the file:
 
 ```
 close #2
 movie record
-mdcif animate #1.1 mode 1
+mdsho animate #1.1 mode 1
 wait 60
 movie encode ~/model_1_mode_1.mp4
 ```
 
 ## 6. Morph between the models
 
-`mdcif morph` uses ChimeraX's own `morph` command to make a new model (#2 here) that changes
+`mdsho morph` uses ChimeraX's own `morph` command to make a new model (#2 here) that changes
 smoothly from model 1 to model 2 and back to model 1: 20 frames per step, 41 in all. It plays
 once.
 
 ```
 coordset stop #2; close #2; show #1.1,2 models
-mdcif morph #1
+mdsho morph #1
 ```
 
 ```
@@ -491,13 +491,13 @@ also shows a slider to step through the frames (bottom right):
 
 ## 7. Plot a distance, angle or dihedral along a mode
 
-A movie shows a mode, and a plot puts numbers on it. `mdcif plot` plays a mode, the same way
-`mdcif animate` does, and measures a distance, an angle or a dihedral at every frame. The result
-opens in the **MDCIF Analyze** window, on its **Geometry** tab, with one point per frame.
+A movie shows a mode, and a plot puts numbers on it. `mdsho plot` plays a mode, the same way
+`mdsho animate` does, and measures a distance, an angle or a dihedral at every frame. The result
+opens in the **MDShO Analyze** window, on its **Geometry** tab, with one point per frame.
 Clicking a point stops the motion at that frame.
 
 This section starts with the command, because it opens the window already filled in. Without
-typing, the same window comes from **MDCIF → Analyze…**, or from **Plot geometry…** in the
+typing, the same window comes from **MDShO → Analyze…**, or from **Plot geometry…** in the
 Animate window (section 5.2); you then type or pick the atoms in it (sections 7.2 and 7.6).
 
 ### 7.1. A distance
@@ -508,16 +508,16 @@ mode 1.
 
 ```
 coordset stop #2; close #2; hide #1.2 models; show #1.1 models
-mdcif plot distance #1.1/A:10@CA #1.1/A:40@CA
+mdsho plot distance #1.1/A:10@CA #1.1/A:40@CA
 ```
 
 ```
-> mdcif animate #1.1 mode 1 amplitude 3 frames 30 scope cluster
+> mdsho animate #1.1 mode 1 amplitude 3 frames 30 scope cluster
 #2: cluster mode 1 of model 1, 26% variance, +/-3 sd ('coordset stop #2' to stop)
 #2 distance /A:10@CA - /A:40@CA along cluster mode 1 of model 1, +/-3 sd, 30 frames: min 6.64, max 13.99, mean 9.97 A
 ```
 
-The command made the same copy as `mdcif animate #1.1 mode 1` (#2, playing). It then measured
+The command made the same copy as `mdsho animate #1.1 mode 1` (#2, playing). It then measured
 the distance in each of the copy's 30 frames. As the mode swings, the turn and the loop move
 between 6.6 and 14.0 Å apart.
 
@@ -525,7 +525,7 @@ A second distance along the same mode goes into the same window, in a new colour
 same copy. Type it as a command:
 
 ```
-mdcif plot distance #1.1/A:12@CA #1.1/A:38@CA
+mdsho plot distance #1.1/A:12@CA #1.1/A:38@CA
 ```
 
 or type the two atoms into the window instead: `12CA` in the first **Atoms** box, `38CA` in the
@@ -535,12 +535,12 @@ second, then click **Add** (or press Return). Either way the Log shows
 #2 distance /A:12@CA - /A:38@CA along cluster mode 1 of model 1, +/-3 sd, 30 frames: min 10.77, max 16.54, mean 12.93 A
 ```
 
-### 7.2. The MDCIF Analyze window
+### 7.2. The MDShO Analyze window
 
-![The MDCIF Analyze window with two distances, stopped at frame 8](figures/plot_window.png)
+![The MDShO Analyze window with two distances, stopped at frame 8](figures/plot_window.png)
 
-**Figure 4.** The MDCIF Analyze window with the two distances, stopped at frame 8 by a click on
-the plot. Its title says what it plots, `MDCIF Analyze: distance on #2`. The plot is on the
+**Figure 4.** The MDShO Analyze window with the two distances, stopped at frame 8 by a click on
+the plot. Its title says what it plots, `MDShO Analyze: distance on #2`. The plot is on the
 **Geometry** tab, the only tab so far. Across the bottom are the frame numbers, and up the side
 the distance. The second row holds the atoms typed for the second distance (`12CA`, `38CA`).
 
@@ -561,7 +561,7 @@ the distance. The second row holds the atoms typed for the second distance (`12C
   shown), and **Stop** stops it.
 - The top row changes the motion: **Model**, **Scope** (cluster or global), **Mode**,
   **Amplitude** (in σ) and **Frames**. After a change the window plays the new motion and
-  measures every line again. The Log shows the `mdcif animate` command, and the copy the window
+  measures every line again. The Log shows the `mdsho animate` command, and the copy the window
   made before is closed. A typed number counts when you press Enter.
 - **Remove** removes the lines you choose in the list, and **Remove all** removes all of them.
   A panel goes away with its last line.
@@ -590,8 +590,8 @@ under the distances, and the dihedral a panel under that. All panels share the f
 you can read every value at the same frame.
 
 ```
-mdcif plot angle #2/A:10@CA #2/A:11@CA #2/A:12@CA
-mdcif plot dihedral #2/A:10@N #2/A:10@CA #2/A:10@C #2/A:11@N
+mdsho plot angle #2/A:10@CA #2/A:11@CA #2/A:12@CA
+mdsho plot dihedral #2/A:10@N #2/A:10@CA #2/A:10@C #2/A:11@N
 ```
 
 ```
@@ -599,10 +599,10 @@ mdcif plot dihedral #2/A:10@N #2/A:10@CA #2/A:10@C #2/A:11@N
 #2 dihedral /A:10@N - /A:10@CA - /A:10@C - /A:11@N along cluster mode 1 of model 1, +/-3 sd, 30 frames: min 28.1, max 147.0, mean 94.3 deg
 ```
 
-![The MDCIF Analyze window with the distances, the angle and the dihedral, stopped at frame 8](figures/plot_stacked.png)
+![The MDShO Analyze window with the distances, the angle and the dihedral, stopped at frame 8](figures/plot_stacked.png)
 
 **Figure 5.** The same window after the two commands, stopped at frame 8: the distances at the
-top, the angle in the middle, the dihedral at the bottom. The window is now called `MDCIF
+top, the angle in the middle, the dihedral at the bottom. The window is now called `MDShO
 Analyze: distance, angle, dihedral on #2`. The list names the kind of each line, and the line at the
 bottom gives the values at the shown frame, kind by kind: `frame 8 / 30: 13.99, 16.54 Å ·
 119.3° · 28.1°`. A click or drag on any panel stops the motion at that frame. The large dots
@@ -622,7 +622,7 @@ extra line: `# dihedrals unwrapped from frame 1: values can pass +/-180 (subtrac
 ChimeraX's torsion, -180 to 180)`.
 
 The same atoms in reverse order are the same measurement, so
-`mdcif plot distance #2/A:40@CA #2/A:10@CA` only logs `... is already plotted`.
+`mdsho plot distance #2/A:40@CA #2/A:10@CA` only logs `... is already plotted`.
 
 ### 7.5. Save the plot and the numbers
 
@@ -632,7 +632,7 @@ say what is in the file, here `gb1_meld_300K_model1_cluster_mode1_distance-angle
 and `.csv`. You can also save from the command line, which works without the window too:
 
 ```
-mdcif plot distance #2/A:10@CA #2/A:40@CA saveImage gb1_mode1.png saveData gb1_mode1.csv
+mdsho plot distance #2/A:10@CA #2/A:40@CA saveImage gb1_mode1.png saveData gb1_mode1.csv
 ```
 
 ```
@@ -653,7 +653,7 @@ For a picture of one measurement on its own, start a separate plot with `new tru
 second window, which you can close afterwards:
 
 ```
-mdcif plot dihedral #2/A:10@N #2/A:10@CA #2/A:10@C #2/A:11@N new true saveImage gb1_psi10.png
+mdsho plot dihedral #2/A:10@N #2/A:10@CA #2/A:10@C #2/A:11@N new true saveImage gb1_psi10.png
 ```
 
 ```
@@ -670,8 +670,8 @@ in the order the lines were added. Two atoms in a name mean a distance, three an
 a dihedral. In Python, `pandas.read_csv("gb1_mode1.csv", comment="#")` reads it.
 
 ```
-# mdcif plot (ChimeraX-MDCIF 0.5.0)
-# file: /path/to/mdcif/examples/create/1_basic/gb1_meld_300K.cif
+# mdsho plot (ChimeraX-MDShO 0.7.0)
+# file: /path/to/mdCIF/examples/create/1_basic/gb1_meld_300K.cif
 # model: 1 (Cluster 1 medoid (frame 142700, t = 285.402 ns))
 # scope: cluster
 # mode: 1
@@ -698,7 +698,7 @@ cartoon hide #2; show #2@CA atoms
 Then pick the atoms in order. **Ctrl-click** the Cα of Asp 40, then **Ctrl-Shift-click** the Cα
 of Leu 12. In the Analyze window, with **Distance** chosen under **Measure**, click **Add selected
 atoms**: the line `/A:40@CA - /A:12@CA` is added to the distance panel. The window uses the
-order in which you picked the atoms. Typing `mdcif plot distance sel` does the same, with the
+order in which you picked the atoms. Typing `mdsho plot distance sel` does the same, with the
 atoms in picking order.
 
 If the wrong number of atoms is selected, a red message appears in the window (and in the Log),
@@ -709,8 +709,8 @@ gives the commands above:
 a distance needs 2 selected atoms, 12 are selected (used in picking order) - a click on the cartoon selects whole residues: show the atoms first (cartoon hide #2; show #2@CA atoms)
 ```
 
-**Start from an empty window.** When no Analyze window is open, **MDCIF → Analyze…** (also
-Tools → Structure Analysis → MDCIF Analyze) opens an empty one. When Analyze windows are open,
+**Start from an empty window.** When no Analyze window is open, **MDShO → Analyze…** (also
+Tools → Structure Analysis → MDShO Analyze) opens an empty one. When Analyze windows are open,
 it brings them to the front instead, an empty one on top, else the newest. **Plot geometry…** in
 the Animate window (section 5.2) also opens an empty one, for the copy it plays. The empty
 window says what to do, with the number of the model on screen, here the copy #2:
@@ -723,7 +723,7 @@ and click Add selected atoms
 ```
 
 Choose Distance, Angle or Dihedral under **Measure**, then type the atoms or add selected atoms.
-Typed atoms are looked up on the first mdcif model on screen. If no mdcif model is shown, the
+Typed atoms are looked up on the first MDShO model on screen. If no MDShO model is shown, the
 window says so in red. Atoms on a model (#1.1) are measured on a copy of it that is already on
 screen, if there is one, else played with the settings in the window's top row. Atoms on a copy
 use that copy.
@@ -735,7 +735,7 @@ select clear; cartoon #2; hide #2 atoms; ~distance
 ```
 
 Close the Analyze windows with the × in their corner. Closing a window leaves its copy playing, and
-a later `mdcif plot` on model 1 uses that copy again instead of making a second one. If you
+a later `mdsho plot` on model 1 uses that copy again instead of making a second one. If you
 close the copy first, the window stays: it says the motion was closed, and Save plot and Save
 data still work.
 
@@ -787,7 +787,7 @@ are not atoms, so they stay where they are (`close` them, or draw them again wit
 
 ```
 cartoon #1; hide #1.2 models; view
-mdcif porcupine #1.1 mode 1
+mdsho porcupine #1.1 mode 1
 color #1.1:9-13 #b8336a target c
 ```
 
@@ -812,62 +812,62 @@ graphics silhouettes true; lighting full; set bgColor #f4f4f2; view
 ## 9. Sessions
 
 Save your work as a ChimeraX session, with `save` or File → Save…. When you open the session
-again, the modes come back too, also for animated copies, as long as the mdCIF `.cif` file is
+again, the modes come back too, also for animated copies, as long as the MDShO `.cif` file is
 still where it was:
 
 ```
 save ~/gb1.cxs
 close session
 open ~/gb1.cxs
-mdcif porcupine #1.1 mode 3
+mdsho porcupine #1.1 mode 3
 ```
 
 ```
-mdcif: data of gb1_meld_300K.cif attached to #1.1 #1.2
+mdsho: data of gb1_meld_300K.cif attached to #1.1 #1.2
 opened ChimeraX session
 #1.1.2: 39 arrows, cluster mode 3 of model 1, 3 sd
 ```
 
 (The arrows are #1.1.2 this time because the surface from 8.4 is #1.1.1.) If the `.cif` file
-has moved, the `mdcif` commands say "its file … is gone": open the `.cif` file again.
+has moved, the `mdsho` commands say "its file … is gone": open the `.cif` file again.
 
 Porcupine arrows come back as they were, in their colours, whether you drew them with
-`mdcif porcupine` or with the Porcupine window.
+`mdsho porcupine` or with the Porcupine window.
 
-**The MDCIF windows (Porcupine, Animate and Analyze, with its plots) are not saved in a
+**The MDShO windows (Porcupine, Animate and Analyze, with its plots) are not saved in a
 session.** `close session` closes them, and opening the session brings none back: open them
-again from the MDCIF menu. An animated copy is saved, and it remembers its mode. After you open
+again from the MDShO menu. An animated copy is saved, and it remembers its mode. After you open
 the session again, type the plot command again, for example
-`mdcif plot distance #2/A:10@CA #2/A:40@CA` with the copy's atoms, or the same atoms on the
+`mdsho plot distance #2/A:10@CA #2/A:40@CA` with the copy's atoms, or the same atoms on the
 model (`#1.1/…`). Either way it uses the restored copy's frames and makes no new copy. (The
 Animate window doesn't take over a restored copy: its Play makes a new one.)
 
 ## 10. Cheat sheet: commands and windows
 
-| To… | type | or, in the MDCIF menu |
+| To… | type | or, in the MDShO menu |
 |---|---|---|
-| open an mdCIF file | `open file.cif` (or File → Open…, or drag and drop); `mdcif open file.cif` | |
-| list the models and their modes | `mdcif modes` | (each window lists the modes of its model) |
-| draw the arrows of mode 2 of model 1 | `mdcif porcupine #1.1 mode 2` (options `scale`, `color`, `scope global`, `minLength`, `radius`) | Porcupine…: Structure #1.1, tick 2; sliders Length, Thickness, Min length |
-| draw several modes at once | one `mdcif porcupine` per mode | Porcupine…: tick them all |
+| open an MDShO file | `open file.cif` (or File → Open…, or drag and drop); `mdsho open file.cif` | |
+| list the models and their modes | `mdsho modes` | (each window lists the modes of its model) |
+| draw the arrows of mode 2 of model 1 | `mdsho porcupine #1.1 mode 2` (options `scale`, `color`, `scope global`, `minLength`, `radius`) | Porcupine…: Structure #1.1, tick 2; sliders Length, Thickness, Min length |
+| draw several modes at once | one `mdsho porcupine` per mode | Porcupine…: tick them all |
 | remove those arrows | `close #1.1.1` (the Log gives the number) | Porcupine…: Clear |
-| play mode 1 of model 2 | `mdcif animate #1.2 mode 1` (options `amplitude`, `frames`, `scope global`) | Animate…: Structure #1.2, Mode 1, Play |
-| change what plays | a new `mdcif animate` (a new copy) | Animate…: Mode, Amplitude, Frames (the same copy, changed in place) |
+| play mode 1 of model 2 | `mdsho animate #1.2 mode 1` (options `amplitude`, `frames`, `scope global`) | Animate…: Structure #1.2, Mode 1, Play |
+| change what plays | a new `mdsho animate` (a new copy) | Animate…: Mode, Amplitude, Frames (the same copy, changed in place) |
 | stop it, or hold one frame | `coordset stop #2`, then `coordset #2 8` | Animate…: Stop; drag the Frame slider |
 | play it slower | `coordset #2 1,30 loop 1000 pauseFrames 2` | Animate…: Speed |
-| morph through the models | `mdcif morph #1` (options `frames`, `wrap false`); again: `coordset #2` | |
-| plot a distance along mode 1 of model 1 | `mdcif plot distance #1.1/A:10@CA #1.1/A:40@CA` (options `mode`, `scope global`, `amplitude`, `frames`, `new true`) | Analyze… (or Plot geometry… in Animate): type `10CA` `40CA`, click Add |
-| plot an angle or a dihedral | `mdcif plot angle` with 3 atoms, `mdcif plot dihedral` with 4, in order (a panel under the distances; `new true` for a plot of its own); `sel` = the atoms you picked, in picking order | Analyze…: choose Measure, type 3 or 4 atoms, Add (or Add selected atoms) |
+| morph through the models | `mdsho morph #1` (options `frames`, `wrap false`); again: `coordset #2` | |
+| plot a distance along mode 1 of model 1 | `mdsho plot distance #1.1/A:10@CA #1.1/A:40@CA` (options `mode`, `scope global`, `amplitude`, `frames`, `new true`) | Analyze… (or Plot geometry… in Animate): type `10CA` `40CA`, click Add |
+| plot an angle or a dihedral | `mdsho plot angle` with 3 atoms, `mdsho plot dihedral` with 4, in order (a panel under the distances; `new true` for a plot of its own); `sel` = the atoms you picked, in picking order | Analyze…: choose Measure, type 3 or 4 atoms, Add (or Add selected atoms) |
 | stop the motion at one frame of the plot | | click that point in any panel of the Analyze window |
-| save a plot and its numbers | `mdcif plot … saveImage plot.png saveData plot.csv` | Analyze…: Save plot… / Save data… (every panel) |
-| open an empty Analyze window | | Analyze… (or Tools → Structure Analysis → MDCIF Analyze) |
-| every option of a command | `usage mdcif porcupine` | |
-| install or update the plugin | `toolshed uninstall ChimeraX-MDCIF` (if installed), `devel clean PATH`, `devel install PATH` | |
+| save a plot and its numbers | `mdsho plot … saveImage plot.png saveData plot.csv` | Analyze…: Save plot… / Save data… (every panel) |
+| open an empty Analyze window | | Analyze… (or Tools → Structure Analysis → MDShO Analyze) |
+| every option of a command | `usage mdsho porcupine` | |
+| install or update the plugin | `toolshed uninstall ChimeraX-MDShO` (if installed), `devel clean PATH`, `devel install PATH` | |
 | colour a model (or only its cartoon) | `color #1.1 cornflowerblue` (`… target c`) | |
 | show some residues as sticks | `show #1.1:9-13 atoms; style #1.1:9-13 stick` | |
 | save a picture | `save picture.png width 1200 supersample 3` | |
-| record a movie | `movie record`, then `mdcif animate …; wait 60`, then `movie encode movie.mp4` | Animate…: Save movie… (one cycle) |
-| save everything | `save mywork.cxs` (the MDCIF windows are not saved) | |
+| record a movie | `movie record`, then `mdsho animate …; wait 60`, then `movie encode movie.mp4` | Animate…: Save movie… (one cycle) |
+| save everything | `save mywork.cxs` (the MDShO windows are not saved) | |
 
 **See more.** The ChimeraX User Guide explains every command, with all its options:
 

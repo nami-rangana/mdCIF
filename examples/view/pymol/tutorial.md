@@ -1,21 +1,21 @@
-# Viewing an mdCIF file in PyMOL: a step-by-step tutorial
+# Viewing an MDShO file in PyMOL: a step-by-step tutorial
 
-An mdCIF file captures a simulation's main states as model structures, plus the three largest
+An MDShO file captures a simulation's main states as model structures, plus the three largest
 **modes** of each state. A mode shows how the atoms move together. This tutorial looks at such
-a file in [PyMOL](https://pymol.org/) with the mdcif plugin for PyMOL (the folder
-[`viewers/pymol-mdcif`](../../../viewers/pymol-mdcif)). The plugin adds a few `mdcif_`
-commands, and a menu, **MDCIF**, whose windows do the main ones with sliders and buttons
+a file in [PyMOL](https://pymol.org/) with the MDShO plugin for PyMOL (the folder
+[`viewers/pymol-mdsho`](../../../viewers/pymol-mdsho)). The plugin adds a few `mdsho_`
+commands, and a menu, **MDShO**, whose windows do the main ones with sliders and buttons
 instead of typing:
 
-| Command | Or, in the MDCIF menu | What it does |
+| Command | Or, in the MDShO menu | What it does |
 |---|---|---|
-| `mdcif_porcupine` | Porcupine… | arrows showing how each Cα moves in one mode |
-| `mdcif_animate` | Animate… | a copy of a model that swings back and forth along one mode |
-| `mdcif_morph` | | a movie that morphs from one model to the next |
-| `mdcif_plot` | Analyze… | a distance, angle or dihedral at every frame of a mode, in a window you can click |
-| `mdcif_movie` | Save movie… (in Animate) | one cycle of an animation as a movie file |
-| `mdcif_modes` | | lists the models and their modes |
-| `mdcif_load` | | another way to open the file (the same as File → Open) |
+| `mdsho_porcupine` | Porcupine… | arrows showing how each Cα moves in one mode |
+| `mdsho_animate` | Animate… | a copy of a model that swings back and forth along one mode |
+| `mdsho_morph` | | a movie that morphs from one model to the next |
+| `mdsho_plot` | Analyze… | a distance, angle or dihedral at every frame of a mode, in a window you can click |
+| `mdsho_movie` | Save movie… (in Animate) | one cycle of an animation as a movie file |
+| `mdsho_modes` | | lists the models and their modes |
+| `mdsho_load` | | another way to open the file (the same as File → Open) |
 
 We use the GB1 example, `examples/create/1_basic/gb1_meld_300K.cif`, made by
 [`1_basic.ipynb`](../../create/1_basic/1_basic.ipynb): a 300 K MELD simulation of the protein G
@@ -31,9 +31,9 @@ picture and movie here was made with open-source PyMOL 3.1 by
 tested in incentive PyMOL 3.1.9.
 
 **Commands or windows.** Sections 4, 5 and 7 show each step twice: first as commands, then with
-the window from the MDCIF menu that does the same (sections 4.3, 5.2 and 7.2). Use whichever
+the window from the MDShO menu that does the same (sections 4.3, 5.2 and 7.2). Use whichever
 you like, or both. Whatever you do in a window, PyMOL's output shows the matching command, as
-if you had typed it (`PyMOL>mdcif_porcupine …`), so the windows are also a good way to learn
+if you had typed it (`PyMOL>mdsho_porcupine …`), so the windows are also a good way to learn
 the commands.
 
 **You'll need:** PyMOL 2 or newer (we used 3.1), a copy of this repository (for the plugin),
@@ -41,7 +41,7 @@ the example file above, and an internet connection when you add the plugin (it i
 matplotlib, which draws the plots, if your PyMOL lacks it: section 2).
 
 **Contents:** [1. Install PyMOL](#1-install-pymol) ·
-[2. Add the plugin](#2-add-the-mdcif-plugin) · [3. Open the file](#3-open-the-file) ·
+[2. Add the plugin](#2-add-the-mdsho-plugin) · [3. Open the file](#3-open-the-file) ·
 [4. Porcupine plots](#4-porcupine-plots) · [5. Movies of the modes](#5-bring-the-modes-to-life) ·
 [6. Morph](#6-morph-between-the-models) ·
 [7. Plot a distance, angle or dihedral](#7-plot-a-distance-angle-or-dihedral-along-a-mode) ·
@@ -57,7 +57,7 @@ Either PyMOL works:
   free ones for education); without one it runs for a trial period and writes "For Evaluation
   Only" on saved pictures.
 - **Open-source PyMOL**: with conda, `conda install -c conda-forge pymol-open-source`. The
-  repository's `mdcif` conda environment already has it (start it with `pymol`).
+  repository's `mdsho` conda environment already has it (start it with `pymol`).
 
 To see which PyMOL you have, type
 
@@ -69,20 +69,20 @@ print(cmd.get_version()[0])
 3.1.0
 ```
 
-## 2. Add the mdcif plugin
+## 2. Add the MDShO plugin
 
 1. In PyMOL, choose **Plugin → Plugin Manager**, then the **Install New Plugin** tab.
 2. Under "Install from local file", click **Choose file…** and pick
-   `viewers/pymol-mdcif/__init__.py` in your copy of this repository.
+   `viewers/pymol-mdsho/__init__.py` in your copy of this repository.
 3. PyMOL may ask which plugin directory to use: take the first one. If it then says it is
    "Unable to write to the plugin directory" and offers to create a user plugin directory,
    answer **Yes**.
 
-PyMOL says `Plugin "pymol-mdcif" has been installed.` (the Plugin Manager names a plugin after
+PyMOL says `Plugin "pymol-mdsho" has been installed.` (the Plugin Manager names a plugin after
 the folder it comes from), and its output shows
 
 ```
- mdcif_pymol 0.2.0 loaded: mdcif_load, mdcif_modes, mdcif_morph, mdcif_animate, mdcif_porcupine, mdcif_plot, mdcif_movie, mdcif_window (type 'mdcif' for more)
+ mdsho_pymol 0.4.0 loaded: mdsho_load, mdsho_modes, mdsho_morph, mdsho_animate, mdsho_porcupine, mdsho_plot, mdsho_movie, mdsho_info, mdsho_window (type 'mdsho' for more)
 ```
 
 **matplotlib is installed for you.** The plots of section 7 are drawn with matplotlib, which
@@ -92,12 +92,12 @@ after you add the plugin. This needs an internet connection and takes a minute o
 the background, so you can carry on meanwhile, and PyMOL's output follows along:
 
 ```
- mdcif: the Analyze window's plots need matplotlib, which this PyMOL lacks: installing it into PyMOL's Python with pip, in the background (PyMOL can be used meanwhile; it takes a minute or so) ...
+ mdsho: the Analyze window's plots need matplotlib, which this PyMOL lacks: installing it into PyMOL's Python with pip, in the background (PyMOL can be used meanwhile; it takes a minute or so) ...
    Collecting matplotlib
    ...
    Installing collected packages: tzdata, pyparsing, pillow, kiwisolver, fonttools, cycler, contourpy, python-dateutil, matplotlib
    Successfully installed contourpy-1.3.3 cycler-0.12.1 fonttools-4.68.0 kiwisolver-1.5.1 matplotlib-3.11.2 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
- mdcif: matplotlib 3.11.2 installed: the Analyze window draws its plots (a window opened before now: close it and open it again)
+ mdsho: matplotlib 3.11.2 installed: the Analyze window draws its plots (a window opened before now: close it and open it again)
 ```
 
 The packages and versions depend on your PyMOL. PyMOL's own packages stay as they are (numpy
@@ -108,24 +108,25 @@ that came with Linux (installed with apt or dnf) gets the system's command inste
 `sudo apt install python3-matplotlib`. Only the plots need matplotlib: everything else in this
 tutorial works without it.
 
-The plugin stays installed: it loads every time PyMOL starts. To check it, type `mdcif`:
+The plugin stays installed: it loads every time PyMOL starts. To check it, type `mdsho`:
 
 ```
- mdcif_pymol 0.2.0. Commands: mdcif_load | mdcif_modes | mdcif_morph | mdcif_animate | mdcif_porcupine | mdcif_plot | mdcif_movie | mdcif_window. Attaching mdcif data to loaded .cif files: on. Windows: menu MDCIF > Porcupine, Animate, Analyze. Plots: matplotlib 3.11.2.
+ mdsho_pymol 0.2.0. Commands: mdsho_load | mdsho_modes | mdsho_morph | mdsho_animate | mdsho_porcupine | mdsho_plot | mdsho_movie | mdsho_window. Attaching MDShO data to loaded .cif files: on. Windows: menu MDShO > Porcupine, Animate, Analyze. Plots: matplotlib 3.11.2.
 ```
 
-"Attaching mdcif data to loaded .cif files: on" matters: the plugin looks at every `.cif` file
-PyMOL opens, so you open an mdCIF file the normal way and the `mdcif_` commands just work. Other
+"Attaching MDShO data to loaded .cif files: on" matters: the plugin looks at every `.cif` file
+PyMOL opens, so you open an MDShO file the normal way and the `mdsho_` commands just work. Other
 mmCIF files open exactly as before.
 
-The plugin also adds the menu **MDCIF** to PyMOL's menu bar, just before Help. Its three entries
-open the windows of sections 4.3, 5.2 and 7. Hold the pointer over an entry to see what it does:
+The plugin also adds the menu **MDShO** to PyMOL's menu bar, just before Help. Its first three
+entries open the windows of sections 4.3, 5.2 and 7; **File info** shows what the file holds
+(provenance, clusters, modes). Hold the pointer over an entry to see what it does:
 
-![The MDCIF menu, open](figures/mdcif_menu.png)
+![The MDShO menu, open](figures/mdsho_menu.png)
 
-The same windows are also under **Plugin → MDCIF**, and the command `mdcif_window porcupine`
-(or `animate`, `analyze`) opens them too. A window opened before any mdCIF file says so ("Load
-an mdcif file (File > Open) …"), with its buttons greyed out, and fills in as soon as you open
+The same windows are also under **Plugin → MDShO**, and the command `mdsho_window porcupine`
+(or `animate`, `analyze`) opens them too. A window opened before any MDShO file says so ("Load
+an MDShO file (File > Open) …"), with its buttons greyed out, and fills in as soon as you open
 one. The windows float on top of PyMOL: drag one aside by its title bar if it covers the
 protein, or double-click the title bar to dock it at the side of PyMOL's window.
 
@@ -133,11 +134,11 @@ protein, or double-click the title bar to dock it at the side of PyMOL's window.
 whether to install it again, or anyway: answer OK), then restart PyMOL. The plugin's files are
 copied into PyMOL's plugin directory, so later changes to your copy of the repository need this
 step. **Plugin → Plugin Manager → Installed Plugins** can disable or uninstall it (it is listed
-as `pymol-mdcif`).
+as `pymol-mdsho`).
 
 ## 3. Open the file
 
-Open the mdCIF file the way you open any structure in PyMOL: **File → Open…** and pick the
+Open the MDShO file the way you open any structure in PyMOL: **File → Open…** and pick the
 file, drag the file onto PyMOL's window, or type
 
 ```
@@ -149,7 +150,7 @@ This path starts at your copy of this repository: type `cd` and the folder of yo
 
 The name after the comma, `gb1`, is optional: without it the objects are named after the file
 (`gb1_meld_300K`). We use `gb1` to keep the commands short. PyMOL's output shows the plugin's
-summary of what the mdCIF file holds:
+summary of what the MDShO file holds:
 
 ```
 examples/create/1_basic/gb1_meld_300K.cif: 2 models
@@ -159,7 +160,7 @@ examples/create/1_basic/gb1_meld_300K.cif: 2 models
     cluster set 2: 3 PCA modes on 56 atoms (name CA), 16847 frames, eigenvalues 37.4/28.5/10.8 A^2, sd 6.1/5.3/3.3 A, variance 26/20/8%
   model 2: Cluster 2 medoid (frame 127120, t = 254.242 ns) (5% of frames)
     cluster set 3: 3 PCA modes on 56 atoms (name CA), 836 frames, eigenvalues 7.59/5.57/3.35 A^2, sd 2.8/2.4/1.8 A, variance 20/14/9%
- mdcif: gb1_m1 = model 1, gb1_m2 = model 2 (group gb1)
+ mdsho: gb1_m1 = model 1, gb1_m2 = model 2 (group gb1)
 ```
 
 For each set of modes it gives the number of frames it was computed from, the size of each mode
@@ -195,8 +196,8 @@ commands print, and the command line under it is where you type.
 Both models are aligned to the NMR structure 3GB1, so they overlap and you can compare their
 shapes: the folded model 1 and the misfolded model 2.
 
-`mdcif_load` with the file's path (and a name) does the same as `load`; it also reads a file
-whose name doesn't end in `.cif`. `mdcif_modes gb1` prints the summary again, which is handy
+`mdsho_load` with the file's path (and a name) does the same as `load`; it also reads a file
+whose name doesn't end in `.cif`. `mdsho_modes gb1` prints the summary again, which is handy
 after the output has scrolled away. The plugin reads text `.cif` files only: a BinaryCIF
 (`.bcif`) or gzipped file opens as a plain structure, without modes.
 
@@ -212,7 +213,7 @@ left out. Modes move in both directions, so the arrows could point the other way
 
 ```
 disable gb1_m2
-mdcif_porcupine gb1_m1, mode=1
+mdsho_porcupine gb1_m1, mode=1
 ```
 
 ```
@@ -244,7 +245,7 @@ Mode 2 of model 1, with shorter (2σ) green arrows:
 
 ```
 delete gb1_m1_mode1_porcupine
-mdcif_porcupine gb1_m1, mode=2, scale=2, color=forest
+mdsho_porcupine gb1_m1, mode=2, scale=2, color=forest
 ```
 
 ```
@@ -260,7 +261,7 @@ were sorted into states), drawn in purple on the misfolded model 2:
 delete gb1_m1_mode2_porcupine
 disable gb1_m1
 enable gb1_m2
-mdcif_porcupine gb1_m2, mode=1, scope=global, color=0x6a3d9a
+mdsho_porcupine gb1_m2, mode=1, scope=global, color=0x6a3d9a
 ```
 
 ```
@@ -272,9 +273,9 @@ mdcif_porcupine gb1_m2, mode=1, scope=global, color=0x6a3d9a
 The arrows don't follow their model: `disable gb1_m2` hides the protein but not
 `gb1_m2_global1_porcupine` (disable that too, or delete it).
 
-### 4.3. With the window: MDCIF → Porcupine…
+### 4.3. With the window: MDShO → Porcupine…
 
-The **MDCIF Porcupine** window draws the same arrows with sliders, and can show several modes
+The **MDShO Porcupine** window draws the same arrows with sliders, and can show several modes
 at once. Put model 1 back on screen, in light grey this time so that the blue arrows of mode 2
 stand out:
 
@@ -285,29 +286,29 @@ enable gb1_m1
 color 0xc8c8c8, gb1_m1
 ```
 
-Then choose **MDCIF → Porcupine…** in the menu bar. The window opens on model 1 (gb1_m1) with
-mode 1 ticked, and draws its arrows at once: the same arrows as `mdcif_porcupine gb1_m1,
+Then choose **MDShO → Porcupine…** in the menu bar. The window opens on model 1 (gb1_m1) with
+mode 1 ticked, and draws its arrows at once: the same arrows as `mdsho_porcupine gb1_m1,
 mode=1`, as the object `gb1_m1_mode1_porcupine`. PyMOL's output shows what happened, as
 commands:
 
 ```
- PyMOL>mdcif_window porcupine
- PyMOL>mdcif_porcupine gb1_m1, mode=1, scale=3, color=0xff8000, scope=cluster, min_length=0.5, radius=0.15
+ PyMOL>mdsho_window porcupine
+ PyMOL>mdsho_porcupine gb1_m1, mode=1, scale=3, color=0xff8000, scope=cluster, min_length=0.5, radius=0.15
 ```
 
 Now tick modes **2** and **3** too. Each mode gets its own arrows, in the colour of the button
 at the end of its row:
 
-![The MDCIF Porcupine window with modes 1-3 ticked, and their arrows on model 1](figures/window_porcupine.png)
+![The MDShO Porcupine window with modes 1-3 ticked, and their arrows on model 1](figures/window_porcupine.png)
 
 **Figure 2.** Modes 1, 2 and 3 of model 1 at once: orange, blue and green arrows, each set its
 own object (`gb1_m1_mode1_porcupine`, `gb1_m1_mode2_porcupine` and `gb1_m1_mode3_porcupine`).
 Each row gives the mode's share of the motion and its size (one standard deviation, sd). The
 lines at the bottom say how many arrows each mode has.
 
-Each control of the window is an option of `mdcif_porcupine` (section 4.2):
+Each control of the window is an option of `mdsho_porcupine` (section 4.2):
 
-| In the window | Option of `mdcif_porcupine` |
+| In the window | Option of `mdsho_porcupine` |
 |---|---|
 | **Object** | the model to draw on (gb1_m1, gb1_m2, or a playing copy from section 5) |
 | **Scope**: cluster or global | `scope` ("global" is greyed out for a file without global modes) |
@@ -331,7 +332,7 @@ shorter than 0.5 Å not drawn)`: the 34 arrows of section 4.2. Once you stop cha
 every step of the slider. Here the last one is
 
 ```
- PyMOL>mdcif_porcupine gb1_m1, mode=2, scale=2, color=0x228b22, scope=cluster, min_length=0.5, radius=0.15
+ PyMOL>mdsho_porcupine gb1_m1, mode=2, scale=2, color=0x228b22, scope=cluster, min_length=0.5, radius=0.15
 ```
 
 What else the window does:
@@ -357,7 +358,7 @@ color 0x2a78d6, gb1_m1
 ## 5. Bring the modes to life
 
 Each mode gives every Cα a direction and a typical displacement, measured in Å.
-`mdcif_animate` turns that into a movie: it makes a copy of the model (a new object, here
+`mdsho_animate` turns that into a movie: it makes a copy of the model (a new object, here
 `gb1_m1_mode1`) with one state per frame, swinging back and forth up to 3σ (option
 `amplitude`), and plays it. The original is hidden. Other atoms follow their residue's Cα.
 
@@ -382,7 +383,7 @@ animations play together; delete an animation you no longer need.
 Mode 1 of the folded model 1:
 
 ```
-mdcif_animate gb1_m1, mode=1
+mdsho_animate gb1_m1, mode=1
 ```
 
 ```
@@ -396,7 +397,7 @@ helix move the most, as the porcupine plot showed.
 
 The copy keeps playing until you stop it. To hold one frame for a picture, stop first and then
 pick the frame: `mstop` and `frame 8`, the +3σ turning point with the default 30 frames. The
-copy keeps its model's modes, so `mdcif_porcupine gb1_m1_mode1` works on it too (drawn on its
+copy keeps its model's modes, so `mdsho_porcupine gb1_m1_mode1` works on it too (drawn on its
 first frame, the model's own coordinates).
 
 The misfolded model 2 along its own mode 1:
@@ -405,7 +406,7 @@ The misfolded model 2 along its own mode 1:
 delete gb1_m1_mode1
 disable gb1_m1
 enable gb1_m2
-mdcif_animate gb1_m2, mode=1
+mdsho_animate gb1_m2, mode=1
 ```
 
 ```
@@ -417,9 +418,9 @@ mdcif_animate gb1_m2, mode=1
 **Movie 2.** Model 2 along its mode 1, ±3σ. This state was seen in only 5% of the frames, and
 its modes are smaller (σ = 2.8 Å for mode 1, against 6.1 Å in model 1).
 
-### 5.2. With the window: MDCIF → Animate…
+### 5.2. With the window: MDShO → Animate…
 
-The **MDCIF Animate** window plays a mode with sliders, and changes it while it plays. Delete
+The **MDShO Animate** window plays a mode with sliders, and changes it while it plays. Delete
 the copy of model 2 and put model 1 back:
 
 ```
@@ -428,24 +429,24 @@ disable gb1_m2
 enable gb1_m1
 ```
 
-Choose **MDCIF → Animate…**. The window opens on model 1 (gb1_m1), mode 1, and nothing moves
+Choose **MDShO → Animate…**. The window opens on model 1 (gb1_m1), mode 1, and nothing moves
 yet: the line at the bottom says `Play (or a change) animates a copy of gb1_m1, as
-'mdcif_animate' does.` Click **Play**. The window makes a playing copy (`gb1_m1_mode1`),
-exactly as `mdcif_animate` does, and the output shows that command:
+'mdsho_animate' does.` Click **Play**. The window makes a playing copy (`gb1_m1_mode1`),
+exactly as `mdsho_animate` does, and the output shows that command:
 
 ```
- PyMOL>mdcif_animate gb1_m1, mode=1, amplitude=3, frames=30, scope=cluster
+ PyMOL>mdsho_animate gb1_m1, mode=1, amplitude=3, frames=30, scope=cluster
  gb1_m1_mode1: cluster mode 1 of model 1, 26% variance, +/-3 sd ('mstop' to stop)
 ```
 
-![The MDCIF Animate window while gb1_m1_mode1 plays](figures/window_animate.png)
+![The MDShO Animate window while gb1_m1_mode1 plays](figures/window_animate.png)
 
-**Figure 3.** The MDCIF Animate window while the copy plays. The line at the bottom says what
+**Figure 3.** The MDShO Animate window while the copy plays. The line at the bottom says what
 plays, and the **Frame** slider follows the motion.
 
-The controls are the options of `mdcif_animate` (section 5.1), plus a speed:
+The controls are the options of `mdsho_animate` (section 5.1), plus a speed:
 
-| In the window | Option of `mdcif_animate` |
+| In the window | Option of `mdsho_animate` |
 |---|---|
 | **Object** | the model to play |
 | **Scope**: cluster or global, and **Mode** | `scope`, `mode` (the mode's share of the motion is shown next to it) |
@@ -472,7 +473,7 @@ Try these, in order:
    copy now plays, and which command makes a copy like it:
 
    ```
-    gb1_m1_mode2 now plays cluster mode 2 of model 1, 20% variance, +/-3 sd, 30 frames (changed in place; a new copy like it: mdcif_animate gb1_m1, mode=2, amplitude=3, frames=30, scope=cluster)
+    gb1_m1_mode2 now plays cluster mode 2 of model 1, 20% variance, +/-3 sd, 30 frames (changed in place; a new copy like it: mdsho_animate gb1_m1, mode=2, amplitude=3, frames=30, scope=cluster)
    ```
 
    Amplitude, Frames and Scope change the copy in place the same way. Choosing another Object
@@ -489,8 +490,8 @@ movie). The window is greyed out while it records; then the line at the bottom s
 saved to …`, and the motion plays on. The output shows the command it ran:
 
 ```
- PyMOL>mdcif_movie …/gb1_meld_300K_model1_cluster_mode2.gif, gb1_m1_mode2
- mdcif: movie saved to …/gb1_meld_300K_model1_cluster_mode2.gif (30 frames at 15 frames per second)
+ PyMOL>mdsho_movie …/gb1_meld_300K_model1_cluster_mode2.gif, gb1_m1_mode2
+ mdsho: movie saved to …/gb1_meld_300K_model1_cluster_mode2.gif (30 frames at 15 frames per second)
 ```
 
 (`…` stands for the folder you chose.)
@@ -500,27 +501,27 @@ doesn't always have: when it is missing, the window offers GIF only, and PyMOL's
 Export Movie** offers to install it. (A GIF with two identical frames in a row, like the two
 frames at each turning point, keeps one of them, shown twice as long.)
 
-With commands, `mdcif_movie` records one cycle of an animation: the file, then the animated
+With commands, `mdsho_movie` records one cycle of an animation: the file, then the animated
 object. `width` and `height` set the size in pixels, and `ray=1` ray-traces every frame
 (slower, smoother; incentive PyMOL draws a size other than the 3D view's only by ray tracing, so
-`mdcif_movie` then ray-traces by itself and says so):
+`mdsho_movie` then ray-traces by itself and says so):
 
 ```
-mdcif_movie model_1_mode_1.gif, gb1_m1_mode1, width=480, height=416, ray=1
+mdsho_movie model_1_mode_1.gif, gb1_m1_mode1, width=480, height=416, ray=1
 ```
 
 The movies above were made this way. PyMOL's own **File → Export Movie** works too.
 
 ## 6. Morph between the models
 
-`mdcif_morph` makes a new object (`gb1_morph`) that changes smoothly from model 1 to model 2
+`mdsho_morph` makes a new object (`gb1_morph`) that changes smoothly from model 1 to model 2
 and back to model 1: 20 frames per step, 40 in all. It plays in a loop.
 
 ```
 delete gb1_m1_mode*
 enable gb1_m1
 enable gb1_m2
-mdcif_morph gb1
+mdsho_morph gb1
 ```
 
 ```
@@ -534,18 +535,18 @@ straight interpolation between the two shapes: it shows how they differ, not the
 simulation took.
 
 `mstop` stops it, `mplay` plays it again. Option `frames=10` sets the frames per step, and
-`wrap=0` stops at the last model. `mdcif_morph gb1_m1 or gb1_m2` morphs through just the models
+`wrap=0` stops at the last model. `mdsho_morph gb1_m1 or gb1_m2` morphs through just the models
 named.
 
 ## 7. Plot a distance, angle or dihedral along a mode
 
-A movie shows a mode, and a plot puts numbers on it. `mdcif_plot` plays a mode, the same way
-`mdcif_animate` does, and measures a distance, an angle or a dihedral at every frame. The result
-opens in the **MDCIF Analyze** window, on its **Geometry** tab, with one point per frame.
+A movie shows a mode, and a plot puts numbers on it. `mdsho_plot` plays a mode, the same way
+`mdsho_animate` does, and measures a distance, an angle or a dihedral at every frame. The result
+opens in the **MDShO Analyze** window, on its **Geometry** tab, with one point per frame.
 Clicking a point stops the motion at that frame.
 
 This section starts with the command, because it opens the window already filled in. Without
-typing, the same window comes from **MDCIF → Analyze…**, or from **Plot geometry…** in the
+typing, the same window comes from **MDShO → Analyze…**, or from **Plot geometry…** in the
 Animate window (section 5.2); you then type or pick the atoms in it (sections 7.2 and 7.6).
 
 ### 7.1. A distance
@@ -558,18 +559,18 @@ mode 1.
 delete gb1_morph
 disable gb1_m2
 enable gb1_m1
-mdcif_plot distance, /gb1_m1//A/10/CA, /gb1_m1//A/40/CA
+mdsho_plot distance, /gb1_m1//A/10/CA, /gb1_m1//A/40/CA
 ```
 
 ```
- PyMOL>mdcif_animate gb1_m1, mode=1, amplitude=3, frames=30, scope=cluster
+ PyMOL>mdsho_animate gb1_m1, mode=1, amplitude=3, frames=30, scope=cluster
  gb1_m1_mode1: cluster mode 1 of model 1, 26% variance, +/-3 sd ('mstop' to stop)
  gb1_m1_mode1 distance /A:10@CA - /A:40@CA along cluster mode 1 of model 1, +/-3 sd, 30 frames: min 6.64, max 13.99, mean 9.97 A
 ```
 
 Each atom is a PyMOL selection of one atom, here written `/object//chain/residue/atom`
 (`gb1_m1 and resi 10 and name CA` works too). The command made the same copy as
-`mdcif_animate gb1_m1, mode=1` (`gb1_m1_mode1`, playing). It then measured the distance in
+`mdsho_animate gb1_m1, mode=1` (`gb1_m1_mode1`, playing). It then measured the distance in
 each of the copy's 30 frames. As the mode swings, the turn and the loop move between 6.6 and
 14.0 Å apart.
 
@@ -577,7 +578,7 @@ A second distance along the same mode goes into the same window, in a new colour
 same copy. Type it as a command:
 
 ```
-mdcif_plot distance, /gb1_m1//A/12/CA, /gb1_m1//A/38/CA
+mdsho_plot distance, /gb1_m1//A/12/CA, /gb1_m1//A/38/CA
 ```
 
 or type the two atoms into the window instead: `12CA` in the first **Atoms** box, `38CA` in the
@@ -587,12 +588,12 @@ second, then click **Add** (or press Return). Either way the output shows
  gb1_m1_mode1 distance /A:12@CA - /A:38@CA along cluster mode 1 of model 1, +/-3 sd, 30 frames: min 10.77, max 16.54, mean 12.93 A
 ```
 
-### 7.2. The MDCIF Analyze window
+### 7.2. The MDShO Analyze window
 
-![The MDCIF Analyze window with two distances, stopped at frame 8](figures/plot_window.png)
+![The MDShO Analyze window with two distances, stopped at frame 8](figures/plot_window.png)
 
-**Figure 4.** The MDCIF Analyze window with the two distances, stopped at frame 8 by a click on
-the plot. Its title says what it plots, `MDCIF Analyze: distance on gb1_m1_mode1`. The plot is
+**Figure 4.** The MDShO Analyze window with the two distances, stopped at frame 8 by a click on
+the plot. Its title says what it plots, `MDShO Analyze: distance on gb1_m1_mode1`. The plot is
 on the **Geometry** tab, the only tab so far. Across the bottom are the frame numbers, and up
 the side the distance. The second row holds the atoms typed for the second distance (`12CA`,
 `38CA`).
@@ -614,7 +615,7 @@ the side the distance. The second row holds the atoms typed for the second dista
   shown), and **Stop** stops it.
 - The top row changes the motion: **Model**, **Scope** (cluster or global), **Mode**,
   **Amplitude** (in σ) and **Frames**. After a change the window plays the new motion and
-  measures every line again. The output shows the `mdcif_animate` command, and the copy the
+  measures every line again. The output shows the `mdsho_animate` command, and the copy the
   window made before is deleted. A typed number counts when you press Enter.
 - **Remove** removes the lines you choose in the list, and **Remove all** removes all of them.
   A panel goes away with its last line.
@@ -646,8 +647,8 @@ gets a panel under the distances, and the dihedral a panel under that. All panel
 frame axis, so you can read every value at the same frame.
 
 ```
-mdcif_plot angle, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/11/CA, /gb1_m1_mode1//A/12/CA
-mdcif_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/10/C, /gb1_m1_mode1//A/11/N
+mdsho_plot angle, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/11/CA, /gb1_m1_mode1//A/12/CA
+mdsho_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/10/C, /gb1_m1_mode1//A/11/N
 ```
 
 ```
@@ -655,10 +656,10 @@ mdcif_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode
  gb1_m1_mode1 dihedral /A:10@N - /A:10@CA - /A:10@C - /A:11@N along cluster mode 1 of model 1, +/-3 sd, 30 frames: min 28.1, max 147.0, mean 94.3 deg
 ```
 
-![The MDCIF Analyze window with the distances, the angle and the dihedral, stopped at frame 8](figures/plot_stacked.png)
+![The MDShO Analyze window with the distances, the angle and the dihedral, stopped at frame 8](figures/plot_stacked.png)
 
 **Figure 5.** The same window after the two commands, stopped at frame 8: the distances at the
-top, the angle in the middle, the dihedral at the bottom. The window is now called `MDCIF
+top, the angle in the middle, the dihedral at the bottom. The window is now called `MDShO
 Analyze: distance, angle, dihedral on gb1_m1_mode1`. The list names the kind of each line, and
 the line at the bottom gives the values at the shown frame, kind by kind: `frame 8 / 30: 13.99,
 16.54 Å · 119.3° · 28.1°`. A click or drag on any panel stops the motion at that frame. The
@@ -678,7 +679,7 @@ extra line: `# dihedrals unwrapped from frame 1: values can pass +/-180 (subtrac
 PyMOL's get_dihedral, -180 to 180)`.
 
 The same atoms in reverse order are the same measurement, so
-`mdcif_plot distance, /gb1_m1_mode1//A/40/CA, /gb1_m1_mode1//A/10/CA` only prints `... is
+`mdsho_plot distance, /gb1_m1_mode1//A/40/CA, /gb1_m1_mode1//A/10/CA` only prints `... is
 already plotted`.
 
 ### 7.5. Save the plot and the numbers
@@ -689,7 +690,7 @@ say what is in the file, here `gb1_meld_300K_model1_cluster_mode1_distance-angle
 and `.csv`. You can also save from the command line, which works without the window too:
 
 ```
-mdcif_plot distance, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/40/CA, save_image=gb1_mode1.png, save_data=gb1_mode1.csv
+mdsho_plot distance, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/40/CA, save_image=gb1_mode1.png, save_data=gb1_mode1.csv
 ```
 
 ```
@@ -710,7 +711,7 @@ For a picture of one measurement on its own, start a separate plot with `new=1`.
 second window, which you can close afterwards:
 
 ```
-mdcif_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/10/C, /gb1_m1_mode1//A/11/N, new=1, save_image=gb1_psi10.png
+mdsho_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/10/C, /gb1_m1_mode1//A/11/N, new=1, save_image=gb1_psi10.png
 ```
 
 ```
@@ -727,7 +728,7 @@ in the order the lines were added. Two atoms in a name mean a distance, three an
 a dihedral. In Python, `pandas.read_csv("gb1_mode1.csv", comment="#")` reads it.
 
 ```
-# mdcif plot (mdcif_pymol 0.2.0)
+# mdsho plot (mdsho_pymol 0.4.0)
 # file: …/examples/create/1_basic/gb1_meld_300K.cif
 # model: 1 (Cluster 1 medoid (frame 142700, t = 285.402 ns))
 # scope: cluster
@@ -750,7 +751,7 @@ plot to stop it. Then, in the Analyze window, with **Distance** chosen under **M
 says what to do:
 
 ```
-MDCIF: click atom 1 of 2 for a distance
+MDShO: click atom 1 of 2 for a distance
 ```
 
 Click the Cα of Asp 40, then the Cα of Leu 12. A click on the cartoon picks the Cα of that
@@ -766,14 +767,14 @@ back to what it did before:
 While you pick, the panel at the right of the 3D view has **Undo last atom** and **Cancel**.
 
 PyMOL's own picked atoms work too: Ctrl-middle-click atoms in order (they become `pk1`, `pk2`,
-…) and click **Add picked**, or type `mdcif_plot distance, pk1, pk2`. If too few atoms are
+…) and click **Add picked**, or type `mdsho_plot distance, pk1, pk2`. If too few atoms are
 picked, a red message says so, and nothing is added:
 
 ```
 a distance needs 2 picked atoms (pk1 to pk2), 0 are picked: click Pick atoms, or Ctrl-middle-click the atoms in order
 ```
 
-**Start from an empty window.** When no Analyze window is open, **MDCIF → Analyze…** opens an
+**Start from an empty window.** When no Analyze window is open, **MDShO → Analyze…** opens an
 empty one. When Analyze windows are open, it brings them to the front instead, an empty one on
 top, else the newest. **Plot geometry…** in the Animate window (section 5.2) also opens an empty
 one, for the copy it plays. The empty window says what to do:
@@ -786,7 +787,7 @@ click Pick atoms, then click 2 atoms in the viewer, in order
 ```
 
 Choose Distance, Angle or Dihedral under **Measure**, then type or pick the atoms. Typed atoms
-are looked up on the first mdcif object on screen. If no mdcif object is shown, the window says
+are looked up on the first MDShO object on screen. If no MDShO object is shown, the window says
 so in red. Atoms on a model (gb1_m1) are measured on a copy of it that is already on screen, if
 there is one, else played with the settings in the window's top row. Atoms on a copy use that
 copy.
@@ -799,7 +800,7 @@ delete d2
 ```
 
 Close the Analyze windows with the × in their corner. Closing a window leaves its copy playing,
-and a later `mdcif_plot` on model 1 uses that copy again instead of making a second one. If you
+and a later `mdsho_plot` on model 1 uses that copy again instead of making a second one. If you
 delete the copy first, the window stays: it says the animation was deleted, and Save plot and
 Save data still work.
 
@@ -865,7 +866,7 @@ are (delete them, or draw them again with `min_length`).
 show cartoon
 disable gb1_m2
 orient gb1
-mdcif_porcupine gb1_m1, mode=1
+mdsho_porcupine gb1_m1, mode=1
 color 0xb8336a, gb1_m1 and resi 9-13
 ```
 
@@ -895,66 +896,66 @@ model around the vertical axis, and **Movie → Rock** rocks it.
 ## 9. Sessions
 
 Save your work as a PyMOL session, with `save` or File → Save Session. When you open the session
-again, the modes come back too, also for animated copies, as long as the mdCIF `.cif` file is
+again, the modes come back too, also for animated copies, as long as the MDShO `.cif` file is
 still where it was:
 
 ```
 set ray_trace_mode, 0
 hide surface
-mdcif_animate gb1_m1, mode=2
+mdsho_animate gb1_m1, mode=2
 save gb1.pse
 reinitialize
 load gb1.pse
-mdcif_porcupine gb1_m1, mode=3
+mdsho_porcupine gb1_m1, mode=3
 ```
 
 ```
  gb1_m1_mode2: cluster mode 2 of model 1, 20% variance, +/-3 sd ('mstop' to stop)
  Save: Please wait -- writing session file...
  Save: wrote "gb1.pse".
- mdcif: data attached to gb1_m1 gb1_m2 gb1_m1_mode2
+ mdsho: data attached to gb1_m1 gb1_m2 gb1_m1_mode2
  gb1_m1_mode3_porcupine: 39 arrows, cluster mode 3 of model 1, 3 sd
 ```
 
 If the `.cif` file has moved, the session still opens, with a line saying the file is gone, and
-the `mdcif_` commands then say "its file … is gone": load the `.cif` file again. Porcupine arrows
-come back as they were, in their colours, whether you drew them with `mdcif_porcupine` or with
+the `mdsho_` commands then say "its file … is gone": load the `.cif` file again. Porcupine arrows
+come back as they were, in their colours, whether you drew them with `mdsho_porcupine` or with
 the Porcupine window.
 
-**The MDCIF windows (Porcupine, Animate and Analyze, with its plots) are not saved in a
+**The MDShO windows (Porcupine, Animate and Analyze, with its plots) are not saved in a
 session.** Opening a session closes none of them, but they don't know about the session's
 objects until you choose them again; it is simplest to close them first and open them again
-from the MDCIF menu. An animated copy is saved, and it remembers its mode. After you open the
+from the MDShO menu. An animated copy is saved, and it remembers its mode. After you open the
 session again, type the plot command again, for example
-`mdcif_plot distance, /gb1_m1_mode2//A/10/CA, /gb1_m1_mode2//A/40/CA` with the copy's atoms:
+`mdsho_plot distance, /gb1_m1_mode2//A/10/CA, /gb1_m1_mode2//A/40/CA` with the copy's atoms:
 it uses the restored copy's frames and makes no new copy.
 
 ## 10. Cheat sheet: commands and windows
 
-| To… | type | or, in the MDCIF menu |
+| To… | type | or, in the MDShO menu |
 |---|---|---|
-| open an mdCIF file | `load file.cif, gb1` (or File → Open…, or drag and drop); `mdcif_load file.cif, gb1` | |
-| list the models and their modes | `mdcif_modes gb1` | (each window lists the modes of its model) |
-| draw the arrows of mode 2 of model 1 | `mdcif_porcupine gb1_m1, mode=2` (options `scale`, `color`, `scope=global`, `min_length`, `radius`, `name`) | Porcupine…: Object gb1_m1, tick 2; sliders Length, Thickness, Min length |
-| draw several modes at once | one `mdcif_porcupine` per mode | Porcupine…: tick them all |
+| open an MDShO file | `load file.cif, gb1` (or File → Open…, or drag and drop); `mdsho_load file.cif, gb1` | |
+| list the models and their modes | `mdsho_modes gb1` | (each window lists the modes of its model) |
+| draw the arrows of mode 2 of model 1 | `mdsho_porcupine gb1_m1, mode=2` (options `scale`, `color`, `scope=global`, `min_length`, `radius`, `name`) | Porcupine…: Object gb1_m1, tick 2; sliders Length, Thickness, Min length |
+| draw several modes at once | one `mdsho_porcupine` per mode | Porcupine…: tick them all |
 | remove those arrows | `delete gb1_m1_mode2_porcupine` | Porcupine…: Clear |
-| play mode 1 of model 2 | `mdcif_animate gb1_m2, mode=1` (options `amplitude`, `frames`, `scope=global`) | Animate…: Object gb1_m2, Mode 1, Play |
-| change what plays | a new `mdcif_animate` (a new copy) | Animate…: Mode, Amplitude, Frames (the same copy, changed in place) |
+| play mode 1 of model 2 | `mdsho_animate gb1_m2, mode=1` (options `amplitude`, `frames`, `scope=global`) | Animate…: Object gb1_m2, Mode 1, Play |
+| change what plays | a new `mdsho_animate` (a new copy) | Animate…: Mode, Amplitude, Frames (the same copy, changed in place) |
 | stop it, or hold one frame | `mstop`, then `frame 8` | Animate…: Stop; drag the Frame slider |
 | play it slower | `set movie_fps, 15` | Animate…: Speed |
-| morph through the models | `mdcif_morph gb1` (options `frames`, `wrap=0`); again: `mplay` | |
-| plot a distance along mode 1 of model 1 | `mdcif_plot distance, /gb1_m1//A/10/CA, /gb1_m1//A/40/CA` (options `mode`, `scope=global`, `amplitude`, `frames`, `new=1`) | Analyze… (or Plot geometry… in Animate): type `10CA` `40CA`, click Add |
-| plot an angle or a dihedral | `mdcif_plot angle` with 3 atoms, `mdcif_plot dihedral` with 4, in order (a panel under the distances; `new=1` for a plot of its own); `pk1, pk2, …` = the atoms you picked | Analyze…: choose Measure, type 3 or 4 atoms, Add (or Pick atoms) |
+| morph through the models | `mdsho_morph gb1` (options `frames`, `wrap=0`); again: `mplay` | |
+| plot a distance along mode 1 of model 1 | `mdsho_plot distance, /gb1_m1//A/10/CA, /gb1_m1//A/40/CA` (options `mode`, `scope=global`, `amplitude`, `frames`, `new=1`) | Analyze… (or Plot geometry… in Animate): type `10CA` `40CA`, click Add |
+| plot an angle or a dihedral | `mdsho_plot angle` with 3 atoms, `mdsho_plot dihedral` with 4, in order (a panel under the distances; `new=1` for a plot of its own); `pk1, pk2, …` = the atoms you picked | Analyze…: choose Measure, type 3 or 4 atoms, Add (or Pick atoms) |
 | stop the motion at one frame of the plot | | click that point in any panel of the Analyze window |
-| save a plot and its numbers | `mdcif_plot … save_image=plot.png, save_data=plot.csv` | Analyze…: Save plot… / Save data… (every panel) |
-| open a window | `mdcif_window porcupine` (or `animate`, `analyze`) | the MDCIF menu, or Plugin → MDCIF |
-| every option of a command | `help mdcif_porcupine` | |
-| install or update the plugin | Plugin → Plugin Manager → Install New Plugin → `viewers/pymol-mdcif/__init__.py`, then restart PyMOL (matplotlib comes with it) | |
+| save a plot and its numbers | `mdsho_plot … save_image=plot.png, save_data=plot.csv` | Analyze…: Save plot… / Save data… (every panel) |
+| open a window | `mdsho_window porcupine` (or `animate`, `analyze`) | the MDShO menu, or Plugin → MDShO |
+| every option of a command | `help mdsho_porcupine` | |
+| install or update the plugin | Plugin → Plugin Manager → Install New Plugin → `viewers/pymol-mdsho/__init__.py`, then restart PyMOL (matplotlib comes with it) | |
 | colour a model | `color 0x6495ed, gb1_m1` | |
 | show some residues as sticks | `show sticks, gb1_m1 and resi 9-13` | |
 | save a picture | `png picture.png, width=1200, ray=1` | |
-| record a movie | `mdcif_movie movie.gif, gb1_m1_mode1` (`.mp4` with ffmpeg) | Animate…: Save movie… (one cycle) |
-| save everything | `save mywork.pse` (the MDCIF windows are not saved) | |
+| record a movie | `mdsho_movie movie.gif, gb1_m1_mode1` (`.mp4` with ffmpeg) | Animate…: Save movie… (one cycle) |
+| save everything | `save mywork.pse` (the MDShO windows are not saved) | |
 
 **See more.** The PyMOL Wiki explains every command, with all its options:
 

@@ -64,7 +64,7 @@ clustering:
 
 modes:
   method: quasi-harmonic
-  selection: "protein and element C N O"   # mdcif build --selection
-  mass_weighted: true                      # mdcif build --mass-weighted
+  selection: "protein and element C N O"   # mdsho build --selection
+  mass_weighted: true                      # mdsho build --mass-weighted
   n_modes: 3
   per_cluster: true

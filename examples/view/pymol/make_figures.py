@@ -3,11 +3,11 @@
 Run it in PyMOL with its window (the windows need the GUI), with the script's full path (PyMOL
 starts in a folder of its own)::
 
-    pymol /path/to/mdcif/examples/view/pymol/make_figures.py
+    pymol /path/to/mdCIF/examples/view/pymol/make_figures.py
 
-It loads the plugin from ``viewers/pymol-mdcif`` (no install needed), types the commands of each
+It loads the plugin from ``viewers/pymol-mdsho`` (no install needed), types the commands of each
 section of the tutorial as you would (``cmd.do``: they are shown in PyMOL's output), uses the
-MDCIF windows through their controls, and saves every picture and movie in
+MDShO windows through their controls, and saves every picture and movie in
 ``examples/view/pymol/figures/``; then PyMOL quits. PyMOL's output is also written to
 ``figures/make_figures.log`` (not kept in the repository), which is where the output quoted in
 the tutorial comes from. The figures of the tutorial were made with open-source PyMOL 3.1
@@ -136,10 +136,10 @@ def side_by_side(window, name, height=None):
 
 
 def menu_picture(name):
-    """The MDCIF menu open: the top of the main window with the menu drawn under its title."""
+    """The MDShO menu open: the top of the main window with the menu drawn under its title."""
     main = _main()
     bar = main.menuBar()
-    action = next(a for a in bar.actions() if a.text().replace("&", "") == "MDCIF")
+    action = next(a for a in bar.actions() if a.text().replace("&", "") == "MDShO")
     menu = action.menu()
     menu.popup(bar.mapToGlobal(bar.actionGeometry(action).bottomLeft()))
     menu.setActiveAction(menu.actions()[0])
@@ -158,7 +158,7 @@ def menu_picture(name):
 
 
 def window(key):
-    from mdcif_pymol import menu
+    from mdsho_pymol import menu
 
     return menu.singleton(key, create=False)
 
@@ -172,19 +172,19 @@ def s2_plugin():
     section("2. Add the plugin")
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location(  # the plugin as the package mdcif_pymol
-        "mdcif_pymol", os.path.join(REPO, "viewers", "pymol-mdcif", "__init__.py"))
-    mdcif_pymol = importlib.util.module_from_spec(spec)
-    sys.modules["mdcif_pymol"] = mdcif_pymol
-    spec.loader.exec_module(mdcif_pymol)
-    mdcif_pymol.__init_plugin__()
+    spec = importlib.util.spec_from_file_location(  # the plugin as the package mdsho_pymol
+        "mdsho_pymol", os.path.join(REPO, "viewers", "pymol-mdsho", "__init__.py"))
+    mdsho_pymol = importlib.util.module_from_spec(spec)
+    sys.modules["mdsho_pymol"] = mdsho_pymol
+    spec.loader.exec_module(mdsho_pymol)
+    mdsho_pymol.__init_plugin__()
     main = _main()
     main.resize(1100, 800)
-    do("mdcif")
+    do("mdsho")
 
 
 def s2_menu():
-    menu_picture("mdcif_menu.png")
+    menu_picture("mdsho_menu.png")
 
 
 def s3_open():
@@ -205,16 +205,16 @@ def s3_open():
 def s4_porcupine():
     section("4.1 porcupine")
     do("""disable gb1_m2
-          mdcif_porcupine gb1_m1, mode=1""")
+          mdsho_porcupine gb1_m1, mode=1""")
     scene("porcupine_1_mode_1.png")
     section("4.2 options")
     do("""delete gb1_m1_mode1_porcupine
-          mdcif_porcupine gb1_m1, mode=2, scale=2, color=forest""")
+          mdsho_porcupine gb1_m1, mode=2, scale=2, color=forest""")
     scene("porcupine_1_mode_2.png")
     do("""delete gb1_m1_mode2_porcupine
           disable gb1_m1
           enable gb1_m2
-          mdcif_porcupine gb1_m2, mode=1, scope=global, color=0x6a3d9a""")
+          mdsho_porcupine gb1_m2, mode=1, scope=global, color=0x6a3d9a""")
     scene("porcupine_2_global_1.png")
 
 
@@ -224,7 +224,7 @@ def s4_window():
           disable gb1_m2
           enable gb1_m1
           color 0xc8c8c8, gb1_m1""")
-    from mdcif_pymol import menu
+    from mdsho_pymol import menu
     menu.menu_show("porcupine")
     spin(800)
 
@@ -263,18 +263,18 @@ def s4_window_mode2():
 
 def s5_animate():
     section("5.1 animate")
-    do("mdcif_animate gb1_m1, mode=1")
+    do("mdsho_animate gb1_m1, mode=1")
     spin(500)
-    do("mdcif_movie examples/view/pymol/figures/model_1_mode_1.gif, gb1_m1_mode1, "
+    do("mdsho_movie examples/view/pymol/figures/model_1_mode_1.gif, gb1_m1_mode1, "
        "width=480, height=416, ray=1")
     do("""mstop
           frame 8""")
     do("""delete gb1_m1_mode1
           disable gb1_m1
           enable gb1_m2
-          mdcif_animate gb1_m2, mode=1""")
+          mdsho_animate gb1_m2, mode=1""")
     spin(500)
-    do("mdcif_movie examples/view/pymol/figures/model_2_mode_1.gif, gb1_m2_mode1, "
+    do("mdsho_movie examples/view/pymol/figures/model_2_mode_1.gif, gb1_m2_mode1, "
        "width=480, height=416, ray=1")
 
 
@@ -283,7 +283,7 @@ def s5_window():
     do("""delete gb1_m2_mode1
           disable gb1_m2
           enable gb1_m1""")
-    from mdcif_pymol import menu
+    from mdsho_pymol import menu
     menu.menu_show("animate")
     spin(800)
     a = window("animate")
@@ -312,7 +312,7 @@ def s5_window_steps():
     p.delete()
     a.plot_button.click()
     spin(800)
-    from mdcif_pymol import analyze_tool
+    from mdsho_pymol import analyze_tool
     tab = analyze_tool.windows()[-1]
     print(f"[analyze title] {tab.host.title}")
     tab.host.delete()
@@ -338,9 +338,9 @@ def s6_morph():
     do("""delete gb1_m1_mode*
           enable gb1_m1
           enable gb1_m2
-          mdcif_morph gb1""")
+          mdsho_morph gb1""")
     spin(500)
-    do("mdcif_movie examples/view/pymol/figures/morph.gif, gb1_morph, width=480, "
+    do("mdsho_movie examples/view/pymol/figures/morph.gif, gb1_morph, width=480, "
        "height=416, ray=1")
 
 
@@ -349,9 +349,9 @@ def s7_plot():
     do("""delete gb1_morph
           disable gb1_m2
           enable gb1_m1
-          mdcif_plot distance, /gb1_m1//A/10/CA, /gb1_m1//A/40/CA""")
+          mdsho_plot distance, /gb1_m1//A/10/CA, /gb1_m1//A/40/CA""")
     spin(1000)
-    from mdcif_pymol import analyze_tool
+    from mdsho_pymol import analyze_tool
     tab = analyze_tool.windows()[-1]
     tab.atom_boxes[0].setText("12CA")
     tab.atom_boxes[1].setText("38CA")
@@ -381,9 +381,9 @@ def s7_structure():
 
 def s7_angles():
     section("7.4 angles and dihedrals")
-    do("mdcif_plot angle, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/11/CA, "
+    do("mdsho_plot angle, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/11/CA, "
        "/gb1_m1_mode1//A/12/CA")
-    do("mdcif_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, "
+    do("mdsho_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, "
        "/gb1_m1_mode1//A/10/C, /gb1_m1_mode1//A/11/N")
     spin(1000)
     tab = S["tab"]
@@ -398,14 +398,14 @@ def s7_angles():
 
 def s7_save():
     section("7.5 save")
-    do("mdcif_plot distance, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/40/CA, "
+    do("mdsho_plot distance, /gb1_m1_mode1//A/10/CA, /gb1_m1_mode1//A/40/CA, "
        "save_image=examples/view/pymol/figures/plot_distance.png, "
        "save_data=examples/view/pymol/figures/gb1_mode1.csv")
-    do("mdcif_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, "
+    do("mdsho_plot dihedral, /gb1_m1_mode1//A/10/N, /gb1_m1_mode1//A/10/CA, "
        "/gb1_m1_mode1//A/10/C, /gb1_m1_mode1//A/11/N, new=1, "
        "save_image=examples/view/pymol/figures/plot_dihedral.png")
     spin(800)
-    from mdcif_pymol import analyze_tool
+    from mdsho_pymol import analyze_tool
     analyze_tool.windows()[-1].host.delete()
     with open(os.path.join(FIG, "gb1_mode1.csv")) as fh:
         print("[csv]\n" + "".join(fh.readlines()[:12]))
@@ -433,10 +433,10 @@ def s7_tidy():
     do("""delete d1
           delete d2""")
     S["tab"].host.delete()
-    from mdcif_pymol import menu
+    from mdsho_pymol import menu
     menu.menu_show("analyze")
     spin(800)
-    from mdcif_pymol import analyze_tool
+    from mdsho_pymol import analyze_tool
     analyze_tool.windows()[-1].host.delete()
 
 
@@ -464,7 +464,7 @@ def s8_more():
     do("""show cartoon
           disable gb1_m2
           orient gb1
-          mdcif_porcupine gb1_m1, mode=1
+          mdsho_porcupine gb1_m1, mode=1
           color 0xb8336a, gb1_m1 and resi 9-13""")
     scene("porcupine_turn.png")
     section("8.4 effects")
@@ -481,11 +481,11 @@ def s9_sessions():
     section("9. sessions")
     do("""set ray_trace_mode, 0
           hide surface
-          mdcif_animate gb1_m1, mode=2
+          mdsho_animate gb1_m1, mode=2
           save examples/view/pymol/figures/gb1.pse
           reinitialize
           load examples/view/pymol/figures/gb1.pse
-          mdcif_porcupine gb1_m1, mode=3""")
+          mdsho_porcupine gb1_m1, mode=3""")
     os.remove(os.path.join(FIG, "gb1.pse"))
 
 

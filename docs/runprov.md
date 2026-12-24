@@ -1,6 +1,6 @@
-# Provenance from MD run files (`mdcif provenance`)
+# Provenance from MD run files (`mdsho provenance`)
 
-`mdcif provenance` drafts the `simulation:` block of a provenance YAML from files an MD run has
+`mdsho provenance` drafts the `simulation:` block of a provenance YAML from files an MD run has
 already written: control files, logs, topologies, trajectories, restart and checkpoint files.
 It also writes a report giving the source and confidence of every value.
 
@@ -11,10 +11,10 @@ Conflicting evidence is either left empty or flagged for review. Python scripts 
 With `--pdb ID` (and `--mddb ACC`) it also fills `system:` and `dataset:` from public databases;
 see [Dataset and system from databases](#dataset-and-system-from-databases).
 
-A worked tutorial, from the GB1 run folder to an mdCIF file, with which files to keep for
+A worked tutorial, from the GB1 run folder to an MDShO file, with which files to keep for
 every engine: [`examples/create/6_provenance/`](../examples/create/6_provenance/6_provenance.ipynb).
 
-The code is in `src/mdcif/runprov/`. The file parsers come from
+The code is in `src/mdsho/runprov/`. The file parsers come from
 [mddbmeta](https://github.com/ImeCMR/mddbmeta), pinned at `4991dfb` (see
 [Relation to mddbmeta](#relation-to-mddbmeta)).
 
@@ -24,10 +24,10 @@ The code is in `src/mdcif/runprov/`. The file parsers come from
 # mddbmeta is the only extra dependency (its own openmm/parmed deps are not needed)
 pip install --no-deps "mddbmeta @ git+https://github.com/ImeCMR/mddbmeta@4991dfb18ed53707d4d95afd34a2ac4265cbf07b"
 
-mdcif provenance RUN_DIR -o provenance.yaml          # also writes provenance_report.md
-mdcif provenance prod1.in prod1.out leap.log -o p.yaml   # or list the files yourself
-mdcif provenance RUN_DIR -o p.yaml --report p.json   # machine-readable report
-mdcif provenance RUN_DIR -o p.yaml --exclude 100cont --engine amber --max-depth 2 --force
+mdsho provenance RUN_DIR -o provenance.yaml          # also writes provenance_report.md
+mdsho provenance prod1.in prod1.out leap.log -o p.yaml   # or list the files yourself
+mdsho provenance RUN_DIR -o p.yaml --report p.json   # machine-readable report
+mdsho provenance RUN_DIR -o p.yaml --exclude 100cont --engine amber --max-depth 2 --force
 ```
 
 The command accepts any mix of directories and files. Directories are searched up to
@@ -43,7 +43,7 @@ nothing, in two cases:
 From Python:
 
 ```python
-from mdcif.runprov import extract
+from mdsho.runprov import extract
 ex = extract(["RUN_DIR"])           # ExtractionError if no engine, or two
 ex.values()                         # the simulation block, dictionary values (None = unknown)
 ex.labels()                         # the same fields as the run files name them
@@ -53,9 +53,9 @@ ex.write_yaml("provenance.yaml"); ex.write_report("report.md")
 
 ## Dataset and system from databases
 
-`mdcif provenance [RUN_DIR] --pdb 3GB1 [--mddb MD-...]` (Python: `mdcif.autoprov.draft`) adds,
-after the run files, what public databases hold. The code is in `src/mdcif/autoprov.py` (the
-draft) and `src/mdcif/databases.py` (the look-ups).
+`mdsho provenance [RUN_DIR] --pdb 3GB1 [--mddb MD-...]` (Python: `mdsho.autoprov.draft`) adds,
+after the run files, what public databases hold. The code is in `src/mdsho/autoprov.py` (the
+draft) and `src/mdsho/databases.py` (the look-ups).
 
 | Field | From | Confidence |
 |---|---|---|
@@ -102,7 +102,7 @@ assumes a value that file would have given.
 ## Field mapping
 
 The run files are read for the fields below, in Amber units (temperature in K, pressure in bar,
-timestep, length and frame interval in ps, cutoff in Å; `mdcif.units` converts nm, fs, ns and
+timestep, length and frame interval in ps, cutoff in Å; `mdsho.units` converts nm, fs, ns and
 atm). Sources are listed in order of preference.
 
 Each value is kept as the files name it (the *label*: `LangevinMiddleIntegrator`, `V-rescale`,
@@ -142,7 +142,7 @@ stays out of the outputs.
 
 The tool never fills `dataset` (title, authors, DOI or accession) or `system` (name, source
 structure, reference PDB entry, composition). The analysis, clustering and modes choices stay
-yours as well. The YAML writes these blocks as empty strings or `null`; `mdcif build` then
+yours as well. The YAML writes these blocks as empty strings or `null`; `mdsho build` then
 falls back to its defaults.
 
 ## How values are chosen
@@ -182,7 +182,7 @@ The rules for resolving them:
 - **Replica exchange temperature.** When the replicas run at different temperatures,
   `temperature` stays empty. The ladder goes into details and is listed for review: the right
   value depends on the replica analysed, or on reweighting to a reference temperature
-  (`mdcif reweight`, which offers 300 K).
+  (`mdsho reweight`, which offers 300 K).
 - **Stages.** Each run segment is classified from its settings:
   - minimization: `imin=1`, `integrator = steep`, `minimize`;
   - heating: a `&wt TEMP0` ramp, `tempi` below `temp0`, annealing, or temperature changes;
@@ -218,7 +218,7 @@ The rules for resolving them:
 ## Outputs
 
 **`provenance.yaml`** has the same layout as `examples/provenance_template.yaml` and loads with
-`mdcif.provenance.load_provenance`:
+`mdsho.provenance.load_provenance`:
 
 - `simulation` holds the extracted values, with `null` for unknown;
 - `dataset` and `system` hold what the run files (source structure, composition) and, with
@@ -252,7 +252,7 @@ tiny runs made for the purpose: a solvated ACE-ALA-GLY-ALA-NME with sander (min 
 keeps the logs, not the trajectories):
 
 ```
-$ mdcif provenance tests/data/runprov/amber_meld_3gb1 -o gb1_run.yaml
+$ mdsho provenance tests/data/runprov/amber_meld_3gb1 -o gb1_run.yaml
 engine: AMBER (66 control/log file(s) of amber: meld.groupfile (groupfile), meld.mdin.001 (mdin), ...)
 production: one production candidate: meld.groupfile
 simulation:
@@ -337,7 +337,7 @@ copies of the trajectories, no mdout):
 **Two engines in one folder:**
 
 ```
-$ mdcif provenance mixed -o mixed.yaml          # prod1.in/.out (AMBER) + md.mdp/.log (GROMACS)
+$ mdsho provenance mixed -o mixed.yaml          # prod1.in/.out (AMBER) + md.mdp/.log (GROMACS)
 no provenance written: control/log files of more than one engine: amber: prod1.in (mdin), prod1.out (mdout); gromacs: md.log (gmxlog), md.mdp (mdp)
   4 files scanned, 4 recognised: ...
   choose one with --engine, or pass only that run's files
@@ -395,7 +395,7 @@ $ echo $?
 - the MELD `read_setup`, `read_remd_log`, `read_alpha_history` and `temperature_of`;
 - force-field and water tables.
 
-**Added in `mdcif.runprov`:**
+**Added in `mdsho.runprov`:**
 
 - reference pressure (mddbmeta extracts none): `pres0`, the 3×3 `ref-p` matrix in md.log,
   NAMD's target pressure, OpenMM barostats;
@@ -404,7 +404,7 @@ $ echo $?
 - tleap logs written by `tleap -f` (which echo `> source` and the leaprc header) and ParmEd
   `parm` / `outparm` chains;
 - NPAT detection, enhanced-sampling markers, stage and production selection, contiguity;
-- the mdcif field mapping, the conversion to Amber units and to the dictionary's values, the
+- the mdsho field mapping, the conversion to Amber units and to the dictionary's values, the
   confidence and conflict rules, and the YAML and report writers.
 
 ## Tests

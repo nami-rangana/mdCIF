@@ -1,7 +1,7 @@
-# Drafted by `mdcif provenance` from the AMBER run files in meld/, PDB 3GB1 (RCSB), MDDB search, PDB-IHM search (RCSB).
+# Drafted by `mdsho provenance` from the AMBER run files in meld/, PDB 3GB1 (RCSB), MDDB search, PDB-IHM search (RCSB).
 # Empty (null / "") = not found in the files or databases; nothing was guessed. Sources and confidence: gb1_drafted_report.md.
 # Check the items marked for review in the report; fill in what no file or database holds.
-# analysis / clustering / modes are left empty: `mdcif build` then uses its defaults.
+# analysis / clustering / modes are left empty: `mdsho build` then uses its defaults.
 dataset:
   title: 'Immunoglobulin G-binding protein G, B1 domain (PDB 3GB1): AMBER ff19SB, MELD: temperature +
     Hamiltonian replica exchange'

@@ -1,6 +1,6 @@
-# Replica exchange + MBAR (mdcif v2): sources read and facts verified
+# Replica exchange + MBAR (mdsho v2): sources read and facts verified
 
-Phase 0 record for the `mdcif.remd` work (plan approved 2026-11-26). Every file format and
+Phase 0 record for the `mdsho.remd` work (plan approved 2026-11-26). Every file format and
 field name used by the readers is listed here with where it was confirmed. Nothing here comes
 from memory or from the task text alone.
 
@@ -22,7 +22,7 @@ from memory or from the task text alone.
   `velocities`, `box_vectors`, `alphas`, `energies`, `group_energies`, `permutation_vectors`,
   `energy_matrix`, `acceptance_probabilities`, `discrete_parameters`,
   `continuous_parameters`, `mappings` and `rdc_alignments`. The time dimension is
-  `timesteps`. `Data/*.dat` files are pickles; mdcif never unpickles them.
+  `timesteps`. `Data/*.dat` files are pickles; mdsho never unpickles them.
 - Each step, `leader.py` does the following, in this order:
   1. `alphas = adaptor.adapt(alphas, step)`;
   2. MD at those alphas;
@@ -45,7 +45,7 @@ from memory or from the task text alone.
     acceptance is floored at `min_acc_prob`; dt = √(−2 ln acc); the alphas are re-spaced
     evenly in cumulative dt on a 5000-point grid; the ends stay 0 and 1.
 
-### Formulas (`meld/system/scalers.py`, `temperature.py`), as mdcif will transcribe them
+### Formulas (`meld/system/scalers.py`, `temperature.py`), as mdsho will transcribe them
 
 - `STRENGTH_AT_ALPHA_MAX = 1e-3`. All restraint scalers end with
   `scale = (1 − s)·(strength_max − strength_min) + strength_min`, where s is:
@@ -158,7 +158,7 @@ nstlim 500, ntwx 250, so frames 2b − 1 and 2b belong to block b). Check script
   the temperature before the exchange that started the block (every checked frame, 574–576
   per replica). The same file's `remd_indices` / `remd_repidx` give the temperature the block
   really ran at (every checked frame). So `remd_values` and `remd_indices` disagree on about
-  half the frames, in one file. mdcif must label frames from `remd_indices` or rem.log, and
+  half the frames, in one file. mdsho must label frames from `remd_indices` or rem.log, and
   RW003 must allow for this lag on sander files instead of reporting it as a mismatch.
   Whether pmemd T-REMD does the same is untested (its `-rem 1` aborts here). pmemd-MELD's
   `temp0` is not late (above).
@@ -192,7 +192,7 @@ Checked on the GPU continuation of the run above (Amber 24 `pmemd.cuda.MPI` from
   sander, `remd_values` is **not** late (equal to it). Times continue from the start: 302, 312,
   ... ps from a 292-ps restart. With irest = 0 and `t=292.0` in the mdin, pmemd prints "begin
   time read from input coords = 291.500 ps" (the cpptraj frame's header) but the trajectory's
-  times start from the mdin `t` (302 ps), so mdcif takes `t` for irest = 0.
+  times start from the mdin `t` (302 ps), so mdsho takes `t` for irest = 0.
 - **Restarts** (`ntxo=2`): NetCDF, scalar `time` (492.0000000016 after 200 ps) and
   `remd_values` = the temperature of the last block.
 
@@ -207,11 +207,11 @@ Checked on the GPU continuation of the run above (Amber 24 `pmemd.cuda.MPI` from
 - **Its deps:** it imports openmm only inside its MELD topology export
   (`engines/meld/prmtop.py`) and never imports parmed. It is installed with `pip --no-deps`.
 - **Never let it write:** `pipeline.discover(root, write_topology=True)` writes a prmtop into
-  a MELD run directory. mdcif must always pass `write_topology=False`.
+  a MELD run directory. mdsho must always pass `write_topology=False`.
 - **Upstream bug:** `pipeline.discover` crashes on the 2F4K T-REMD directory
-  (`discovery/roles.py:64`: `temp_K.value` is a str). mdcif calls the low-level readers above
+  (`discovery/roles.py:64`: `temp_K.value` is a str). mdsho calls the low-level readers above
   and does not depend on `discover` for Amber runs. To report upstream.
-- Not in mddbmeta, so new in `mdcif.remd`: Amber rem.log (any `-rem`), `meld.adapt.log`, the
+- Not in mddbmeta, so new in `mdsho.remd`: Amber rem.log (any `-rem`), `meld.adapt.log`, the
   indxf/DISANG pair, and energy series (mdout records, rem.log).
 
 ## pymbar 4.2
@@ -220,7 +220,7 @@ Checked on the GPU continuation of the run above (Amber 24 `pmemd.cuda.MPI` from
   `compute_free_energy_differences()`; `compute_expectations(A_n, u_kn=...)`;
   `timeseries.detect_equilibration`, `subsample_correlated_data`, `statistical_inefficiency`.
 - Importing pymbar prints a "JAX NOT FOUND" banner and a timeseries warning, so
-  `mdcif.remd` imports it with stdout/stderr captured.
+  `mdsho.remd` imports it with stdout/stderr captured.
 
 ## cpptraj V7.10.0 (`help Formats trajout <fmt>`)
 

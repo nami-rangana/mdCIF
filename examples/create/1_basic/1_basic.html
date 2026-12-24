@@ -7802,10 +7802,10 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Exploring-mdCIF:-Introducing-minimal-MD-object-file-mdCIF">Exploring mdCIF: Introducing minimal MD object file mdCIF<a class="anchor-link" href="#Exploring-mdCIF:-Introducing-minimal-MD-object-file-mdCIF">¶</a></h1><p>How can a 2 GB trajectory of the GB1 domain shrink down to a neat 0.3 MB mmCIF file?</p>
+<h1 id="Exploring-MDShO:-Introducing-minimal-MD-object-file-MDShO">Exploring MDShO: Introducing minimal MD object file MDShO<a class="anchor-link" href="#Exploring-MDShO:-Introducing-minimal-MD-object-file-MDShO">¶</a></h1><p>How can a 2 GB trajectory of the GB1 domain shrink down to a neat 0.3 MB mmCIF file?</p>
 <p>This walkthrough shows you how to capture the full story of a simulation in a format any structural viewer can open. You will see which states the protein visited, how often it adopted each shape, and how those states flex in 3D space.</p>
 <h3 id="The-recipe">The recipe<a class="anchor-link" href="#The-recipe">¶</a></h3><p align="center">
-<img alt="Project Screenshot" src="./method_flow_mdCIF.png" style="width: 100%; max-width: 100%; height: auto;"/>
+<img alt="Project Screenshot" src="./method_flow_MDShO.png" style="width: 100%; max-width: 100%; height: auto;"/>
 </p>
 <h3 id="What-ends-up-in-the-file">What ends up in the file<a class="anchor-link" href="#What-ends-up-in-the-file">¶</a></h3><table>
 <thead>
@@ -7817,7 +7817,7 @@ a.anchor-link {
 <tbody>
 <tr>
 <td style="text-align:left">Simulation conditions (force field, solvent, temperature)</td>
-<td style="text-align:left"><code>_mdcif_simulation</code></td>
+<td style="text-align:left"><code>_mdsho_simulation</code></td>
 </tr>
 <tr>
 <td style="text-align:left">Representative medoid coordinates per state</td>
@@ -7829,15 +7829,15 @@ a.anchor-link {
 </tr>
 <tr>
 <td style="text-align:left">Collective dynamic modes and atom displacement vectors</td>
-<td style="text-align:left"><code>_mdcif_mode_set</code>, <code>_mdcif_mode</code>, <code>_mdcif_mode_vector</code></td>
+<td style="text-align:left"><code>_mdsho_mode_set</code>, <code>_mdsho_mode</code>, <code>_mdsho_mode_vector</code></td>
 </tr>
 <tr>
 <td style="text-align:left">Low-dimensional projection coordinates</td>
-<td style="text-align:left"><code>_mdcif_mode_origin</code>, <code>_mdcif_projection</code></td>
+<td style="text-align:left"><code>_mdsho_mode_origin</code>, <code>_mdsho_projection</code></td>
 </tr>
 </tbody>
 </table>
-<p>Standard PDBx/IHM definitions handle coordinates and provenance, while six intuitive <code>_mdcif_</code> categories store the essential dynamics .</p>
+<p>Standard PDBx/IHM definitions handle coordinates and provenance, while six intuitive <code>_mdsho_</code> categories store the essential dynamics .</p>
 </div>
 </div>
 </div>
@@ -7881,21 +7881,21 @@ a.anchor-link {
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">FixedLocator</span><span class="p">,</span> <span class="n">MaxNLocator</span><span class="p">,</span> <span class="n">NullFormatter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.analysis.rms</span><span class="w"> </span><span class="kn">import</span> <span class="n">rmsd</span> <span class="k">as</span> <span class="n">fitted_rmsd</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">mdcif</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.modes</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">cluster</span><span class="p">,</span> <span class="n">load_trajectory</span><span class="p">,</span> <span class="n">save_mdcif</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.reference</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_reference</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.trajectory</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_universe</span><span class="p">,</span> <span class="n">read_frames</span><span class="p">,</span> <span class="n">rmsd_to</span><span class="p">,</span> <span class="n">superpose</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mdsho</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.modes</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">cluster</span><span class="p">,</span> <span class="n">load_trajectory</span><span class="p">,</span> <span class="n">save_mdsho</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.reference</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_reference</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.trajectory</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_universe</span><span class="p">,</span> <span class="n">read_frames</span><span class="p">,</span> <span class="n">rmsd_to</span><span class="p">,</span> <span class="n">superpose</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">DeprecationWarning</span><span class="p">)</span>  <span class="c1"># MDAnalysis reader notices</span>
 
 <span class="n">DATA</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../../data/3gb1"</span><span class="p">)</span>            <span class="c1"># local data, not in git</span>
 <span class="n">TOP</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"meld"</span> <span class="o">/</span> <span class="s2">"3gb1_HMR.prmtop"</span>   <span class="c1"># Amber topology (hydrogen mass repartitioning)</span>
 <span class="n">TRAJ</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"meld"</span> <span class="o">/</span> <span class="s2">"meld.nc.001"</span>      <span class="c1"># MELD replica 1: 300 K, full restraint strength</span>
-<span class="n">OUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"gb1_meld_300K.cif"</span><span class="p">)</span>           <span class="c1"># the mdcif file this notebook writes (this folder)</span>
+<span class="n">OUT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"gb1_meld_300K.cif"</span><span class="p">)</span>           <span class="c1"># the MDShO file this notebook writes (this folder)</span>
 <span class="n">FIGS</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"figures"</span><span class="p">)</span>                    <span class="c1"># publication figures (PDF + 600-dpi PNG)</span>
 <span class="n">FIGS</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"mdcif"</span><span class="p">,</span> <span class="n">mdcif</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"mdsho"</span><span class="p">,</span> <span class="n">mdsho</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7908,7 +7908,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>mdcif 0.0.1
+<pre>mdsho 0.0.1
 </pre>
 </div>
 </div>
@@ -8025,7 +8025,7 @@ a.anchor-link {
 </tbody>
 </table>
 <p>We use the 300 K replica, at full restraint strength: <code>meld.nc.001</code>. The same conditions are in
-<a href="provenance.yaml"><code>provenance.yaml</code></a> and go into the file (<code>_mdcif_simulation</code>, Section 5.1).</p>
+<a href="provenance.yaml"><code>provenance.yaml</code></a> and go into the file (<code>_mdsho_simulation</code>, Section 5.1).</p>
 <p>The cells below load the trajectory and the NMR structure of GB1, PDB <strong>3GB1</strong> (32 models, for comparison later).</p>
 </div>
 </div>
@@ -8417,7 +8417,7 @@ The NMR models (×) show where experiment sits: panel <strong><em>a</em></strong
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="4.-Calculating-State-Modes-and-Generating-the-mmCIF-File">4. Calculating State Modes and Generating the mmCIF File<a class="anchor-link" href="#4.-Calculating-State-Modes-and-Generating-the-mmCIF-File">¶</a></h2><p>Within each cluster, we compute the local positional covariance matrix and diagonalize it.</p>
-<p>This yields the top three collective modes per basin. Scaling each unit eigenvector by the square root of its eigenvalue gives the realistic physical displacement in angstroms. Finally, we write the coordinates, modes, and metadata directly to disk using <code>mdcif</code>.</p>
+<p>This yields the top three collective modes per basin. Scaling each unit eigenvector by the square root of its eigenvalue gives the realistic physical displacement in angstroms. Finally, we write the coordinates, modes, and metadata directly to disk using <code>mdsho</code>.</p>
 <p>The file also gets the PCA of the whole run (Section 2), the frames' PC1–3 coordinates, the
 populations and precisions (Section 3), and the simulation conditions from
 <a href="provenance.yaml"><code>provenance.yaml</code></a>. Here the per-state analysis uses the Cα atoms without
@@ -8428,14 +8428,14 @@ every analysed atom is a Cα and they all weigh the same, so weighting would onl
 of the eigenvalues (amu·Å² instead of Å²), not the motions. The masses in this topology are also
 not the real ones: its hydrogens were made heavier, at the expense of the atoms they are bonded
 to, to allow the 4 fs time step. So when mass weighting is switched on (<code>mass_weighted: true</code>),
-mdcif uses the standard element masses, and the viewers use the same masses to turn each
+mdsho uses the standard element masses, and the viewers use the same masses to turn each
 eigenvalue back into a size in Å.</p>
 <p><strong>Starting from the PDB entry.</strong> With <code>reference="3GB1"</code> the file is an edited copy of 3GB1: the protein's name, sequence, chain, residue numbering, organism, UniProt link and citations come from the entry, and its 32 NMR models are replaced by the medoids, superposed on NMR model 1.</p>
 <hr/>
 <div class="alert alert-block alert-info">
-<b>Validation:</b> <code>validate_mdcif</code> checks the file against the official PDBx/mmCIF and IHM
-dictionaries and against mdcif's own dictionary for the six new categories
-(<a href="../../docs/spec/mdcif_ext.dic"><code>mdcif_ext.dic</code></a>), then runs a few sanity checks
+<b>Validation:</b> <code>validate_mdsho</code> checks the file against the official PDBx/mmCIF and IHM
+dictionaries and against mdsho's own dictionary for the six new categories
+(<a href="../../docs/spec/mdsho_ext.dic"><code>mdsho_ext.dic</code></a>), then runs a few sanity checks
 (unit-length vectors, eigenvalues largest first, projections that point at real models).
 </div>
 </div>
@@ -8449,15 +8449,15 @@ dictionaries and against mdcif's own dictionary for the six new categories
 <div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_provenance</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_mdcif</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_provenance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_mdsho</span>
 
 <span class="n">prov</span> <span class="o">=</span> <span class="n">load_provenance</span><span class="p">(</span><span class="s2">"provenance.yaml"</span><span class="p">)</span>
-<span class="n">summary</span> <span class="o">=</span> <span class="n">save_mdcif</span><span class="p">(</span><span class="n">OUT</span><span class="p">,</span> <span class="n">traj</span><span class="p">,</span> <span class="n">clusters</span><span class="p">,</span> <span class="n">prov</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="s2">"3GB1"</span><span class="p">)</span>
-<span class="c1"># save_mdcif(OUT.with_suffix(".bcif"), traj, clusters, prov, reference="3GB1")  # BinaryCIF</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">save_mdsho</span><span class="p">(</span><span class="n">OUT</span><span class="p">,</span> <span class="n">traj</span><span class="p">,</span> <span class="n">clusters</span><span class="p">,</span> <span class="n">prov</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="s2">"3GB1"</span><span class="p">)</span>
+<span class="c1"># save_mdsho(OUT.with_suffix(".bcif"), traj, clusters, prov, reference="3GB1")  # BinaryCIF</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">report</span><span class="p">())</span>
-<span class="n">validate_mdcif</span><span class="p">(</span><span class="n">OUT</span><span class="p">)</span>   <span class="c1"># raises with the list of problems if anything is wrong</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">valid: PDBx + IHM + mdcif_ext dictionaries, mode checks"</span><span class="p">)</span>
+<span class="n">validate_mdsho</span><span class="p">(</span><span class="n">OUT</span><span class="p">)</span>   <span class="c1"># raises with the list of problems if anything is wrong</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">valid: PDBx + IHM + mdsho_ext dictionaries, mode checks"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="n">TRAJ</span><span class="p">,</span> <span class="n">OUT</span><span class="p">,</span> <span class="n">OUT</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".bcif"</span><span class="p">)):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">:</span><span class="s2">22s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s2">9.2f</span><span class="si">}</span><span class="s2"> MB"</span><span class="p">)</span>
 </pre></div>
@@ -8485,7 +8485,7 @@ dictionaries and against mdcif's own dictionary for the six new categories
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>
-valid: PDBx + IHM + mdcif_ext dictionaries, mode checks
+valid: PDBx + IHM + mdsho_ext dictionaries, mode checks
 meld.nc.001              1972.49 MB
 gb1_meld_300K.cif           0.27 MB
 gb1_meld_300K.bcif          0.14 MB
@@ -8513,7 +8513,7 @@ gb1_meld_300K.bcif          0.14 MB
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5.-A-tour-of-the-file">5. A tour of the file<a class="anchor-link" href="#5.-A-tour-of-the-file">¶</a></h2><p>From here on, everything is read back from the file. <code>show</code> prints one category as a table;
-<code>read_mdcif</code> returns the same data as numpy arrays.</p>
+<code>read_mdsho</code> returns the same data as numpy arrays.</p>
 </div>
 </div>
 </div>
@@ -8525,10 +8525,10 @@ gb1_meld_300K.bcif          0.14 MB
 <div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.reader</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_mdcif</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.reader</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_mdsho</span>
 
 <span class="n">block</span> <span class="o">=</span> <span class="n">gemmi</span><span class="o">.</span><span class="n">cif</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">OUT</span><span class="p">))</span><span class="o">.</span><span class="n">sole_block</span><span class="p">()</span>
-<span class="n">data</span> <span class="o">=</span> <span class="n">read_mdcif</span><span class="p">(</span><span class="n">OUT</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">read_mdsho</span><span class="p">(</span><span class="n">OUT</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">rows</span><span class="p">(</span><span class="n">category</span><span class="p">):</span>
@@ -8563,7 +8563,7 @@ gb1_meld_300K.bcif          0.14 MB
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="5.1-_mdcif_simulation:-how-the-simulation-was-run">5.1 <code>_mdcif_simulation</code>: how the simulation was run<a class="anchor-link" href="#5.1-_mdcif_simulation:-how-the-simulation-was-run">¶</a></h3><table>
+<h3 id="5.1-_mdsho_simulation:-how-the-simulation-was-run">5.1 <code>_mdsho_simulation</code>: how the simulation was run<a class="anchor-link" href="#5.1-_mdsho_simulation:-how-the-simulation-was-run">¶</a></h3><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -8606,7 +8606,7 @@ without them the states and motions below cannot be interpreted.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">sim</span> <span class="o">=</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"mdcif_simulation"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">sim</span> <span class="o">=</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"mdsho_simulation"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">sim</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">text</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">:</span><span class="s2">18s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">text</span><span class="p">[:</span><span class="mi">90</span><span class="p">]</span><span class="si">}{</span><span class="s1">'...'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">90</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -8649,7 +8649,7 @@ details            MELD (Modeling Employing Limited Data) folding from an extend
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="5.2-_mdcif_mode_set:-one-row-per-analysis">5.2 <code>_mdcif_mode_set</code>: one row per analysis<a class="anchor-link" href="#5.2-_mdcif_mode_set:-one-row-per-analysis">¶</a></h3><table>
+<h3 id="5.2-_mdsho_mode_set:-one-row-per-analysis">5.2 <code>_mdsho_mode_set</code>: one row per analysis<a class="anchor-link" href="#5.2-_mdsho_mode_set:-one-row-per-analysis">¶</a></h3><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -8688,7 +8688,7 @@ details            MELD (Modeling Employing Limited Data) folding from an extend
 <div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdcif_mode_set"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdsho_mode_set"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8701,7 +8701,7 @@ details            MELD (Modeling Employing Limited Data) folding from an extend
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>_mdcif_mode_set: 3 rows
+<pre>_mdsho_mode_set: 3 rows
 id  model_id  ensemble_id  method  atom_selection  num_frames  total_variance
  1         1         None     PCA         name CA       17683         335.956
  2         1            1     PCA         name CA       16847         141.621
@@ -8718,7 +8718,7 @@ id  model_id  ensemble_id  method  atom_selection  num_frames  total_variance
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="5.3-_mdcif_mode:-the-eigenvalues">5.3 <code>_mdcif_mode</code>: the eigenvalues<a class="anchor-link" href="#5.3-_mdcif_mode:-the-eigenvalues">¶</a></h3><table>
+<h3 id="5.3-_mdsho_mode:-the-eigenvalues">5.3 <code>_mdsho_mode</code>: the eigenvalues<a class="anchor-link" href="#5.3-_mdsho_mode:-the-eigenvalues">¶</a></h3><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -8750,10 +8750,10 @@ to compare the two states.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdcif_mode"</span><span class="p">)</span>
-<span class="n">sets</span> <span class="o">=</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]):</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"mdcif_mode_set"</span><span class="p">)}</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdsho_mode"</span><span class="p">)</span>
+<span class="n">sets</span> <span class="o">=</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]):</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"mdsho_mode_set"</span><span class="p">)}</span>
 <span class="n">eig</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"mdcif_mode"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"mdsho_mode"</span><span class="p">):</span>
     <span class="n">eig</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"mode_set_id"</span><span class="p">]),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"eigenvalue"</span><span class="p">]))</span>
 <span class="n">eig</span> <span class="o">=</span> <span class="p">{</span><span class="n">sid</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ev</span><span class="p">)</span> <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">ev</span> <span class="ow">in</span> <span class="n">eig</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 
@@ -8768,7 +8768,7 @@ to compare the two states.</p>
 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
     <span class="n">dS</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="n">state</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>   <span class="c1"># quasi-harmonic entropy change, in k_B</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">entropy change from model 1 to model 2, 3 stored modes: </span><span class="si">{</span><span class="n">dS</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> k_B "</span>
-          <span class="sa">f</span><span class="s2">"(T·ΔS = </span><span class="si">{</span><span class="n">dS</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.0019872</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">T</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> kcal/mol at T = </span><span class="si">{</span><span class="n">T</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> K from _mdcif_simulation)"</span><span class="p">)</span>
+          <span class="sa">f</span><span class="s2">"(T·ΔS = </span><span class="si">{</span><span class="n">dS</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.0019872</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">T</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> kcal/mol at T = </span><span class="si">{</span><span class="n">T</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> K from _mdsho_simulation)"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8781,7 +8781,7 @@ to compare the two states.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>_mdcif_mode: 9 rows
+<pre>_mdsho_mode: 9 rows
 id  mode_set_id  eigenvalue
  1            1     203.127
  2            1     35.4994
@@ -8797,7 +8797,7 @@ set 1 (whole run): size of modes 1-3 = 14.3,  6.0,  5.1 Å; together 79% of its 
 set 2 (model 1): size of modes 1-3 =  6.1,  5.3,  3.3 Å; together 54% of its motion
 set 3 (model 2): size of modes 1-3 =  2.8,  2.4,  1.8 Å; together 43% of its motion
 
-entropy change from model 1 to model 2, 3 stored modes: -2.2 k_B (T·ΔS = -1.3 kcal/mol at T = 300 K from _mdcif_simulation)
+entropy change from model 1 to model 2, 3 stored modes: -2.2 k_B (T·ΔS = -1.3 kcal/mol at T = 300 K from _mdsho_simulation)
 </pre>
 </div>
 </div>
@@ -8825,7 +8825,7 @@ at 300 K) less: a rough measure of how much stiffer it is, not a full entropy.</
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="5.4-_mdcif_mode_vector:-the-eigenvectors">5.4 <code>_mdcif_mode_vector</code>: the eigenvectors<a class="anchor-link" href="#5.4-_mdcif_mode_vector:-the-eigenvectors">¶</a></h3><table>
+<h3 id="5.4-_mdsho_mode_vector:-the-eigenvectors">5.4 <code>_mdsho_mode_vector</code>: the eigenvectors<a class="anchor-link" href="#5.4-_mdsho_mode_vector:-the-eigenvectors">¶</a></h3><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -8835,7 +8835,7 @@ at 300 K) less: a rough measure of how much stiffer it is, not a full entropy.</
 <tbody>
 <tr>
 <td><code>mode_id</code></td>
-<td>the mode (row of <code>_mdcif_mode</code>)</td>
+<td>the mode (row of <code>_mdsho_mode</code>)</td>
 </tr>
 <tr>
 <td><code>atom_id</code></td>
@@ -8862,7 +8862,7 @@ the stored coordinates.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdcif_mode_vector"</span><span class="p">,</span> <span class="n">n_rows</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdsho_mode_vector"</span><span class="p">,</span> <span class="n">n_rows</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="k">for</span> <span class="n">who</span><span class="p">,</span> <span class="n">ms</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"whole run"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">global_modes</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[(</span><span class="sa">f</span><span class="s2">"model </span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span>
                                                      <span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">mode_sets</span><span class="o">.</span><span class="n">items</span><span class="p">())]:</span>
@@ -8880,7 +8880,7 @@ the stored coordinates.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>_mdcif_mode_vector: 504 rows
+<pre>_mdsho_mode_vector: 504 rows
 mode_id  atom_id         dx          dy         dz
       1        2  -0.416431  -0.0560981   0.161491
       1       10  -0.324888  -0.0199873   0.136548
@@ -8981,12 +8981,12 @@ states, over the secondary structure of 3GB1 (taken from the entry).</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Figure 3.</strong> How far each residue moves along the first three modes of each state, read from
-<code>_mdcif_mode</code> and <code>_mdcif_mode_vector</code>. Shading: secondary structure of 3GB1 (β-strands light,
+<code>_mdsho_mode</code> and <code>_mdsho_mode_vector</code>. Shading: secondary structure of 3GB1 (β-strands light,
 α-helix darker). Top right of each panel: the mode's share of its state's motion.</p>
 <p>In the folded state (model 1) the motion is in the loops: the β1–β2 hairpin (residues 9–13)
 dominates mode 1, together with the end of the helix and the α–β3 loop (residues 36–41). The
 strands and most of the helix stay put. The misfolded state (model 2) moves less everywhere.</p>
-<h3 id="5.5-_mdcif_mode_origin:-the-average-structure">5.5 <code>_mdcif_mode_origin</code>: the average structure<a class="anchor-link" href="#5.5-_mdcif_mode_origin:-the-average-structure">¶</a></h3><table>
+<h3 id="5.5-_mdsho_mode_origin:-the-average-structure">5.5 <code>_mdsho_mode_origin</code>: the average structure<a class="anchor-link" href="#5.5-_mdsho_mode_origin:-the-average-structure">¶</a></h3><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -9024,9 +9024,9 @@ from their stored coordinates.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mdcif.plot</span><span class="w"> </span><span class="kn">import</span> <span class="n">model_projections</span><span class="p">,</span> <span class="n">reference_projections</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mdsho.plot</span><span class="w"> </span><span class="kn">import</span> <span class="n">model_projections</span><span class="p">,</span> <span class="n">reference_projections</span>
 
-<span class="n">show</span><span class="p">(</span><span class="s2">"mdcif_mode_origin"</span><span class="p">,</span> <span class="n">n_rows</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"mdsho_mode_origin"</span><span class="p">,</span> <span class="n">n_rows</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">_</span><span class="p">,</span> <span class="n">nmr_from_file</span> <span class="o">=</span> <span class="n">reference_projections</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"3GB1"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">NMR models placed from the file vs in memory: largest difference "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">nmr_from_file</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">nmr_proj</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> Å"</span><span class="p">)</span>
@@ -9047,7 +9047,7 @@ from their stored coordinates.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>_mdcif_mode_origin: 56 rows
+<pre>_mdsho_mode_origin: 56 rows
 mode_set_id  atom_id        x       y      z
           1        2  -13.463  -4.527  4.296
           1       10  -10.739  -3.579  4.437
@@ -9072,7 +9072,7 @@ model 2: placed from the file at PC1-3 = ( -63.18,   -0.07,    2.02) Å; its fra
 <p>Both agree to a few hundredths of an Å. (A single structure is superposed on the average, while
 the frames were superposed in a slightly different way during the analysis, hence the small
 differences.)</p>
-<h3 id="5.6-_mdcif_projection:-the-map">5.6 <code>_mdcif_projection</code>: the map<a class="anchor-link" href="#5.6-_mdcif_projection:-the-map">¶</a></h3><table>
+<h3 id="5.6-_mdsho_projection:-the-map">5.6 <code>_mdsho_projection</code>: the map<a class="anchor-link" href="#5.6-_mdsho_projection:-the-map">¶</a></h3><table>
 <thead>
 <tr>
 <th>Item</th>
@@ -9094,7 +9094,7 @@ differences.)</p>
 </tr>
 </tbody>
 </table>
-<p>Up to 5,000 evenly spaced frames are stored, always on the global PCs (set 1). These rows alone redraw Fig. 2 (<code>mdcif landscape</code>
+<p>Up to 5,000 evenly spaced frames are stored, always on the global PCs (set 1). These rows alone redraw Fig. 2 (<code>mdsho landscape</code>
 does just that), give the state populations, and even rebuild approximate structures: the
 average structure plus each PC coordinate times its eigenvector. Below, the rebuilt frames are
 compared with the real ones, which only the trajectory has.</p>
@@ -9109,7 +9109,7 @@ compared with the real ones, which only the trajectory has.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdcif_projection"</span><span class="p">,</span> <span class="n">n_rows</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"mdsho_projection"</span><span class="p">,</span> <span class="n">n_rows</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">stored</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">projection</span>
 <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">traj</span><span class="o">.</span><span class="n">frames</span><span class="p">,</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"frame"</span><span class="p">])</span>      <span class="c1"># stored frames -&gt; analysed frames</span>
 <span class="n">same</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">stored</span><span class="p">[</span><span class="s2">"model_id"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">labels</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
@@ -9137,7 +9137,7 @@ compared with the real ones, which only the trajectory has.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>_mdcif_projection: 5000 rows
+<pre>_mdsho_projection: 5000 rows
 frame       time  model_id  proj_1  proj_2  proj_3
 25000  50002.000         1   7.073  -3.288   2.653
 25040  50082.000         1   3.584  -1.548   0.587
@@ -9204,8 +9204,8 @@ existing PDBx/IHM categories:</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="6.-Looking-at-it-in-3D">6. Looking at it in 3D<a class="anchor-link" href="#6.-Looking-at-it-in-3D">¶</a></h2><p>The PyMOL and ChimeraX plugins read the file with their own small reader, <code>mdcif_data.py</code>
-(plain Python and numpy, no mdcif install needed). Here it feeds py3Dmol. The two models,
+<h2 id="6.-Looking-at-it-in-3D">6. Looking at it in 3D<a class="anchor-link" href="#6.-Looking-at-it-in-3D">¶</a></h2><p>The PyMOL and ChimeraX plugins read the file with their own small reader, <code>mdsho_data.py</code>
+(plain Python and numpy, no mdsho install needed). Here it feeds py3Dmol. The two models,
 already superposed on 3GB1 (grey):</p>
 </div>
 </div>
@@ -9219,9 +9219,9 @@ already superposed on 3GB1 (grey):</p>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"../../../viewers/pymol"</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()))</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mdcif_pymol.mdcif_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">MdcifFile</span><span class="p">,</span> <span class="n">mode_frames</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mdsho_pymol.mdsho_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">MdshoFile</span><span class="p">,</span> <span class="n">mode_frames</span>
 
-<span class="n">f</span> <span class="o">=</span> <span class="n">MdcifFile</span><span class="p">(</span><span class="n">OUT</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">MdshoFile</span><span class="p">(</span><span class="n">OUT</span><span class="p">)</span>
 <span class="n">st</span> <span class="o">=</span> <span class="n">gemmi</span><span class="o">.</span><span class="n">read_structure</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">OUT</span><span class="p">))</span>
 <span class="n">models</span> <span class="o">=</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="n">cif_atoms</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">models</span><span class="p">)}</span>
 
@@ -9428,15 +9428,15 @@ file and ray-traced.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">mdcif_pymol</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">mdsho_pymol</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pymol</span><span class="w"> </span><span class="kn">import</span> <span class="n">cmd</span>
 
 <span class="n">cmd</span><span class="o">.</span><span class="n">reinitialize</span><span class="p">()</span>
-<span class="n">mdcif_pymol</span><span class="o">.</span><span class="n">mdcif_load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">OUT</span><span class="p">),</span> <span class="s2">"gb1"</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">mdsho_pymol</span><span class="o">.</span><span class="n">mdsho_load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">OUT</span><span class="p">),</span> <span class="s2">"gb1"</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">cmd</span><span class="o">.</span><span class="n">hide</span><span class="p">(</span><span class="s2">"everything"</span><span class="p">,</span> <span class="s2">"gb1"</span><span class="p">)</span>
 <span class="n">cmd</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s2">"cartoon"</span><span class="p">,</span> <span class="s2">"gb1"</span><span class="p">)</span>
 <span class="n">cmd</span><span class="o">.</span><span class="n">color</span><span class="p">(</span><span class="s2">"grey80"</span><span class="p">,</span> <span class="s2">"gb1"</span><span class="p">)</span>
-<span class="n">mdcif_pymol</span><span class="o">.</span><span class="n">mdcif_porcupine</span><span class="p">(</span><span class="s2">"gb1"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0x2a78d6"</span><span class="p">)</span>
+<span class="n">mdsho_pymol</span><span class="o">.</span><span class="n">mdsho_porcupine</span><span class="p">(</span><span class="s2">"gb1"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0x2a78d6"</span><span class="p">)</span>
 <span class="n">cmd</span><span class="o">.</span><span class="n">bg_color</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
 <span class="n">cmd</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"ray_opaque_background"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">cmd</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"antialias"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -9477,7 +9477,7 @@ file and ray-traced.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Figure 4.</strong> Mode 1 of model 1 (folded state) as a porcupine plot, drawn by the mdcif PyMOL
+<p><strong>Figure 4.</strong> Mode 1 of model 1 (folded state) as a porcupine plot, drawn by the mdsho PyMOL
 plugin from the file alone. Arrows: Cα displacement at 3 standard deviations. A mode describes
 motion in both directions, so the arrows could equally point the other way.</p>
 <p>The same in PyMOL or ChimeraX:</p>
@@ -9492,37 +9492,37 @@ motion in both directions, so the arrows could equally point the other way.</p>
 <tbody>
 <tr>
 <td>open</td>
-<td><code>mdcif_load gb1_meld_300K.cif, gb1</code></td>
-<td><code>mdcif open gb1_meld_300K.cif</code></td>
+<td><code>mdsho_load gb1_meld_300K.cif, gb1</code></td>
+<td><code>mdsho open gb1_meld_300K.cif</code></td>
 </tr>
 <tr>
 <td>list modes</td>
-<td><code>mdcif_modes gb1</code></td>
-<td><code>mdcif modes #1</code></td>
+<td><code>mdsho_modes gb1</code></td>
+<td><code>mdsho modes #1</code></td>
 </tr>
 <tr>
 <td>morph between models</td>
-<td><code>mdcif_morph gb1</code></td>
-<td><code>mdcif morph #1</code></td>
+<td><code>mdsho_morph gb1</code></td>
+<td><code>mdsho morph #1</code></td>
 </tr>
 <tr>
 <td>animate a mode</td>
-<td><code>mdcif_animate gb1, model=1, mode=1</code></td>
-<td><code>mdcif animate #1.1 mode 1</code></td>
+<td><code>mdsho_animate gb1, model=1, mode=1</code></td>
+<td><code>mdsho animate #1.1 mode 1</code></td>
 </tr>
 <tr>
 <td>a global PC instead</td>
-<td><code>mdcif_animate gb1, model=2, mode=1, scope=global</code></td>
-<td><code>mdcif animate #1.2 mode 1 scope global</code></td>
+<td><code>mdsho_animate gb1, model=2, mode=1, scope=global</code></td>
+<td><code>mdsho animate #1.2 mode 1 scope global</code></td>
 </tr>
 <tr>
 <td>porcupine</td>
-<td><code>mdcif_porcupine gb1, model=1, mode=1</code></td>
-<td><code>mdcif porcupine #1.1 mode 1</code></td>
+<td><code>mdsho_porcupine gb1, model=1, mode=1</code></td>
+<td><code>mdsho porcupine #1.1 mode 1</code></td>
 </tr>
 </tbody>
 </table>
-<p>The whole notebook in one terminal command: <code>mdcif build ../../data/3gb1/meld/3gb1_HMR.prmtop ../../data/3gb1/meld/meld.nc.001 --provenance provenance.yaml --start 25000 --step 10 --output gb1.cif</code> (<a href="../3_cli/3_cli.ipynb">3_cli</a> shows the command line step by step).</p>
+<p>The whole notebook in one terminal command: <code>mdsho build ../../data/3gb1/meld/3gb1_HMR.prmtop ../../data/3gb1/meld/meld.nc.001 --provenance provenance.yaml --start 25000 --step 10 --output gb1.cif</code> (<a href="../3_cli/3_cli.ipynb">3_cli</a> shows the command line step by step).</p>
 </div>
 </div>
 </div>

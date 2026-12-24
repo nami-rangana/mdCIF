@@ -1,7 +1,7 @@
-"""Build, read back and validate an mdcif file for every MD fetched by fetch_mdposit.py.
+"""Build, read back and validate an MDShO file for every MD fetched by fetch_mdposit.py.
 
 Each MD fetched into ``<data>/<entry>/`` (``md<N>.pdb``, ``md<N>.xtc``,
-``md<N>_provenance.yaml``, see ``mdcif.mddb.fetch``) gives ``<data>/<entry>/<entry>.<N>.cif``;
+``md<N>_provenance.yaml``, see ``mdsho.mddb.fetch``) gives ``<data>/<entry>/<entry>.<N>.cif``;
 a summary table goes to ``<data>/summary.md``.
 
 Usage:
@@ -12,10 +12,10 @@ import argparse
 import time
 from pathlib import Path
 
-from mdcif.pipeline import build_mdcif
-from mdcif.provenance import load_provenance
-from mdcif.reader import read_mdcif
-from mdcif.validate import MdcifValidationError, validate_mdcif
+from mdsho.pipeline import build_mdsho
+from mdsho.provenance import load_provenance
+from mdsho.reader import read_mdsho
+from mdsho.validate import MdshoValidationError, validate_mdsho
 
 
 def main():
@@ -34,14 +34,14 @@ def main():
         prov = load_provenance(yaml)
         out = d / f"{d.name}.{md[2:]}{args.suffix}"
         t0 = time.perf_counter()
-        summary = build_mdcif(top, traj, prov, out, anm=True)
+        summary = build_mdsho(top, traj, prov, out, anm=True)
         elapsed = time.perf_counter() - t0
         print(summary.report())
-        mode_sets = read_mdcif(out).mode_sets
+        mode_sets = read_mdsho(out).mode_sets
         try:
-            validate_mdcif(out)
+            validate_mdsho(out)
             status = "valid"
-        except MdcifValidationError as exc:
+        except MdshoValidationError as exc:
             status = f"{len(exc.problems)} problem(s)"
             print("\n".join("  " + p for p in exc.problems))
         c = summary.clusters

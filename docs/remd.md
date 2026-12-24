@@ -1,9 +1,9 @@
-# Replica exchange in mdcif: MBAR reweighting (`mdcif reweight`, `mdcif.remd`)
+# Replica exchange in mdsho: MBAR reweighting (`mdsho reweight`, `mdsho.remd`)
 
-mdcif treats every frame as equally likely. Frames pooled from the replicas of a
+mdsho treats every frame as equally likely. Frames pooled from the replicas of a
 replica-exchange run were drawn from different thermodynamic states, so they must first be
-reweighted to one **target state**. `mdcif.remd` does this with MBAR (pymbar) and hands the
-weights to a weighted `mdcif build`: weighted PCA and modes, cluster populations as summed
+reweighted to one **target state**. `mdsho.remd` does this with MBAR (pymbar) and hands the
+weights to a weighted `mdsho build`: weighted PCA and modes, cluster populations as summed
 weights, and model 1 the most populated cluster at the target.
 
 | run | read from | target |
@@ -19,20 +19,20 @@ table with a `pv` column), and dedicated NAMD / openmmtools readers (use a table
 ## Quick start
 
 ```bash
-mdcif reweight run_dir/ -o weights.npz        # asks for what it needs; prints every step
-mdcif build --weights weights.npz --provenance prov.yaml --output out.cif
-mdcif info out.cif ; mdcif validate out.cif ; mdcif landscape out.cif
+mdsho reweight run_dir/ -o weights.npz        # asks for what it needs; prints every step
+mdsho build --weights weights.npz --provenance prov.yaml --output out.cif
+mdsho info out.cif ; mdsho validate out.cif ; mdsho landscape out.cif
 ```
 
 ```python
-from mdcif import remd
-from mdcif.pipeline import cluster, save_mdcif
+from mdsho import remd
+from mdsho.pipeline import cluster, save_mdsho
 
 rw = remd.reweight("run_dir/")                # T-REMD: asks for the reference temperature
 rw.save("weights.npz")                        # + weights.log (everything printed)
 traj = remd.load_trajectory(rw)               # weighted pipeline.Trajectory
 clusters = cluster(traj)
-save_mdcif("out.cif", traj, clusters, prov)
+save_mdsho("out.cif", traj, clusters, prov)
 ```
 
 The result also keeps, for convergence checks (and saves them in the npz):
@@ -62,7 +62,7 @@ without a terminal, warnings stop the command before anything is written (exit c
 5. **The summary and the checks.**
 
 pymbar 4 reports through Python's `logging`, not by printing, so `MBAR(verbose=True)` alone
-shows nothing; `mdcif.remd` attaches a handler for the duration of each fit.
+shows nothing; `mdsho.remd` attaches a handler for the duration of each fit.
 
 ## T-REMD (Amber)
 
@@ -81,7 +81,7 @@ The target can be any temperature. One between rungs is interpolated by MBAR; on
 ladder is an extrapolation (RW009), asked for again before it is accepted.
 
 pmemd.cuda.MPI (Amber 24) writes `rem.log` and the NetCDF trajectories the same way as sander
-(checked with sander `imin=5` on its frames), except that its `remd_values` is not late; mdcif
+(checked with sander `imin=5` on its frames), except that its `remd_values` is not late; mdsho
 reads neither program's `remd_values`.
 
 ### Continued runs
@@ -96,8 +96,8 @@ run/ext02.groupfile  ext02.rem.log  ext02.nc.001 ...  continued from ext01.rst.0
 ```
 
 ```bash
-mdcif reweight run/ --temperature 300 -o w.npz          # every groupfile in the folder
-mdcif reweight seg1/ seg2/ --temperature 300 -o w.npz   # or several folders (or groupfiles)
+mdsho reweight run/ --temperature 300 -o w.npz          # every groupfile in the folder
+mdsho reweight seg1/ seg2/ --temperature 300 -o w.npz   # or several folders (or groupfiles)
 ```
 
 `remd.reweight(["seg1/", "seg2/"], ...)` does the same in Python.
@@ -133,8 +133,8 @@ Give the folder that holds the replica directories (`run/rep0`, `run/rep1`, …;
 `.log` says "Replica exchange"):
 
 ```bash
-mdcif reweight run/ --temperature 300 -o w.npz        # T-REMD (asked for when left out)
-mdcif reweight lambda_run/ --target-state 1 -o w.npz  # lambda-REMD (asked for when left out)
+mdsho reweight run/ --temperature 300 -o w.npz        # T-REMD (asked for when left out)
+mdsho reweight lambda_run/ --target-state 1 -o w.npz  # lambda-REMD (asked for when left out)
 ```
 
 - **States.** Each directory is one state: its own `ref-t`, or its own `init-lambda-state`.
@@ -208,7 +208,7 @@ One row per energy sample, as CSV with a header (or a structured `.npy` / `.npz`
 | `step` (optional) | exchange number (for burn-in and g) |
 
 ```bash
-mdcif reweight rep1.xtc rep2.xtc rep3.xtc rep4.xtc --energies energies.csv \
+mdsho reweight rep1.xtc rep2.xtc rep3.xtc rep4.xtc --energies energies.csv \
     --temperatures 300,310,320,330 --energy-unit kJ/mol --topology system.pdb -o w.npz
 ```
 
@@ -259,10 +259,10 @@ Recipes:
 
 ## The weighted build
 
-`mdcif build --weights w.npz` (or `build_mdcif(..., reweighting=rw)`):
+`mdsho build --weights w.npz` (or `build_mdsho(..., reweighting=rw)`):
 
 - reads the weighted frames (TOPOLOGY / TRAJECTORY default to the run's). It refuses if the
-  files changed since `mdcif reweight` ran (their size and time are stored in the npz);
+  files changed since `mdsho reweight` ran (their size and time are stored in the npz);
 - superposes on the weighted mean and runs a weighted global PCA;
 - runs HDBSCAN on as many frames as the Kish effective number of frames, round((Σw)²/Σw²),
   at most `--cluster-subset` (25 000), drawn without replacement with probability ∝ weight
@@ -278,17 +278,17 @@ Recipes:
   weight;
 - writes the file (format 1.0): an IHM rescore step "MBAR reweighting of N frames from K
   states to …" (software pymbar, energy samples fitted and frames analysed);
-  `_mdcif_reweighting` (method, target state, energy source, states, sections, and the
+  `_mdsho_reweighting` (method, target state, energy source, states, sections, and the
   quality of the weights: Kish effective sample size, the overlap matrix's spectral gap and
   the smallest neighbour overlap, each the worst over the sections);
-  `_mdcif_ensemble.weighted_population` and `effective_frames` per cluster;
-  `_mdcif_projection.weight`; `_mdcif_simulation.sampling_method` (T-REMD, H-REMD, MELD) and
-  `_mdcif_simulation.temperature` = the reference temperature of the target. See
-  [spec/mdcif_spec.md](spec/mdcif_spec.md) §3.6. When there are more
+  `_mdsho_ensemble.weighted_population` and `effective_frames` per cluster;
+  `_mdsho_projection.weight`; `_mdsho_simulation.sampling_method` (T-REMD, H-REMD, MELD) and
+  `_mdsho_simulation.temperature` = the reference temperature of the target. See
+  [spec/mdsho_spec.md](spec/mdsho_spec.md) §3.6. When there are more
   weighted frames than `--max-projection-points` (5000), the stored rows are a systematic
   draw with inclusion probability πᵢ = min(1, c·wᵢ) and each stores wᵢ/πᵢ (Horvitz-Thompson),
   renormalized, so sums over the rows estimate shares of all frames; each medoid frame is
-  always a row. `mdcif landscape` takes its legend shares from
-  `_mdcif_ensemble.weighted_population` (noise / undeposited = 1 − their sum).
+  always a row. `mdsho landscape` takes its legend shares from
+  `_mdsho_ensemble.weighted_population` (noise / undeposited = 1 − their sum).
 
 Unweighted builds take none of these branches (`weights=None`).

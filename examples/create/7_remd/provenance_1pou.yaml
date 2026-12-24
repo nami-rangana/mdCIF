@@ -1,5 +1,5 @@
 # 1POU MELD run of a lab member (read in place on /orange), for 7_remd.
-# Drafted by `mdcif provenance <1POU run folder> --pdb 1POU` (about 4 min there: /orange
+# Drafted by `mdsho provenance <1POU run folder> --pdb 1POU` (about 4 min there: /orange
 # opens files slowly); completed by hand: dataset.title, water_model (setup_grappa.py:
 # base force field amber14/protein.ff14SB.xml + implicit/gbn2.xml under Grappa).
 # temperature_K stays empty: the weighted build writes the target temperature.

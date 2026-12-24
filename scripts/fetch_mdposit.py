@@ -1,10 +1,10 @@
-"""Download several MDDB (MDposit) entries with ``mdcif.mddb.fetch`` (= ``mdcif fetch``).
+"""Download several MDDB (MDposit) entries with ``mdsho.mddb.fetch`` (= ``mdsho fetch``).
 
 For each accession, one MD (``MD-A000GI``: the entry's reference MD; ``MD-A000GI.2``: its
 second) goes to ``<out>/<entry>/``: ``md<N>.pdb``, ``md<N>.xtc`` (at most ``--max-frames``
 frames, strided by the server), ``md<N>.json`` (request + MDDB record) and
 ``md<N>_provenance.yaml`` (drafted from the entry's metadata). ``build_examples.py`` builds
-an mdcif file from each.
+an MDShO file from each.
 
 Usage:
     python scripts/fetch_mdposit.py MD-A000GI MD-A0006T --out examples/data/mddb
@@ -13,7 +13,7 @@ Usage:
 import argparse
 from pathlib import Path
 
-from mdcif.mddb import DEFAULT_SELECTION, fetch
+from mdsho.mddb import DEFAULT_SELECTION, fetch
 
 
 def main():

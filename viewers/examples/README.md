@@ -1,6 +1,6 @@
-# Example mdCIF files
+# Example MDShO files
 
-34 ready-made mdCIF files, for trying the ChimeraX and PyMOL plugins without making a file
+34 ready-made MDShO files, for trying the ChimeraX and PyMOL plugins without making a file
 yourself. Each file sums up one published molecular dynamics (MD) simulation from the
 [MDDB](https://mdposit.mddbr.eu), the public archive of simulations, and is named after the
 PDB ID of its protein: `2GB1.cif`, `1UBQ.cif`, and so on. Every file comes from a different
@@ -25,14 +25,14 @@ ChimeraX:
 
 ```
 open /path/to/mdCIF/viewers/examples/2GB1.cif
-mdcif modes
+mdsho modes
 ```
 
 PyMOL:
 
 ```
 load /path/to/mdCIF/viewers/examples/2GB1.cif, gb1
-mdcif_modes gb1
+mdsho_modes gb1
 ```
 
 Good first files:
@@ -90,7 +90,7 @@ original simulation.
 **Simulations.** mdCATH: single protein domains in water, ACEMD, CHARMM22\* force field,
 TIP3P water, one frame per ns (430–500 frames). MoDEL: whole PDB chains in water, Amber 8,
 Amber parm99 force field, TIP3P water, about 10,000 frames spread over the run. All are plain MD
-(no enhanced sampling). Each file's own record of its run: `mdcif info 2GB1.cif`.
+(no enhanced sampling). Each file's own record of its run: `mdsho info 2GB1.cif`.
 
 ## How they were made
 
@@ -99,7 +99,7 @@ The same five steps for every file. The commands are those of the *Create Quick 
 download, Section 4 for HELM.
 
 1. **Choose a simulation** in the MDDB (see [How the proteins were chosen](#how-the-proteins-were-chosen)).
-2. **Download it.** `mdcif fetch` downloads the protein's heavy atoms (no hydrogens, no water)
+2. **Download it.** `mdsho fetch` downloads the protein's heavy atoms (no hydrogens, no water)
    and at most 10,000 frames spread over the whole run, and writes the provenance file from
    the MDDB record.
 3. **Group the frames into states with HELM** (the clustering method of
@@ -114,11 +114,11 @@ download, Section 4 for HELM.
       and 8, with every state holding at least 3% of the frames. (For 1ID3 only the DBI
       suggested it, for 1UBQ only the CHI.)
    5. Every frame gets the number of its state: the labels file.
-4. **Write the file.** `mdcif build` with the labels. For each state it keeps the most typical
+4. **Write the file.** `mdsho build` with the labels. For each state it keeps the most typical
    frame (the medoid) as a model, superposed on the PDB entry (except the three files marked
    †), and computes the state's three largest modes (plain PCA on the Cα atoms).
-5. **Check the file.** `mdcif validate`: all 34 files answer
-   `valid (PDBx + IHM + mdcif_ext, mode checks)`.
+5. **Check the file.** `mdsho validate`: all 34 files answer
+   `valid (PDBx + IHM + mdsho_ext, mode checks)`.
 
 NANI and HELM ran with MDANCE 0.5.0, through the same functions and settings as its scripts
 `nani/assign_labels.py`, `helm/run_helm.py` and `helm/assign_labels.py`, in one batch script

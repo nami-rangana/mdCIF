@@ -145,7 +145,7 @@ Planned length (not written): 500 ns from meld.mdout.001 [nstlim x dt x numexchg
 - Amber engine defaults are never assumed: a keyword missing from the mdin (with no mdout) stays unknown.
 - Replica-exchange rungs other than the first are checked through their mdins only; their mdouts are not read.
 - ASCII mdcrd trajectories are not timed (they store no times).
-- Not in the run files: dataset (title, authors, DOI/accession) and most of system (name, reference PDB entry). `mdcif provenance --pdb ID` fills what the PDB holds and `--mddb ACC` what the MDDB holds (mdcif.autoprov); the rest is yours, as are the analysis, clustering and modes choices.
+- Not in the run files: dataset (title, authors, DOI/accession) and most of system (name, reference PDB entry). `mdsho provenance --pdb ID` fills what the PDB holds and `--mddb ACC` what the MDDB holds (mdsho.autoprov); the rest is yours, as are the analysis, clustering and modes choices.
 - Replica exchange: temperature_K is left empty when the replicas run at different temperatures (pending reweighting / per-trajectory choice).
-- n_replicas follows the GB1 example (replica-exchange replica count); the dictionary text of _mdcif_simulation.num_replicas says 'independent replicas'.
+- n_replicas follows the GB1 example (replica-exchange replica count); the dictionary text of _mdsho_simulation.num_replicas says 'independent replicas'.
 - CHARMM (as an engine), LAMMPS, Desmond, GROMOS and ACEMD runs are not supported.

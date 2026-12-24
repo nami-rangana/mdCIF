@@ -2,7 +2,7 @@
 # Run inputs: meld-amber/3GB1 (leap.in, meld.mdin.001, meld.groupfile, restraints.indxf,
 # ss.dat); copies used for the example live in examples/data/3gb1/meld/ (git-ignored).
 
-# Used by the mdcif build commands in 3_cli.ipynb: same run as ../1_basic/provenance.yaml.
+# Used by the mdsho build commands in 3_cli.ipynb: same run as ../1_basic/provenance.yaml.
 # The clustering block describes the labels of ../2_custom_clustering (used with --labels);
 # the built-in HDBSCAN describes itself and ignores it.
 
@@ -55,7 +55,7 @@ analysis:
   alignment_selection: "name CA"
 
 clustering:                   # names a clustering that comes as labels (an estimator such as
-                              # GaussianMixture names itself); mdcif build --labels reads it too
+                              # GaussianMixture names itself); mdsho build --labels reads it too
   software: numpy
   method: "CA RMSD to 3GB1 model 1 (folded < 5 A, misfolded > 8 A)"
   feature: RMSD

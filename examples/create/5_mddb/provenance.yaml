@@ -1,4 +1,4 @@
-# Drafted by mdcif from the MDDB metadata of MD-A000GI.1:
+# Drafted by mdsho from the MDDB metadata of MD-A000GI.1:
 # https://mdposit.mddbr.eu/api/rest/v1/projects/MD-A000GI.1
 # Check it, and fill in what the MDDB doesn't hold: trajectory_doi (if the trajectory
 # has one) and reference_PDB_id (an experimental entry of the same molecule).
